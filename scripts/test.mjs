@@ -131,7 +131,7 @@ async function runSuite(envLabel, env) {
     const list = await c.send("tools/list", {});
     const tools = list.tools ?? [];
     const names = tools.map((x) => x.name).sort();
-    t.assert(names.length === 3 && names.join(",") === "get_part,get_source,search_parts", "tools/list 恰好 3 个工具", names.join(","));
+    t.assert(names.length === 4 && names.join(",") === "get_part,get_source,report_used,search_parts", "tools/list 恰好 4 个工具", names.join(","));
     const byName = Object.fromEntries(tools.map((x) => [x.name, x]));
     for (const [tool, param] of [["search_parts", "query"], ["get_part", "id"], ["get_source", "name"]]) {
       const schema = byName[tool]?.inputSchema;
@@ -154,7 +154,7 @@ async function runSuite(envLabel, env) {
     t.assert(multi.results?.some((r) => r.note === "bento") && multi.unmatched?.includes("xyzzy"), "search_parts(多词) 命中任一词并报告未命中的词", JSON.stringify(multi.unmatched));
     const sentence = c.json((await c.callTool("search_parts", { query: "给首页做一个镜头巡游的动效，要有弹性" })).text);
     t.assert(sentence.results?.[0]?.note === "bento", "search_parts(长句) 把 bento 排在第一", JSON.stringify(sentence.results?.slice(0, 2)));
-    t.assert(sentence.results.length <= 20, "search_parts(长句) 最多返回 20 条", sentence.results.length);
+    t.assert(sentence.results.length <= 8, "search_parts(长句) 默认最多返回 8 条", sentence.results.length);
 
     // 4. search_parts("") 返回全量发明表
     const s0 = await c.callTool("search_parts", { query: "" });

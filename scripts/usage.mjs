@@ -29,3 +29,12 @@ console.log(`没有结果的搜索 ${empty.length} 次：`, count(empty).slice(0
 console.log("最常查：", count(searches.map((r) => r.args?.query)).slice(0, 15).map(([k, v]) => `${k}×${v}`).join("，") || "无");
 console.log("最常取：", count(parts.filter((r) => !r.error).map((r) => r.args?.id)).slice(0, 15).map(([k, v]) => `${k}×${v}`).join("，") || "无");
 console.log("取失败：", count(parts.filter((r) => r.error).map((r) => r.args?.id)).slice(0, 10).map(([k, v]) => `${k}×${v}`).join("，") || "无");
+// 「采用」：零件真的用进了代码（report_used / design-parts used，2026-12-03 起）。取了却从没采用的，是删减或补库的候选。
+const used = rows.filter((r) => r.tool === "report_used");
+console.log(`采用 ${used.length} 次：`, count(used.map((r) => r.args?.id)).slice(0, 15).map(([k, v]) => `${k}×${v}`).join("，") || "无");
+const usedIds = new Set(used.map((r) => r.args?.id));
+const since = used[0]?.ts;
+if (since) {
+  const neverUsed = count(parts.filter((r) => !r.error && r.ts >= since && !usedIds.has(r.args?.id)).map((r) => r.args?.id));
+  console.log(`开始记采用以来，取过但没采用：`, neverUsed.slice(0, 15).map(([k, v]) => `${k}×${v}`).join("，") || "无");
+}

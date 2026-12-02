@@ -141,6 +141,7 @@ export function parseIndex(resolved) {
         path: relFromRoot(resolved, link) + (link.anchor ? `#${link.anchor}` : ""),
         description: cells[1] ?? "",
         when: cells[2] ?? "",
+        status: cells[3]?.trim() || null,
       });
     } else {
       parts.push({
@@ -193,7 +194,8 @@ function loadReadme(livingDir, note) {
 }
 
 const cache = new Map();
-const RESULT_LIMIT = 20;
+/** 默认只回前 8 条：真实调用里代理最多 get 3 条，20 条只会让它挑花眼。 */
+export const DEFAULT_LIMIT = 8;
 const RELEVANCE_FLOOR = 0.25;
 
 /** 载入并缓存整库数据；warnings 通过回调给出（server 打到 stderr）。 */
@@ -267,8 +269,32 @@ const SYNONYMS = [
   ["icon", "图标"],
   ["slider", "滑块"],
   ["lightbox", "灯箱"],
+  // 2026-12-03 从真实调用记录里查不到的词补齐（对照技能 references/vocabulary.md）
+  ["segmented", "分段控件", "分段"],
+  ["popover", "dropdown", "menu", "弹出菜单", "菜单"],
+  ["streaming", "stream", "流式"],
+  ["waveform", "波形"],
+  ["selection", "lasso", "框选", "圈选"],
+  ["callout", "annotation", "spotlight", "标注", "批注", "旁注"],
+  ["master-detail", "详情"],
+  ["breadcrumb", "面包屑"],
+  ["citation", "引用", "出处", "溯源"],
+  ["spring", "弹簧"],
+  ["stagger", "错峰"],
+  ["rubber", "橡皮筋"],
+  ["glow", "光晕"],
+  ["keyboard", "方向键", "快捷键"],
+  ["anchoring", "回到当前位置"],
+  ["toggle", "switch", "开关"],
+  ["bulk", "批量"],
+  ["审阅", "审核", "核查", "核对"],
+  ["纠错", "更正", "修改"],
+  ["页内目录", "目录"],
+  ["生成式", "genui"],
 ];
 const SYNONYM_OF = new Map(SYNONYMS.flatMap((g) => g.map((w) => [w, g])));
+// 几乎每条都沾得上的泛词：降权，也不算「整词命中」，免得只命中「动画」的条目排上来
+const GENERIC = new Set(["动画", "动效", "效果", "交互", "页面", "界面", "设计", "组件", "样式", "展示", "ui", "animation", "effect", "component", "style", "做"]);
 
 /** 把 query 拆成检索词：英文按单词，中文连续段整段 + 二字片段（长句没有空格也能命中）。 */
 function parseQuery(q) {
@@ -292,16 +318,23 @@ function parseQuery(q) {
 function scoreText(text, terms) {
   const lower = text.toLowerCase();
   let score = 0;
+  let coverage = 0; // 每个查询词：整词命中记 1，只命中片段记命中片段的占比
   const matched = [];
   const hitTerms = [];
   const weights = {};
+  const wholeTerms = [];
+  const usedWords = new Set(); // 一个词只能顶一个查询词：「引用 出处」里只含「引用」的条目不算两个都中
   for (const term of terms) {
-    const whole = [term.text, ...term.variants].find((w) => hasWord(lower, w));
+    const generic = GENERIC.has(term.text) ? 0.3 : 1;
+    const whole = [term.text, ...term.variants].find((w) => !usedWords.has(w) && hasWord(lower, w));
     if (whole) {
+      usedWords.add(whole);
       score += Math.max(2, term.fragments.length + 1);
       matched.push(whole);
       hitTerms.push(term.text);
-      weights[term.text] = 1;
+      weights[term.text] = generic;
+      if (generic === 1) wholeTerms.push(term.text);
+      coverage += generic;
       continue;
     }
     const partial = term.fragments.filter((f) => lower.includes(f));
@@ -309,10 +342,15 @@ function scoreText(text, terms) {
       score += partial.length;
       matched.push(...partial);
       hitTerms.push(term.text);
-      for (const f of partial) weights[f] = 0.7;
+      // 片段按各自的少见程度算权重；排序时先比整词命中数，所以片段压不过整词
+      for (const f of partial) {
+        const g = GENERIC.has(f) ? 0.3 : 1; // 片段本身是泛词（「滚动触发动画」里的「动画」）也降权
+        weights[f] = generic * g * 0.7;
+        if (g === 1) coverage += generic / term.fragments.length; // 泛词片段不算覆盖
+      }
     }
   }
-  return { score, matched, hitTerms, weights };
+  return { score, matched, hitTerms, weights, wholeTerms, coverage };
 }
 
 /** 中文直接包含；拉丁词要从词首开始，否则 flow 会命中 pageflow。 */
@@ -323,26 +361,36 @@ function hasWord(lower, word) {
   return new RegExp(`(^|[^a-z0-9])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(lower);
 }
 
-/** search_parts：无 query 返回全量发明表；有 query 命中任一词即返回，命中越多排越前。 */
-export function search(resolved, query, onWarn = () => {}) {
+/**
+ * search_parts：无 query 返回全量发明表。
+ * 排序：先比整词命中了几个查询词（泛词不算），再比覆盖了多少（片段按占比算），再比分数（少见的词权重高、笔记名命中加分、已验收略加分）。
+ * opts.limit 默认 8；opts.status 只留这些成熟度（如 ["已验收", "可参考"]）。
+ */
+export function search(resolved, query, onWarn = () => {}, opts = {}) {
   const lib = loadLibrary(resolved, onWarn);
+  const limit = Number.isInteger(opts.limit) && opts.limit > 0 ? opts.limit : DEFAULT_LIMIT;
+  const statusOf = noteStatusMap(lib);
+  const allow = opts.status?.length ? new Set(opts.status) : null;
   const q = (query ?? "").trim().toLowerCase();
   if (!q) {
-    return { query: "", total: lib.inventions.length, results: lib.inventions };
+    const all = lib.inventions.filter((i) => !allow || allow.has(i.status));
+    return { query: "", total: all.length, results: all };
   }
   const terms = parseQuery(q);
   const scored = [];
   const seenTerms = new Set();
-  const add = (entry, s) => {
+  const add = (entry, s, primary = "") => {
     if (!s.score) return;
     s.hitTerms.forEach((t) => seenTerms.add(t));
-    scored.push({ entry: { ...entry, matched: s.matched }, weights: s.weights });
+    const status = entry.status ?? statusOf.get(entry.note) ?? null;
+    // primary：标题、「要做」列和别名。命中在这里比只出现在描述里更说明问题
+    scored.push({ entry: { ...entry, status, matched: s.matched }, weights: s.weights, whole: s.wholeTerms.length, coverage: Math.round(s.coverage * 100) / 100, primary });
   };
   for (const inv of lib.inventions) {
-    add(inv, scoreText([inv.note, inv.title, inv.description, inv.when].join(" "), terms));
+    add(inv, scoreText([inv.note, inv.title, inv.description, inv.when].join(" "), terms), inv.description);
   }
   for (const p of lib.parts) {
-    add(p, scoreText([p.note, p.section, p.task, p.description, p.anchor ?? ""].join(" "), terms));
+    add(p, scoreText([p.note, p.section, p.task, p.description, p.anchor ?? ""].join(" "), terms), p.task);
   }
   // 没登记进 INDEX 的笔记（失败或待定的复刻页）不进搜索结果
   const indexed = new Set([...lib.inventions, ...lib.parts].map((e) => e.note));
@@ -372,8 +420,10 @@ export function search(resolved, query, onWarn = () => {}) {
           anchor,
           path: `living/${note}/${p.page ?? "index.html"}#${anchor}`,
           description: p.how,
+          status: p.status ?? null,
         },
-        scoreText([note, anchor, p.how, p.fit].join(" "), terms)
+        scoreText([note, anchor, p.how, p.fit, ...(p.aliases ?? [])].join(" "), terms),
+        (p.aliases ?? []).join(" ")
       );
     }
   }
@@ -402,33 +452,44 @@ export function search(resolved, query, onWarn = () => {}) {
       );
     }
   }
-  // 越少见的词越能说明这条相关；笔记名命中说明整篇就是讲这个；README 只是顺带提到
+  // 越少见的词越能说明这条相关（按查询词算，不按片段算）；笔记名命中说明整篇就是讲这个；README 只是顺带提到
   const docFreq = {};
   for (const x of scored) for (const t of Object.keys(x.weights)) docFreq[t] = (docFreq[t] ?? 0) + 1;
+  const idf = (t) => Math.log(1 + scored.length / docFreq[t]);
+  const sum = (w) => Object.entries(w).reduce((n, [t, v]) => n + v * (docFreq[t] ? idf(t) : 1), 0);
+  const STATUS_BOOST = { 已验收: 1.15, 可参考: 1.05 };
   for (const x of scored) {
-    const idf = (t) => Math.log(1 + scored.length / docFreq[t]);
-    const sum = (w) => Object.entries(w).reduce((n, [t, v]) => n + v * idf(t), 0);
-    x.score = sum(x.weights) * (x.entry.type === "readme" ? 0.5 : 1) + sum(scoreText(x.entry.note ?? "", terms).weights) * 1.5;
+    x.score =
+      (sum(x.weights) * (x.entry.type === "readme" ? 0.5 : 1) +
+        sum(scoreText(x.primary, terms).weights) * 0.8 +
+        sum(scoreText(x.entry.note ?? "", terms).weights) * 1.5) *
+      (STATUS_BOOST[x.entry.status] ?? 1);
   }
-  scored.sort((a, b) => b.score - a.score);
-  // 同一篇的同一个锚点可能同时来自零件表、页面清单和 part.json，只留分数最高的一条
+  scored.sort((a, b) => b.whole - a.whole || b.coverage - a.coverage || b.score - a.score);
+  // 同一篇的同一个锚点可能同时来自零件表、页面清单和 part.json，只留排在最前的一条
   const seen = new Set();
-  const unique = scored.filter((x) => {
+  let kept = scored.filter((x) => {
     const key = `${x.entry.note}#${x.entry.anchor ?? ""}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
   });
-  scored.length = 0;
-  scored.push(...unique);
-  // 分数远低于最好结果的条目只是顺带沾到（「底部抽屉」里只含「底部」的条目）
-  const floor = (scored[0]?.score ?? 0) * RELEVANCE_FLOOR;
-  while (scored.length && scored.at(-1).score < floor) scored.pop();
+  if (allow) kept = kept.filter((x) => allow.has(x.entry.status));
+  // 有足够的整词命中时，只靠二字片段沾上的条目不再返回（「底部抽屉」里只含「底部」的条目）
+  const wholeCount = kept.filter((x) => x.whole > 0).length;
+  if (wholeCount >= 3) kept = kept.filter((x) => x.whole > 0);
+  // 同一层（整词命中数相同）里分数远低于该层最好结果的，也只是顺带沾到
+  const tierBest = new Map();
+  for (const x of kept) tierBest.set(x.whole, Math.max(tierBest.get(x.whole) ?? 0, x.score));
+  kept = kept.filter((x) => x.score >= tierBest.get(x.whole) * RELEVANCE_FLOOR);
+  // 最好的结果命中了两个以上的词时，只命中一个词的条目比它少两层以上，算噪声
+  const topWhole = kept.reduce((m, x) => Math.max(m, x.whole), 0);
+  if (topWhole >= 2) kept = kept.filter((x) => x.whole >= topWhole - 1);
   // 同一篇最多连占两条，给其他笔记留位置
   const perNote = new Map();
   const diverse = [];
   const overflow = [];
-  for (const x of scored) {
+  for (const x of kept) {
     const n = (perNote.get(x.entry.note) ?? 0) + 1;
     perNote.set(x.entry.note, n);
     (n <= 2 ? diverse : overflow).push(x);
@@ -436,10 +497,22 @@ export function search(resolved, query, onWarn = () => {}) {
   const ranked = [...diverse, ...overflow];
   return {
     query,
-    total: scored.length,
-    results: ranked.slice(0, RESULT_LIMIT).map((x) => x.entry),
+    total: kept.length,
+    // coverage：这条覆盖了查询的几成（0–1）；fragmentOnly：一个整词都没命中，只靠二字片段沾上
+    results: ranked.slice(0, limit).map((x) => ({
+      ...x.entry,
+      coverage: terms.length ? Math.round((x.coverage / terms.length) * 100) / 100 : 0,
+      fragmentOnly: x.whole === 0,
+    })),
     unmatched: terms.map((t) => t.text).filter((t) => !seenTerms.has(t)),
   };
+}
+
+/** 每篇笔记的成熟度：发明表第四列（已验收 / 可参考 / 复刻）。 */
+function noteStatusMap(lib) {
+  const m = new Map();
+  for (const i of lib.inventions) if (i.status && !m.has(i.note)) m.set(i.note, i.status);
+  return m;
 }
 
 /** 读笔记的 part.json：按锚点写好的机制、参数、代码和关键帧。没有这个文件的笔记走旧格式。 */

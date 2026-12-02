@@ -11,7 +11,7 @@ import {
   ListToolsRequestSchema,
   CallToolRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { resolveRoot, search, getPart, getSource } from "./library.js";
+import { resolveRoot, search, getPart, getSource, DEFAULT_LIMIT } from "./library.js";
 
 const VERSION = "0.1.0";
 
@@ -23,7 +23,8 @@ const TOOLS = [
     description:
       "Visual-technique & UI-parts library with tested parameters. Call before building visual effects or UI pieces. English or Chinese. " +
       "检索设计零件库：发明表（每篇活笔记是什么、什么时候用）+ 零件表（要做哪一块 UI，打开哪一页哪一处）+ 各笔记页尾「可拆」锚点 + 已整理零件的机制和适用场景 + 各笔记 README。" +
-      'query 为空字符串时返回全量发明表；否则命中任一词即返回，少见的词和笔记名命中排得更前，同一篇最多连占两条（type: invention/part/part-detail/detachable/readme，含 note、anchor、path、description、matched）。unmatched 列出整库都没命中的词。' +
+      'query 为空字符串时返回全量发明表。排序先比整词命中了几个词，再比覆盖度，再比分数（少见的词、笔记名、已验收的零件靠前）；同一篇最多连占两条；默认回前 8 条。' +
+      '每条含 type、note、anchor、path、description、matched、status（已验收 / 可参考 / 复刻）、coverage（覆盖了查询的几成，0–1）、fragmentOnly（只靠二字片段沾上，可信度低）。unmatched 列出整库都没命中的词。' +
       '示例 query："镜头"、"工具栏"、"tooltip"、"批量选择"、"手风琴"、"die-cut"。中英文都可。',
     inputSchema: {
       type: "object",
@@ -31,6 +32,12 @@ const TOOLS = [
         query: {
           type: "string",
           description: "检索词（关键词或一句话，中英文均可）；传空字符串返回全量发明表",
+        },
+        limit: { type: "integer", minimum: 1, description: `最多返回几条，默认 ${DEFAULT_LIMIT}` },
+        status: {
+          type: "array",
+          items: { type: "string", enum: ["已验收", "可参考", "复刻"] },
+          description: "只留这些成熟度，如 [\"已验收\", \"可参考\"]；不传则不过滤",
         },
       },
       required: ["query"],
@@ -66,6 +73,19 @@ const TOOLS = [
         },
       },
       required: ["name"],
+    },
+  },
+  {
+    name: "report_used",
+    description:
+      "零件真的用进了代码时调用一次，记下用了哪个（只写本机调用记录，用来判断哪些零件有用、哪些该删）。只是看过、没采用的不要调用。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: { type: "string", description: '用到的零件，"note#anchor" 或笔记名' },
+        note: { type: "string", description: "可选：用在哪、改了什么，一句话" },
+      },
+      required: ["id"],
     },
   },
 ];
@@ -129,7 +149,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   try {
     switch (name) {
       case "search_parts": {
-        const res = search(r.resolved, args?.query ?? "", warn);
+        const res = search(r.resolved, args?.query ?? "", warn, { limit: args?.limit, status: args?.status });
         logCall(name, args, performance.now() - t0, {
           total: res.total,
           unmatched: res.unmatched,
@@ -158,8 +178,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         logCall(name, args, performance.now() - t0, { error: Boolean(res.error) });
         return res.error ? errorResult(res.error) : textResult(res);
       }
+      case "report_used": {
+        if (!args?.id) return errorResult('缺少参数 id，如 "spine#dot"');
+        logCall(name, args, performance.now() - t0, {});
+        return textResult({ ok: true, id: args.id });
+      }
       default:
-        return errorResult(`未知工具 "${name}"。可用：search_parts, get_part, get_source`);
+        return errorResult(`未知工具 "${name}"。可用：search_parts, get_part, get_source, report_used`);
     }
   } catch (e) {
     return errorResult(`工具 ${name} 执行失败: ${e.message}`);

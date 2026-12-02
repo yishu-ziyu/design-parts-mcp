@@ -15,13 +15,14 @@ npm run preview:distribution
 
 预览默认运行在本机 `http://127.0.0.1:4179`，尚未公开部署。构建可以使用仓库内的分发快照，不依赖原设计资料目录。新增零件、来源审核、安装保护与验收步骤见 [AGENT_USAGE.md](AGENT_USAGE.md)；正式选择清单在 `.devin/distribution.json`，不通过 `sync` 批量导出研究资料。
 
-## 三个工具
+## 四个工具
 
 | 工具 | 入参 | 返回 |
 |------|------|------|
-| `search_parts` | `query`（必填，关键词或一句话；空字符串 = 全量发明表） | 命中任一词的条目，命中越多排越前：发明表（这页是什么、什么时候用）、零件表（要做哪一块打开哪一页哪一处）、页尾「可拆」锚点、README 命中行；每条含 `type` / `note` / `anchor` / `path` / `description` / `matched`；`unmatched` 列出整库都没命中的词 |
+| `search_parts` | `query`（必填）；`limit`（默认 8）；`status`（如 `["已验收","可参考"]`） | 先比整词命中几个词、再比覆盖度、再比分数；每条含 `type` / `note` / `anchor` / `path` / `description` / `matched` / `status`（已验收 / 可参考 / 复刻）/ `coverage`（0–1）/ `fragmentOnly`；`unmatched` 列出整库都没命中的词 |
 | `get_part` | `id`（必填，如 `"bento#chart"`、`"spine#dot"` 或笔记名 `"bento"`） | 所在笔记、锚点的「可拆」说明、提取出的关键参数（时长/缓动/尺寸/频率）、该笔记 `index.html` 的绝对路径（直接打开细读源码）；笔记名形式返回全部可拆锚点列表 |
 | `get_source` | `name`（必填，如 `"bento"`） | 该笔记 README 全文（来源 URL、原版机制逐条记录、可学/不学/启示）+ 提取出的来源 URL 列表 |
+| `report_used` | `id`（必填）；`note`（可选） | 零件真的用进代码时记一笔，只写本机调用记录；`npm run usage` 会列出采用次数和「取过没采用」的零件 |
 
 ## 接入
 
