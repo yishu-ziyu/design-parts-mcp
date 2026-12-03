@@ -234,6 +234,24 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
         sourceLabel: "自制原型",
         provenance: { tier: "own", label: "自研原创", author: "本机自研概念页", url: null, boundary: "自有概念界面，可直接复用视觉与交互结构" },
       },
+      {
+        file: "animejs_layout_canvas_lab.html",
+        title: "Anime.js 布局换序动效实验台",
+        summary: "演示 DOM 顺序重排、网格/列表切换与过渡编排的交互实验画布。",
+        palette: ["#F7F6F2", "#17181A", "#2563EB"],
+        tags: ["Anime.js", "布局过渡"],
+        sourceLabel: "自制动效实验",
+        provenance: { tier: "own", label: "自研原创", author: "本机自研（基于 Anime.js Layout API）", url: "https://animejs.com/", boundary: "自有交互实验页，可直接复用布局换序与动画代码" },
+      },
+      {
+        file: "upstatement_visual_canvas.html",
+        title: "Upstatement 案例画布交互临摹",
+        summary: "复刻 Upstatement 编辑感数字工作室的案例卡片画布与悬停节奏。",
+        palette: ["#111111", "#F4F2EE", "#E35342"],
+        tags: ["临摹", "案例画布"],
+        sourceLabel: "临摹 · Upstatement",
+        provenance: { tier: "replica", label: "临摹学习", author: "Upstatement", url: "https://upstatement.com/", boundary: "他人工作室官网画布本地临摹，仅作画布编排与悬停切换学习，严禁直接复用原品牌、案例图与文案上线" },
+      },
     ];
     for (const p of protos) {
       const abs = path.join(mounts.prototypes, p.file);
@@ -371,6 +389,21 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
           author: "yui540 (@yui540)",
           url: "https://x.com/yui540/status/2089212378982584648",
           boundary: "他人动态图形作品本地临摹，仅作纯 CSS 时序节奏学习，严禁直接照搬原作品上线",
+        },
+      },
+      {
+        file: "untitled-toaster-replica/Untitled-Toaster-RECREATION-verified.html",
+        title: "Untitled 通知卡片层叠临摹",
+        summary: "单文件还原 Lorenzo Dossi 的 Untitled 通知卡片层叠、展开与消退物理节奏。",
+        palette: ["#F7F7F5", "#17181A", "#3B82F6"],
+        tags: ["临摹", "通知层叠"],
+        sourceLabel: "临摹 · Lorenzo Dossi",
+        provenance: {
+          tier: "replica",
+          label: "临摹学习",
+          author: "Lorenzo Dossi (Untitled)",
+          url: "https://untitled.lorenzodossi.com/",
+          boundary: "他人通知卡片动效本地临摹，仅作层叠弹窗物理节奏学习，严禁直接复用原站品牌与文案上线",
         },
       },
     ];

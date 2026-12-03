@@ -275,6 +275,17 @@ async function runSuite(envLabel, env) {
         "去重生效：6 条 DESK 重复录屏已摘牌，ui-morph-kit 3 配色合并为 1 卡 3 变体",
         JSON.stringify({ recs: (st.works ?? []).filter((w) => w.id.startsWith("rec:")).length, morphVariants: morphCard?.variants?.length ?? 0 })
       );
+      const round2Ids = [
+        "wb:untitled-toaster-replica/Untitled-Toaster-RECREATION-verified.html",
+        "proto:upstatement_visual_canvas.html",
+        "proto:animejs_layout_canvas_lab.html",
+        "motion:output/economist.mp4",
+      ];
+      t.assert(
+        round2Ids.every((id) => (st.works ?? []).some((w) => w.id === id)),
+        "第二轮归拢的新资产（Untitled 临摹、Upstatement 临摹、Anime.js 实验、studio-vault/motion）已全部接入 Studio",
+        JSON.stringify(round2Ids.filter((id) => !(st.works ?? []).some((w) => w.id === id)))
+      );
       t.assert(
         !(st.audio ?? []).some((a) => a.file.includes("测试")) &&
         (st.audio ?? []).every((a) => validTiers.has(a?.provenance?.tier) && Boolean(a?.provenance?.author)) &&
