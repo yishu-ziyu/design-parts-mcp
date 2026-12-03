@@ -27,6 +27,8 @@ MCP 客户端应使用 `command: "node"`，`args` 为上面的 `server/index.js`
 
 ## 使用步骤
 
+不走 MCP 的 Agent 用同一套逻辑的命令行：`node server/cli.js search 镜头`、`get spine#dot`、`source bento`（`package.json` 里的 bin 名为 `design-parts`；输出 JSON，关键帧图片给路径）。
+
 1. 调用 `search_parts({"query":"镜头"})` 搜索机制；空字符串返回发明表。
 2. 调用 `get_part({"id":"spine#dot"})` 读取说明、参数和 HTML 绝对路径。传笔记名，例如 `bento`，可列出全部可拆锚点。
 3. 调用 `get_source({"name":"bento"})` 读取 README 与来源 URL。
