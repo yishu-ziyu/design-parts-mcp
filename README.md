@@ -18,6 +18,7 @@ npm run preview:distribution
 ## 零件库网站与参考站
 
 - `design-parts build`：把 `living/INDEX.md`、各笔记 `part.json` 和 `原料/参考站/sites.json` 生成成一页卡片墙 `living/index.html`（单文件，双击打开；缩略图缓存在 `living/.thumbs/`）。模板在 `gallery/`，生成代码在 `server/gallery.js`。
+- `design-parts open` / `serve`：起本机服务（默认端口 4180）并打开 `living/index.html`。`build`、`open`、`serve` 在未设 `DESIGN_NOTES_PATH` 时先读 `~/Desktop/AI工作资料/Design note`，那里没有再用 `library/` 快照；快照里没有网站首页。
 - `design-parts refs <词>`：查参考站目录。`search_parts` 的结果也会带上最多 3 个相关参考站（`references`）。
 
 ## 四个工具

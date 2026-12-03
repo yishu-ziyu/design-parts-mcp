@@ -31,7 +31,8 @@ const HELP = `design-parts — 本地设计零件库 CLI
   design-parts open [--port N]       在浏览器打开零件库网站（需要时自动起本机服务，默认端口 ${DEFAULT_PORT}）
   design-parts serve [--port N]      只起本机服务，不打开浏览器（前台运行，Ctrl+C 停）
 
-数据源: DESIGN_NOTES_PATH（未设置时用仓库内置 library/ 快照）
+数据源: DESIGN_NOTES_PATH（未设置时用仓库内置 library/ 快照；build / open / serve 例外，
+        先找本机活资料 ~/Desktop/AI工作资料/Design note，找不到再用快照）
 调用记录: DESIGN_PARTS_LOG（默认 ~/.local/state/design-parts/calls.jsonl，设为 off 关闭）`;
 
 const warn = (msg) => console.error(`[design-parts] warning: ${msg}`);
@@ -74,9 +75,18 @@ if (!cmd || cmd === "-h" || cmd === "--help" || cmd === "help") {
   process.exit(cmd ? 0 : 2);
 }
 
+// Studio 网站（living/index.html）只在活资料里有，library/ 快照里没有；
+// 所以网站相关命令在未设 DESIGN_NOTES_PATH 时优先读本机活资料，查询命令仍用快照。
+const LOCAL_NOTES = path.join(os.homedir(), "Desktop", "AI工作资料", "Design note");
+const STUDIO_CMDS = new Set(["build", "open", "serve"]);
+const studioDefault =
+  STUDIO_CMDS.has(cmd) && !process.env.DESIGN_NOTES_PATH && fs.existsSync(path.join(LOCAL_NOTES, "living", "INDEX.md"))
+    ? LOCAL_NOTES
+    : undefined;
+
 let resolved;
 try {
-  resolved = resolveRoot();
+  resolved = resolveRoot(studioDefault);
 } catch (e) {
   fail(e.message);
 }
