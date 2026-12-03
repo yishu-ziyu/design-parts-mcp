@@ -1684,7 +1684,8 @@
 
     const curatedAll = D.sites.filter((s) => s.kind !== "待确认");
     const stat = $("#sitesStat");
-    if (stat) stat.textContent = `${curatedAll.length} 个外部站 · ${localPool.length} 项本机参考`;
+    const inboxCount = D.sites.length - curatedAll.length;
+    if (stat) stat.textContent = `${curatedAll.length} 个已整理外部站${inboxCount ? ` · ${inboxCount} 个待整理` : ""} · ${localPool.length} 项本机参考`;
 
     if (isLocal) {
       renderLocalRefs();
@@ -1708,7 +1709,7 @@
       box.append(b);
     };
 
-    tab("全部", curated.length, !state.kind, () => setState({ kind: null }));
+    tab("已整理", curated.length, !state.kind, () => setState({ kind: null }));
     if (noted.length || state.kind === "__noted__") {
       tab("精选", noted.length, state.kind === "__noted__", () => setState({ kind: state.kind === "__noted__" ? null : "__noted__" }));
     }
