@@ -157,8 +157,8 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
     const showcases = [
       {
         file: "demos/liquid-glass.html",
-        title: "液态玻璃：只给浮在内容上的那一层",
-        summary: "八条判断各配一个能上手的演示：只放在功能层、透镜而非模糊、随底下内容变深浅、越大越厚、同心圆角、按对比度定厚度、滚动边缘、网页实现边界。依据 Apple Liquid Glass 指南笔记与 Studio 折射玻璃组件。",
+        title: "液态玻璃的八条用法",
+        summary: "液态玻璃该用在哪、怎么做字才读得清：八条规则各配一个能操作的演示，Chromium 下所有控件玻璃真折射页面背景，第 02 节透镜由 Studio 折射玻璃组件驱动。",
         palette: ["#F4F2EE", "#2348A8", "#C8402F"],
         tags: ["材质", "液态玻璃", "规则"],
         sourceLabel: "自研材质演示",
