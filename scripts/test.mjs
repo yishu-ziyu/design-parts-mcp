@@ -299,13 +299,13 @@ async function runSuite(envLabel, env) {
       const livingWorks = (st.works ?? []).filter((w) => w.kind === "活标本");
       t.assert(
         pdfNotes.length >= 6 &&
-        (st.notes ?? []).length >= 43 &&
+        (st.notes ?? []).length >= 49 &&
         (st.kits ?? []).length >= 11 &&
         mechWorks.length >= 17 &&
         livingWorks.length >= 15 &&
         (st.tokens ?? []).some((tk) => tk.id === "token:botanical-cream-paper") &&
         (st.tokens ?? []).some((tk) => tk.id === "token:stylus-sage-paper"),
-        "手册 PDF(≥6)、精选笔记(≥43)、视觉套件(≥11)、A 档交互机制(≥17)、活标本归档(≥15)与轻绿纸面色板均已接入 Studio",
+        "手册 PDF(≥6)、精选笔记(≥49)、视觉套件(≥11)、A 档交互机制(≥17)、活标本归档(≥15)与轻绿纸面色板均已接入 Studio",
         JSON.stringify({ pdfs: pdfNotes.length, notes: st.notes?.length, kits: st.kits?.length, mechs: mechWorks.length, living: livingWorks.length, tokens: st.tokens?.length })
       );
       t.assert(

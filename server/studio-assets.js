@@ -152,7 +152,7 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
     });
   }
 
-  // 1a. visual-asset-gallery 整页样例（只展示流体玻璃材质演示；花叔 Takram 样例已按用户决定移出 Studio，文件仍在 gallery/showcases/）
+  // 1a. visual-asset-gallery 整页样例（流体玻璃材质演示）
   if (mounts.gallery) {
     const showcases = [
       {
@@ -1842,6 +1842,34 @@ function collectCraftNotes({ notesRoot, mounts }) {
       group: "视觉创作",
       summary: "已交叉印证的意大利摄影师风格拆解：暖晒褪色、硬光阴影、自然材质与故意不齐的餐桌构图；样本限于未登录 IG 前 12 帖。",
       provenance: { tier: "rebuilt", label: "摄影研究", author: "本机研究（Roberta Mazzone · @_lagiuditta）", url: "https://www.instagram.com/_lagiuditta/" },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "ui-interaction-creators.md"),
+      title: "UI 交互设计：近期值得关注的 5 位创作者",
+      group: "视觉创作",
+      summary: "整理 Sandra Bamboo（SYNFIELD 光声交互）、Zhiyong Wang、Yitian Li、Anton Frolov 手绘 Home Assistant 面板与 Timothy Ogundipe 5 位创作者及原文出处。",
+      provenance: { tier: "own", label: "资料整理", author: "本机整理（自 Morrow 旧库同步）", url: null },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "glaze-macos-source-study.md"),
+      title: "Glaze Mac 设计系统：源码研读与应用边界",
+      group: "产品拆解",
+      summary: "基于本机 @glaze/core 0.14.4.0 区分共享组件源码、Agent 决策规则与商店应用自定义界面，避免把应用视觉全部归因于共享组件。",
+      provenance: { tier: "rebuilt", label: "源码研读", author: "本机源码研读（@glaze/core 0.14.4.0）", url: null },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "gsap-3-13.md"),
+      title: "GSAP 3.13 关键变化：全免费与 SplitText 重写",
+      group: "交互拆解",
+      summary: "记录 Webflow 收购后 GSAP 全插件（含 SplitText、MorphSVG）免费商用，以及新版 SplitText 的无障碍支持、autoSplit 与裁剪包裹能力。",
+      provenance: { tier: "rebuilt", label: "版本速记", author: "本机整理（来源 GSAP 官方 3.13 博客）", url: "https://gsap.com/blog/3-13/" },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "jackiezhang-killerportfolio.md"),
+      title: "Jackie Zhang · Killer Portfolio 站点拆解",
+      group: "视觉创作",
+      summary: "按 Playwright 1440×900 实测拆解 Killer Portfolio 的剪贴簿手工感、Gochi Hand 手写导航与 Averia Serif Libre 衬线字阶。",
+      provenance: { tier: "rebuilt", label: "案例拆解", author: "本机拆解（原作为 Jackie Zhang · Killer Portfolio）", url: "https://www.killerportfolio.com/by/jackie-zhang" },
     },
   ];
 
