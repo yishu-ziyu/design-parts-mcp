@@ -625,6 +625,99 @@ function collectAudio({ mounts }) {
   return tracks;
 }
 
+/** 3b. 纯 Web Audio 程序化界面音效库（与网页端共用 living/_stage/dp-ui-sounds.js） */
+function buildSingleSoundSnippet(sound) {
+  const fnName = "play" + sound.id.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("");
+  const hasNoise = (sound.voices ?? []).some((v) => v.type === "noise");
+  const lines = [
+    `// ${sound.name}（${sound.id}，${sound.durationMs}ms）: ${sound.when}`,
+    `let _ctx;`,
+    `export function ${fnName}(volume = 0.45) {`,
+    `  const Ctx = window.AudioContext || window.webkitAudioContext;`,
+    `  if (!Ctx) return;`,
+    `  _ctx ||= new Ctx();`,
+    `  if (_ctx.state === "suspended") _ctx.resume();`,
+    `  const now = _ctx.currentTime + 0.002;`,
+    `  const bus = _ctx.createGain();`,
+    `  bus.gain.setValueAtTime(volume, _ctx.currentTime);`,
+    `  bus.connect(_ctx.destination);`,
+  ];
+  if (hasNoise) {
+    lines.push(
+      `  const nBuf = _ctx.createBuffer(1, Math.floor(_ctx.sampleRate * 0.12), _ctx.sampleRate);`,
+      `  const nData = nBuf.getChannelData(0);`,
+      `  for (let i = 0; i < nData.length; i++) nData[i] = Math.random() * 2 - 1;`
+    );
+  }
+  for (const v of sound.voices ?? []) {
+    const t0 = v.delay ? `now + ${v.delay}` : "now";
+    const t1 = `${t0} + ${v.dur}`;
+    lines.push(`  {`);
+    lines.push(`    const g = _ctx.createGain();`);
+    lines.push(`    g.gain.setValueAtTime(0.0001, ${t0});`);
+    lines.push(`    g.gain.linearRampToValueAtTime(${v.gain}, ${t0} + ${Math.min(0.004, +(v.dur * 0.25).toFixed(4))});`);
+    lines.push(`    g.gain.exponentialRampToValueAtTime(0.0001, ${t1});`);
+    lines.push(`    g.connect(bus);`);
+    if (v.type === "tone") {
+      lines.push(`    const o = _ctx.createOscillator();`);
+      lines.push(`    o.type = "${v.wave ?? "sine"}";`);
+      lines.push(`    o.frequency.setValueAtTime(${v.f0}, ${t0});`);
+      if (Math.abs((v.f1 ?? v.f0) - v.f0) > 0.5) {
+        lines.push(`    o.frequency.exponentialRampToValueAtTime(${v.f1}, ${t1});`);
+      }
+      if (v.filterFreq) {
+        lines.push(
+          `    const f = _ctx.createBiquadFilter();`,
+          `    f.type = "lowpass";`,
+          `    f.frequency.setValueAtTime(${v.filterFreq}, ${t0});`,
+          `    o.connect(f);`,
+          `    f.connect(g);`
+        );
+      } else {
+        lines.push(`    o.connect(g);`);
+      }
+      lines.push(`    o.start(${t0});`, `    o.stop(${t1} + 0.015);`);
+    } else {
+      lines.push(
+        `    const s = _ctx.createBufferSource();`,
+        `    s.buffer = nBuf;`,
+        `    const f = _ctx.createBiquadFilter();`,
+        `    f.type = "${v.filter ?? "bandpass"}";`,
+        `    f.frequency.setValueAtTime(${v.freq}, ${t0});`
+      );
+      if (v.freqEnd) lines.push(`    f.frequency.exponentialRampToValueAtTime(${v.freqEnd}, ${t1});`);
+      if (v.q) lines.push(`    f.Q.setValueAtTime(${v.q}, ${t0});`);
+      lines.push(`    s.connect(f);`, `    f.connect(g);`, `    s.start(${t0});`, `    s.stop(${t1} + 0.015);`);
+    }
+    lines.push(`  }`);
+  }
+  lines.push(`}`);
+  return lines.join("\n");
+}
+
+function collectUiSounds({ notesRoot }) {
+  const modPath = path.join(notesRoot, "living", "_stage", "dp-ui-sounds.js");
+  if (!fs.existsSync(modPath)) return { modulePath: null, moduleUrl: null, source: "", items: [] };
+  const source = fs.readFileSync(modPath, "utf8");
+  const m = source.match(/\/\*@sounds-start\*\/([\s\S]*?)\/\*@sounds-end\*\//);
+  if (!m) return { modulePath: modPath, moduleUrl: "/living/_stage/dp-ui-sounds.js", source, items: [] };
+  try {
+    const parsed = JSON.parse(m[1]);
+    const items = parsed.map((s) => ({
+      ...s,
+      snippet: buildSingleSoundSnippet(s),
+    }));
+    return {
+      modulePath: modPath,
+      moduleUrl: "/living/_stage/dp-ui-sounds.js",
+      source,
+      items,
+    };
+  } catch {
+    return { modulePath: modPath, moduleUrl: "/living/_stage/dp-ui-sounds.js", source, items: [] };
+  }
+}
+
 /** 4. 实战界面套件：AI组件工作流库里的 6 个前端与视觉相关多文件套件（只索引，不搬家） */
 function collectUiKits({ compsRoot }) {
   const defs = [
@@ -787,6 +880,7 @@ export function collectStudioAssets(resolved) {
   const works = collectWorks(ctx);
   const { tokens, styles, sampleCards } = collectStyles(ctx);
   const audio = collectAudio(ctx);
+  const uiSounds = collectUiSounds(ctx);
   const kits = collectUiKits(ctx);
   const notes = collectCraftNotes(ctx);
   return {
@@ -795,6 +889,7 @@ export function collectStudioAssets(resolved) {
     styles,
     sampleCards,
     audio,
+    uiSounds,
     kits,
     notes,
   };
@@ -850,6 +945,38 @@ function flattenStudioIndex(assets) {
       searchMeta: [w.kind, w.media, w.sourceLabel, "作品", "样例", "复刻", "原型", "work", ...(w.tags ?? [])].join(" ").toLowerCase(),
       searchBody: [w.summary, ...(w.palette ?? [])].join(" ").toLowerCase(),
     });
+  }
+  if (assets.uiSounds?.items?.length) {
+    rows.push({
+      id: "sound:kit",
+      type: "audio",
+      title: `纯 Web Audio 界面音效库（${assets.uiSounds.items.length} 音效）`,
+      subtitle: "程序化合成 · 零音频文件",
+      summary: "单文件零依赖 ES 模块 dp-ui-sounds.js，内含按压、开关、反馈与 AI 流式共 16 个 Web Audio 触觉音效。",
+      path: assets.uiSounds.modulePath,
+      previewUrl: "http://127.0.0.1:4180/living/index.html#/audio",
+      tags: ["音效", "Web Audio", "交互声音", "sound", "sfx", "ui-sounds"],
+      raw: { kind: "sound-kit", ...assets.uiSounds },
+      searchTitle: "sound:kit dp-ui-sounds web audio 界面音效库 交互音效".toLowerCase(),
+      searchMeta: "音效 声音 合成 程序化 触觉 点击 开关 提示音 web audio sound sfx ui audio".toLowerCase(),
+      searchBody: assets.uiSounds.items.map((s) => `${s.id} ${s.name} ${s.when}`).join(" ").toLowerCase(),
+    });
+    for (const s of assets.uiSounds.items) {
+      rows.push({
+        id: `sound:${s.id}`,
+        type: "audio",
+        title: `界面音效 · ${s.name}（${s.id}）`,
+        subtitle: `${s.group} · ${s.durationMs}ms · Web Audio`,
+        summary: s.when,
+        path: assets.uiSounds.modulePath,
+        previewUrl: "http://127.0.0.1:4180/living/index.html#/audio",
+        tags: [...(s.tags ?? []), "音效", "Web Audio"],
+        raw: { kind: "ui-sound", modulePath: assets.uiSounds.modulePath, ...s },
+        searchTitle: `sound:${s.id} ${s.id} ${s.name} 界面音效`.toLowerCase(),
+        searchMeta: [s.group, "音效", "声音", "合成", "web audio", "sound", "sfx", "audio", ...(s.tags ?? [])].join(" ").toLowerCase(),
+        searchBody: s.when.toLowerCase(),
+      });
+    }
   }
   for (const a of assets.audio) {
     rows.push({
@@ -1083,9 +1210,40 @@ export function getStudioAsset(resolved, id) {
     };
   }
   if (row.type === "audio") {
+    if (raw.kind === "sound-kit") {
+      return {
+        id: "sound:kit",
+        type: "audio",
+        kind: "sound-kit",
+        title: `纯 Web Audio 界面音效库（${raw.items.length} 个音效）`,
+        summary: "零依赖、零外部音频文件的原生 Web Audio 界面音效模块，直接复制到项目 import 即可使用。",
+        modulePath: raw.modulePath,
+        previewUrl: "http://127.0.0.1:4180/living/index.html#/audio",
+        sounds: raw.items.map((s) => ({ id: s.id, name: s.name, group: s.group, durationMs: s.durationMs, when: s.when })),
+        usage: `import { playSound, createSoundKit } from "./dp-ui-sounds.js";\nplaySound("click");\n// 或全局控制音量与静音：\nconst sfx = createSoundKit({ volume: 0.4 });\nsfx.play("ai-done");`,
+      };
+    }
+    if (raw.kind === "ui-sound") {
+      return {
+        id: `sound:${raw.id}`,
+        type: "audio",
+        kind: "ui-sound",
+        soundId: raw.id,
+        title: `界面音效 · ${raw.name}`,
+        group: raw.group,
+        durationMs: raw.durationMs,
+        when: raw.when,
+        tags: raw.tags,
+        modulePath: raw.modulePath,
+        usage: `import { playSound } from "./dp-ui-sounds.js";\nplaySound("${raw.id}");`,
+        standaloneCode: raw.snippet,
+        notes: "建议仅在真实用户交互后调用（浏览器需手势解锁 AudioContext）；高频键盘导航避免连续发声，并尊重应用内静音开关。",
+      };
+    }
     return {
       id: raw.id,
       type: "audio",
+      kind: "voice-sample",
       title: raw.name,
       file: raw.file,
       group: raw.group,

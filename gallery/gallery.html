@@ -129,13 +129,40 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
   <header class="sites-head">
     <div>
       <h1>声音</h1>
-      <p>本地参考音色与克隆样本，支持在线试听、进度拖动与路径复制。</p>
+      <p>纯 Web Audio 合成的零依赖界面音效与本地参考音色，点击试听，一键复制代码或路径。</p>
     </div>
     <span class="sites-stat" id="audioStat"></span>
   </header>
-  <nav class="site-tabs" id="audioTabs" role="toolbar" aria-label="按音色分组筛选"></nav>
-  <div class="audio-list" id="audioList"></div>
-  <p class="empty" id="audioEmpty" hidden></p>
+  <nav class="site-tabs" id="audioModeTabs" role="toolbar" aria-label="声音类型"></nav>
+  <section id="sfxPanel" hidden>
+    <div class="sfx-bar" id="sfxBar">
+      <div class="sfx-vol">
+        <span class="sfx-lbl">音量</span>
+        <div class="sfx-range-wrap">
+          <div class="audio-rail"><div class="audio-fill" id="sfxVolFill" style="width:45%"></div></div>
+          <input id="sfxVol" type="range" min="0" max="100" step="1" value="45" aria-label="界面音效音量" />
+        </div>
+        <output id="sfxVolOut">45%</output>
+      </div>
+      <div class="seg" id="sfxBright" role="group" aria-label="音色质感">
+        <button type="button" class="press" aria-selected="false" data-b="soft">柔和</button>
+        <button type="button" class="press" aria-selected="true" data-b="balanced">标准</button>
+        <button type="button" class="press" aria-selected="false" data-b="crisp">清脆</button>
+      </div>
+      <span class="sfx-hint">按 1–9 试听</span>
+      <div class="sfx-bar-actions">
+        <button type="button" class="quiet-btn press" id="copySfxModule">复制完整模块</button>
+        <button type="button" class="quiet-btn solid press" id="copySfxPrompt">复制提示词</button>
+      </div>
+    </div>
+    <div class="sfx-groups" id="sfxGroups"></div>
+    <p class="empty" id="sfxEmpty" hidden></p>
+  </section>
+  <section id="voicePanel" hidden>
+    <div class="voice-chips" id="audioTabs" role="toolbar" aria-label="按音色分组筛选"></div>
+    <div class="audio-list" id="audioList"></div>
+    <p class="empty" id="audioEmpty" hidden></p>
+  </section>
 </main>
 
 <main id="learn" class="view" hidden>

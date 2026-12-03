@@ -299,6 +299,30 @@ async function runSuite(envLabel, env) {
       );
       const badAsset = await c.callTool("get_studio_asset", { id: "no-such-studio-asset" });
       t.assert(badAsset.isError, "get_studio_asset(未知 ID) 返回 isError", badAsset.text.slice(0, 80));
+      // B1 纯 Web Audio 界面音效库断言
+      t.assert(
+        (st.uiSounds?.items?.length ?? 0) === 16 && Boolean(st.uiSounds?.source),
+        "Studio 注入 16 个纯 Web Audio 界面音效及完整模块源码",
+        `${st.uiSounds?.items?.length ?? 0}`
+      );
+      const stSfx = c.json((await c.callTool("search_studio", { query: "音效", type: "audio" })).text);
+      t.assert(
+        stSfx.results?.some((r) => r.id === "sound:kit") && stSfx.results?.some((r) => r.id.startsWith("sound:")),
+        "search_studio(音效, audio) 命中程序化音效库与单音条目",
+        JSON.stringify(stSfx.results?.slice(0, 4).map((r) => r.id))
+      );
+      const sfxClick = c.json((await c.callTool("get_studio_asset", { id: "sound:click" })).text);
+      t.assert(
+        sfxClick.kind === "ui-sound" && sfxClick.standaloneCode?.includes("AudioContext") && fs.existsSync(sfxClick.modulePath),
+        "get_studio_asset(sound:click) 返回零依赖 Web Audio 单音代码与模块路径",
+        sfxClick.modulePath ?? ""
+      );
+      const sfxKit = c.json((await c.callTool("get_studio_asset", { id: "sound:kit" })).text);
+      t.assert(
+        sfxKit.kind === "sound-kit" && sfxKit.sounds?.length === 16,
+        "get_studio_asset(sound:kit) 返回全部 16 个音效清单与用法",
+        sfxKit.sounds?.length
+      );
       // serve.js 实测：白名单挂载 200、音频 Range 206、目录越界 403、未知挂载 404
       const { startServer } = await import("../server/serve.js");
       const srv = await startServer(env.DESIGN_NOTES_PATH, 0);
@@ -308,6 +332,12 @@ async function runSuite(envLabel, env) {
         const firstHtml = st.works.find((w) => w.media === "html" && w.url?.startsWith("/studio-assets/"));
         const htmlRes = await fetch(baseUrl + firstHtml.url);
         t.assert(htmlRes.status === 200, "serve.js 静态挂载作品返回 200", `${htmlRes.status} ${firstHtml.url}`);
+        const sfxModRes = await fetch(baseUrl + "/living/_stage/dp-ui-sounds.js");
+        t.assert(
+          sfxModRes.status === 200 && (sfxModRes.headers.get("content-type") ?? "").includes("javascript"),
+          "serve.js 正常提供 dp-ui-sounds.js 模块（200 + JS MIME）",
+          `${sfxModRes.status} ${sfxModRes.headers.get("content-type")}`
+        );
         const firstAudio = st.audio[0];
         const rangeRes = await fetch(baseUrl + firstAudio.url, { headers: { Range: "bytes=0-63" } });
         const rangeBuf = Buffer.from(await rangeRes.arrayBuffer());

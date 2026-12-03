@@ -99,6 +99,7 @@ export function buildGallery(resolved, { out } = {}) {
     tokens: studio.tokens,
     promptCount: studio.styles.length + studio.sampleCards.length,
     audio: studio.audio,
+    uiSounds: studio.uiSounds,
     kits: studio.kits,
     notes: studio.notes,
   };
@@ -127,6 +128,7 @@ export function buildGallery(resolved, { out } = {}) {
     styles: studio.styles.length + studio.sampleCards.length,
     tokens: studio.tokens.length,
     audio: studio.audio.length,
+    uiSounds: studio.uiSounds?.items?.length ?? 0,
     kits: studio.kits.length,
     notes: studio.notes.length,
   };

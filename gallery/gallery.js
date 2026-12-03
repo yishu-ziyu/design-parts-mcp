@@ -1,12 +1,23 @@
 (() => {
   const D = window.PARTS;
-  const S = D.studio ?? { works: [], tokens: [], promptCount: 0, audio: [], kits: [], notes: [] };
+  const S = D.studio ?? { works: [], tokens: [], promptCount: 0, audio: [], uiSounds: { items: [] }, kits: [], notes: [] };
+  const SFX_ITEMS = S.uiSounds?.items ?? [];
   const $ = (s) => document.querySelector(s);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const host = (u) => u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
-  const state = { q: "", verb: null, kind: null, workKind: null, styleKind: null, audioGroup: null, learnTab: "motion" };
+  const state = {
+    q: "",
+    verb: null,
+    kind: null,
+    workKind: null,
+    audioMode: SFX_ITEMS.length ? "sfx" : "voices",
+    audioGroup: null,
+    sfxVol: 0.45,
+    sfxBright: "balanced",
+    learnTab: "motion",
+  };
 
   if (location.protocol === "file:") {
     document.body.insertAdjacentHTML("afterbegin", `<p style="margin:0;padding:10px 16px;background:#fff4d6;color:#17181a;font-size:13px;text-align:center">Studio 舞台与本地创作资产需要本机服务才能运行：在终端执行 <code>design-parts open</code> 打开。</p>`);
@@ -62,6 +73,7 @@
   for (const s of D.sites) hay.set(s, [s.name, s.url, s.kind, ...(s.families ?? []), s.lookFor, s.yourNote].join(" ").toLowerCase());
   for (const w of S.works) hay.set(w, [w.title, w.kind, w.summary, w.sourceLabel, ...(w.tags ?? [])].join(" ").toLowerCase());
   for (const t of S.tokens) hay.set(t, [t.name, t.summary, ...(t.specs ?? []).flat()].join(" ").toLowerCase());
+  for (const sf of SFX_ITEMS) hay.set(sf, [sf.id, sf.name, sf.group, sf.when, ...(sf.tags ?? [])].join(" ").toLowerCase());
   for (const a of S.audio) hay.set(a, [a.name, a.file, a.group, a.format].join(" ").toLowerCase());
   for (const k of S.kits) hay.set(k, [k.name, k.slug, k.kind, k.summary, ...(k.tags ?? [])].join(" ").toLowerCase());
   for (const n of S.notes) hay.set(n, [n.title, n.group, n.summary].join(" ").toLowerCase());
@@ -970,7 +982,168 @@
     }
   }
 
-  // ---------- 声音页：单路播放器 + HTTP Range 进度拖动 ----------
+  // ---------- 声音页：纯 Web Audio 界面音效板 + 参考音色单路试听 ----------
+  let sfxModulePromise = null;
+  function loadSfxModule() {
+    if (!S.uiSounds?.moduleUrl) return Promise.resolve(null);
+    if (!sfxModulePromise) sfxModulePromise = import(S.uiSounds.moduleUrl).catch(() => null);
+    return sfxModulePromise;
+  }
+
+  const sfxPadEls = new Map();
+  let visibleSfxList = [];
+
+  async function triggerSfx(id) {
+    const pad = sfxPadEls.get(id);
+    if (pad) {
+      pad.classList.remove("firing");
+      void pad.offsetWidth;
+      pad.classList.add("firing");
+      clearTimeout(pad._t);
+      pad._t = setTimeout(() => pad.classList.remove("firing"), 220);
+    }
+    const mod = await loadSfxModule();
+    if (!mod?.playSound) {
+      toast("音效模块需要本机服务才能运行：执行 design-parts open");
+      return;
+    }
+    mod.playSound(id, { volume: state.sfxVol, brightness: state.sfxBright });
+  }
+
+  function buildSfxWaveSvg(curve) {
+    const pts = Array.isArray(curve) && curve.length ? curve : [0.1, 0.8, 1, 0.6, 0.3, 0.15, 0.06, 0.02];
+    const n = pts.length;
+    const step = 160 / n;
+    const bars = pts
+      .map((v, i) => {
+        const h = Math.max(2.5, Math.round(v * 24));
+        const y = ((28 - h) / 2).toFixed(1);
+        const x = (i * step + step * 0.25).toFixed(1);
+        const w = Math.max(2, step * 0.48).toFixed(1);
+        return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="currentColor"/>`;
+      })
+      .join("");
+    return `<svg class="sfx-wave" viewBox="0 0 160 28" preserveAspectRatio="none" aria-hidden="true">${bars}</svg>`;
+  }
+
+  function buildSfxAiPrompt() {
+    const ids = SFX_ITEMS.map((s) => `${s.id}（${s.name}：${s.when}）`).join("\n- ");
+    return [
+      "请使用本地 Studio 的零依赖纯 Web Audio 界面音效模块（无音频文件）：",
+      `- 本地源文件：${S.uiSounds?.modulePath || "Design note/living/_stage/dp-ui-sounds.js"}`,
+      "- 命令行按需取单个音效：design-parts asset sound:click（或 sound:kit 取整包）",
+      `- 当前试听参数：音量 ${Math.round(state.sfxVol * 100)}%，质感 ${state.sfxBright}`,
+      "",
+      "用法示例：",
+      "```js",
+      'import { createSoundKit } from "./dp-ui-sounds.js";',
+      `const sfx = createSoundKit({ volume: ${state.sfxVol.toFixed(2)}, brightness: "${state.sfxBright}" });`,
+      'button.addEventListener("click", () => sfx.play("click"));',
+      "```",
+      "",
+      "可用音效清单：",
+      `- ${ids}`,
+      "",
+      "克制原则：只在真实用户操作后发声（浏览器需手势解锁 AudioContext）；高频键盘移动少发声；务必保留应用静音开关。",
+    ].join("\n");
+  }
+
+  function renderSfxPanel() {
+    const groupsBox = $("#sfxGroups");
+    groupsBox.replaceChildren();
+    sfxPadEls.clear();
+
+    const matched = SFX_ITEMS.filter(matches);
+    visibleSfxList = matched;
+    const orderedGroups = ["按压与轻触", "开关与切换", "状态与反馈", "AI 与流式交互"];
+    const groups = [...new Set([...orderedGroups, ...matched.map((s) => s.group)])];
+    let globalIdx = 0;
+
+    for (const g of groups) {
+      const items = matched.filter((s) => s.group === g);
+      if (!items.length) continue;
+      const sec = document.createElement("section");
+      sec.innerHTML = `<div class="sfx-sec-head"><h2>${esc(g)}</h2><span>${String(items.length).padStart(2, "0")}</span></div>`;
+      const grid = document.createElement("div");
+      grid.className = "sfx-grid";
+
+      for (const s of items) {
+        const keyNum = ++globalIdx;
+        const pad = document.createElement("article");
+        pad.className = "sfx-pad";
+        pad.setAttribute("role", "button");
+        pad.setAttribute("tabindex", "0");
+        pad.setAttribute("aria-label", `试听 ${s.name}（${s.id}）`);
+        pad.dataset.soundId = s.id;
+        pad.innerHTML = `
+          <div class="sfx-pad-top">
+            <span class="sfx-pad-name">${esc(s.name)}</span>
+            <span class="sfx-pad-badges">
+              ${keyNum <= 9 ? `<kbd class="sfx-key">${keyNum}</kbd>` : ""}
+              <span class="sfx-dur">${s.durationMs}ms</span>
+            </span>
+          </div>
+          ${buildSfxWaveSvg(s.curve)}
+          <p class="sfx-when">${esc(s.when)}</p>
+          <div class="sfx-pad-foot">
+            <span class="sfx-id">${esc(s.id)}</span>
+            <span class="sfx-pad-btns">
+              <button type="button" class="sfx-mini press" data-act="code">代码</button>
+              <button type="button" class="sfx-mini press" data-act="call">调用</button>
+            </span>
+          </div>`;
+
+        pad.addEventListener("click", () => triggerSfx(s.id));
+        pad.addEventListener("keydown", (e) => {
+          if (e.target !== pad) return;
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); triggerSfx(s.id); }
+        });
+        pad.querySelector('[data-act="code"]').addEventListener("click", (e) => {
+          e.stopPropagation();
+          const usageMd = [
+            `### 模块引入`,
+            "```js",
+            `import { playSound } from "./dp-ui-sounds.js";`,
+            `playSound("${s.id}", { volume: ${state.sfxVol.toFixed(2)}, brightness: "${state.sfxBright}" });`,
+            "```",
+            "",
+            `### 或通过本地命令行获取`,
+            "```bash",
+            `design-parts asset sound:${s.id}`,
+            "```",
+            "",
+            `- **适用场景**：${s.when}`,
+            `- **时长**：${s.durationMs}ms（纯 Web Audio API 实时合成，无外部音频文件）`,
+          ].join("\n");
+          openDocModal({
+            title: `${s.name}（${s.id}）`,
+            sub: `${s.group} · ${s.durationMs}ms · 零依赖 Web Audio`,
+            tabs: [
+              { label: "单音独立代码", content: "```js\n" + (s.snippet || "") + "\n```" },
+              { label: "模块用法", content: usageMd },
+            ],
+            copyText: s.snippet,
+            copyLabel: "复制单音代码",
+            absPath: S.uiSounds?.modulePath,
+          });
+        });
+        pad.querySelector('[data-act="call"]').addEventListener("click", (e) => {
+          e.stopPropagation();
+          copy(`playSound("${s.id}")`, `已复制 playSound("${s.id}")`);
+        });
+
+        sfxPadEls.set(s.id, pad);
+        grid.append(pad);
+      }
+      sec.append(grid);
+      groupsBox.append(sec);
+    }
+
+    const empty = $("#sfxEmpty");
+    empty.hidden = matched.length > 0;
+    empty.textContent = SFX_ITEMS.length ? `没有找到匹配「${state.q}」的界面音效。` : "当前数据源未包含程序化界面音效模块。";
+  }
+
   const player = new Audio();
   let playingId = null;
   const audioRows = new Map();
@@ -1014,7 +1187,7 @@
   });
 
   const audioGroups = ["上秋子", "自建克隆", "预设参考"];
-  function renderAudio() {
+  function renderVoicePanel() {
     const tabsBox = $("#audioTabs");
     const list = $("#audioList");
     tabsBox.replaceChildren();
@@ -1022,22 +1195,19 @@
     audioRows.clear();
 
     const matched = S.audio.filter(matches);
-    const stat = $("#audioStat");
-    if (stat) stat.textContent = `${matched.length} 条参考音色`;
-
-    const tab = (label, n, on, fn) => {
+    const chip = (label, n, on, fn) => {
       const b = document.createElement("button");
-      b.className = "stab";
+      b.className = "chip press";
       b.type = "button";
       b.setAttribute("aria-pressed", String(on));
       b.innerHTML = `${esc(label)}<span class="n">${n}</span>`;
       b.addEventListener("click", fn);
       tabsBox.append(b);
     };
-    tab("全部", matched.length, !state.audioGroup, () => setState({ audioGroup: null }));
+    chip("全部", matched.length, !state.audioGroup, () => setState({ audioGroup: null }));
     for (const g of audioGroups) {
       const n = matched.filter((a) => a.group === g).length;
-      if (n || state.audioGroup === g) tab(g, n, state.audioGroup === g, () => setState({ audioGroup: state.audioGroup === g ? null : g }));
+      if (n || state.audioGroup === g) chip(g, n, state.audioGroup === g, () => setState({ audioGroup: state.audioGroup === g ? null : g }));
     }
 
     const items = state.audioGroup ? matched.filter((a) => a.group === state.audioGroup) : matched;
@@ -1104,6 +1274,44 @@
     const empty = $("#audioEmpty");
     empty.hidden = items.length > 0;
     empty.textContent = S.audio.length ? `没有找到匹配「${state.q}」的音色。` : "当前数据源未挂载本地音色目录。";
+  }
+
+  function renderAudio() {
+    const modeTabs = $("#audioModeTabs");
+    modeTabs.replaceChildren();
+    const sfxCount = SFX_ITEMS.filter(matches).length;
+    const voiceCount = S.audio.filter(matches).length;
+
+    const stat = $("#audioStat");
+    if (stat) {
+      stat.textContent = SFX_ITEMS.length
+        ? `${SFX_ITEMS.length} 个界面音效 · ${S.audio.length} 条音色`
+        : `${S.audio.length} 条参考音色`;
+    }
+
+    const mTab = (label, n, on, fn) => {
+      const b = document.createElement("button");
+      b.className = "stab";
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = `${esc(label)}<span class="n">${n}</span>`;
+      b.addEventListener("click", fn);
+      modeTabs.append(b);
+    };
+
+    if (SFX_ITEMS.length) {
+      mTab("界面音效", sfxCount, state.audioMode === "sfx", () => {
+        stopAudio();
+        setState({ audioMode: "sfx" });
+      });
+    }
+    mTab("参考音色", voiceCount, state.audioMode === "voices", () => setState({ audioMode: "voices" }));
+
+    const isSfx = SFX_ITEMS.length > 0 && state.audioMode === "sfx";
+    $("#sfxPanel").hidden = !isSfx;
+    $("#voicePanel").hidden = isSfx;
+    if (isSfx) renderSfxPanel();
+    else renderVoicePanel();
   }
 
   // ---------- 原则页：交互动效课 + 精选排版与拆解笔记 ----------
@@ -1292,7 +1500,7 @@
         detail: `${D.parts.length} 个组件`,
         works: `${S.works.length} 项作品`,
         styles: `${S.tokens.length} 套配色`,
-        audio: `${S.audio.length} 条音色`,
+        audio: `${SFX_ITEMS.length + S.audio.length} 项声音`,
         learn: `${S.notes.length} 篇笔记`,
         sites: `${curatedCount} 个参考`,
       }[view] ?? "";
@@ -1358,7 +1566,7 @@
       {
         works: "搜索作品",
         styles: "搜索风格与配色",
-        audio: "搜索音色",
+        audio: "搜索音效或音色",
         learn: "搜索笔记",
         sites: "搜索参考",
       }[view] ?? "搜索组件";
@@ -1414,6 +1622,26 @@
   $("#modalClose").addEventListener("click", closeModal);
   $("#modal").addEventListener("click", (e) => { if (e.target === $("#modal")) closeModal(); });
 
+  $("#sfxVol")?.addEventListener("input", (e) => {
+    const pct = Number(e.target.value);
+    state.sfxVol = pct / 100;
+    $("#sfxVolFill").style.width = `${pct}%`;
+    $("#sfxVolOut").textContent = `${pct}%`;
+  });
+  $("#sfxVol")?.addEventListener("change", () => triggerSfx("tick"));
+  $("#sfxBright")?.querySelectorAll("button").forEach((b) =>
+    b.addEventListener("click", () => {
+      state.sfxBright = b.dataset.b;
+      $("#sfxBright").querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+      triggerSfx("click");
+    })
+  );
+  $("#copySfxModule")?.addEventListener("click", () => {
+    if (!S.uiSounds?.source) return toast("当前未加载完整音效源码");
+    copy(S.uiSounds.source, "已复制完整 dp-ui-sounds.js 源码");
+  });
+  $("#copySfxPrompt")?.addEventListener("click", () => copy(buildSfxAiPrompt(), "已复制给 AI 的音效接入提示词"));
+
   let qTimer = 0;
   $("#q").addEventListener("input", (e) => {
     clearTimeout(qTimer);
@@ -1433,6 +1661,19 @@
         closeModal();
       } else if (!$("#detail").hidden && document.activeElement?.tagName !== "INPUT") {
         location.hash = "#/";
+      }
+    } else if (
+      activeView === "audio" &&
+      state.audioMode === "sfx" &&
+      $("#modal").hidden &&
+      !e.metaKey && !e.ctrlKey && !e.altKey &&
+      /^[1-9]$/.test(e.key) &&
+      !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)
+    ) {
+      const target = visibleSfxList[Number(e.key) - 1];
+      if (target) {
+        e.preventDefault();
+        triggerSfx(target.id);
       }
     }
   });
