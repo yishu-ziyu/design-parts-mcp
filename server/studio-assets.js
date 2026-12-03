@@ -204,12 +204,12 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
       },
       {
         file: "gsap-demos/demo-gsap.html",
-        title: "1987 黑色星期一 × AI Agent",
-        summary: "借用报纸拼贴与 GSAP 滚动编排的叙事交互演示稿。",
+        title: "1987 黑色星期一 × AI Agent（GSAP 早期对照样本）",
+        summary: "早期借用黑底与番茄红做的 GSAP 滚动实验；在 Jackie Zhang 复盘笔记里明确记为「皮对骨不对」的反例，缺拼贴不齐节奏与手写导航。",
         palette: ["#F5E1CD", "#E35342", "#1A1816"],
-        tags: ["GSAP", "叙事页"],
-        sourceLabel: "自制实验 · 致敬 Jackie Zhang",
-        provenance: { tier: "rebuilt", label: "机制重写", author: "自制实验（拼贴美学致敬 Jackie Zhang）", url: "https://jackiezhang.co.za/", boundary: "内容与代码自制，拼贴色彩与排版节奏致敬 Jackie Zhang" },
+        tags: ["GSAP", "反例对照"],
+        sourceLabel: "早期实验 · 复盘反例",
+        provenance: { tier: "rebuilt", label: "复盘对照", author: "本机早期实验（Jackie Zhang 笔记中记为只抄到皮的对照）", url: "https://jackiezhang.co.za/", boundary: "内容与代码自制，保留作「只抄色值、没抄结构与节奏」的反面对照" },
       },
       {
         file: "samples/late-night-loop/index.html",
@@ -651,6 +651,200 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
     }
   }
 
+  // 1i. Design note/原料/mechanisms/ 已验证 A 档交互机制（从 registry/mechanisms.json 动态读取）
+  const mechRegPath = path.join(notesRoot, "原料", "mechanisms", "registry", "mechanisms.json");
+  if (fs.existsSync(mechRegPath)) {
+    try {
+      const reg = JSON.parse(fs.readFileSync(mechRegPath, "utf8"));
+      const list = Array.isArray(reg) ? reg : reg.mechanisms ?? [];
+      for (const m of list) {
+        if (m?.tier !== "A" || !m?.id || !m?.demo) continue;
+        const abs = path.join(notesRoot, "原料", "mechanisms", m.demo);
+        if (!fs.existsSync(abs)) continue;
+        const isSoa = m.id.startsWith("soa-patterns-");
+        const slug = isSoa ? m.id.slice("soa-patterns-".length) : m.id;
+        const rawTitle = String(m.title_zh || m.title || m.id).replace(/——/g, " · ");
+        const cleanSummary = isSoa
+          ? String(m.pointing_phrase_zh || m.what_this_demo_solves_zh || rawTitle)
+              .replace(/^使用「[^」]+」[：:]\s*/, "")
+              .replace(/，按该机制的规则完成设计决策与验证。?$/, "。")
+          : String(m.what_this_demo_solves_zh || m.pointing_phrase_zh || rawTitle);
+        works.push({
+          id: `mech:${m.id}`,
+          title: rawTitle,
+          kind: "交互机制",
+          media: "html",
+          url: toUrl("原料", "mechanisms", m.demo),
+          absPath: abs,
+          summary: cleanSummary.slice(0, 140),
+          palette: isSoa ? ["#F7F7F5", "#17181A", "#2563EB"] : ["#0E172A", "#60A5FA", "#F59E0B"],
+          tags: [isSoa ? "AI 交互模式" : "视觉机制", "A 档已验证"],
+          sourceLabel: isSoa ? "机制库 · Shape of AI" : "机制库 · 原创",
+          provenance: isSoa
+            ? {
+                tier: "rebuilt",
+                label: "机制重写",
+                author: "本机机制库（参考 Shape of AI 模式）",
+                url: `https://www.shapeof.ai/patterns/${slug}`,
+                boundary: "基于 Shape of AI 公开模式编写的可点演示与验证契约，可直接复用交互逻辑",
+              }
+            : {
+                tier: "rebuilt",
+                label: "机制重写",
+                author: "本机机制库（原理参考 Maxime Heckel 大气渲染文章）",
+                url: null,
+                boundary: "独立编写的可调大气参数着色器与 1D LUT 机制演示，可直接复用代码",
+              },
+        });
+      }
+    } catch {
+      // 忽略损坏 JSON，避免阻断 Studio 构建
+    }
+  }
+
+  // 1j. Design note/living/ 未拆舞台页但已标「已验收 / 可参考」的独立活标本（仅在本地 Studio 挂载存在时收录，避免污染仓库 snapshot 模式）
+  if (Object.keys(mounts).length) {
+  const livingArchiveDefs = [
+    {
+      slug: "skill-samples",
+      title: "技能样本四合一（面板 · 列表 · Kami · 菜单）",
+      summary: "四个已验收技能样本：可拖动阅读面板、三种阅读列表、Kami 一页排版与菜单动效对照。",
+      palette: ["#F6F4EF", "#17181A", "#2F6B4F"],
+      tags: ["已验收", "综合样本"],
+      provenance: { tier: "own", label: "自研原创", author: "本机已验收技能样本", url: null, boundary: "自有活标本，复用交互与排版前可直接对照实操" },
+    },
+    {
+      slug: "shenzhen-journal-prints",
+      title: "深圳手账 · 三枚版画藏品显影",
+      summary: "深圳日常三枚版画的叠放、抽出、拿近、轮廓与网点显影及局部动态，独立运行快照。",
+      palette: ["#F4EFE6", "#1D3F8A", "#C8402F"],
+      tags: ["印刷藏品", "逐步显影"],
+      provenance: { tier: "own", label: "自研原创", author: "本机深圳手账项目快照", url: null, boundary: "自有视觉探索快照，含代码与素材可整目录运行" },
+    },
+    {
+      slug: "shelf",
+      title: "书脊叠放作品集书架",
+      summary: "奶油色首页，一排 PNG 书脊按负边距叠放并沿横坐标倾斜循环（非 WebGL 三维）。",
+      palette: ["#F7F2E8", "#1C1B19", "#B45309"],
+      tags: ["作品集", "书架循环"],
+      provenance: { tier: "rebuilt", label: "活标本", author: "本机活标本（结构参考外部书架首页）", url: null, boundary: "独立本地实现的交互结构标本，勿直接照搬参考站品牌内容" },
+    },
+    {
+      slug: "type",
+      title: "屏幕长文排版调参标本",
+      summary: "栏宽、行高与破栏图片可当场调节的长文阅读排版对照页。",
+      palette: ["#FAFAF8", "#1A1A1A", "#2563EB"],
+      tags: ["长文排版", "可调参数"],
+      provenance: { tier: "own", label: "自研原创", author: "本机活标本（长文排版实验）", url: null, boundary: "自有排版调参标本，可直接复用栏宽与行高比例" },
+    },
+    {
+      slug: "you-find",
+      title: "灰纸花瓣与路径签名页",
+      summary: "灰纸底色、花瓣下落与签名按路径揭开的中英混排个人页参考标本。",
+      palette: ["#E8E7E3", "#1C1B19", "#71717A"],
+      tags: ["个人页", "路径签名"],
+      provenance: { tier: "rebuilt", label: "活标本", author: "本机活标本（结构参考个人站案例）", url: null, boundary: "独立本地实现的动效与排版标本，仅参考结构与节奏" },
+    },
+    {
+      slug: "idols",
+      title: "桌面照片与便签拖拽档案页",
+      summary: "沿用 mosby 档案壳的试版：点贝克勒页签后，桌上照片和便签可单独拖开。",
+      palette: ["#EFECE6", "#18181B", "#D97706"],
+      tags: ["桌面拖拽", "档案壳"],
+      provenance: { tier: "rebuilt", label: "活标本", author: "本机活标本（复用 mosby 交互壳）", url: null, boundary: "本机内容试版，用于验证桌面物件拖拽手感" },
+    },
+    {
+      slug: "pageflow",
+      title: "以纸为主的阅读器首屏",
+      summary: "阅读器窗口以纸面内容为主体，工具栏默认隐藏、悬停后再浮现。",
+      palette: ["#F5F3EE", "#18181B", "#3B82F6"],
+      tags: ["阅读器", "克制工具栏"],
+      provenance: { tier: "rebuilt", label: "活标本", author: "本机活标本（阅读器落地页结构参考）", url: null, boundary: "独立本地实现的结构标本，可直接借鉴工具栏显隐机制" },
+    },
+    {
+      slug: "thoughtful",
+      title: "深墙纸条网格留话板",
+      summary: "深色背景墙上的纸条网格，支持当场添加一条纸条（适合留话板而非评论区）。",
+      palette: ["#151619", "#F5F2EB", "#F59E0B"],
+      tags: ["留话墙", "网格纸条"],
+      provenance: { tier: "rebuilt", label: "活标本", author: "本机活标本（纸条留话墙交互参考）", url: null, boundary: "独立本地实现的交互标本，可直接复用网格与添加动效" },
+    },
+    {
+      slug: "tubik",
+      title: "工作室首屏：陈述配运行证据",
+      summary: "左侧三行简短声明、右侧圆角视频块，先给观点再给正在播放的证据。",
+      palette: ["#F8F8F6", "#111111", "#2563EB"],
+      tags: ["首屏结构", "工作室"],
+      provenance: { tier: "rebuilt", label: "活标本", author: "本机活标本（首屏结构参考 Tubik）", url: null, boundary: "独立本地实现的版式骨架标本，仅借鉴信息编排" },
+    },
+    {
+      slug: "stranger",
+      title: "陌生页拆成标本的四个问题",
+      summary: "收到陌生网址或截图时，用四个定位问题拆解出活笔记结构的方法演示页。",
+      palette: ["#F7F6F2", "#17181A", "#0F766E"],
+      tags: ["拆解方法", "工具页"],
+      provenance: { tier: "own", label: "自研原创", author: "本机设计拆解方法活笔记", url: null, boundary: "自有拆站方法标本，可直接复用提问骨架" },
+    },
+    {
+      slug: "gsap",
+      title: "离线 GSAP 时间轴与 Flip 对照",
+      summary: "可重播离线时间轴标本：拆字滑入、Flip 换位与同一路径两种缓动对照（不走 CDN）。",
+      palette: ["#121316", "#F4F4F2", "#22C55E"],
+      tags: ["GSAP", "离线时间轴"],
+      provenance: { tier: "own", label: "自研原创", author: "本机离线 GSAP 动效标本", url: "https://gsap.com/", boundary: "自有离线动效实验代码，可直接复用时间轴与 Flip 写法" },
+    },
+    {
+      slug: "oasis",
+      title: "白洞变形与纸门进场页",
+      summary: "左侧雾与缓慢变形的白洞，右侧纸门；演示登录与进场时不把表单硬铺在风景上。",
+      palette: ["#E6ECEB", "#1C1B19", "#64748B"],
+      tags: ["进场页", "视觉分层"],
+      provenance: { tier: "rebuilt", label: "活标本", author: "本机活标本（进场构图结构参考）", url: null, boundary: "独立本地实现的构图与变形标本，仅作进场分层参考" },
+    },
+    {
+      slug: "halftone",
+      title: "Bayer 实时半调网点演算",
+      summary: "浏览器内实时运算的 Bayer 半调网点纹理演示，适合标题雾层与印刷风卡片。",
+      palette: ["#141414", "#F4F1EA", "#EF4444"],
+      tags: ["半调网点", "纹理算法"],
+      provenance: { tier: "own", label: "自研原创", author: "本机活标本（Bayer 网点实时演示）", url: null, boundary: "自有实时网点渲染代码，可直接复用" },
+    },
+    {
+      slug: "orbit",
+      title: "滚动驱动环形表盘导航",
+      summary: "滚动驱动 33 个标签沿圆环倾斜旋转，吸附段停稳后切换页面，适合作品集与章节导航。",
+      palette: ["#0E0F12", "#F5F5F4", "#60A5FA"],
+      tags: ["环形导航", "滚动吸附"],
+      provenance: { tier: "rebuilt", label: "活标本", author: "本机活标本（环形表盘滚动机制参考）", url: null, boundary: "独立本地实现的交互结构标本，可直接复用滚动吸附逻辑" },
+    },
+    {
+      slug: "rig",
+      title: "KM 相机 Rig 运镜仪表盘",
+      summary: "仅保留左侧相机编辑视图：视锥沿航线移动、路径点依次点亮并与底部时间轴联动。",
+      palette: ["#111317", "#E5E7EB", "#38BDF8"],
+      tags: ["相机运镜", "时间轴"],
+      provenance: { tier: "rebuilt", label: "机制重写", author: "本机活标本（机制参考 @KMkota0）", url: "https://x.com/KMkota0/status/2097648429727904197", boundary: "独立本地重写的运镜仪表盘机制，右侧内容槽可自由替换" },
+    },
+  ];
+  for (const la of livingArchiveDefs) {
+    const abs = path.join(notesRoot, "living", la.slug, "index.html");
+    if (!fs.existsSync(abs)) continue;
+    works.push({
+      id: `living:${la.slug}`,
+      title: la.title,
+      kind: "活标本",
+      media: "html",
+      url: toUrl("living", la.slug, "index.html"),
+      absPath: abs,
+      summary: la.summary,
+      palette: la.palette,
+      tags: la.tags,
+      sourceLabel: "living 活标本",
+      provenance: la.provenance,
+    });
+  }
+  }
+
   // 自动挂载已预生成的高清静态真实缩略图（HTML 卡片零灰框占位，视频卡片首屏不黑屏）
   const thumbDir = path.join(notesRoot, "living", "_stage", "work-thumbs");
   for (const w of works) {
@@ -703,7 +897,41 @@ function collectStyles({ notesRoot, compsRoot, mounts }) {
     });
   }
 
-  // 2a2. 植物纸面配色令牌（原料/复刻素材/variables.css）
+  // 2a2. 自调 Stylus 轻绿纸面阅读主题（ChatGPT / Grok 实际启用中）
+  const stylusJson = mounts.styles ? path.join(mounts.styles, "stylus-reading-themes-2026-11-10.json") : "";
+  if (stylusJson && fs.existsSync(stylusJson)) {
+    tokens.push({
+      id: "token:stylus-sage-paper",
+      name: "网页阅读 · 轻绿纸面（Stylus）",
+      summary: "日常在 ChatGPT 与 Grok 实际启用的护眼轻绿纸面阅读主题，含浅色与深色双套色板及衬线排版参数。",
+      swatches: [
+        { color: "#eef3eb", label: "浅色纸底" },
+        { color: "#f8faf5", label: "卡片浮层" },
+        { color: "#e6eee4", label: "侧栏" },
+        { color: "#293a2d", label: "墨绿正文" },
+        { color: "#31533a", label: "深绿标题" },
+        { color: "#55745a", label: "强调绿" },
+        { color: "#161e19", label: "深色纸底" },
+      ],
+      specs: [
+        ["浅色底与浮层", "#eef3eb / #f8faf5 / 侧栏 #e6eee4 / 边框 #cedbca"],
+        ["墨绿文字层级", "正文 #293a2d · 标题 #31533a · 次要 #596d5c · 强调 #55745a"],
+        ["深色模式对应", "底 #161e19 · 浮层 #1d2721 · 正文 #dbe5d8 · 强调 #9cc49f"],
+        ["正文排版节奏", "Iowan Old Style / 思源宋体 · 16.5px / 行高 1.8"],
+      ],
+      cssVars: `:root {\n  --paper-bg: #eef3eb;\n  --paper-surface: #f8faf5;\n  --paper-sidebar: #e6eee4;\n  --paper-user: #e3eddf;\n  --paper-ink: #293a2d;\n  --paper-heading: #31533a;\n  --paper-muted: #596d5c;\n  --paper-line: #cedbca;\n  --paper-accent: #55745a;\n  --body-size: 16.5px;\n  --body-leading: 1.8;\n}\n/* 深色模式 */\n[data-theme="dark"] {\n  --paper-bg: #161e19;\n  --paper-surface: #1d2721;\n  --paper-sidebar: #121915;\n  --paper-ink: #dbe5d8;\n  --paper-heading: #b7d6b3;\n  --paper-accent: #9cc49f;\n}`,
+      absPath: stylusJson,
+      provenance: {
+        tier: "own",
+        label: "自研原创",
+        author: "本机自调 Stylus 阅读主题（ChatGPT / Grok 启用中）",
+        url: null,
+        boundary: "自有长期在用的阅读配色与字阶参数，可直接复用",
+      },
+    });
+  }
+
+  // 2a3. 植物纸面配色令牌（原料/复刻素材/variables.css）
   const botanicalVars = path.join(notesRoot, "原料", "复刻素材", "variables.css");
   if (fs.existsSync(botanicalVars)) {
     tokens.push({
@@ -1509,6 +1737,111 @@ function collectCraftNotes({ notesRoot, mounts }) {
       group: "视觉创作",
       summary: "少量自述后用年份、标题和类型把成果排成目录；同一批材料提供列表、分类、视觉三种浏览方式，条目位置稳定，扫读不用反复学。",
       provenance: { tier: "rebuilt", label: "案例拆解", author: "本机拆解（原作为 M.A. Baytaş）", url: "https://www.baytas.net/" },
+    },
+    {
+      abs: mounts.gallery ? path.join(mounts.gallery, "reference", "设计系统_Kami_紙_约束式设计系统.md") : "",
+      title: "Kami（紙）约束式设计系统拆解",
+      group: "产品与交互",
+      summary: "Kami 不是 UI 框架，而是给 AI 代理读的约束式编辑设计系统，明确规定纸面色彩、字体配对、印刷级 pt 字号与间距节奏。",
+      provenance: { tier: "rebuilt", label: "案例拆解", author: "本机整理（原作为 tw93 · Kami）", url: "https://github.com/tw93/Kami" },
+    },
+    {
+      abs: mounts.gallery ? path.join(mounts.gallery, "reference", "DESIGN_md_AI可读设计系统.md") : "",
+      title: "DESIGN.md：给 AI 代理读的设计系统",
+      group: "产品与交互",
+      summary: "把项目视觉规范写成根目录 DESIGN.md 供编程 Agent 读取，说明它与普通提示词、出图提示词及验收流程的边界。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机知识库沉淀", url: null },
+    },
+    {
+      abs: mounts.gallery ? path.join(mounts.gallery, "reference", "awesome-design-md_DESIGN.md视觉规范库.md") : "",
+      title: "awesome-design-md 视觉规范库笔记",
+      group: "产品与交互",
+      summary: "拆解 awesome-design-md 仓库如何收集各品牌网站的 DESIGN.md 供 AI 代理复用，以及在本机知识库的使用方式与边界。",
+      provenance: { tier: "rebuilt", label: "资料整理", author: "本机知识库整理（参考 awesome-design-md）", url: null },
+    },
+    {
+      abs: mounts.gallery ? path.join(mounts.gallery, "reference", "SVG设计资产到前端Hero工作流.md") : "",
+      title: "SVG 视觉资产到前端 Hero 落地工作流",
+      group: "视觉创作",
+      summary: "解决 SVG 生成后如何接进真实网页 Hero、由 CSS 变量控制并在浏览器里逐项验收的流程与最小模板。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机知识库沉淀", url: null },
+    },
+    {
+      abs: mounts.gallery ? path.join(mounts.gallery, "reference", "个人视觉库建设方法.md") : "",
+      title: "个人视觉库建设方法",
+      group: "视觉创作",
+      summary: "建视觉库的目标不是目录漂亮，而是让新项目快速进入有审美约束的制作状态：记录视觉材料入库标准、文件分工与起步线。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机知识库沉淀", url: null },
+    },
+    {
+      abs: mounts.gallery ? path.join(mounts.gallery, "reference", "视频字体选择_标题字幕花字.md") : "",
+      title: "视频字体选择：标题、字幕与花字清单",
+      group: "字体与排版",
+      summary: "视频场景的字体任务分工实操清单：标题负责抢眼和定调、字幕负责低负担易读、花字负责制造情绪与笑点。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机知识库沉淀", url: null },
+    },
+    {
+      abs: mounts.gallery ? path.join(mounts.gallery, "reference", "matplotlib可视化灵感池.md") : "",
+      title: "matplotlib 可视化灵感池",
+      group: "视觉创作",
+      summary: "按手绘 XKCD、算法动画、地图与信息图等七大类整理的目标索引，附两个 5 分钟可跑例子，方便按想做的画面直接挑方向。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机知识库沉淀", url: null },
+    },
+    {
+      abs: mounts.gallery ? path.join(mounts.gallery, "reference", "设计流派到Prompt工作流.md") : "",
+      title: "从设计流派到出图 Prompt 工作流",
+      group: "视觉创作",
+      summary: "用三步流程、流派速查与反向拆图记录法把视觉方向落成可控提示词，减少网站首屏、封面和海报里的通用 AI 味。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机知识库沉淀", url: null },
+    },
+    {
+      abs: mounts.gallery ? path.join(mounts.gallery, "reference", "lo-fi_Riso音乐海报风格提示词模板.md") : "",
+      title: "Lo-fi Riso 音乐海报风格提示词模板",
+      group: "视觉创作",
+      summary: "已确认符合个人偏好的轻量 Riso 印刷海报公式与中英文填空模板，适合歌单封面、小报与非商业项目视觉。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机知识库沉淀", url: null },
+    },
+    {
+      abs: mounts.gallery ? path.join(mounts.gallery, "reference", "电影海报风格AI提示词模板.md") : "",
+      title: "电影海报风格 AI 提示词模板",
+      group: "视觉创作",
+      summary: "让 AI 生成带强标题、强主体与完整版式的电影海报而非普通插画，含变量表、详细与精简英文版及风格锁定句。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机知识库沉淀", url: null },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "michelle-liu-personal-portfolio.md"),
+      title: "Michelle Liu · 个人档案馆作品集拆解",
+      group: "视觉创作",
+      summary: "柔和干净的个人档案馆式作品集参考：不只列项目，而是展示个人品味与内容策展结构，附可迁移到个人站的首页骨架。",
+      provenance: { tier: "rebuilt", label: "案例拆解", author: "本机拆解（原作为 Michelle Liu）", url: "https://github.com/michelletliu/michelle-liu" },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "样本_印刷式知识阅读排版.md"),
+      title: "印刷式知识阅读排版样本",
+      group: "字体与排版",
+      summary: "从两张印刷版面样本提炼的长文知识阅读结构：衬线正文、图文注脚配合与可复用的版面公式。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机知识库样本记录", url: null },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "芥子书屋后浪小红书.md"),
+      title: "芥子书屋排版品味记录（后浪 × 小红书）",
+      group: "字体与排版",
+      summary: "线下翻阅联名出版物记下的三处打动点：字号对比、留白节奏与英文引文处理；做电子版时主动忽略纸张手感。",
+      provenance: { tier: "own", label: "品味记录", author: "本机个人观察记录", url: null },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "金融史图表viz策略.md"),
+      title: "金融史科普图表选型策略（5 进 2 弃）",
+      group: "视觉创作",
+      summary: "实跑 7 类 matplotlib 图表演示后定下的 5 进 2 弃取舍，以及各类图表对应的章节用途（如 8 帧静态算法拼图不用 GIF）。",
+      provenance: { tier: "own", label: "项目决策", author: "本机可视化实验记录", url: null },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "photographers", "roberta-mazzone.md"),
+      title: "Roberta Mazzone · 地中海 Patina 摄影研究",
+      group: "视觉创作",
+      summary: "已交叉印证的意大利摄影师风格拆解：暖晒褪色、硬光阴影、自然材质与故意不齐的餐桌构图；样本限于未登录 IG 前 12 帖。",
+      provenance: { tier: "rebuilt", label: "摄影研究", author: "本机研究（Roberta Mazzone · @_lagiuditta）", url: "https://www.instagram.com/_lagiuditta/" },
     },
   ];
 

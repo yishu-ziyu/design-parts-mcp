@@ -1587,6 +1587,9 @@
     return a;
   }
 
+  const isLocalRefWork = (w) =>
+    w.kind === "原型与复刻" || w.kind === "动效成片" || w.kind === "交互机制" || w.kind === "活标本";
+
   function renderLocalRefs() {
     const tabsBox = $("#localTabs");
     const box = $("#localSections");
@@ -1594,11 +1597,14 @@
     tabsBox.replaceChildren();
     box.replaceChildren();
 
-    const pool = S.works.filter((w) => w.kind === "原型与复刻" || w.kind === "动效成片");
+    const pool = S.works.filter(isLocalRefWork);
     const matched = pool.filter(matches);
-    const replicas = matched.filter((w) => w.provenance?.tier === "replica");
-    const thirdPartyRefs = matched.filter((w) => w.provenance?.tier === "third_party");
-    const ownExperiments = matched.filter((w) => w.provenance?.tier !== "replica" && w.provenance?.tier !== "third_party");
+    const mechanisms = matched.filter((w) => w.kind === "交互机制");
+    const livingArchive = matched.filter((w) => w.kind === "活标本");
+    const rest = matched.filter((w) => w.kind !== "交互机制" && w.kind !== "活标本");
+    const replicas = rest.filter((w) => w.provenance?.tier === "replica");
+    const thirdPartyRefs = rest.filter((w) => w.provenance?.tier === "third_party");
+    const ownExperiments = rest.filter((w) => w.provenance?.tier !== "replica" && w.provenance?.tier !== "third_party");
 
     const tab = (label, n, on, fn) => {
       const b = document.createElement("button");
@@ -1610,6 +1616,12 @@
       tabsBox.append(b);
     };
     tab("全部", matched.length, !state.localKind, () => setState({ localKind: null }));
+    if (mechanisms.length || state.localKind === "mech") {
+      tab("AI 交互机制", mechanisms.length, state.localKind === "mech", () => setState({ localKind: state.localKind === "mech" ? null : "mech" }));
+    }
+    if (livingArchive.length || state.localKind === "living") {
+      tab("活标本归档", livingArchive.length, state.localKind === "living", () => setState({ localKind: state.localKind === "living" ? null : "living" }));
+    }
     tab("第三方作品临摹", replicas.length, state.localKind === "replica", () => setState({ localKind: state.localKind === "replica" ? null : "replica" }));
     if (thirdPartyRefs.length || state.localKind === "third_party") {
       tab("外部视频参考", thirdPartyRefs.length, state.localKind === "third_party", () => setState({ localKind: state.localKind === "third_party" ? null : "third_party" }));
@@ -1632,6 +1644,22 @@
       box.append(sec);
     };
 
+    if (!state.localKind || state.localKind === "mech") {
+      appendSection({
+        title: "已验证交互机制（A 档）",
+        hint: "16 个 AI 交互模式与 1 个大气渲染演示，全部自带可操作页面与验证契约",
+        banner: "",
+        items: mechanisms,
+      });
+    }
+    if (!state.localKind || state.localKind === "living") {
+      appendSection({
+        title: "已验收与可参考活标本",
+        hint: "来自 living/ 目录的独立整页标本（未拆单控件舞台页但已验收或标注可参考）",
+        banner: "",
+        items: livingArchive,
+      });
+    }
     if (!state.localKind || state.localKind === "replica") {
       appendSection({
         title: "第三方作品临摹",
@@ -1658,13 +1686,14 @@
     }
 
     const empty = $("#localEmpty");
-    const totalShown = !state.localKind
-      ? matched.length
-      : state.localKind === "replica"
-        ? replicas.length
-        : state.localKind === "third_party"
-          ? thirdPartyRefs.length
-          : ownExperiments.length;
+    const countsByKind = {
+      mech: mechanisms.length,
+      living: livingArchive.length,
+      replica: replicas.length,
+      third_party: thirdPartyRefs.length,
+      own: ownExperiments.length,
+    };
+    const totalShown = !state.localKind ? matched.length : (countsByKind[state.localKind] ?? 0);
     if (empty) {
       empty.hidden = totalShown > 0;
       empty.textContent = pool.length ? `没有找到匹配「${state.q}」的本机参考。` : "当前数据源未挂载本机复刻或动效成片目录。";
@@ -1672,7 +1701,7 @@
   }
 
   function renderSites() {
-    const localPool = S.works.filter((w) => w.kind === "原型与复刻" || w.kind === "动效成片");
+    const localPool = S.works.filter(isLocalRefWork);
     const hasLocal = localPool.length > 0;
     const sw = $(".sites-switch-wrap");
     if (sw) sw.hidden = !hasLocal;
@@ -1765,7 +1794,7 @@
     if (!el) return;
     const curatedCount = D.sites.filter((s) => s.kind !== "待确认").length;
     const stylePages = S.works.filter((w) => w.kind === "整页样例").length;
-    const localRefs = S.works.filter((w) => w.kind === "原型与复刻" || w.kind === "动效成片").length;
+    const localRefs = S.works.filter(isLocalRefWork).length;
     el.textContent =
       {
         home: `${D.parts.length} 个组件`,

@@ -295,13 +295,18 @@ async function runSuite(envLabel, env) {
         JSON.stringify(round2Ids.filter((id) => !(st.works ?? []).some((w) => w.id === id)))
       );
       const pdfNotes = (st.notes ?? []).filter((n) => n.format === "pdf");
+      const mechWorks = (st.works ?? []).filter((w) => w.kind === "交互机制");
+      const livingWorks = (st.works ?? []).filter((w) => w.kind === "活标本");
       t.assert(
         pdfNotes.length >= 6 &&
-        (st.notes ?? []).length >= 28 &&
+        (st.notes ?? []).length >= 43 &&
         (st.kits ?? []).length >= 11 &&
-        (st.tokens ?? []).some((tk) => tk.id === "token:botanical-cream-paper"),
-        "手册 PDF(≥6)、精选笔记(≥28)、视觉套件(≥11)与植物纸面色板均已接入 Studio",
-        JSON.stringify({ pdfs: pdfNotes.length, notes: st.notes?.length, kits: st.kits?.length, tokens: st.tokens?.length })
+        mechWorks.length >= 17 &&
+        livingWorks.length >= 15 &&
+        (st.tokens ?? []).some((tk) => tk.id === "token:botanical-cream-paper") &&
+        (st.tokens ?? []).some((tk) => tk.id === "token:stylus-sage-paper"),
+        "手册 PDF(≥6)、精选笔记(≥43)、视觉套件(≥11)、A 档交互机制(≥17)、活标本归档(≥15)与轻绿纸面色板均已接入 Studio",
+        JSON.stringify({ pdfs: pdfNotes.length, notes: st.notes?.length, kits: st.kits?.length, mechs: mechWorks.length, living: livingWorks.length, tokens: st.tokens?.length })
       );
       t.assert(
         !(st.audio ?? []).some((a) => a.file.includes("测试")) &&
