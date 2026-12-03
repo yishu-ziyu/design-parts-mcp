@@ -85,21 +85,6 @@
     return words.every((w) => h.includes(w));
   };
 
-  // ---------- 首屏轮换动词（bencho#copy 的做法：逐字错峰 18ms 模糊进场） ----------
-  const WORDS = ["按一按", "拖一拖", "停一停", "滑一滑"];
-  const rot = $("#rot");
-  let wi = 0;
-  function setWord(word, animate) {
-    rot.innerHTML = [...word].map((c, i) => `<span class="ch${animate ? " in" : ""}" style="transition-delay:${i * 18}ms">${esc(c)}</span>`).join("");
-    if (animate) requestAnimationFrame(() => requestAnimationFrame(() => rot.querySelectorAll(".ch").forEach((c) => c.classList.remove("in"))));
-  }
-  setWord(WORDS[0], false);
-  setInterval(() => {
-    if (reduced.matches || document.hidden || $("#home").hidden) return;
-    rot.querySelectorAll(".ch").forEach((c) => c.classList.add("out"));
-    setTimeout(() => setWord(WORDS[(wi = (wi + 1) % WORDS.length)], true), 230);
-  }, 2600);
-
   // ---------- 零件墙：卡片里就是正在运行的零件，进入视口才加载 ----------
   const wall = $("#wall");
   const io = new IntersectionObserver((entries) => {
@@ -190,10 +175,17 @@
       shown += ok;
     }
     renderKits();
+    const homeStat = $("#homeStat");
+    if (homeStat) {
+      const kitSuffix = S.kits.length ? ` · ${S.kits.length} 套套件` : "";
+      homeStat.textContent = (state.q || state.verb)
+        ? `当前显示 ${shown} / ${D.parts.length} 个组件`
+        : `${D.parts.length} 个现场组件${kitSuffix}`;
+    }
     const empty = $("#empty");
     const kitHits = !state.verb ? S.kits.filter(matches).length : 0;
     empty.hidden = shown > 0 || kitHits > 0;
-    empty.textContent = `没有找到匹配「${state.q}」的组件。本地库内另有 ${D.notOnWall} 条交互参考可供 AI 检索，也可以切换顶栏看看作品、风格或参考。`;
+    empty.textContent = `没有找到匹配「${state.q}」的组件。本地库内另有 ${D.notOnWall} 条交互参考可供 AI 检索，也可以切换顶栏看看风格、声音或参考。`;
     const compCount = D.parts.filter((p) => p.component).length;
     $("#foot").textContent =
       compCount === D.parts.length

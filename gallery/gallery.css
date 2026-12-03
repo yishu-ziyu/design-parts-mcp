@@ -20,7 +20,6 @@
   --fill-tip: rgba(23, 24, 26, .28);
   --toggle-off: #d6d6d2;
   --kbd-hint: #b0b0ab;
-  --dot-grid: rgba(23, 24, 26, .22);
   --green: #2f6b4f;
   --green-soft: rgba(47, 107, 79, .10);
   --hl-tag: #1d5b8c;
@@ -38,6 +37,7 @@
   --ball-shadow: 0 8px 18px -6px rgba(23, 24, 26, .4);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --sans: Inter, -apple-system, "PingFang SC", system-ui, sans-serif;
+  --display: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
   --mono: "Geist Mono", ui-monospace, Menlo, monospace;
   color-scheme: light;
 }
@@ -61,7 +61,6 @@
   --fill-tip: rgba(255, 255, 255, .34);
   --toggle-off: #484a52;
   --kbd-hint: #6b6b66;
-  --dot-grid: rgba(255, 255, 255, .20);
   --green: #58b989;
   --green-soft: rgba(88, 185, 137, .16);
   --hl-tag: #7cc0f5;
@@ -125,29 +124,8 @@ button { font: inherit; color: inherit; }
 :root[data-theme="dark"] .theme-btn .ic-moon { display: none; }
 :root[data-theme="dark"] .theme-btn .ic-sun { display: block; }
 
-/* ---------- 首屏 ---------- */
-.hero { position: relative; isolation: isolate; text-align: center; padding: 96px 20px 64px; }
-.hero::before {
-  content: ""; position: absolute; inset: -64px 0 0; z-index: -1; pointer-events: none;
-  background-image: radial-gradient(var(--dot-grid) 1px, transparent 1.2px); background-size: 18px 18px;
-  -webkit-mask-image: radial-gradient(ellipse 62% 70% at 50% 46%, transparent 34%, #000 62%, transparent 92%);
-          mask-image: radial-gradient(ellipse 62% 70% at 50% 46%, transparent 34%, #000 62%, transparent 92%);
-  opacity: .55;
-}
-.hero.small::before { display: none; }
-.hero h1 { margin: 0; font-weight: 500; font-size: 52px; line-height: 1.08; letter-spacing: -.03em; }
-.hero h1 .br { display: block; }
-.hero p { text-wrap: balance; margin: 18px 0 0; color: var(--muted); font-size: 16px; line-height: 1.6; }
-.hero.small { padding: 72px 20px 40px; }
-.hero.small h1 { font-size: 40px; }
-/* 轮换动词：逐字进场，y -0.5em + blur 5px，错峰 18ms（取自 bencho#copy） */
-.rot { display: inline-block; min-width: 2.6em; text-align: left; margin-left: .12em; }
-.rot .ch { display: inline-block; }
-@media (prefers-reduced-motion: no-preference) {
-  .rot .ch { transition: transform 520ms cubic-bezier(.2,.9,.3,1.15), filter 420ms var(--ease-out), opacity 300ms var(--ease-out); }
-  .rot .ch.in { transform: translateY(-.5em); filter: blur(5px); opacity: 0; }
-  .rot .ch.out { transform: translateY(.35em); filter: blur(4px); opacity: 0; transition-duration: 220ms; }
-}
+/* ---------- 首页标头（与其余四栏共用 .sites-head 左对齐编辑骨架，宽度对齐组件墙） ---------- */
+.home-head { max-width: 1480px; margin: 0 auto 24px; padding: 48px 20px 0; }
 
 /* ---------- 动作筛选 ---------- */
 .verbs { display: flex; flex-wrap: wrap; gap: 8px; max-width: 1480px; margin: 0 auto; padding: 0 20px 16px; }
@@ -359,7 +337,7 @@ button { font: inherit; color: inherit; }
 /* ---------- 通用目录页容器（作品 / 风格 / 声音 / 参考共享瑞士编辑骨架） ---------- */
 .dir-view { max-width: 1080px; margin: 0 auto; padding: 56px 24px 104px; }
 .sites-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
-.sites-head h1 { margin: 0; font-size: 36px; font-weight: 550; letter-spacing: -.03em; line-height: 1.1; }
+.sites-head h1 { margin: 0; font-family: var(--display); font-size: 36px; font-weight: 700; letter-spacing: -.015em; line-height: 1.15; }
 .sites-head p { margin: 10px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
 .sites-stat { font: 12.5px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; padding-bottom: 4px; }
 
@@ -770,8 +748,7 @@ button.site-row { width: calc(100% + 24px); border: 0; background: transparent; 
   .nav-meta { display: none; }
   .search input { font-size: 13px; }
   .search kbd { display: none; }
-  .hero { padding: 48px 16px 36px; }
-  .hero h1 { font-size: 36px; }
+  .home-head { padding: 28px 12px 0; margin-bottom: 18px; }
   .wall { columns: 1; padding: 0 12px; }
   .showcase-strip { padding: 0 12px; margin-bottom: 18px; }
   .showcase-card { grid-template-columns: 1fr; padding: 12px; gap: 12px; }

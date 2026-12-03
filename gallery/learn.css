@@ -9,7 +9,7 @@
 .essay { max-width: 640px; margin: 0 auto; }
 .e-head { text-align: center; padding-bottom: 40px; margin-bottom: 56px; border-bottom: .5px solid var(--line); }
 .e-meta { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
-.e-head h1 { margin: 0; font-size: 30px; font-weight: 550; letter-spacing: -.02em; }
+.e-head h1 { margin: 0; font-family: var(--display); font-size: 34px; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
 .e-dek { text-wrap: balance; margin: 14px auto 0; max-width: 34em; color: var(--soft); font-size: 16px; line-height: 1.75; }
 .essay section { scroll-margin-top: 88px; margin-bottom: 72px; }
 .essay h2 { margin: 0 0 18px; font-size: 20px; font-weight: 550; letter-spacing: -.01em; }

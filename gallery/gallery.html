@@ -39,10 +39,13 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
 </header>
 
 <main id="home" class="view">
-  <section class="hero">
-    <h1><span class="br">交互组件</span><span>可以直接</span><span class="rot" id="rot" aria-live="off"></span></h1>
-    <p>每一个都在现场运行。点开调变体与参数，<br />复制源码或提示词直接接入。</p>
-  </section>
+  <header class="sites-head home-head">
+    <div>
+      <h1>组件</h1>
+      <p>点开调参数与变体，复制源码或提示词直接接入。</p>
+    </div>
+    <span class="sites-stat" id="homeStat"></span>
+  </header>
   <section class="showcase-strip" id="showcaseStrip" hidden></section>
   <div class="verbs" id="verbs" role="toolbar" aria-label="按交互动作筛选"></div>
   <div class="wall" id="wall"></div>
