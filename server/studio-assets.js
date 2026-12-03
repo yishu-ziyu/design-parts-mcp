@@ -666,10 +666,10 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
     }
   }
 
-  // 自动挂载已预生成的高清静态真实缩略图（零卡顿替代灰线框占位图）
+  // 自动挂载已预生成的高清静态真实缩略图（HTML 卡片零灰框占位，视频卡片首屏不黑屏）
   const thumbDir = path.join(notesRoot, "living", "_stage", "work-thumbs");
   for (const w of works) {
-    if (w.media !== "html") continue;
+    if (w.media !== "html" && w.media !== "video") continue;
     const slug = workThumbSlug(w.id);
     const thumbFile = `${slug}.jpg`;
     if (fs.existsSync(path.join(thumbDir, thumbFile))) {

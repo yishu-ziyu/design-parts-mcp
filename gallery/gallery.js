@@ -944,8 +944,10 @@
 
     let thumbHtml = "";
     if (w.media === "video") {
+      const posterAttr = w.thumbUrl ? ` poster="${esc(w.thumbUrl)}"` : "";
+      const preloadMode = w.thumbUrl ? "none" : "metadata";
       thumbHtml = `
-        <video muted loop playsinline preload="metadata" src="${esc(w.url)}"></video>
+        <video muted loop playsinline preload="${preloadMode}"${posterAttr} src="${esc(w.url)}"></video>
         <span class="work-play-pill">${PLAY_SVG}<span>MP4</span></span>
         <span class="work-hover-hint">点击放大播放</span>`;
     } else if (w.thumbUrl) {
