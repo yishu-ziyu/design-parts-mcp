@@ -93,7 +93,7 @@ INDEX.md 表格行里的链接指向 `living/<name>/index.html#anchor`；死链�
 
 欢迎把自己复刻的活笔记按上面的结构加进你的库；要合入本仓库内置快照，提 PR 前：
 
-1. `npm run sync`（从 `DESIGN_NOTES_PATH` 刷新 `library/`，默认 `~/Documents/design-notes`）；
+1. `npm run sync`（从 `DESIGN_NOTES_PATH` 刷新 `library/`，默认 `~/Desktop/AI工作资料/Design note`）；
 2. 新笔记要有 `index.html`（页尾写「可拆」锚点段）和 README（来源 URL + 机制记录）；
 3. `npm test` 全绿（真实 stdio 协议测试，快照与真源两条路径各跑一遍）；
 4. README/快照里不得含本地绝对路径、真名、私有仓库名（sync 会自动清洗，洗不净的会跳过并警告）。

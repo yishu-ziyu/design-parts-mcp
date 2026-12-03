@@ -60,7 +60,7 @@ MCP 客户端应使用 `command: "node"`，`args` 为上面的 `server/index.js`
 
 调用记录：每次工具调用写一行到本机 `~/.local/state/design-parts/calls.jsonl`，含查询词、结果摘要、客户端和项目目录名。`npm run usage` 看汇总。`DESIGN_PARTS_LOG` 可改路径，设为 `off` 关闭。不进仓库。
 
-测试：`DESIGN_NOTES_PATH=<活资料根目录> npm test`，不传时第二条数据路径仍指向已不存在的 `~/Documents/design-notes`。
+测试：`npm test`，第二条数据路径默认读 `~/Desktop/AI工作资料/Design note`；活资料在别处时用 `DESIGN_NOTES_PATH=<活资料根目录> npm test`。
 
 公开快照默认收录活库全部笔记（用户决定，2026-11-07）。`npm run sync` 按 `scripts/public-notes.json` 拷贝；仍跳过 `replica.html`、`part.json`、`source-assets/` 和 `replica-` 开头的关键帧，避免把原帖素材推进公开仓。
 

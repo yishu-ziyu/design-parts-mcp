@@ -8,7 +8,7 @@ import os from "node:os";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SOURCE_NOTES = process.env.DESIGN_NOTES_PATH || path.join(os.homedir(), "Documents", "design-notes");
+const SOURCE_NOTES = process.env.DESIGN_NOTES_PATH || path.join(os.homedir(), "Desktop", "AI工作资料", "Design note");
 const TIMEOUT = 15000;
 
 const TEST_LOG = path.join(os.tmpdir(), `design-parts-test-${process.pid}.jsonl`);
