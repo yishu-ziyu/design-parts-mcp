@@ -3,32 +3,40 @@
 import fs from "node:fs";
 import path from "node:path";
 
-/** 根据 Design note 根目录推导同级工作区根，并给出只读白名单挂载映射 */
+/** 根据 Design note 根目录推导同级工作区根，并给出只读白名单挂载映射（优先读 Design note/studio-vault/） */
 export function resolveStudioMounts(designNotesRoot) {
   const notesRoot = path.resolve(designNotesRoot);
   const workspaceRoot = process.env.STUDIO_WORKSPACE_PATH
     ? path.resolve(process.env.STUDIO_WORKSPACE_PATH)
     : path.dirname(notesRoot);
   const compsRoot = path.join(workspaceRoot, "AI组件工作流库", "components");
+  const vaultRoot = path.join(notesRoot, "studio-vault");
 
-  const candidates = {
-    gallery: path.join(compsRoot, "visual-asset-gallery"),
-    styles: path.join(compsRoot, "visual-style-library"),
-    prototypes: path.join(compsRoot, "html-design-prototypes"),
-    workbench: path.join(workspaceRoot, "设计工作台"),
-    voices: path.join(workspaceRoot, "音色"),
-    motion: path.join(compsRoot, "motion-grammar"),
-    aesthetic: path.join(compsRoot, "aesthetic-design-lab"),
-    gsap: path.join(compsRoot, "gsap-animation"),
+  const pickDir = (...dirs) => {
+    for (const d of dirs) {
+      if (d && fs.existsSync(d) && fs.statSync(d).isDirectory()) return path.resolve(d);
+    }
+    return null;
+  };
+
+  const candidateLists = {
+    gallery: [path.join(vaultRoot, "gallery"), path.join(compsRoot, "visual-asset-gallery")],
+    styles: [path.join(vaultRoot, "styles"), path.join(compsRoot, "visual-style-library")],
+    prototypes: [path.join(vaultRoot, "prototypes"), path.join(compsRoot, "html-design-prototypes")],
+    workbench: [path.join(vaultRoot, "workbench"), path.join(workspaceRoot, "设计工作台")],
+    voices: [path.join(vaultRoot, "voices"), path.join(workspaceRoot, "音色")],
+    motion: [path.join(vaultRoot, "motion"), path.join(compsRoot, "motion-grammar")],
+    aesthetic: [path.join(vaultRoot, "aesthetic"), path.join(compsRoot, "aesthetic-design-lab")],
+    gsap: [path.join(vaultRoot, "gsap"), path.join(compsRoot, "gsap-animation")],
+    manuals: [path.join(vaultRoot, "manuals")],
   };
 
   const mounts = {};
-  for (const [key, dir] of Object.entries(candidates)) {
-    if (fs.existsSync(dir) && fs.statSync(dir).isDirectory()) {
-      mounts[key] = path.resolve(dir);
-    }
+  for (const [key, list] of Object.entries(candidateLists)) {
+    const hit = pickDir(...list);
+    if (hit) mounts[key] = hit;
   }
-  return { notesRoot, workspaceRoot, compsRoot, mounts };
+  return { notesRoot, workspaceRoot, compsRoot, vaultRoot, mounts };
 }
 
 function readTextSafe(file, maxChars = 24000) {
@@ -315,45 +323,6 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
         sourceLabel: "motion-grammar",
       });
     }
-  }
-
-  // 1g. Design note/原料/posters 海报墙（直接挂在 Design note 根下）
-  const posters = [
-    { file: "原料/posters/ai-assistant-x-bookmarks/index.html", title: "AI 助手设计参考海报墙", summary: "按条整理的 X 书签剪贴海报，集中对比 AI 助手状态表达与交互细节。", palette: ["#F9F7F2", "#18181B", "#2563EB"], tags: ["海报墙", "AI 助手"] },
-    { file: "原料/posters/shenzhen-journal-20261024/index.html", title: "深圳日志可视化海报墙", summary: "多张主题画报拼排的视觉归档实验页面。", palette: ["#F4F1EA", "#1C1917", "#EA580C"], tags: ["海报墙", "视觉日志"] },
-  ];
-  for (const ps of posters) {
-    const abs = path.join(notesRoot, ps.file);
-    if (!fs.existsSync(abs)) continue;
-    works.push({
-      id: `poster:${ps.file}`,
-      title: ps.title,
-      kind: "海报墙",
-      media: "html",
-      url: toUrl(ps.file),
-      absPath: abs,
-      summary: ps.summary,
-      palette: ps.palette,
-      tags: ps.tags,
-      sourceLabel: "Design note 原料",
-    });
-  }
-
-  // 1h. 需本地开发服务运行的工程引用（不塞死 iframe，提供明确路径与启动命令）
-  const nullframeDir = path.join(path.dirname(path.dirname(workspaceRoot)), "Developer", "nullframe");
-  if (fs.existsSync(nullframeDir)) {
-    works.push({
-      id: "ref:nullframe",
-      title: "Nullframe 个人看板（Nothing 语言）",
-      kind: "工程引用",
-      media: "project",
-      absPath: nullframeDir,
-      command: `cd "${nullframeDir}" && npx vite --port 5173`,
-      summary: "纯黑底、点阵数字 Doto 与红点信号灯组成的 9 宫格 Bento 个人看板工程。",
-      palette: ["#000000", "#1A1A1A", "#D71921"],
-      tags: ["React", "Nothing 语言"],
-      sourceLabel: "外部工程",
-    });
   }
 
   // 自动挂载已预生成的高清静态真实缩略图（零卡顿替代灰线框占位图）
@@ -895,17 +864,51 @@ function collectCraftNotes({ notesRoot, mounts }) {
       group: "视觉创作",
       summary: "按主体、构图、光线、材质、媒介分层的出图提示词结构，减少抽卡波动。",
     },
+    {
+      abs: mounts.workbench ? path.join(mounts.workbench, "ui-morph-reel.md") : "",
+      title: "单一形状 28 拍 UI 变形拆解笔记",
+      group: "交互拆解",
+      summary: "单个容器如何不剪切连贯变形为 11 种界面组件的弹簧参数与镜头节奏笔记。",
+    },
+    {
+      abs: mounts.workbench ? path.join(mounts.workbench, "motion-grammar.md") : "",
+      title: "程序化动效语法速记",
+      group: "交互拆解",
+      summary: "用声明式语法编排镜头、字体节奏与转场的结构思路记录。",
+    },
+    {
+      abs: mounts.manuals ? path.join(mounts.manuals, "nasa_graphics_manual_nhb_1430-2_jan_1976.pdf") : "",
+      title: "NASA 1976 经典图形标准手册（PDF）",
+      group: "经典规范",
+      format: "pdf",
+      pdfUrl: toUrl("studio-assets", "manuals", "nasa_graphics_manual_nhb_1430-2_jan_1976.pdf"),
+      summary: "美国宇航局 1976 年原版网格、标志、字体与印刷色彩标准手册，品牌与版式设计的经典参照。",
+    },
   ];
 
   const notes = [];
   for (const d of defs) {
     if (!d.abs || !fs.existsSync(d.abs)) continue;
+    if (d.format === "pdf") {
+      notes.push({
+        id: `note:${path.basename(d.abs, ".pdf")}`,
+        title: d.title,
+        group: d.group,
+        format: "pdf",
+        pdfUrl: d.pdfUrl,
+        summary: d.summary,
+        absPath: d.abs,
+        content: "",
+      });
+      continue;
+    }
     const raw = readTextSafe(d.abs, 22000);
     const { body } = stripFrontmatter(raw);
     notes.push({
       id: `note:${path.basename(d.abs, ".md")}`,
       title: d.title,
       group: d.group,
+      format: "md",
       summary: d.summary,
       absPath: d.abs,
       content: body.trim(),

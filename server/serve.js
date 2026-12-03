@@ -12,7 +12,7 @@ const TYPES = {
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp",
   ".woff2": "font/woff2", ".woff": "font/woff", ".mp4": "video/mp4", ".webm": "video/webm", ".mp3": "audio/mpeg",
   ".wav": "audio/wav", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".txt": "text/plain; charset=utf-8",
-  ".md": "text/plain; charset=utf-8", ".glb": "model/gltf-binary",
+  ".md": "text/plain; charset=utf-8", ".pdf": "application/pdf", ".glb": "model/gltf-binary",
 };
 
 function resolveFilePath(rel, base, mounts) {

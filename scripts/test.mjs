@@ -359,6 +359,23 @@ async function runSuite(envLabel, env) {
           "Studio 原则页已包含第 7、8 节交互演示（空间起点与流式声音）",
           `status=${siteRes.status}`
         );
+        t.assert(
+          siteHtml.includes('id="showcaseStrip"') && siteHtml.includes('id="stLocal"') && !siteHtml.includes('href="#/works"'),
+          "Studio 顶栏已收敛为 5 栏新骨架（组件·风格·声音·原则·参考，取消独立作品栏）",
+          `hasStrip=${siteHtml.includes('id="showcaseStrip"')} hasLocal=${siteHtml.includes('id="stLocal"')}`
+        );
+        const nasaRes = await fetch(baseUrl + "/studio-assets/manuals/nasa_graphics_manual_nhb_1430-2_jan_1976.pdf", { method: "HEAD" });
+        t.assert(
+          nasaRes.status === 200 && (nasaRes.headers.get("content-type") ?? "").includes("application/pdf"),
+          "serve.js 从 studio-vault/manuals 正常提供 NASA 1976 视觉规范手册 PDF",
+          `${nasaRes.status} ${nasaRes.headers.get("content-type")}`
+        );
+        const hzPart = c.json((await c.callTool("get_part", { id: "horizons#bh" })).text);
+        t.assert(
+          Boolean(hzPart.fit) && Array.isArray(hzPart.aliases) && hzPart.aliases.includes("实时黑洞"),
+          "从书签复刻笔记收编的新标本（horizons#bh）已进入结构化检索",
+          JSON.stringify(hzPart.aliases)
+        );
         // 大整理验收：所有 HTML 作品具备真实缩略图 + ncdai 复刻页内存重写可直开 + 20 隐身标本补齐 part.json
         const htmlWorks = st.works.filter((w) => w.media === "html");
         const missingThumbs = htmlWorks.filter((w) => !w.thumbUrl).map((w) => w.id);

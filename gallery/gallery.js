@@ -11,7 +11,8 @@
     q: "",
     verb: null,
     kind: null,
-    workKind: null,
+    sitesTab: "web",
+    localKind: null,
     audioMode: SFX_ITEMS.length ? "sfx" : "voices",
     audioGroup: null,
     sfxVol: 0.45,
@@ -723,6 +724,13 @@
       }
     }
 
+    const aiBtn = document.createElement("button");
+    aiBtn.type = "button";
+    aiBtn.className = "quiet-btn solid press";
+    aiBtn.innerHTML = `${COPY_SVG}<span>给 AI 用</span>`;
+    aiBtn.addEventListener("click", () => copy(buildWorkAiPrompt(w), `已复制「${w.title}」AI 参考提示词`));
+    actions.append(aiBtn);
+
     const cp = document.createElement("button");
     cp.type = "button";
     cp.className = "quiet-btn press";
@@ -794,7 +802,7 @@
     document.body.style.overflow = "hidden";
   }
 
-  // ---------- 作品页 ----------
+  // ---------- 通用 AI 提示词与样板/复刻卡片 ----------
   function isDarkHex(hex) {
     const m = String(hex ?? "").match(/^#([0-9a-f]{6})$/i);
     if (!m) return false;
@@ -803,147 +811,170 @@
     return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.44;
   }
 
-  const workKinds = ["产品样板", "整页样例", "原型与复刻", "动效成片", "海报墙", "工程引用"];
-  function renderWorks() {
-    const tabsBox = $("#workTabs");
-    const grid = $("#worksGrid");
-    tabsBox.replaceChildren();
-    grid.replaceChildren();
-
-    const matched = S.works.filter(matches);
-    const stat = $("#worksStat");
-    if (stat) stat.textContent = `${matched.length} 项作品`;
-
-    const tab = (label, n, on, fn) => {
-      const b = document.createElement("button");
-      b.className = "stab";
-      b.type = "button";
-      b.setAttribute("aria-pressed", String(on));
-      b.innerHTML = `${esc(label)}<span class="n">${n}</span>`;
-      b.addEventListener("click", fn);
-      tabsBox.append(b);
-    };
-    tab("全部", matched.length, !state.workKind, () => setState({ workKind: null }));
-    for (const k of workKinds) {
-      const n = matched.filter((w) => w.kind === k).length;
-      if (n || state.workKind === k) tab(k, n, state.workKind === k, () => setState({ workKind: state.workKind === k ? null : k }));
+  function buildTokenAiPrompt(tk) {
+    const lines = [
+      `请参考本机 Studio 风格「${tk.name}」（资产编号：${tk.id}）来设计界面视觉：`,
+      "",
+      `主要色板：${tk.swatches.map((s) => `${s.label || ""} ${s.color}`.trim()).join(" / ")}`,
+    ];
+    if (tk.specs?.length) {
+      lines.push("字体与规格：", ...tk.specs.slice(0, 6).map(([k, v]) => `- ${k}：${v}`));
     }
-
-    const items = state.workKind ? matched.filter((w) => w.kind === state.workKind) : matched;
-    for (const w of items) {
-      const card = document.createElement("article");
-      card.className = "work-card";
-      const pal = w.palette?.length ? w.palette : ["#F5F5F3", "#17181A", "#2F6B4F"];
-      const dark = isDarkHex(pal[0]);
-      const fg = dark ? "#F4F4F2" : "#17181A";
-      const barBg = dark ? "rgba(255,255,255,.18)" : "rgba(23,24,26,.14)";
-
-      let thumbHtml = "";
-      if (w.media === "video") {
-        thumbHtml = `
-          <video muted loop playsinline preload="metadata" src="${esc(w.url)}"></video>
-          <span class="work-play-pill">${PLAY_SVG}<span>MP4</span></span>
-          <span class="work-hover-hint">点击放大播放</span>`;
-      } else if (w.thumbUrl) {
-        thumbHtml = `
-          <img class="work-shot" src="${esc(w.thumbUrl)}" alt="${esc(w.title)}" loading="lazy" decoding="async" />
-          <span class="work-hover-hint">点击站内预览</span>`;
-      } else {
-        const subtleBox = dark ? "rgba(255,255,255,.09)" : "rgba(23,24,26,.06)";
-        const accent = pal[2] ?? pal[1];
-        const tagLabel = w.media === "project" ? "LOCAL PROJECT" : w.tags?.[0] ?? w.kind;
-        const fileExt = w.media === "project" ? "DEV SERVER" : "HTML";
-        thumbHtml = `
-          <div class="work-matte">
-            <div class="work-sheet" style="background:${esc(pal[0])};color:${fg}">
-              <div class="work-spec-bar">
-                <span class="work-spec-dots">
-                  <i style="background:${fg};opacity:.26"></i>
-                  <i style="background:${fg};opacity:.18"></i>
-                  <i style="background:${fg};opacity:.12"></i>
-                </span>
-                <span class="work-spec-tag">${esc(tagLabel)}</span>
-              </div>
-              <div class="work-wire">
-                <div class="work-wire-col">
-                  <span class="work-wire-h" style="background:${fg};opacity:.78"></span>
-                  <span class="work-wire-p" style="background:${barBg}"></span>
-                  <span class="work-wire-cta" style="background:${esc(accent)}"></span>
-                </div>
-                <div class="work-wire-box" style="background:${subtleBox};border:1px solid ${barBg}"></div>
-              </div>
-              <div class="work-spec-foot">
-                <div class="work-spec-pal">
-                  ${pal.map((c) => `<i style="background:${esc(c)}"></i>`).join("")}
-                </div>
-                <span class="work-spec-mono">${fileExt}</span>
-              </div>
-            </div>
-          </div>
-          <span class="work-hover-hint">${w.media === "project" ? "复制启动命令" : "点击站内预览"}</span>`;
-      }
-
-      const primaryAction =
-        w.media === "project"
-          ? `<button type="button" class="quiet-btn press" data-act="cmd">${COPY_SVG}<span>复制启动命令</span></button>`
-          : `<button type="button" class="quiet-btn solid press" data-act="preview">${w.media === "video" ? "放大播放" : "站内预览"}</button>`;
-
-      const extraOpen =
-        w.media === "html"
-          ? `<a class="icon-btn press" href="${esc(w.url)}" target="_blank" rel="noopener" aria-label="新窗口打开" title="新窗口打开">${ARROW_SVG}</a>`
-          : "";
-
-      card.innerHTML = `
-        <div class="work-thumb" role="button" tabindex="0" aria-label="打开 ${esc(w.title)}">${thumbHtml}</div>
-        <div class="work-body">
-          <div class="work-meta"><span>${esc(w.kind)}</span><span>${esc(w.sourceLabel)}</span></div>
-          <h3>${esc(w.title)}</h3>
-          <p>${esc(w.summary)}</p>
-          <div class="work-actions">
-            ${primaryAction}
-            <span class="sp"></span>
-            ${extraOpen}
-            <button type="button" class="icon-btn press" data-act="path" aria-label="复制文件路径" title="复制文件路径">${COPY_SVG}</button>
-          </div>
-        </div>`;
-
-      const thumb = card.querySelector(".work-thumb");
-      const openAction = () => {
-        if (w.media === "project") copy(w.command || w.absPath, "已复制本地启动命令");
-        else openWorkModal(w);
-      };
-      thumb.addEventListener("click", openAction);
-      thumb.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openAction(); }
-      });
-
-      const vid = card.querySelector("video");
-      if (vid && finePointer.matches && !reduced.matches) {
-        thumb.addEventListener("pointerenter", () => vid.play().catch(() => {}));
-        thumb.addEventListener("pointerleave", () => { vid.pause(); });
-      }
-
-      card.querySelector('[data-act="preview"]')?.addEventListener("click", () => openWorkModal(w));
-      card.querySelector('[data-act="cmd"]')?.addEventListener("click", () => copy(w.command || w.absPath, "已复制本地启动命令"));
-      card.querySelector('[data-act="path"]')?.addEventListener("click", () => copy(w.absPath, "已复制本地文件路径"));
-      grid.append(card);
+    if (tk.cssVars) {
+      lines.push("", "基础 CSS 变量：", "```css", tk.cssVars.trim(), "```");
     }
-
-    const empty = $("#worksEmpty");
-    empty.hidden = items.length > 0;
-    empty.textContent = S.works.length ? `没有找到匹配「${state.q}」的作品。` : "当前数据源未挂载本地作品目录。";
+    lines.push("", "请按以上视觉规范，帮我制作：[在这里写你要做的页面或产品主题]");
+    return lines.join("\n");
   }
 
-  // ---------- 风格页：只展示有真实色块与字体的配色方案 ----------
+  function buildWorkAiPrompt(w) {
+    const roleHint =
+      w.kind === "产品样板"
+        ? "直接复用其中组合好的 Studio 原生自定义组件与深浅色同步方式"
+        : w.kind === "整页样例"
+          ? "学习它的整页版式结构、留白比例、字号层级与配色克制感"
+          : w.media === "video"
+            ? "参考该动效成片的转场节奏与状态变化逻辑"
+            : "学习它的关键交互机制、微动效与视觉细节";
+    return [
+      `请读取本机 Studio 参考样本「${w.title}」（可执行 design-parts asset ${w.id} 查看详情）：`,
+      `- 本地文件：${w.absPath}`,
+      `- 类别与摘要：${w.kind} · ${w.summary}`,
+      w.palette?.length ? `- 配色基准：${w.palette.join(" / ")}` : null,
+      `- 使用要求：${roleHint}，不要照抄原有示例文案，请按我的需求改造成：[在这里写你要做的页面或功能]`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
+
+  function makeWorkCard(w) {
+    const card = document.createElement("article");
+    card.className = "work-card";
+    const pal = w.palette?.length ? w.palette : ["#F5F5F3", "#17181A", "#2F6B4F"];
+    const dark = isDarkHex(pal[0]);
+    const fg = dark ? "#F4F4F2" : "#17181A";
+    const barBg = dark ? "rgba(255,255,255,.18)" : "rgba(23,24,26,.14)";
+
+    let thumbHtml = "";
+    if (w.media === "video") {
+      thumbHtml = `
+        <video muted loop playsinline preload="metadata" src="${esc(w.url)}"></video>
+        <span class="work-play-pill">${PLAY_SVG}<span>MP4</span></span>
+        <span class="work-hover-hint">点击放大播放</span>`;
+    } else if (w.thumbUrl) {
+      thumbHtml = `
+        <img class="work-shot" src="${esc(w.thumbUrl)}" alt="${esc(w.title)}" loading="lazy" decoding="async" />
+        <span class="work-hover-hint">点击站内预览</span>`;
+    } else {
+      const subtleBox = dark ? "rgba(255,255,255,.09)" : "rgba(23,24,26,.06)";
+      const accent = pal[2] ?? pal[1];
+      const tagLabel = w.tags?.[0] ?? w.kind;
+      thumbHtml = `
+        <div class="work-matte">
+          <div class="work-sheet" style="background:${esc(pal[0])};color:${fg}">
+            <div class="work-spec-bar">
+              <span class="work-spec-dots">
+                <i style="background:${fg};opacity:.26"></i>
+                <i style="background:${fg};opacity:.18"></i>
+                <i style="background:${fg};opacity:.12"></i>
+              </span>
+              <span class="work-spec-tag">${esc(tagLabel)}</span>
+            </div>
+            <div class="work-wire">
+              <div class="work-wire-col">
+                <span class="work-wire-h" style="background:${fg};opacity:.78"></span>
+                <span class="work-wire-p" style="background:${barBg}"></span>
+                <span class="work-wire-cta" style="background:${esc(accent)}"></span>
+              </div>
+              <div class="work-wire-box" style="background:${subtleBox};border:1px solid ${barBg}"></div>
+            </div>
+            <div class="work-spec-foot">
+              <div class="work-spec-pal">
+                ${pal.map((c) => `<i style="background:${esc(c)}"></i>`).join("")}
+              </div>
+              <span class="work-spec-mono">HTML</span>
+            </div>
+          </div>
+        </div>
+        <span class="work-hover-hint">点击站内预览</span>`;
+    }
+
+    const extraOpen =
+      w.media === "html"
+        ? `<a class="icon-btn press" href="${esc(w.url)}" target="_blank" rel="noopener" aria-label="新窗口打开" title="新窗口打开">${ARROW_SVG}</a>`
+        : "";
+
+    card.innerHTML = `
+      <div class="work-thumb" role="button" tabindex="0" aria-label="打开 ${esc(w.title)}">${thumbHtml}</div>
+      <div class="work-body">
+        <div class="work-meta"><span>${esc(w.tags?.[0] ?? w.kind)}</span><span>${esc(w.sourceLabel)}</span></div>
+        <h3>${esc(w.title)}</h3>
+        <p>${esc(w.summary)}</p>
+        <div class="work-actions">
+          <button type="button" class="quiet-btn solid press" data-act="preview">${w.media === "video" ? "放大播放" : "站内预览"}</button>
+          <button type="button" class="quiet-btn press" data-act="prompt">${COPY_SVG}<span>给 AI 用</span></button>
+          <span class="sp"></span>
+          ${extraOpen}
+        </div>
+      </div>`;
+
+    const thumb = card.querySelector(".work-thumb");
+    thumb.addEventListener("click", () => openWorkModal(w));
+    thumb.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openWorkModal(w); }
+    });
+
+    const vid = card.querySelector("video");
+    if (vid && finePointer.matches && !reduced.matches) {
+      thumb.addEventListener("pointerenter", () => vid.play().catch(() => {}));
+      thumb.addEventListener("pointerleave", () => { vid.pause(); });
+    }
+
+    card.querySelector('[data-act="preview"]')?.addEventListener("click", () => openWorkModal(w));
+    card.querySelector('[data-act="prompt"]')?.addEventListener("click", () => copy(buildWorkAiPrompt(w), `已复制「${w.title}」AI 参考提示词`));
+    return card;
+  }
+
+  function renderShowcaseStrip() {
+    const box = $("#showcaseStrip");
+    if (!box) return;
+    const sc = S.works.find((w) => w.kind === "产品样板");
+    if (!sc || state.q || state.verb) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML = `
+      <article class="showcase-card">
+        <a class="showcase-shot" href="${esc(sc.url)}" target="_blank" rel="noopener" aria-label="打开 ${esc(sc.title)}">
+          ${sc.thumbUrl ? `<img src="${esc(sc.thumbUrl)}" alt="${esc(sc.title)}" decoding="async" />` : ""}
+        </a>
+        <div class="showcase-copy">
+          <span class="showcase-kicker">组件组合实战样板 · 13 个独立组件直接拼装</span>
+          <h2>${esc(sc.title)}</h2>
+          <p>${esc(sc.summary)}</p>
+        </div>
+        <div class="showcase-actions">
+          <a class="quiet-btn solid press" href="${esc(sc.url)}" target="_blank" rel="noopener">体验完整样板 ${ARROW_SVG}</a>
+          <button type="button" class="quiet-btn press" id="copyShowcasePrompt">${COPY_SVG}<span>给 AI 用</span></button>
+        </div>
+      </article>`;
+    $("#copyShowcasePrompt")?.addEventListener("click", () => copy(buildWorkAiPrompt(sc), "已复制组合样板给 AI 的参考提示词"));
+  }
+
+  // ---------- 风格页：配色与字体令牌 + 真实整页版式样例 ----------
   function renderStyles() {
     const body = $("#stylesBody");
     body.replaceChildren();
 
     const tokens = S.tokens.filter(matches);
+    const stylePages = S.works.filter((w) => w.kind === "整页样例").filter(matches);
     const stat = $("#stylesStat");
-    if (stat) stat.textContent = `${tokens.length} 套配色与字体`;
+    if (stat) stat.textContent = `${tokens.length} 套配色 · ${stylePages.length} 页版式样例`;
 
     if (tokens.length) {
+      const sec = document.createElement("section");
+      sec.innerHTML = `<div class="styles-sec-head"><div class="sec-left"><h2>配色与字体令牌</h2><span class="sec-hint">点色块复制色值，或一键复制整套视觉提示词交给 AI</span></div><span class="sec-count">${String(tokens.length).padStart(2, "0")}</span></div>`;
       const grid = document.createElement("div");
       grid.className = "token-grid";
       for (const tk of tokens) {
@@ -952,7 +983,10 @@
         el.innerHTML = `
           <div class="token-head">
             <h3>${esc(tk.name)}</h3>
-            <button type="button" class="quiet-btn press" data-act="css">${COPY_SVG}<span>复制变量</span></button>
+            <div class="token-actions">
+              <button type="button" class="quiet-btn press" data-act="css">${COPY_SVG}<span>变量</span></button>
+              <button type="button" class="quiet-btn solid press" data-act="prompt">${COPY_SVG}<span>给 AI 用</span></button>
+            </div>
           </div>
           <div class="swatches">
             ${tk.swatches.map((sw, idx) => `<button type="button" class="swatch-btn press" data-sw="${idx}" title="点击复制 ${esc(sw.color)}"><span class="swatch-chip" style="background:${esc(sw.color)}"></span><span class="swatch-label">${esc(sw.label || sw.color)}</span></button>`).join("")}
@@ -967,14 +1001,26 @@
           })
         );
         el.querySelector('[data-act="css"]').addEventListener("click", () => copy(tk.cssVars, `已复制「${tk.name}」CSS 变量`));
+        el.querySelector('[data-act="prompt"]').addEventListener("click", () => copy(buildTokenAiPrompt(tk), `已复制「${tk.name}」AI 视觉提示词`));
         grid.append(el);
       }
-      body.append(grid);
+      sec.append(grid);
+      body.append(sec);
+    }
+
+    if (stylePages.length) {
+      const sec = document.createElement("section");
+      sec.innerHTML = `<div class="styles-sec-head"><div class="sec-left"><h2>整页版式样例</h2><span class="sec-hint">同一套克制视觉在个人站、SaaS、写作台、文档站与信息图上的落地效果</span></div><span class="sec-count">${String(stylePages.length).padStart(2, "0")}</span></div>`;
+      const grid = document.createElement("div");
+      grid.className = "works-grid";
+      for (const w of stylePages) grid.append(makeWorkCard(w));
+      sec.append(grid);
+      body.append(sec);
     }
 
     const empty = $("#stylesEmpty");
-    empty.hidden = tokens.length > 0;
-    empty.textContent = S.tokens.length ? `没有找到匹配「${state.q}」的配色方案。` : "当前数据源未挂载本地风格库。";
+    empty.hidden = tokens.length > 0 || stylePages.length > 0;
+    empty.textContent = S.tokens.length || stylePages.length ? `没有找到匹配「${state.q}」的风格或版式样例。` : "当前数据源未挂载本地风格库。";
 
     const foot = $("#stylesFoot");
     if (foot) {
@@ -1335,6 +1381,27 @@
       const list = document.createElement("div");
       list.className = "site-list";
       for (const n of items) {
+        if (n.format === "pdf" && n.pdfUrl) {
+          const a = document.createElement("a");
+          a.className = "site-row";
+          a.href = n.pdfUrl;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.innerHTML = `
+            <div class="sr-id">
+              <div class="sr-name">${esc(n.title)}</div>
+              <div class="sr-host">${esc(n.id.replace(/^note:/, ""))}.pdf</div>
+            </div>
+            <div class="sr-desc">
+              <div class="sr-look">${esc(n.summary)}</div>
+            </div>
+            <div class="sr-meta">
+              <span class="sr-lib">打开 PDF</span>
+              <span class="sr-arrow" aria-hidden="true">${ARROW_SVG}</span>
+            </div>`;
+          list.append(a);
+          continue;
+        }
         const b = document.createElement("button");
         b.type = "button";
         b.className = "site-row";
@@ -1422,16 +1489,67 @@
     return a;
   }
 
+  function renderLocalRefs() {
+    const tabsBox = $("#localTabs");
+    const grid = $("#localGrid");
+    if (!tabsBox || !grid) return;
+    tabsBox.replaceChildren();
+    grid.replaceChildren();
+
+    const pool = S.works.filter((w) => w.kind === "原型与复刻" || w.kind === "动效成片");
+    const matched = pool.filter(matches);
+    const localKinds = ["原型与复刻", "动效成片"];
+    const tab = (label, n, on, fn) => {
+      const b = document.createElement("button");
+      b.className = "stab";
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = `${esc(label)}<span class="n">${n}</span>`;
+      b.addEventListener("click", fn);
+      tabsBox.append(b);
+    };
+    tab("全部", matched.length, !state.localKind, () => setState({ localKind: null }));
+    for (const k of localKinds) {
+      const n = matched.filter((w) => w.kind === k).length;
+      if (n || state.localKind === k) tab(k, n, state.localKind === k, () => setState({ localKind: state.localKind === k ? null : k }));
+    }
+
+    const items = state.localKind ? matched.filter((w) => w.kind === state.localKind) : matched;
+    for (const w of items) grid.append(makeWorkCard(w));
+
+    const empty = $("#localEmpty");
+    if (empty) {
+      empty.hidden = items.length > 0;
+      empty.textContent = pool.length ? `没有找到匹配「${state.q}」的本机参考。` : "当前数据源未挂载本机复刻或动效成片目录。";
+    }
+  }
+
   function renderSites() {
+    const localPool = S.works.filter((w) => w.kind === "原型与复刻" || w.kind === "动效成片");
+    const hasLocal = localPool.length > 0;
+    const sw = $(".sites-switch-wrap");
+    if (sw) sw.hidden = !hasLocal;
+    const isLocal = hasLocal && state.sitesTab === "local";
+    $("#stWeb")?.setAttribute("aria-selected", String(!isLocal));
+    $("#stLocal")?.setAttribute("aria-selected", String(isLocal));
+    $("#sitesWebWrap").hidden = isLocal;
+    $("#sitesLocalWrap").hidden = !isLocal;
+
+    const curatedAll = D.sites.filter((s) => s.kind !== "待确认");
+    const stat = $("#sitesStat");
+    if (stat) stat.textContent = `${curatedAll.length} 个外部站 · ${localPool.length} 项本机参考`;
+
+    if (isLocal) {
+      renderLocalRefs();
+      return;
+    }
+
     const box = $("#kinds");
     box.replaceChildren();
     const matched = D.sites.filter(matches);
     const curated = matched.filter((s) => s.kind !== "待确认");
     const noted = curated.filter((s) => s.yourNote);
     const inbox = matched.filter((s) => s.kind === "待确认");
-
-    const stat = $("#sitesStat");
-    if (stat) stat.textContent = `${curated.length} 个站点 · ${noted.length} 条点评`;
 
     const tab = (label, n, on, fn, extra = "") => {
       const b = document.createElement("button");
@@ -1491,28 +1609,28 @@
   }
 
   // ---------- 路由 ----------
-  const ALL_VIEWS = ["home", "detail", "works", "styles", "audio", "learn", "sites"];
+  const ALL_VIEWS = ["home", "detail", "styles", "audio", "learn", "sites"];
   let activeView = "home";
 
   function updateNavMeta(view) {
     const el = $("#navMeta");
     if (!el) return;
     const curatedCount = D.sites.filter((s) => s.kind !== "待确认").length;
+    const stylePages = S.works.filter((w) => w.kind === "整页样例").length;
+    const localRefs = S.works.filter((w) => w.kind === "原型与复刻" || w.kind === "动效成片").length;
     el.textContent =
       {
         home: `${D.parts.length} 个组件`,
         detail: `${D.parts.length} 个组件`,
-        works: `${S.works.length} 项作品`,
-        styles: `${S.tokens.length} 套配色`,
+        styles: `${S.tokens.length} 套配色 · ${stylePages} 样板`,
         audio: `${SFX_ITEMS.length + S.audio.length} 项声音`,
         learn: `${S.notes.length} 篇笔记`,
-        sites: `${curatedCount} 个参考`,
+        sites: `${curatedCount + localRefs} 项参考`,
       }[view] ?? "";
   }
 
   function renderActiveView() {
-    if (activeView === "home") renderWall();
-    else if (activeView === "works") renderWorks();
+    if (activeView === "home") { renderShowcaseStrip(); renderWall(); }
     else if (activeView === "styles") renderStyles();
     else if (activeView === "audio") renderAudio();
     else if (activeView === "learn") applyLearnTab();
@@ -1525,17 +1643,15 @@
     const m = h.match(/^\/p\/([^/]+)\/(.+)$/);
     const view = m
       ? "detail"
-      : h === "/works"
-        ? "works"
-        : h === "/styles"
-          ? "styles"
-          : h === "/audio"
-            ? "audio"
-            : h === "/sites"
-              ? "sites"
-              : h === "/learn"
-                ? "learn"
-                : "home";
+      : h === "/works" || h === "/styles"
+        ? "styles"
+        : h === "/audio"
+          ? "audio"
+          : h === "/sites"
+            ? "sites"
+            : h === "/learn"
+              ? "learn"
+              : "home";
     activeView = view;
     if (view !== "audio") stopAudio();
 
@@ -1556,7 +1672,6 @@
       $("#dBody").replaceChildren();
       document.title =
         {
-          works: "作品 · Studio",
           styles: "风格 · Studio",
           audio: "声音 · Studio",
           sites: "参考 · Studio",
@@ -1568,11 +1683,10 @@
 
     $("#q").placeholder =
       {
-        works: "搜索作品",
-        styles: "搜索风格与配色",
+        styles: "搜索风格、配色或版式",
         audio: "搜索音效或音色",
         learn: "搜索笔记",
-        sites: "搜索参考",
+        sites: "搜索外部站或本机复刻",
       }[view] ?? "搜索组件";
   }
 
@@ -1623,6 +1737,8 @@
   $("#copyGet").addEventListener("click", () => copy(`design-parts get ${current.id}`, "已复制命令，粘给 AI 即可获取该组件"));
   $("#ltMotion")?.addEventListener("click", () => { state.learnTab = "motion"; applyLearnTab(); });
   $("#ltNotes")?.addEventListener("click", () => { state.learnTab = "notes"; applyLearnTab(); });
+  $("#stWeb")?.addEventListener("click", () => { state.sitesTab = "web"; renderSites(); });
+  $("#stLocal")?.addEventListener("click", () => { state.sitesTab = "local"; renderSites(); });
   $("#modalClose").addEventListener("click", closeModal);
   $("#modal").addEventListener("click", (e) => { if (e.target === $("#modal")) closeModal(); });
 

@@ -18,7 +18,6 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
   <a class="brand press" href="#/" aria-label="Studio 首页"><span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="5.2" height="5.2" rx="1.4"/><rect x="8.8" y="2" width="5.2" height="5.2" rx="1.4" opacity=".42"/><rect x="2" y="8.8" width="5.2" height="5.2" rx="1.4" opacity=".42"/><rect x="8.8" y="8.8" width="5.2" height="5.2" rx="1.4"/></svg></span><span>Studio</span></a>
   <nav class="links" aria-label="栏目">
     <a href="#/" data-route="home">组件</a>
-    <a href="#/works" data-route="works">作品</a>
     <a href="#/styles" data-route="styles">风格</a>
     <a href="#/audio" data-route="audio">声音</a>
     <a href="#/learn" data-route="learn">原则</a>
@@ -44,6 +43,7 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
     <h1><span class="br">交互组件</span><span>可以直接</span><span class="rot" id="rot" aria-live="off"></span></h1>
     <p>每一个都在现场运行。点开调变体与参数，<br />复制源码或提示词直接接入。</p>
   </section>
+  <section class="showcase-strip" id="showcaseStrip" hidden></section>
   <div class="verbs" id="verbs" role="toolbar" aria-label="按交互动作筛选"></div>
   <div class="wall" id="wall"></div>
   <p class="empty" id="empty" hidden></p>
@@ -99,24 +99,11 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
   <section class="about" id="dAbout"></section>
 </main>
 
-<main id="works" class="view dir-view" hidden>
-  <header class="sites-head">
-    <div>
-      <h1>作品</h1>
-      <p>整页样例、原型复刻、动效成片与海报墙，点开即可站内大窗预览。</p>
-    </div>
-    <span class="sites-stat" id="worksStat"></span>
-  </header>
-  <nav class="site-tabs" id="workTabs" role="toolbar" aria-label="按作品类型筛选"></nav>
-  <div class="works-grid" id="worksGrid"></div>
-  <p class="empty" id="worksEmpty" hidden></p>
-</main>
-
 <main id="styles" class="view dir-view" hidden>
   <header class="sites-head">
     <div>
       <h1>风格</h1>
-      <p>可直接复用的配色与字体方案，点击色块复制色值，或一键复制整套 CSS 变量。</p>
+      <p>先挑配色与字体气质，再看整页版式落地效果；一键复制视觉基准提示词交给 AI 改造。</p>
     </div>
     <span class="sites-stat" id="stylesStat"></span>
   </header>
@@ -271,13 +258,26 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
   <header class="sites-head">
     <div>
       <h1>参考</h1>
-      <p>日常收藏的设计、动效与交互网站，检索组件时也会附上相关参考。</p>
+      <p>外部收藏站与本机临摹复刻、动效成片归档；挑中后可预览或一键复制给 AI 当参考基准。</p>
     </div>
     <span class="sites-stat" id="sitesStat"></span>
   </header>
-  <nav class="site-tabs" id="kinds" role="toolbar" aria-label="按类别筛选"></nav>
-  <div class="site-dir" id="siteGrid"></div>
-  <p class="empty" id="siteEmpty" hidden></p>
+  <div class="sites-switch-wrap">
+    <div class="seg" role="tablist" aria-label="参考栏目">
+      <button class="press" role="tab" type="button" id="stWeb" aria-selected="true">外部参考站</button>
+      <button class="press" role="tab" type="button" id="stLocal" aria-selected="false">本机复刻与动态参考</button>
+    </div>
+  </div>
+  <div id="sitesWebWrap">
+    <nav class="site-tabs" id="kinds" role="toolbar" aria-label="按类别筛选"></nav>
+    <div class="site-dir" id="siteGrid"></div>
+    <p class="empty" id="siteEmpty" hidden></p>
+  </div>
+  <div id="sitesLocalWrap" hidden>
+    <nav class="site-tabs" id="localTabs" role="toolbar" aria-label="按本机参考类型筛选"></nav>
+    <div class="works-grid" id="localGrid"></div>
+    <p class="empty" id="localEmpty" hidden></p>
+  </div>
 </main>
 
 <div class="modal-backdrop" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
