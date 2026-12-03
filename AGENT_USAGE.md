@@ -27,6 +27,8 @@ MCP 客户端应使用 `command: "node"`，`args` 为上面的 `server/index.js`
 
 ## 使用步骤
 
+不走 MCP 的 Agent 用同一套逻辑的命令行：`node server/cli.js search 镜头`、`get spine#dot`、`source bento`（`package.json` 里的 bin 名为 `design-parts`；输出 JSON，关键帧图片给路径）。
+
 1. 调用 `search_parts({"query":"镜头"})` 搜索机制；空字符串返回发明表。
 2. 调用 `get_part({"id":"spine#dot"})` 读取说明、参数和 HTML 绝对路径。传笔记名，例如 `bento`，可列出全部可拆锚点。
 3. 调用 `get_source({"name":"bento"})` 读取 README 与来源 URL。
@@ -58,7 +60,7 @@ MCP 客户端应使用 `command: "node"`，`args` 为上面的 `server/index.js`
 
 调用记录：每次工具调用写一行到本机 `~/.local/state/design-parts/calls.jsonl`，含查询词、结果摘要、客户端和项目目录名。`npm run usage` 看汇总。`DESIGN_PARTS_LOG` 可改路径，设为 `off` 关闭。不进仓库。
 
-测试：`DESIGN_NOTES_PATH=<活资料根目录> npm test`，不传时第二条数据路径仍指向已不存在的 `~/Documents/design-notes`。
+测试：`npm test`，第二条数据路径默认读 `~/Desktop/AI工作资料/Design note`；活资料在别处时用 `DESIGN_NOTES_PATH=<活资料根目录> npm test`。
 
 公开快照默认收录活库全部笔记（用户决定，2026-11-07）。`npm run sync` 按 `scripts/public-notes.json` 拷贝；仍跳过 `replica.html`、`part.json`、`source-assets/` 和 `replica-` 开头的关键帧，避免把原帖素材推进公开仓。
 

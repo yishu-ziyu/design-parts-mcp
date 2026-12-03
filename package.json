@@ -7,7 +7,8 @@
   "type": "module",
   "main": "./server/library.js",
   "bin": {
-    "design-parts-mcp": "./server/index.js"
+    "design-parts-mcp": "./server/index.js",
+    "design-parts": "./server/cli.js"
   },
   "engines": {
     "node": ">=22"

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%229%22 fill=%22%2317181a%22/%3E%3Crect x=%228%22 y=%228%22 width=%227%22 height=%227%22 rx=%222%22 fill=%22white%22/%3E%3Crect x=%2217%22 y=%228%22 width=%227%22 height=%227%22 rx=%222%22 fill=%22white%22 fill-opacity=%22.42%22/%3E%3Crect x=%228%22 y=%2217%22 width=%227%22 height=%227%22 rx=%222%22 fill=%22white%22 fill-opacity=%22.42%22/%3E%3Crect x=%2217%22 y=%2217%22 width=%227%22 height=%227%22 rx=%222%22 fill=%22white%22/%3E%3C/svg%3E" />
+<!-- 本页由 design-parts build 生成，不要手改。用 design-parts open 打开（舞台页与创作资产需要本机服务）。 -->
+<script>
+try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}
+</script>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="brand press" href="#/" aria-label="Studio 首页"><span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="5.2" height="5.2" rx="1.4"/><rect x="8.8" y="2" width="5.2" height="5.2" rx="1.4" opacity=".42"/><rect x="2" y="8.8" width="5.2" height="5.2" rx="1.4" opacity=".42"/><rect x="8.8" y="8.8" width="5.2" height="5.2" rx="1.4"/></svg></span><span>Studio</span></a>
+  <nav class="links" aria-label="栏目">
+    <a href="#/" data-route="home">组件</a>
+    <a href="#/styles" data-route="styles">风格</a>
+    <a href="#/audio" data-route="audio">声音</a>
+    <a href="#/learn" data-route="learn">原则</a>
+    <a href="#/sites" data-route="sites">参考</a>
+  </nav>
+  <label class="search press">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span class="sr">搜索</span>
+    <input id="q" type="search" autocomplete="off" placeholder="搜索组件" />
+    <kbd>⌘K</kbd>
+  </label>
+  <div class="nav-right">
+    <span class="nav-meta" id="navMeta"></span>
+    <button class="round theme-btn press" id="themeToggle" type="button" aria-label="切换深色模式" title="切换深色模式">
+      <svg class="ic-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.8 9.8A5.3 5.3 0 0 1 6.2 3.2a5.5 5.5 0 1 0 6.6 6.6Z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg>
+      <svg class="ic-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M8 1.8v1.6m0 9.2v1.6M1.8 8h1.6m9.2 0h1.6M3.6 3.6l1.1 1.1m6.6 6.6 1.1 1.1m0-8.8-1.1 1.1m-6.6 6.6-1.1 1.1" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="home" class="view">
+  <header class="sites-head home-head">
+    <div>
+      <h1>组件</h1>
+      <p>可运行的交互组件。点开调参数，复制源码或提示词。</p>
+    </div>
+    <span class="sites-stat" id="homeStat"></span>
+  </header>
+  <section class="showcase-strip" id="showcaseStrip" hidden></section>
+  <div class="verbs" id="verbs" role="toolbar" aria-label="按交互动作筛选"></div>
+  <div class="wall" id="wall"></div>
+  <p class="empty" id="empty" hidden></p>
+  <section class="kits-sec" id="kitsSection" hidden>
+    <div class="kits-head">
+      <div>
+        <h2>实战界面套件</h2>
+        <p>本地多文件源码、模板与桌面外观规范，复制路径交给 AI 复用。</p>
+      </div>
+      <span class="sites-stat" id="kitsStat"></span>
+    </div>
+    <div class="kits-grid" id="kitsGrid"></div>
+  </section>
+  <p class="foot" id="foot"></p>
+</main>
+
+<main id="detail" class="view" hidden>
+  <section class="viewer">
+    <div class="stage" id="dStage">
+      <div class="stage-bar">
+        <a class="round back press" href="#/" aria-label="返回组件墙">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m4-4L3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <div class="seg" role="tablist" aria-label="视图">
+          <button class="press" role="tab" id="tPreview" aria-selected="true">预览</button>
+          <button class="press" role="tab" id="tCode" aria-selected="false">代码</button>
+        </div>
+        <button class="prompt-btn press" id="copyPrompt" type="button" title="复制给 AI 的接入提示词">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M11 5V3.8A1.3 1.3 0 0 0 9.7 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.9A1.3 1.3 0 0 0 3.8 11H5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>
+          <span>复制提示词</span>
+        </button>
+      </div>
+      <div class="stage-body" id="dBody"></div>
+      <div class="stage-tools">
+        <button class="round press" id="replay" aria-label="重播" title="重播">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5Z" fill="currentColor"/></svg>
+        </button>
+        <a class="round press" id="openPage" target="_blank" rel="noopener" aria-label="打开原演示页" title="打开原演示页">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+      </div>
+    </div>
+    <aside class="panel">
+      <div class="p-head"><h2 id="dName"></h2><span class="badge" id="dStatus"></span></div>
+      <div class="controls" id="dControls"></div>
+      <button class="text-btn press" id="resetCtl" type="button">恢复默认</button>
+      <div class="p-foot">
+        <button class="primary press" id="copyGet" type="button">复制命令</button>
+        <code class="cmd" id="dCmd"></code>
+      </div>
+    </aside>
+  </section>
+  <section class="about" id="dAbout"></section>
+</main>
+
+<main id="styles" class="view dir-view" hidden>
+  <header class="sites-head">
+    <div>
+      <h1>风格</h1>
+      <p>配色令牌与整页版式。点色块复制色值，或复制提示词。</p>
+    </div>
+    <span class="sites-stat" id="stylesStat"></span>
+  </header>
+  <div class="styles-body" id="stylesBody"></div>
+  <p class="empty" id="stylesEmpty" hidden></p>
+  <p class="styles-foot" id="stylesFoot" hidden></p>
+</main>
+
+<main id="audio" class="view dir-view" hidden>
+  <header class="sites-head">
+    <div>
+      <h1>声音</h1>
+      <p>界面音效与参考音色。点击试听，可复制源码或路径。</p>
+    </div>
+    <span class="sites-stat" id="audioStat"></span>
+  </header>
+  <nav class="site-tabs" id="audioModeTabs" role="toolbar" aria-label="声音类型"></nav>
+  <section id="sfxPanel" hidden>
+    <div class="sfx-bar" id="sfxBar">
+      <div class="sfx-vol">
+        <span class="sfx-lbl">音量</span>
+        <div class="sfx-range-wrap">
+          <div class="audio-rail"><div class="audio-fill" id="sfxVolFill" style="width:45%"></div></div>
+          <input id="sfxVol" type="range" min="0" max="100" step="1" value="45" aria-label="界面音效音量" />
+        </div>
+        <output id="sfxVolOut">45%</output>
+      </div>
+      <div class="seg" id="sfxBright" role="group" aria-label="音色质感">
+        <button type="button" class="press" aria-selected="false" data-b="soft">柔和</button>
+        <button type="button" class="press" aria-selected="true" data-b="balanced">标准</button>
+        <button type="button" class="press" aria-selected="false" data-b="crisp">清脆</button>
+      </div>
+      <span class="sfx-hint">按 1–9 试听</span>
+      <div class="sfx-bar-actions">
+        <button type="button" class="quiet-btn press" id="copySfxModule">复制源码</button>
+        <button type="button" class="quiet-btn solid press" id="copySfxPrompt">复制提示词</button>
+      </div>
+    </div>
+    <div class="sfx-groups" id="sfxGroups"></div>
+    <p class="empty" id="sfxEmpty" hidden></p>
+  </section>
+  <section id="voicePanel" hidden>
+    <div class="voice-chips" id="audioTabs" role="toolbar" aria-label="按音色分组筛选"></div>
+    <div class="audio-list" id="audioList"></div>
+    <p class="empty" id="audioEmpty" hidden></p>
+  </section>
+</main>
+
+<main id="learn" class="view" hidden>
+  <div class="learn-switch-wrap">
+    <div class="seg" role="tablist" aria-label="原则栏目">
+      <button class="press" role="tab" type="button" id="ltMotion" aria-selected="true">交互动效原则</button>
+      <button class="press" role="tab" type="button" id="ltNotes" aria-selected="false">排版与拆解笔记</button>
+    </div>
+  </div>
+  <div id="learnMotionWrap">
+    <nav class="toc" aria-label="本页目录">
+      <a href="#/" class="toc-back">← 组件</a>
+      <a data-sec="why">为什么先判断</a>
+      <a data-sec="freq">多频繁</a>
+      <a data-sec="dur">多快</a>
+      <a data-sec="ease">什么曲线</a>
+      <a data-sec="spring">弹簧怎么调</a>
+      <a data-sec="interrupt">能不能打断</a>
+      <a data-sec="reduce">减弱动效时</a>
+      <a data-sec="origin">从哪长出来</a>
+      <a data-sec="stream-sound">流式与声音</a>
+      <a data-sec="cheat">场景速查表</a>
+    </nav>
+    <article class="essay">
+      <div class="e-topbar">
+        <a href="#/" class="e-back">← 返回组件</a>
+        <div class="e-topbar-r">
+          <span class="e-readtime">约 5 分钟阅读</span>
+          <span class="e-sep" aria-hidden="true"></span>
+          <button type="button" class="e-copy press" id="copyLearnMd">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M11 5V3.8A1.3 1.3 0 0 0 9.7 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.9A1.3 1.3 0 0 0 3.8 11H5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>
+            <span>复制提示词</span>
+          </button>
+        </div>
+      </div>
+
+      <header class="e-head">
+        <div class="e-hero-art" aria-hidden="true">
+          <svg viewBox="0 0 320 96" fill="none">
+            <line x1="20" y1="22" x2="300" y2="22" stroke="currentColor" stroke-opacity=".09" stroke-dasharray="3 4"/>
+            <line x1="20" y1="48" x2="300" y2="48" stroke="currentColor" stroke-opacity=".09" stroke-dasharray="3 4"/>
+            <line x1="20" y1="74" x2="300" y2="74" stroke="currentColor" stroke-opacity=".09" stroke-dasharray="3 4"/>
+            <!-- Ease-out curve -->
+            <path d="M 32 74 C 54 24, 96 22, 148 22" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="32" cy="74" r="3.5" fill="var(--surface)" stroke="var(--green)" stroke-width="2"/>
+            <circle cx="148" cy="22" r="3.5" fill="var(--green)"/>
+            <!-- Damped spring curve -->
+            <path d="M 164 74 C 178 24, 194 12, 206 24 C 218 35, 226 42, 238 35 C 250 28, 260 33, 288 32" stroke="var(--ink)" stroke-opacity=".68" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="164" cy="74" r="3" fill="var(--surface)" stroke="currentColor" stroke-opacity=".55" stroke-width="1.8"/>
+            <circle class="hero-dot" cx="288" cy="32" r="4" fill="var(--green)"/>
+            <!-- Playhead sweep -->
+            <g class="hero-playhead">
+              <line x1="86" y1="12" x2="86" y2="84" stroke="var(--green)" stroke-opacity=".35" stroke-width="1.4"/>
+              <rect x="82" y="8" width="8" height="6" rx="2" fill="var(--green)"/>
+            </g>
+          </svg>
+        </div>
+        <h1>动之前，先判断</h1>
+        <p class="e-dek">决定界面该不该动、动多久、用什么曲线。每节均附可调演示。</p>
+      </header>
+
+      <section id="why">
+        <h2>为什么先判断</h2>
+        <p>动效只用来交代状态变化和空间关系。没有因果的动画只会拖慢操作。</p>
+        <div class="fig-wrap">
+          <figure class="fig fig-split" id="f-why"></figure>
+          <figcaption class="fig-cap">三项里有一项答不上来，就先不动。</figcaption>
+        </div>
+      </section>
+
+      <section id="freq">
+        <h2>多频繁：高频操作少动</h2>
+        <p>高频操作别加长过渡。列表移动或标签切换超过 120ms，连续按键就会拖手。按方向键或点「连按 ↓」试三档时长。</p>
+        <div class="fig-wrap">
+          <figure class="fig" id="f-freq"></figure>
+          <figcaption class="fig-cap">高频键盘操作建议 0ms 或 ≤120ms；首次进入等低频场景再给 250ms 以上。</figcaption>
+        </div>
+      </section>
+
+      <section id="dur">
+        <h2>多快：150 到 300 毫秒</h2>
+        <p>大多数进场与反馈落在 150 到 300ms 之间。拖动滑块并反复点开菜单，感受利落与拖沓的分界。</p>
+        <div class="fig-wrap">
+          <figure class="fig" id="f-dur"></figure>
+          <figcaption class="fig-cap">低于 120ms 接近瞬切；160–240ms 最跟手；超过 350ms 会显迟钝。</figcaption>
+        </div>
+      </section>
+
+      <section id="ease">
+        <h2>什么曲线：进场用 ease-out</h2>
+        <p>进场与按压用 <code>ease-out</code><button type="button" class="fn-btn" data-fn="1" aria-label="术语说明 1">1</button>，界面才会跟手；<code>ease-in</code> 起步慢，会像卡顿。</p>
+        <div class="fig-wrap">
+          <figure class="fig" id="f-ease"></figure>
+          <figcaption class="fig-cap">本库按压反馈默认曲线：cubic-bezier(0.23, 1, 0.32, 1)。</figcaption>
+        </div>
+      </section>
+
+      <section id="spring">
+        <h2>弹簧怎么调：时长和弹性</h2>
+        <p>面板、抽屉和手势拖动改用弹簧，才能接住松手时的速度并随时折返。相比填刚度与阻尼<button type="button" class="fn-btn" data-fn="2" aria-label="术语说明 2">2</button>，调「时长 + 弹性」更直观。</p>
+        <div class="fig-wrap">
+          <figure class="fig" id="f-spring"></figure>
+          <figcaption class="fig-cap">本库拖动面板基准：时长 0.28s、弹性 0.05（刚度 490、阻尼 42）。</figcaption>
+        </div>
+      </section>
+
+      <section id="interrupt">
+        <h2>能不能打断</h2>
+        <p>可反复触发的状态切换必须能中途打断。点「连点 4 下」对比：关键帧每次重头播放会跳帧，弹簧从当前位置与速度折返。</p>
+        <div class="fig-wrap">
+          <figure class="fig" id="f-interrupt"></figure>
+          <figcaption class="fig-cap">凡是用户能连续点击的控件，避免用不可打断的 CSS keyframes。</figcaption>
+        </div>
+      </section>
+
+      <section id="reduce">
+        <h2>减弱动效时</h2>
+        <p>系统开启「减弱动态效果」后，去掉位移与缩放，改用淡入或瞬切，但不能丢掉信息与焦点。</p>
+        <div class="fig-wrap">
+          <figure class="fig" id="f-reduce"></figure>
+          <figcaption class="fig-cap">在 @media (prefers-reduced-motion: reduce) 中保留透明度与状态变化。</figcaption>
+        </div>
+      </section>
+
+      <section id="origin">
+        <h2>从哪长出来：空间起点对齐触发器</h2>
+        <p>弹出菜单和浮层要从触发按钮的边角长出来。把缩放原点<button type="button" class="fn-btn" data-fn="3" aria-label="术语说明 3">3</button>贴在触发角，视线能跟住因果；从中心放大就会显得脱节。</p>
+        <div class="fig-wrap">
+          <figure class="fig" id="f-origin"></figure>
+          <figcaption class="fig-cap">关闭态面板也要预设好对齐边，避免贴近视口边缘时撑出横向滚动条。</figcaption>
+        </div>
+      </section>
+
+      <section id="stream-sound">
+        <h2>流式与声音：等待安静，反馈克制</h2>
+        <p>流式回答每来一个字就重绘整块，会清空文字选区并让已读区闪跳。冻结<button type="button" class="fn-btn" data-fn="4" aria-label="术语说明 4">4</button>已闭合段落，只更新尾段；音效压在 50ms 内，只响应主动操作或任务完成。</p>
+        <div class="fig-wrap">
+          <figure class="fig" id="f-stream-sound"></figure>
+          <figcaption class="fig-cap">悬停与高频按键不发声，界面始终保留静音入口。</figcaption>
+        </div>
+      </section>
+
+      <section id="cheat">
+        <h2>场景与参数速查</h2>
+        <p>按控件类型取基准参数，点开任意行可复制源码。</p>
+        <div class="cheat-wrap" id="f-cheat"></div>
+      </section>
+    </article>
+  </div>
+  <div id="learnNotesWrap" class="learn-notes" hidden>
+    <header class="sites-head">
+      <div>
+        <h1>排版与拆解笔记</h1>
+        <p>中英文排印规范、界面拆解与设计手册。点击站内阅读。</p>
+      </div>
+      <span class="sites-stat" id="notesStat"></span>
+    </header>
+    <div class="site-dir" id="notesDir"></div>
+    <p class="empty" id="notesEmpty" hidden></p>
+  </div>
+</main>
+
+<main id="sites" class="view dir-view" hidden>
+  <header class="sites-head">
+    <div>
+      <h1>参考</h1>
+      <p>收藏站点、第三方临摹与自制实验。非原创条目均标明出处。</p>
+    </div>
+    <span class="sites-stat" id="sitesStat"></span>
+  </header>
+  <div class="sites-switch-wrap">
+    <div class="seg" role="tablist" aria-label="参考栏目">
+      <button class="press" role="tab" type="button" id="stWeb" aria-selected="true">外部参考站</button>
+      <button class="press" role="tab" type="button" id="stLocal" aria-selected="false">本机复刻与动态参考</button>
+    </div>
+  </div>
+  <div id="sitesWebWrap">
+    <nav class="site-tabs" id="kinds" role="toolbar" aria-label="按类别筛选"></nav>
+    <div class="site-dir" id="siteGrid"></div>
+    <p class="empty" id="siteEmpty" hidden></p>
+  </div>
+  <div id="sitesLocalWrap" hidden>
+    <nav class="site-tabs" id="localTabs" role="toolbar" aria-label="按本机参考归属筛选"></nav>
+    <div id="localSections" class="styles-body"></div>
+    <p class="empty" id="localEmpty" hidden></p>
+  </div>
+</main>
+
+<div class="modal-backdrop" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-shell" id="modalShell">
+    <header class="modal-head">
+      <div class="modal-title-wrap">
+        <h2 id="modalTitle"></h2>
+        <span class="modal-sub" id="modalSub"></span>
+      </div>
+      <div class="modal-mid" id="modalMid"></div>
+      <div class="modal-actions" id="modalActions"></div>
+      <button class="round press modal-close" id="modalClose" type="button" aria-label="关闭预览">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="modal-prov" id="modalProv" hidden></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/*__DATA__*/
+</script>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

@@ -86,7 +86,7 @@ function copyTreeSanitized(srcDir, dstDir, label) {
 
 function main() {
   const srcEnv = process.env.DESIGN_NOTES_PATH;
-  const source = resolveRoot(srcEnv ?? path.join(os.homedir(), "Documents", "design-notes"));
+  const source = resolveRoot(srcEnv ?? path.join(os.homedir(), "Desktop", "AI工作资料", "Design note"));
   console.error(`[sync] 真源: ${source.root}`);
 
   const srcLiving = source.livingDir;
