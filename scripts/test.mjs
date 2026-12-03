@@ -352,6 +352,13 @@ async function runSuite(envLabel, env) {
         );
         const showRes = await fetch(baseUrl + "/living/showcase/index.html");
         t.assert(showRes.status === 200, "serve.js 正常提供旗舰样板 /living/showcase/index.html（200）", showRes.status);
+        const siteRes = await fetch(baseUrl + "/living/index.html");
+        const siteHtml = await siteRes.text();
+        t.assert(
+          siteRes.status === 200 && siteHtml.includes('id="f-origin"') && siteHtml.includes('id="f-stream-sound"'),
+          "Studio 原则页已包含第 7、8 节交互演示（空间起点与流式声音）",
+          `status=${siteRes.status}`
+        );
         const firstAudio = st.audio[0];
         const rangeRes = await fetch(baseUrl + firstAudio.url, { headers: { Range: "bytes=0-63" } });
         const rangeBuf = Buffer.from(await rangeRes.arrayBuffer());

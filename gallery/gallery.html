@@ -182,10 +182,12 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
       <a data-sec="spring">弹簧怎么调</a>
       <a data-sec="interrupt">能不能打断</a>
       <a data-sec="reduce">减弱动效时</a>
+      <a data-sec="origin">从哪长出来</a>
+      <a data-sec="stream-sound">流式与声音</a>
     </nav>
     <article class="essay">
       <header class="e-head">
-        <p class="e-meta">原则 · 约 5 分钟</p>
+        <p class="e-meta">原则 · 8 个可上手演示</p>
         <h1>动之前，先判断</h1>
         <p class="e-dek">组件墙回答「怎么动」。这一页回答「该不该动、动多少」。每一节都有一个可以上手的演示。</p>
       </header>
@@ -233,7 +235,22 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
         <h2>减弱动效时</h2>
         <p>系统开了「减弱动态效果」，位移和缩放要换成淡入淡出或直接到位，但信息不能丢：菜单照样要出现，状态照样要变。打开下面的开关对比。</p>
         <figure class="fig" id="f-reduce"></figure>
-        <p class="note">上线前的检查：读过避坑边界；高频操作上没有超过 200ms 的动画；连点和反向拖不会跳；减弱动效下能用；键盘能完成同样的操作。</p>
+      </section>
+
+      <section id="origin">
+        <h2>从哪长出来：空间起点要对齐触发器</h2>
+        <p>弹出菜单、提示卡片和浮层不是凭空出现的，它们属于刚刚按下去的那枚按钮。把缩放原点对齐到触发按钮的边角，人眼立刻能看懂「是谁打开了它」；如果偷懒从卡片正中心放大，就算时长和曲线一模一样，画面也会显得脱节。</p>
+        <p>分别点下面工具条左右两端的按钮，再切换「对齐触发器」和「从中心冒出」对比；打开放慢 3 倍可以一眼看清原点位置。</p>
+        <figure class="fig" id="f-origin"></figure>
+        <p class="note">做法：靠左按钮设 <code>transform-origin: 0% 0%</code>，靠右按钮设 <code>100% 0%</code>，底部向上展开则换到 <code>100%</code> 纵坐标。如果触发器紧贴视口边缘，记得把关闭态面板的对齐方向也提前设好，避免还没打开就把页面撑出横向滚动条。</p>
+      </section>
+
+      <section id="stream-sound">
+        <h2>流式与声音：让等待安静，让反馈克制</h2>
+        <p>做 AI 对话与工具界面时，最容易毁掉质感的两件事是「边生成边整块闪跳」和「动不动就叮咚响」。流式回答一旦每来一个字就重绘整篇内容，已读段落会跟着抖动、文字选区会被清掉；而每帧或悬停都发声，几分钟就会让人烦躁。</p>
+        <p>把已经闭合的段落冻结，只增量更新最后仍在生长的尾段；声音则压在 50ms 以内，只响应主动操作或长任务完成，并随时保留显眼静音键。点下面切换两种流式模式感受差异。</p>
+        <figure class="fig" id="f-stream-sound"></figure>
+        <p class="note">上线前自查：高频操作没有超过 200ms 的过渡；连点和反向拖不会跳帧；弹出层从触发按钮边角长出来；减弱动效下信息和焦点不丢；流式回答冻结已闭合段落；交互声音克制且可随时静音。</p>
       </section>
     </article>
   </div>

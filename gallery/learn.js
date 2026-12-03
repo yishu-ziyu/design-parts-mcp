@@ -179,6 +179,177 @@
     fig.append(stage, bar);
   }
 
+  // ---------- 7. 空间起点：从触发按钮边角长出来 ----------
+  function origin(fig) {
+    const stage = h(`<div class="stagebox"><div class="origin-shell">
+      <div class="origin-bar card-w">
+        <div class="origin-anchor">
+          <button type="button" class="origin-btn press" data-side="left" aria-expanded="false">筛选 ▾</button>
+          <div class="origin-pop left card-w closed" role="menu">
+            <span class="origin-dot" aria-hidden="true"></span>
+            <div class="op-it"><span>全部条目</span><kbd>A</kbd></div>
+            <div class="op-it"><span>仅看未读</span><kbd>U</kbd></div>
+            <div class="op-it"><span>按时间排序</span><kbd>T</kbd></div>
+          </div>
+        </div>
+        <span class="origin-title">交互研究 · 演示条</span>
+        <div class="origin-anchor">
+          <button type="button" class="origin-btn press" data-side="right" aria-expanded="false">更多 ⋯</button>
+          <div class="origin-pop right card-w closed" role="menu">
+            <span class="origin-dot" aria-hidden="true"></span>
+            <div class="op-it"><span>复制链接</span><kbd>L</kbd></div>
+            <div class="op-it"><span>导出摘要</span><kbd>E</kbd></div>
+            <div class="op-it"><span>移到归档</span><kbd>D</kbd></div>
+          </div>
+        </div>
+      </div>
+    </div></div>`);
+
+    const pairs = [...stage.querySelectorAll(".origin-anchor")].map((box) => ({
+      side: box.querySelector("button").dataset.side,
+      btn: box.querySelector("button"),
+      pop: box.querySelector(".origin-pop"),
+      dot: box.querySelector(".origin-dot"),
+    }));
+
+    let anchored = true;
+    let slow = false;
+    let activeSide = "right";
+    const read = h(`<span class="read"></span>`);
+
+    const applyOrigin = (p) => {
+      const originVal = anchored ? (p.side === "left" ? "0% 0%" : "100% 0%") : "50% 50%";
+      p.pop.style.transformOrigin = originVal;
+      p.dot.style.left = anchored ? (p.side === "left" ? "8px" : "calc(100% - 8px)") : "50%";
+      p.dot.style.top = anchored ? "8px" : "50%";
+      p.pop.classList.toggle("show-dot", slow);
+      const ms = reduced.matches ? 0 : (slow ? 620 : 200);
+      p.pop.style.transitionDuration = `${ms}ms`;
+      if (p.pop.classList.contains("closed")) {
+        p.pop.style.transform = anchored ? "scale(.92) translateY(-6px)" : "scale(.82)";
+      } else {
+        p.pop.style.transform = "scale(1) translateY(0)";
+      }
+      if (p.side === activeSide) read.innerHTML = `origin: <b>${originVal}</b> · ${ms}ms`;
+    };
+
+    const setOpen = (side, forceOpen) => {
+      activeSide = side;
+      for (const p of pairs) {
+        const shouldOpen = p.side === side ? (forceOpen ?? p.pop.classList.contains("closed")) : false;
+        p.pop.classList.toggle("closed", !shouldOpen);
+        p.btn.setAttribute("aria-expanded", String(shouldOpen));
+        applyOrigin(p);
+      }
+    };
+
+    for (const p of pairs) {
+      applyOrigin(p);
+      p.btn.addEventListener("click", () => setOpen(p.side));
+    }
+
+    const bar = h(`<div class="bar"></div>`);
+    bar.append(
+      segs([[true, "对齐触发器"], [false, "从中心冒出"]], true, (v) => {
+        anchored = v;
+        pairs.forEach(applyOrigin);
+        setOpen(activeSide, false);
+        setTimeout(() => setOpen(activeSide, true), 40);
+      }),
+      toggle("放慢 3 倍看清起点", (v) => {
+        slow = v;
+        pairs.forEach(applyOrigin);
+        setOpen(activeSide, false);
+        setTimeout(() => setOpen(activeSide, true), 40);
+      }),
+      read
+    );
+    fig.append(stage, bar);
+    new IntersectionObserver((es, io) => {
+      if (es[0].isIntersecting) { setTimeout(() => setOpen("right", true), 260); io.disconnect(); }
+    }, { threshold: 0.55 }).observe(stage);
+  }
+
+  // ---------- 8. 流式与声音：冻结已闭合块 + 克制完成音 ----------
+  function streamSound(fig) {
+    const P1 = "已闭合的第一段写完后即刻冻结，文字选区与上方滚动位置纹丝不动。";
+    const P2_CHUNKS = [
+      "只有仍在生长的", "最后一段", "按块追加内容，", "因此整张卡片", "不会随每个字",
+      "反复闪跳；", "任务收尾时", "再给一记短促", "克制的轻提示音。"
+    ];
+    const stage = h(`<div class="stagebox ss-stage"><div class="ss-card card-w">
+      <div class="ss-head">
+        <span class="ss-badge ok" data-role="badge">已闭合段冻结</span>
+        <span class="read" data-role="stat">已读段重排 <b>0</b> 次</span>
+      </div>
+      <div data-role="body">
+        <p class="ss-p" data-role="p1">${P1}</p>
+        <p class="ss-p ss-tail" data-role="p2"></p>
+      </div>
+    </div></div>`);
+
+    const badge = stage.querySelector('[data-role="badge"]');
+    const stat = stage.querySelector('[data-role="stat"]');
+    const body = stage.querySelector('[data-role="body"]');
+    let mode = "stable";
+    let withSound = false;
+    let timer = 0;
+    let sfxModPromise = null;
+    const playUiSound = (id) => {
+      if (!withSound) return;
+      if (!sfxModPromise) sfxModPromise = import("./_stage/dp-ui-sounds.js").catch(() => null);
+      sfxModPromise.then((m) => m?.playSound?.(id, { volume: 0.4, brightness: "balanced" }));
+    };
+
+    const run = (userInitiated = false) => {
+      clearInterval(timer);
+      let idx = 0;
+      let reflows = 0;
+      const isStable = mode === "stable";
+      badge.textContent = isStable ? "已闭合段冻结" : "每字全量重排";
+      badge.className = `ss-badge ${isStable ? "ok" : "warn"}`;
+      stat.innerHTML = `已读段重排 <b>0</b> 次`;
+
+      body.innerHTML = `<p class="ss-p${isStable ? " frozen" : ""}" data-role="p1">${P1}</p><p class="ss-p ss-tail" data-role="p2"><span class="ss-cursor"></span></p>`;
+      if (userInitiated) playUiSound("ai-start");
+
+      const intervalMs = reduced.matches ? 70 : 170;
+      timer = setInterval(() => {
+        idx += 1;
+        const tailText = P2_CHUNKS.slice(0, idx).join("");
+        const done = idx >= P2_CHUNKS.length;
+        const cursor = done ? "" : '<span class="ss-cursor"></span>';
+        if (isStable) {
+          const p2 = body.querySelector('[data-role="p2"]');
+          if (p2) p2.innerHTML = `${tailText}${cursor}`;
+        } else {
+          reflows += 1;
+          stat.innerHTML = `已读段重排 <b>${reflows}</b> 次`;
+          body.innerHTML = `<p class="ss-p reflow" data-role="p1">${P1}</p><p class="ss-p ss-tail" data-role="p2">${tailText}${cursor}</p>`;
+          setTimeout(() => body.querySelector('[data-role="p1"]')?.classList.remove("reflow"), 95);
+        }
+        if (done) {
+          clearInterval(timer);
+          if (userInitiated) playUiSound("ai-done");
+        }
+      }, intervalMs);
+    };
+
+    const bar = h(`<div class="bar"></div>`);
+    const replayBtn = h(`<button type="button" class="pill press">重播流式回答</button>`);
+    replayBtn.addEventListener("click", () => run(true));
+    bar.append(
+      segs([["stable", "冻结已闭合段"], ["flicker", "全量重排（反例）"]], "stable", (v) => { mode = v; run(true); }),
+      toggle("完成轻提示音", (v) => { withSound = v; if (v) playUiSound("toggle-on"); }),
+      h(`<span class="sp"></span>`),
+      replayBtn
+    );
+    fig.append(stage, bar);
+    new IntersectionObserver((es, io) => {
+      if (es[0].isIntersecting) { setTimeout(() => run(false), 260); io.disconnect(); }
+    }, { threshold: 0.55 }).observe(stage);
+  }
+
   // ---------- 目录：点击跳转，滚动时高亮当前节 ----------
   function toc() {
     const links = [...document.querySelectorAll(".toc a[data-sec]")];
@@ -193,7 +364,7 @@
   window.learnInit = () => {
     if (done) return;
     done = true;
-    freq($("#f-freq")); dur($("#f-dur")); ease($("#f-ease")); spring($("#f-spring")); interrupt($("#f-interrupt")); reduce($("#f-reduce"));
+    freq($("#f-freq")); dur($("#f-dur")); ease($("#f-ease")); spring($("#f-spring")); interrupt($("#f-interrupt")); reduce($("#f-reduce")); origin($("#f-origin")); streamSound($("#f-stream-sound"));
     toc();
   };
 })();
