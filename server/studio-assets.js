@@ -133,12 +133,12 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
   if (fs.existsSync(showcaseAbs)) {
     works.push({
       id: "showcase:ai-reading-workbench",
-      title: "AI 阅读工作台 · 组件组合样板",
+      title: "AI 阅读工作台",
       kind: "产品样板",
       media: "html",
       url: "/living/showcase/index.html",
       absPath: showcaseAbs,
-      summary: "用 Studio 里的 13 个交互组件与内置界面音效直接拼出的阅读工作台，演示深浅色同步、流式追问、引用核对与可撤销清单。",
+      summary: "把这里的 13 个组件和界面音效拼成一个能用的阅读页：边读边问 AI、核对引用来源、勾掉的清单可以撤销，深浅色一起切换。",
       palette: ["#F6F6F3", "#17181A", "#2F6B4F"],
       tags: ["自研样板", "13 组件", "AI 阅读", "界面音效"],
       sourceLabel: "Studio 自研样板",
@@ -1186,7 +1186,7 @@ function collectUiKits({ compsRoot }) {
       name: "Web 流式 Markdown 渲染套件",
       kind: "前端源码",
       status: "已验证",
-      summary: "面向 Web 与 Chrome 扩展的防闪烁流式渲染方案：块冻结、增量解析、rAF 阻尼滚动与选区保持，含可直接复用的 TypeScript 源码与 Chromium 基准。",
+      summary: "AI 回答边生成边显示时，页面不闪、不乱跳，选中的文字也不会丢。适合 Web 页面和 Chrome 扩展，内含可直接复用的 TypeScript 源码和 Chromium 上的性能测试。",
       tags: ["TypeScript", "流式输出", "防闪烁"],
     },
     {
@@ -1194,7 +1194,7 @@ function collectUiKits({ compsRoot }) {
       name: "产品首次引导（聚光巡览）",
       kind: "React 模板",
       status: "已验证",
-      summary: "聚光高亮加场景提示的首次使用引导模板，已在真实产品里端到端跑通，避免打断用户主任务。",
+      summary: "新用户第一次打开产品时，逐个高亮要点并配一句说明，不挡住用户正在做的事。React 模板，已在真实产品里从头到尾跑通。",
       tags: ["React", "新手引导", "聚光遮罩"],
     },
     {
@@ -1202,15 +1202,15 @@ function collectUiKits({ compsRoot }) {
       name: "桌面 AI 客户端暖纸与字体外观",
       kind: "外观规范",
       status: "已定稿",
-      summary: "已确认的暖纸底色（#f8f6f3）与 ChillDIN + 仓耳今楷混排规范，附官方槽位、调试端口注入与原生限制判断。",
+      summary: "桌面 AI 客户端已定稿的外观：暖白纸底色 #f8f6f3，中文用仓耳今楷，英文和数字用 ChillDIN。附官方允许改的位置、通过调试端口注入样式的方法，以及系统原生部分改不了的说明。",
       tags: ["macOS", "字体", "暖纸主题"],
     },
     {
       dir: "agent-progress-visibility-panel",
-      name: "AI 长任务进度显化面板",
+      name: "AI 长任务进度面板",
       kind: "前后端模板",
       status: "可复用",
-      summary: "将后台 Agent 长任务步骤与事件流可视化呈现的事件协议、前端模板与迁移清单。",
+      summary: "Agent 在后台跑长任务时，把每一步在做什么实时显示给用户。内含前后端约定的事件格式、前端模板和接入步骤清单。",
       tags: ["Agent 界面", "进度反馈", "事件流"],
     },
     {
@@ -1218,7 +1218,7 @@ function collectUiKits({ compsRoot }) {
       name: "Apple 端流式对话界面选型",
       kind: "Swift 参考",
       status: "文档参考",
-      summary: "针对 iOS / macOS 流式 Markdown 渲染、聊天列表防抢手滚动与可打断动效的开源方案拆解。",
+      summary: "在 iOS / macOS 上做 AI 对话界面时，比较了几个开源方案：怎么流式显示 Markdown，用户往上翻看时列表别自己滚回底部，动画能随时打断。",
       tags: ["SwiftUI", "流式聊天", "滚动"],
     },
     {
@@ -1226,7 +1226,7 @@ function collectUiKits({ compsRoot }) {
       name: "Agent 界面设计规则包",
       kind: "提示词规则",
       status: "可复用",
-      summary: "99 条面向 AI 编码的界面与无障碍规则、反模式清单与 25 行速查系统提示词骨架。",
+      summary: "让 AI 写界面代码时少犯错：99 条界面与无障碍规则、一份常见错误清单，以及一段 25 行、可直接放进系统提示词的速查版。",
       tags: ["规则集", "无障碍", "提示词"],
     },
     {
@@ -1234,15 +1234,15 @@ function collectUiKits({ compsRoot }) {
       name: "Agent 视觉结果预览面板",
       kind: "预览工具",
       status: "可复用",
-      summary: "让 Agent 把截图、PDF 页面、图表与 UI 产物汇总成可交互预览页的轻量工具套件。",
+      summary: "Agent 做出截图、PDF、图表或界面后，把它们收进一个能点开查看的预览页，你一次就能看完。",
       tags: ["视觉预览", "Agent 工具", "截图检查"],
     },
     {
       dir: "scientific-poster-workflow",
-      name: "出版级科研图表与学术海报流",
+      name: "科研图表与学术海报出图流程",
       kind: "排版工作流",
       status: "可复用",
-      summary: "面向 Nature 风格多面板科学图表、A0 学术海报与色盲友好配色的出版级出图流程。",
+      summary: "按期刊投稿要求出多面板科研图（参照 Nature 风格）和 A0 学术海报，配色照顾色盲读者。",
       tags: ["数据可视化", "学术海报", "色盲友好"],
     },
     {
@@ -1250,7 +1250,7 @@ function collectUiKits({ compsRoot }) {
       name: "Beautiful Mermaid 图表渲染引擎",
       kind: "图表组件",
       status: "已验证",
-      summary: "把流程图、时序图、状态机与 ER 图渲染成干净 SVG 与 ASCII 图的精美主题引擎。",
+      summary: "把用 Mermaid 写的流程图、时序图、状态图和 ER 图画成 SVG 图片或终端里的字符图，自带几套主题。",
       tags: ["Mermaid", "SVG", "流程图"],
     },
     {
@@ -1258,7 +1258,7 @@ function collectUiKits({ compsRoot }) {
       name: "高德可视化地图组件",
       kind: "地图组件",
       status: "可复用",
-      summary: "高德底图样式、POI 标注、热力图、飞线与 3D 建筑可视化的前端接入组件手册。",
+      summary: "在网页里接入高德地图的手册：自定义底图样式、标注地点、热力图、飞线和 3D 建筑。",
       tags: ["高德地图", "地理可视化", "底图样式"],
     },
     {
@@ -1266,7 +1266,7 @@ function collectUiKits({ compsRoot }) {
       name: "个人站视觉与内容同步工作流",
       kind: "站点工作流",
       status: "已验证",
-      summary: "围绕个人作品集、文章排版、Vercel 部署与内容同步的整站迭代视觉与工程流程。",
+      summary: "迭代个人作品集网站的完整流程：调视觉、排文章、部署到 Vercel，以及把内容同步到站点。",
       tags: ["个人站", "作品集", "部署流"],
     },
   ];

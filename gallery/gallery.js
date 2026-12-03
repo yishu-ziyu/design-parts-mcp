@@ -214,9 +214,9 @@
         <p class="kit-desc">${esc(k.summary)}</p>
         <div class="kit-foot">
           <span class="kit-kind">${esc(k.kind)}</span>
-          <button type="button" class="quiet-btn press">${COPY_SVG}<span>复制入口路径</span></button>
+          <button type="button" class="quiet-btn press">${COPY_SVG}<span>复制路径给 AI</span></button>
         </div>`;
-      card.querySelector("button").addEventListener("click", () => copy(k.entryPath, `已复制 ${k.name} 入口路径`));
+      card.querySelector("button").addEventListener("click", () => copy(k.entryPath, `已复制「${k.name}」的路径`));
       grid.append(card);
     }
   }
@@ -240,8 +240,8 @@
     const empty = $("#empty");
     const kitHits = !state.verb ? S.kits.filter(matches).length : 0;
     empty.hidden = shown > 0 || kitHits > 0;
-    empty.textContent = `未找到匹配「${state.q}」的组件。本地库另收 ${D.notOnWall} 条交互参考供 AI 检索，也可切换风格、声音或参考。`;
-    $("#foot").textContent = `以上 ${D.parts.length} 个组件均可操作与复制。本地库另收 ${D.notOnWall} 条交互参考供 AI 检索。`;
+    empty.textContent = `没有名字或说明里含「${state.q}」的组件。可以换个词，或到风格、声音、参考页找找。另有 ${D.notOnWall} 条交互参考没放上页面，AI 检索时会用到。`;
+    $("#foot").textContent = `这里的 ${D.parts.length} 个组件都能直接操作和复制。另有 ${D.notOnWall} 条交互参考没放上页面，AI 检索时会用到。`;
   }
 
   // ---------- 详情：舞台 + 参数面板 + 四段代码区 + 复制提示词 ----------
@@ -1043,12 +1043,12 @@
           ${sc.thumbUrl ? `<img src="${esc(sc.thumbUrl)}" alt="${esc(sc.title)}" decoding="async" />` : ""}
         </a>
         <div class="showcase-copy">
-          <span class="showcase-kicker">组件组合样板 · 13 个组件拼装</span>
+          <span class="showcase-kicker">用 13 个组件拼成的完整页面</span>
           <h2>${esc(sc.title)}</h2>
           <p>${esc(sc.summary)}</p>
         </div>
         <div class="showcase-actions">
-          <a class="quiet-btn solid press" href="${esc(sc.url)}" target="_blank" rel="noopener">打开样板 ${ARROW_SVG}</a>
+          <a class="quiet-btn solid press" href="${esc(sc.url)}" target="_blank" rel="noopener">打开阅读工作台 ${ARROW_SVG}</a>
           <button type="button" class="quiet-btn press" id="copyShowcasePrompt">${COPY_SVG}<span>复制提示词</span></button>
         </div>
       </article>`;
