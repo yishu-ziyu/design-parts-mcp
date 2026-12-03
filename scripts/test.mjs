@@ -127,13 +127,17 @@ async function runSuite(envLabel, env) {
     t.assert(Boolean(init.capabilities?.tools), "initialize 声明 tools 能力", init.capabilities);
     c.notify("notifications/initialized", {});
 
-    // 2. tools/list：恰好 3 个，schema 完整
+    // 2. tools/list：恰好 6 个，schema 完整
     const list = await c.send("tools/list", {});
     const tools = list.tools ?? [];
     const names = tools.map((x) => x.name).sort();
-    t.assert(names.length === 4 && names.join(",") === "get_part,get_source,report_used,search_parts", "tools/list 恰好 4 个工具", names.join(","));
+    t.assert(
+      names.length === 6 && names.join(",") === "get_part,get_source,get_studio_asset,report_used,search_parts,search_studio",
+      "tools/list 恰好 6 个工具",
+      names.join(",")
+    );
     const byName = Object.fromEntries(tools.map((x) => [x.name, x]));
-    for (const [tool, param] of [["search_parts", "query"], ["get_part", "id"], ["get_source", "name"]]) {
+    for (const [tool, param] of [["search_parts", "query"], ["get_part", "id"], ["get_source", "name"], ["search_studio", "query"], ["get_studio_asset", "id"]]) {
       const schema = byName[tool]?.inputSchema;
       t.assert(
         schema?.properties?.[param]?.type === "string" && Array.isArray(schema?.required) && schema.required.includes(param),
@@ -226,9 +230,128 @@ async function runSuite(envLabel, env) {
         "build 生成网站：只把拆好舞台页的零件上墙，数据已内联",
         JSON.stringify(built)
       );
+      // 全量专业化校验：全部 26 个上墙零件均含独立组件元数据、变体下拉、深色支持与产品文案，get_part 返回 componentPath
+      const dataMatch = html.match(/window\.PARTS = (\{[\s\S]*?\});\n<\/script>/);
+      const galleryData = dataMatch ? JSON.parse(dataMatch[1]) : null;
+      const missingComp = (galleryData?.parts ?? []).filter(
+        (x) =>
+          !(x?.component?.tag && x?.component?.install && x?.component?.usage && x?.supportsDark && x?.pitch && x?.scenarios?.length && x?.controls?.some((k) => k.type === "select"))
+      );
+      t.assert(
+        galleryData?.parts?.length >= 26 && missingComp.length === 0,
+        "全部上墙零件包含独立组件元数据、变体下拉、深色支持与产品文案",
+        JSON.stringify(missingComp.map((x) => x.id))
+      );
+      const pf = c.json((await c.callTool("get_part", { id: "press-feedback#buttons" })).text);
+      t.assert(
+        Boolean(pf.componentPath) && fs.existsSync(pf.componentPath),
+        "get_part(press-feedback#buttons) 返回存在的 componentPath",
+        pf.componentPath ?? ""
+      );
+      // Studio 统一入口资产校验（网页保留可视化作品、令牌、音色、套件与笔记；无图文字模板仅留给 AI 检索）
+      const st = galleryData?.studio ?? {};
+      t.assert(
+        (st.works?.length ?? 0) >= 25 && (st.tokens?.length ?? 0) >= 6 && (st.promptCount ?? 0) >= 15 && (st.audio?.length ?? 0) >= 8 && (st.kits?.length ?? 0) >= 5 && (st.notes?.length ?? 0) >= 8,
+        "Studio 聚合数据覆盖作品、令牌、音色、套件、笔记及底层模板计数",
+        JSON.stringify({ works: st.works?.length, tokens: st.tokens?.length, promptCount: st.promptCount, audio: st.audio?.length, kits: st.kits?.length, notes: st.notes?.length })
+      );
+      t.assert(
+        (st.tokens ?? []).every((tk) => tk.specs?.length > 0 && tk.swatches?.length > 0 && /^token:[a-z0-9_-]+$/.test(tk.id)),
+        "每套配色令牌含完整色块、变量说明及无空格 ASCII ID",
+        JSON.stringify((st.tokens ?? []).map((tk) => ({ id: tk.id, specs: tk.specs?.length })))
+      );
+      // MCP search_studio & get_studio_asset 端到端实测
+      const stOverview = c.json((await c.callTool("search_studio", { query: "" })).text);
+      t.assert(
+        stOverview.total >= 60 && stOverview.counts?.token >= 6 && stOverview.counts?.kit >= 5 && stOverview.counts?.prompt >= 15,
+        "search_studio(空) 返回全量 Studio 资产总览",
+        JSON.stringify(stOverview.counts)
+      );
+      const stWarm = c.json((await c.callTool("search_studio", { query: "暖纸", type: "token" })).text);
+      t.assert(
+        stWarm.results?.[0]?.id === "token:warm-paper-desktop",
+        "search_studio(暖纸, token) 精准命中桌面暖纸令牌",
+        JSON.stringify(stWarm.results?.slice(0, 2))
+      );
+      const stKit = c.json((await c.callTool("search_studio", { query: "流式 markdown" })).text);
+      t.assert(
+        stKit.results?.some((r) => r.id === "kit:web-streaming-markdown-ui"),
+        "search_studio(流式 markdown) 命中 Web 流式 Markdown 套件",
+        JSON.stringify(stKit.results?.slice(0, 3).map((r) => r.id))
+      );
+      const stVoice = c.json((await c.callTool("search_studio", { query: "上秋子", type: "audio" })).text);
+      t.assert(
+        stVoice.results?.length >= 3 && stVoice.results.every((r) => r.type === "audio"),
+        "search_studio(上秋子, audio) 命中全部上秋子参考音色",
+        stVoice.results?.length
+      );
+      const tokDetail = c.json((await c.callTool("get_studio_asset", { id: "token:warm-paper-desktop" })).text);
+      t.assert(
+        tokDetail.type === "token" && tokDetail.cssVars?.includes("#f8f6f3"),
+        "get_studio_asset(token:warm-paper-desktop) 返回完整 CSS 变量",
+        tokDetail.cssVars?.slice(0, 80)
+      );
+      const kitDetail = c.json((await c.callTool("get_studio_asset", { id: "kit:web-streaming-markdown-ui" })).text);
+      t.assert(
+        kitDetail.type === "kit" && kitDetail.usageGuide?.length > 100 && fs.existsSync(kitDetail.entryPath),
+        "get_studio_asset(kit) 返回入口路径与完整使用手册",
+        `${kitDetail.entryPath} guideLen=${kitDetail.usageGuide?.length}`
+      );
+      const badAsset = await c.callTool("get_studio_asset", { id: "no-such-studio-asset" });
+      t.assert(badAsset.isError, "get_studio_asset(未知 ID) 返回 isError", badAsset.text.slice(0, 80));
+      // serve.js 实测：白名单挂载 200、音频 Range 206、目录越界 403、未知挂载 404
+      const { startServer } = await import("../server/serve.js");
+      const srv = await startServer(env.DESIGN_NOTES_PATH, 0);
+      try {
+        const port = srv.address().port;
+        const baseUrl = `http://127.0.0.1:${port}`;
+        const firstHtml = st.works.find((w) => w.media === "html" && w.url?.startsWith("/studio-assets/"));
+        const htmlRes = await fetch(baseUrl + firstHtml.url);
+        t.assert(htmlRes.status === 200, "serve.js 静态挂载作品返回 200", `${htmlRes.status} ${firstHtml.url}`);
+        const firstAudio = st.audio[0];
+        const rangeRes = await fetch(baseUrl + firstAudio.url, { headers: { Range: "bytes=0-63" } });
+        const rangeBuf = Buffer.from(await rangeRes.arrayBuffer());
+        t.assert(
+          rangeRes.status === 206 && rangeRes.headers.get("accept-ranges") === "bytes" && rangeBuf.length === 64,
+          "serve.js 音频 Range 请求返回 206 及精确字节段",
+          `${rangeRes.status} len=${rangeBuf.length} cr=${rangeRes.headers.get("content-range")}`
+        );
+        // 用底层 http.request 发送未归一化的越界路径与隐藏文件，确认服务端返回 403
+        const httpMod = await import("node:http");
+        const rawStatus = (rawPath) =>
+          new Promise((resolve, reject) => {
+            const req = httpMod.request({ hostname: "127.0.0.1", port, path: rawPath, method: "GET" }, (res) => {
+              res.resume();
+              resolve(res.statusCode);
+            });
+            req.on("error", reject);
+            req.end();
+          });
+        const travStatus = await rawStatus("/studio-assets/voices/..%2F..%2F00%20%E6%80%BB%E5%9C%B0%E5%9B%BE.md");
+        const dotStatus = await rawStatus("/studio-assets/voices/.env");
+        t.assert(travStatus === 403 && dotStatus === 403, "serve.js 拦截白名单越界路径与隐藏文件返回 403", `trav=${travStatus} dot=${dotStatus}`);
+        const unkRes = await fetch(baseUrl + "/studio-assets/not-a-mount/a.txt");
+        t.assert(unkRes.status === 404, "serve.js 未知挂载前缀返回 404", unkRes.status);
+      } finally {
+        await new Promise((r) => srv.close(r));
+      }
     } else {
       const sr = c.json((await c.callTool("search_parts", { query: "镜头" })).text);
       t.assert(Array.isArray(sr.references) && sr.references.length === 0, "快照里没有参考站目录时 references 为空", sr.references?.length);
+      const { collectStudioAssets } = await import("../server/studio-assets.js");
+      const { resolveRoot } = await import("../server/library.js");
+      const snapStudio = collectStudioAssets(resolveRoot(path.join(REPO_ROOT, "library")));
+      t.assert(
+        Array.isArray(snapStudio.works) && snapStudio.works.length === 0 && Array.isArray(snapStudio.audio) && snapStudio.audio.length === 0,
+        "快照模式下缺少同级目录时 Studio 资产平滑降级为空数组",
+        JSON.stringify({ works: snapStudio.works?.length, audio: snapStudio.audio?.length })
+      );
+      const snapSearch = c.json((await c.callTool("search_studio", { query: "暖纸" })).text);
+      t.assert(
+        snapSearch.total === 0 && Array.isArray(snapSearch.results) && snapSearch.results.length === 0,
+        "快照模式下 search_studio 平滑返回空结果不报错",
+        JSON.stringify(snapSearch.counts)
+      );
     }
   } catch (e) {
     t.assert(false, `套件异常: ${e.message}`, c.stderr.join(""));

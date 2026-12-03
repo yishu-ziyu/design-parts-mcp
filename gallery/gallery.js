@@ -1,20 +1,76 @@
 (() => {
   const D = window.PARTS;
+  const S = D.studio ?? { works: [], tokens: [], promptCount: 0, audio: [], kits: [], notes: [] };
   const $ = (s) => document.querySelector(s);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const host = (u) => u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
-  const state = { q: "", verb: null, kind: null };
+  const state = { q: "", verb: null, kind: null, workKind: null, styleKind: null, audioGroup: null, learnTab: "motion" };
 
   if (location.protocol === "file:") {
-    document.body.insertAdjacentHTML("afterbegin", `<p style="margin:0;padding:10px 16px;background:#fff4d6;font-size:13px;text-align:center">零件需要本机服务才能运行：在终端运行 <code>design-parts open</code>。</p>`);
+    document.body.insertAdjacentHTML("afterbegin", `<p style="margin:0;padding:10px 16px;background:#fff4d6;color:#17181a;font-size:13px;text-align:center">Studio 舞台与本地创作资产需要本机服务才能运行：在终端执行 <code>design-parts open</code> 打开。</p>`);
   }
 
-  // ---------- 搜索 ----------
+  // ---------- 常用 SVG 图标 ----------
+  const ARROW_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const COPY_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M11 5V3.8A1.3 1.3 0 0 0 9.7 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.9A1.3 1.3 0 0 0 3.8 11H5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>`;
+  const PLAY_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6l8-4.8Z" fill="currentColor"/></svg>`;
+  const PAUSE_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3.2" width="3" height="9.6" rx="1" fill="currentColor"/><rect x="9" y="3.2" width="3" height="9.6" rx="1" fill="currentColor"/></svg>`;
+
+  // ---------- 全站深浅色模式（默认浅色，切换后记入本地存储） ----------
+  let siteTheme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  function updateThemeButton() {
+    const btn = $("#themeToggle");
+    if (!btn) return;
+    const to = siteTheme === "dark" ? "切换浅色模式" : "切换深色模式";
+    btn.setAttribute("aria-label", to);
+    btn.title = to;
+  }
+  function syncTileTheme(iframe, supportsDark) {
+    if (!supportsDark) return;
+    iframe?.contentWindow?.postMessage({ type: "dp:theme", theme: siteTheme }, "*");
+  }
+  function setSiteTheme(next) {
+    siteTheme = next === "dark" ? "dark" : "light";
+    if (siteTheme === "dark") document.documentElement.dataset.theme = "dark";
+    else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem("dp-theme", siteTheme); } catch {}
+    updateThemeButton();
+    for (const [p, t] of tiles) {
+      if (p.supportsDark) syncTileTheme(t.querySelector("iframe"), true);
+    }
+    if (current) {
+      if (current.supportsDark) {
+        const themeCtl = current.controls.find((c) => c.name === "theme");
+        if (themeCtl) {
+          values.theme = siteTheme;
+          renderControls();
+        }
+        applyStageTheme(siteTheme);
+        if (activeTab === "code" && activeCodeSection === "usage") renderCodeBody();
+      } else {
+        applyStageTheme("light");
+      }
+    }
+  }
+  updateThemeButton();
+
+  // ---------- 搜索索引 ----------
   const hay = new Map();
-  for (const p of D.parts) hay.set(p, [p.name, p.blurb, p.how, p.id, ...p.verbs, ...(p.aliases ?? [])].join(" ").toLowerCase());
+  for (const p of D.parts) hay.set(p, [p.name, p.blurb, p.pitch, p.how, p.id, p.component?.tag, ...p.verbs, ...(p.aliases ?? [])].join(" ").toLowerCase());
   for (const s of D.sites) hay.set(s, [s.name, s.url, s.kind, ...(s.families ?? []), s.lookFor, s.yourNote].join(" ").toLowerCase());
-  const matches = (x) => state.q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.get(x).includes(w));
+  for (const w of S.works) hay.set(w, [w.title, w.kind, w.summary, w.sourceLabel, ...(w.tags ?? [])].join(" ").toLowerCase());
+  for (const t of S.tokens) hay.set(t, [t.name, t.summary, ...(t.specs ?? []).flat()].join(" ").toLowerCase());
+  for (const a of S.audio) hay.set(a, [a.name, a.file, a.group, a.format].join(" ").toLowerCase());
+  for (const k of S.kits) hay.set(k, [k.name, k.slug, k.kind, k.summary, ...(k.tags ?? [])].join(" ").toLowerCase());
+  for (const n of S.notes) hay.set(n, [n.title, n.group, n.summary].join(" ").toLowerCase());
+  const matches = (x) => {
+    const words = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    const h = hay.get(x) ?? "";
+    return words.every((w) => h.includes(w));
+  };
 
   // ---------- 首屏轮换动词（bencho#copy 的做法：逐字错峰 18ms 模糊进场） ----------
   const WORDS = ["按一按", "拖一拖", "停一停", "滑一滑"];
@@ -42,14 +98,20 @@
   for (const p of D.parts) {
     const t = document.createElement("article");
     t.className = "tile";
+    if (p.supportsDark) t.dataset.dark = "true";
     t.innerHTML = `
       <span class="tag">${esc(p.name)}</span>
       <a class="round open press" href="#/p/${encodeURIComponent(p.note)}/${encodeURIComponent(p.anchor)}" aria-label="打开 ${esc(p.name)} 的参数和代码">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
       <iframe title="${esc(p.name)}" data-src="${esc(p.stage)}" style="height:${p.height}px" loading="lazy"></iframe>`;
-    t.querySelector("iframe").addEventListener("load", (e) => e.target.src && e.target.classList.add("ready"));
-    io.observe(t.querySelector("iframe"));
+    const ifr = t.querySelector("iframe");
+    ifr.addEventListener("load", () => {
+      if (!ifr.src) return;
+      ifr.classList.add("ready");
+      syncTileTheme(ifr, p.supportsDark);
+    });
+    io.observe(ifr);
     tiles.set(p, t);
     wall.append(t);
   }
@@ -73,6 +135,39 @@
       if (n || state.verb === v) chip(v, n, state.verb === v, () => setState({ verb: state.verb === v ? null : v }));
     }
   }
+
+  function renderKits() {
+    const sec = $("#kitsSection");
+    const grid = $("#kitsGrid");
+    if (!sec || !grid) return;
+    if (!S.kits.length || state.verb) {
+      sec.hidden = true;
+      return;
+    }
+    const items = S.kits.filter(matches);
+    sec.hidden = items.length === 0;
+    if (sec.hidden) return;
+    $("#kitsStat").textContent = `${String(items.length).padStart(2, "0")} 项`;
+    grid.replaceChildren();
+    for (const k of items) {
+      const card = document.createElement("article");
+      card.className = "kit-card";
+      const isLive = k.status === "已验证" || k.status === "已定稿";
+      card.innerHTML = `
+        <div class="kit-top">
+          <h3>${esc(k.name)}</h3>
+          <span class="kit-status${isLive ? " live" : ""}">${esc(k.status)}</span>
+        </div>
+        <p class="kit-desc">${esc(k.summary)}</p>
+        <div class="kit-foot">
+          <span class="kit-kind">${esc(k.kind)}</span>
+          <button type="button" class="quiet-btn press">${COPY_SVG}<span>复制入口路径</span></button>
+        </div>`;
+      card.querySelector("button").addEventListener("click", () => copy(k.entryPath, `已复制 ${k.name} 入口路径`));
+      grid.append(card);
+    }
+  }
+
   function renderWall() {
     renderVerbs();
     let shown = 0;
@@ -81,21 +176,130 @@
       t.hidden = !ok;
       shown += ok;
     }
+    renderKits();
     const empty = $("#empty");
-    empty.hidden = shown > 0;
-    empty.textContent = `没有拆好的零件对得上「${state.q}」。AI 检索还能查到库里另外 ${D.notOnWall} 个零件；也可以去「参考站」看看。`;
-    $("#foot").textContent = `墙上 ${D.parts.length} 个零件都能直接操作。库里另有 ${D.notOnWall} 个零件还没拆成可运行版本，AI 检索照常能查到。`;
+    const kitHits = !state.verb ? S.kits.filter(matches).length : 0;
+    empty.hidden = shown > 0 || kitHits > 0;
+    empty.textContent = `没有找到匹配「${state.q}」的组件。本地库内另有 ${D.notOnWall} 条交互参考可供 AI 检索，也可以切换顶栏看看作品、风格或参考。`;
+    const compCount = D.parts.filter((p) => p.component).length;
+    $("#foot").textContent =
+      compCount === D.parts.length
+        ? `以上 ${D.parts.length} 个独立组件均支持直接操作与复制接入；本地库内另有 ${D.notOnWall} 条交互参考，AI 检索照常可用。`
+        : `以上 ${D.parts.length} 个组件均支持直接操作（其中 ${compCount} 个已封装为独立组件）；本地库内另有 ${D.notOnWall} 条交互参考。`;
   }
 
-  // ---------- 详情：舞台 + 参数面板 ----------
+  // ---------- 详情：舞台 + 参数面板 + 四段代码区 + 复制提示词 ----------
   let current = null;
   let frame = null;
   let values = {};
-  const fmt = (c, v) => (c.type === "toggle" ? (v ? "开" : "关") : `${+(+v).toFixed(3)}${c.unit ?? ""}`);
+  let activeTab = "preview";
+  let activeCodeSection = "install";
+  let activeFileIndex = 0;
+
+  const optionLabel = (c, v) => c.options?.find((o) => String(o.value) === String(v))?.label ?? String(v);
+  const fmt = (c, v) => {
+    if (c.type === "toggle") return v ? "开" : "关";
+    if (c.type === "select") return optionLabel(c, v);
+    return `${+(+v).toFixed(3)}${c.unit ?? ""}`;
+  };
+  const wireValue = (c, v) => (c.type === "toggle" || c.type === "select" ? String(v) : `${v}${c.unit ?? ""}`);
   const send = (name, value) => frame?.contentWindow?.postMessage({ type: "dp:set", name, value }, "*");
-  const sendAll = () => current?.controls.forEach((c) => send(c.name, c.type === "toggle" ? String(values[c.name]) : `${values[c.name]}${c.unit ?? ""}`));
+
+  function applyStageTheme(theme) {
+    const resolved = current?.supportsDark ? (theme === "dark" ? "dark" : "light") : "light";
+    if (activeTab === "preview") $("#dStage").dataset.stageTheme = resolved;
+    else delete $("#dStage").dataset.stageTheme;
+    frame?.contentWindow?.postMessage({ type: "dp:theme", theme: resolved }, "*");
+  }
+
+  function sendAll() {
+    if (!current) return;
+    const stageTheme = current.supportsDark ? (values.theme ?? siteTheme) : "light";
+    applyStageTheme(stageTheme);
+    for (const c of current.controls) {
+      if (c.name === "theme") continue;
+      send(c.name, wireValue(c, values[c.name]));
+    }
+  }
+
+  function buildUsageSnippet(p, vals) {
+    const comp = p.component;
+    if (!comp?.usage) return `// ${p.name} 尚未封装为独立组件\n// 运行下方命令交给 AI，按源码改写接入：\ndesign-parts get ${p.id}`;
+    const map = comp.attrMap ?? {};
+    const parts = [];
+    for (const c of p.controls) {
+      const attr = map[c.name];
+      if (!attr) continue;
+      const cur = vals[c.name];
+      const def = c.value;
+      const changed = String(cur) !== String(def);
+      if (c.type === "toggle") {
+        if (cur) parts.push(attr);
+      } else if (changed || (attr === "theme" && cur === "dark")) {
+        const valStr = c.type === "select" ? String(cur) : `${+(+cur).toFixed(3)}${c.unit ?? ""}`;
+        parts.push(`${attr}="${valStr}"`);
+      }
+    }
+    const attrStr =
+      parts.length >= 3
+        ? "\n  " + parts.join("\n  ") + "\n"
+        : parts.length
+          ? " " + parts.join(" ")
+          : "";
+    return comp.usage.replace("{{attrs}}", attrStr);
+  }
+
+  function hasNonDefaultParams(p, vals) {
+    return p.controls.some((c) => String(vals[c.name]) !== String(c.value));
+  }
+
+  function buildAiPrompt(p, vals) {
+    const lines = [];
+    lines.push(`请参考本地 Studio 组件库中的「${p.name}」（${p.id}）实现以下交互：`);
+    lines.push("");
+    lines.push(`作用：${p.pitch || p.blurb || p.how}`);
+    if (p.controls.length) {
+      lines.push("");
+      lines.push("当前调定参数：");
+      for (const c of p.controls) {
+        const mark = String(vals[c.name]) !== String(c.value) ? "（已调整）" : "";
+        lines.push(`- ${c.label}（${c.name}）：${fmt(c, vals[c.name])}${mark}`);
+      }
+    }
+    if (p.component) {
+      lines.push("");
+      lines.push(`组件接入（${p.component.deps}）：`);
+      lines.push(`- 标签：<${p.component.tag}>`);
+      lines.push(`- 本地源文件：${p.component.path}`);
+      lines.push("- 用法示例：");
+      lines.push("```html");
+      lines.push(buildUsageSnippet(p, vals));
+      lines.push("```");
+    } else {
+      lines.push("");
+      lines.push(`接入命令：design-parts get ${p.id}`);
+    }
+    if (p.how) {
+      lines.push("");
+      lines.push(`核心机制：${p.how}`);
+    }
+    if (p.a11y && Object.keys(p.a11y).length) {
+      lines.push("");
+      lines.push("无障碍与降级要求：");
+      for (const [k, v] of Object.entries(p.a11y)) lines.push(`- ${k}：${v}`);
+    }
+    if (p.avoid) {
+      lines.push("");
+      lines.push(`必须避开：${p.avoid}`);
+    }
+    if (p.replace) {
+      lines.push(`接入时替换：${p.replace}`);
+    }
+    return lines.join("\n");
+  }
 
   function showPreview() {
+    activeTab = "preview";
     $("#tPreview").setAttribute("aria-selected", "true");
     $("#tCode").setAttribute("aria-selected", "false");
     frame = document.createElement("iframe");
@@ -104,30 +308,179 @@
     frame.addEventListener("load", sendAll);
     $("#dBody").replaceChildren(frame);
     $("#replay").hidden = false;
+    applyStageTheme(current.supportsDark ? (values.theme ?? siteTheme) : "light");
   }
-  function showCode(i = 0) {
+
+  function highlightCode(src, lang = "js") {
+    const text = String(src ?? "");
+    const re =
+      lang === "html"
+        ? /(<!--[\s\S]*?-->)|(<\/?[a-zA-Z][\w-]*)|(\s[a-zA-Z_:][\w:.-]*)(?==)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\/\/[^\n]*|^#[^\n]*)/gm
+        : /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|(`(?:[^`\\]|\\.)*`|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(import|export|from|const|let|var|class|extends|static|return|if|else|for|of|in|async|await|new|get|set|function|try|catch|true|false|null|undefined)\b|(\b\d+(?:\.\d+)?(?:ms|px|%|s|deg|em|rem)?\b)/g;
+    let out = "";
+    let last = 0;
+    for (const m of text.matchAll(re)) {
+      if (m.index > last) out += esc(text.slice(last, m.index));
+      const raw = m[0];
+      let cls = "";
+      if (lang === "html") {
+        if (m[1] || m[5]) cls = "hl-com";
+        else if (m[2]) cls = "hl-tag";
+        else if (m[3]) cls = "hl-attr";
+        else if (m[4]) cls = "hl-str";
+      } else {
+        if (m[1]) cls = "hl-com";
+        else if (m[2]) cls = "hl-str";
+        else if (m[3]) cls = "hl-kw";
+        else if (m[4]) cls = "hl-num";
+      }
+      out += cls ? `<span class="${cls}">${esc(raw)}</span>` : esc(raw);
+      last = m.index + raw.length;
+    }
+    if (last < text.length) out += esc(text.slice(last));
+    return out;
+  }
+
+  function formatSize(text) {
+    const lines = String(text ?? "").split("\n").length;
+    const kb = (new Blob([text ?? ""]).size / 1024).toFixed(1);
+    return `${lines} 行 · ${kb} KB`;
+  }
+
+  function renderTheory(p) {
+    const kv = (obj) =>
+      obj && Object.keys(obj).length
+        ? `<ul class="theory-list">${Object.entries(obj).map(([k, v]) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join("")}</ul>`
+        : "";
+    const sec = (title, body) => (body ? `<div class="theory-sec"><h4>${esc(title)}</h4>${body}</div>` : "");
+    return `<div class="theory">
+      ${sec("核心机制", (p.principles || p.how) && `<p>${esc(p.principles || p.how)}</p>`)}
+      ${sec("关键参数", kv(p.params))}
+      ${sec("状态流转", p.states?.length && `<p>${p.states.map(esc).join(" → ")}</p>`)}
+      ${sec("无障碍与降级", kv(p.a11y))}
+      ${sec("使用边界（避免）", p.avoid && `<p>${esc(p.avoid)}</p>`)}
+      ${sec("接入时替换", p.replace && `<p>${esc(p.replace)}</p>`)}
+    </div>`;
+  }
+
+  function renderCodeBody() {
+    const p = current;
+    const files = p.code ?? [];
+    const comp = p.component;
+    const sections = [
+      { id: "install", label: "安装" },
+      { id: "usage", label: "用法" },
+      { id: "code", label: "代码" },
+      { id: "how", label: "原理" },
+    ];
+    let copyText = "";
+    let copyLabel = "复制";
+    let contentHtml = "";
+
+    if (activeCodeSection === "install") {
+      const installText = comp
+        ? `${comp.install}\n\n# 或通过本地命令行取得路径与参数说明：\ndesign-parts get ${p.id}`
+        : `# 该条暂未拆成独立组件文件，可用命令行取出源码与参数交给 AI：\ndesign-parts get ${p.id}`;
+      copyText = installText;
+      copyLabel = "复制安装";
+      contentHtml = `
+        <div class="code-subbar">
+          <span class="dep-pill${comp ? "" : " plain"}">${esc(comp ? comp.deps : "演示原件 · 尚未封装独立组件")}</span>
+        </div>
+        <pre>${highlightCode(installText, "html")}</pre>`;
+    } else if (activeCodeSection === "usage") {
+      const snippet = buildUsageSnippet(p, values);
+      copyText = snippet;
+      copyLabel = "复制用法";
+      const synced = comp && hasNonDefaultParams(p, values);
+      contentHtml = `
+        <div class="code-subbar">
+          <span class="dep-pill${comp ? "" : " plain"}">${esc(comp ? `<${comp.tag}>` : p.id)}</span>
+          ${synced ? '<span class="sync-note">已同步右侧当前参数</span>' : ""}
+        </div>
+        <pre>${highlightCode(snippet, "html")}</pre>`;
+    } else if (activeCodeSection === "code") {
+      const idx = Math.min(activeFileIndex, Math.max(0, files.length - 1));
+      const curFile = files[idx];
+      copyText = curFile ? curFile.content : p.how;
+      copyLabel = curFile ? `复制 ${curFile.name.split("/").pop()}` : "复制";
+      const lang = curFile?.name.endsWith(".html") ? "html" : "js";
+      const fileBar = files.length
+        ? `<div class="code-subbar">${files.map((f, j) => `<button type="button" class="file-pill press" aria-selected="${j === idx}" data-fi="${j}">${esc(f.name)}</button>`).join("")}<span class="code-meta">${esc(formatSize(copyText))}</span></div>`
+        : "";
+      contentHtml = `${fileBar}<pre>${highlightCode(copyText, lang)}</pre>`;
+    } else {
+      contentHtml = renderTheory(p);
+    }
+
+    const box = document.createElement("div");
+    box.className = "code";
+    box.innerHTML = `
+      <div class="code-tabs" role="tablist" aria-label="代码栏目">
+        ${sections.map((s) => `<button role="tab" type="button" class="press" aria-selected="${s.id === activeCodeSection}" data-sec="${s.id}">${esc(s.label)}</button>`).join("")}
+        ${activeCodeSection !== "how" ? `<button class="copy-code press" type="button">${esc(copyLabel)}</button>` : ""}
+      </div>
+      ${contentHtml}`;
+
+    box.querySelectorAll("[data-sec]").forEach((b) =>
+      b.addEventListener("click", () => {
+        activeCodeSection = b.dataset.sec;
+        renderCodeBody();
+      })
+    );
+    box.querySelectorAll("[data-fi]").forEach((b) =>
+      b.addEventListener("click", () => {
+        activeFileIndex = +b.dataset.fi;
+        renderCodeBody();
+      })
+    );
+    box.querySelector(".copy-code")?.addEventListener("click", () => copy(copyText, `已${copyLabel}`));
+    $("#dBody").replaceChildren(box);
+  }
+
+  function showCode(section) {
+    activeTab = "code";
+    if (section) activeCodeSection = section;
     $("#tPreview").setAttribute("aria-selected", "false");
     $("#tCode").setAttribute("aria-selected", "true");
     $("#replay").hidden = true;
+    delete $("#dStage").dataset.stageTheme;
     frame = null;
-    const files = current.code;
-    const box = document.createElement("div");
-    box.className = "code";
-    if (!files.length) {
-      box.innerHTML = `<pre>${esc(current.how)}</pre>`;
-    } else {
-      box.innerHTML = `<div class="code-tabs" role="tablist">${files.map((f, j) => `<button role="tab" class="press" aria-selected="${j === i}" data-i="${j}">${esc(f.name)}</button>`).join("")}<button class="copy-code press" type="button">复制</button></div><pre>${esc(files[i].content)}</pre>`;
-      box.querySelectorAll("[data-i]").forEach((b) => b.addEventListener("click", () => showCode(+b.dataset.i)));
-      box.querySelector(".copy-code").addEventListener("click", () => copy(files[i].content, `已复制 ${files[i].name}`));
-    }
-    $("#dBody").replaceChildren(box);
+    renderCodeBody();
   }
 
   function renderControls() {
     const box = $("#dControls");
     box.replaceChildren();
+    const CHEVRON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    let prevWasSelect = false;
+
     for (const c of current.controls) {
-      if (c.type === "toggle") {
+      const isSelect = c.type === "select";
+      if (prevWasSelect && !isSelect) {
+        const sep = document.createElement("div");
+        sep.className = "ctl-sep";
+        sep.setAttribute("aria-hidden", "true");
+        box.append(sep);
+      }
+      prevWasSelect = isSelect;
+
+      if (c.type === "select") {
+        const row = document.createElement("div");
+        row.className = "ctl select";
+        const id = `c-${c.name.replace(/[^a-z0-9]/gi, "")}`;
+        row.innerHTML = `<label for="${id}">${esc(c.label)}</label><output>${esc(fmt(c, values[c.name]))}${CHEVRON}</output>
+          <select id="${id}">${(c.options ?? []).map((o) => `<option value="${esc(o.value)}"${String(o.value) === String(values[c.name]) ? " selected" : ""}>${esc(o.label)}</option>`).join("")}</select>`;
+        const sel = row.querySelector("select");
+        sel.addEventListener("change", () => {
+          values[c.name] = sel.value;
+          row.querySelector("output").innerHTML = `${esc(fmt(c, sel.value))}${CHEVRON}`;
+          if (c.name === "theme") applyStageTheme(sel.value);
+          else send(c.name, sel.value);
+          if (activeTab === "code" && activeCodeSection === "usage") renderCodeBody();
+        });
+        box.append(row);
+      } else if (c.type === "toggle") {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "ctl toggle press";
@@ -138,6 +491,7 @@
           b.setAttribute("aria-pressed", String(values[c.name]));
           b.querySelector("output").textContent = fmt(c, values[c.name]);
           send(c.name, String(values[c.name]));
+          if (activeTab === "code" && activeCodeSection === "usage") renderCodeBody();
         });
         box.append(b);
       } else {
@@ -155,6 +509,7 @@
           values[c.name] = input.value;
           paint();
           send(c.name, `${input.value}${c.unit ?? ""}`);
+          if (activeTab === "code" && activeCodeSection === "usage") renderCodeBody();
         });
         paint();
         box.append(row);
@@ -164,26 +519,40 @@
   }
 
   function renderAbout(p) {
-    const list = (o) => (o ? `<ul>${Object.entries(o).map(([k, v]) => `<li><span>${esc(k)}：</span>${esc(v)}</li>`).join("")}</ul>` : "");
+    const kvList = (o) => (o ? `<ul>${Object.entries(o).map(([k, v]) => `<li><span>${esc(k)}：</span>${esc(v)}</li>`).join("")}</ul>` : "");
     const fact = (t, html) => (html ? `<div><h4>${esc(t)}</h4>${html}</div>` : "");
+    const scenariosHtml = p.scenarios?.length
+      ? `<ul class="bullets">${p.scenarios.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`
+      : p.fit && `<p>${esc(p.fit)}</p>`;
+
+    const tagBtn = p.component
+      ? `<button type="button" class="tag-pill press" id="copyTag" title="复制组件标签">&lt;${esc(p.component.tag)}&gt;</button>`
+      : "";
+
     $("#dAbout").innerHTML = `
-      <h3>${esc(p.name)}</h3>
-      <p class="lead">${esc(p.how || p.blurb)}</p>
+      <div class="about-head"><h3>${esc(p.name)}</h3>${tagBtn}</div>
+      <p class="lead">${esc(p.pitch || p.blurb || p.how)}</p>
       <div class="facts">
-        ${fact("适合", p.fit && `<p>${esc(p.fit)}</p>`)}
-        ${fact("避免", p.avoid && `<p>${esc(p.avoid)}</p>`)}
-        ${fact("无障碍", list(p.a11y))}
-        ${fact("原始参数", list(p.params))}
-        ${fact("状态", p.states && `<p>${p.states.map(esc).join(" → ")}</p>`)}
-        ${fact("搬的时候要换掉", p.replace && `<p>${esc(p.replace)}</p>`)}
+        ${fact("适合放在什么产品里", scenariosHtml)}
+        ${fact("什么时候别用", p.avoid && `<p>${esc(p.avoid)}</p>`)}
+        ${fact("无障碍与交互保障", kvList(p.a11y))}
+        ${!p.component ? fact("原始参数", kvList(p.params)) : ""}
+        ${!p.component ? fact("状态", p.states && `<p>${p.states.map(esc).join(" → ")}</p>`) : ""}
+        ${!p.component ? fact("搬的时候要换掉", p.replace && `<p>${esc(p.replace)}</p>`) : ""}
       </div>
       ${p.aliases?.length ? `<div class="aka">${p.aliases.map((a) => `<span>${esc(a)}</span>`).join("")}</div>` : ""}
       ${p.credit ? `<p class="credit">出处：${esc(p.credit)}</p>` : ""}`;
+
+    $("#copyTag")?.addEventListener("click", () => copy(`<${p.component.tag}>`, `已复制 <${p.component.tag}>`));
   }
 
   function openDetail(p) {
     current = p;
     values = Object.fromEntries(p.controls.map((c) => [c.name, c.value]));
+    if (p.supportsDark && "theme" in values) values.theme = siteTheme;
+    activeCodeSection = p.component ? "usage" : "code";
+    activeFileIndex = 0;
+
     $("#dName").textContent = p.name;
     const st = $("#dStatus");
     st.textContent = p.status ?? "";
@@ -194,56 +563,775 @@
     renderControls();
     renderAbout(p);
     showPreview();
-    document.title = `${p.name} · 零件库`;
+    document.title = `${p.name} · Studio`;
   }
 
-  // ---------- 参考站 ----------
+  // ---------- 安全 Markdown 站内阅读渲染 ----------
+  function renderInline(raw) {
+    let s = esc(raw);
+    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" style="text-decoration:underline">$1</a>');
+    return s;
+  }
+
+  function renderMarkdown(md) {
+    const lines = String(md ?? "").replace(/\r\n/g, "\n").split("\n");
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim()) { i++; continue; }
+      if (line.startsWith("```")) {
+        const buf = [];
+        i++;
+        while (i < lines.length && !lines[i].startsWith("```")) { buf.push(lines[i]); i++; }
+        if (i < lines.length) i++;
+        out.push(`<pre><code>${esc(buf.join("\n"))}</code></pre>`);
+        continue;
+      }
+      if (/^---+$/.test(line.trim())) { out.push("<hr>"); i++; continue; }
+      const hm = line.match(/^(#{1,3})\s+(.+)$/);
+      if (hm) {
+        const lvl = hm[1].length;
+        out.push(`<h${lvl}>${renderInline(hm[2])}</h${lvl}>`);
+        i++;
+        continue;
+      }
+      if (line.startsWith(">")) {
+        const buf = [];
+        while (i < lines.length && lines[i].startsWith(">")) { buf.push(lines[i].replace(/^>\s?/, "")); i++; }
+        out.push(`<blockquote>${buf.map(renderInline).join("<br>")}</blockquote>`);
+        continue;
+      }
+      if (line.includes("|") && i + 1 < lines.length && /^\s*\|?[\s:-]+\|/.test(lines[i + 1])) {
+        const splitRow = (r) => r.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+        const head = splitRow(line);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].includes("|") && lines[i].trim()) { rows.push(splitRow(lines[i])); i++; }
+        out.push(`<table><thead><tr>${head.map((c) => `<th>${renderInline(c)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${renderInline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
+        continue;
+      }
+      if (/^[-*]\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^[-*]\s+/.test(lines[i])) { items.push(lines[i].replace(/^[-*]\s+/, "")); i++; }
+        out.push(`<ul>${items.map((it) => `<li>${renderInline(it)}</li>`).join("")}</ul>`);
+        continue;
+      }
+      if (/^\d+\.\s+/.test(line)) {
+        const items = [];
+        while (i < lines.length && /^\d+\.\s+/.test(lines[i])) { items.push(lines[i].replace(/^\d+\.\s+/, "")); i++; }
+        out.push(`<ol>${items.map((it) => `<li>${renderInline(it)}</li>`).join("")}</ol>`);
+        continue;
+      }
+      const para = [];
+      while (i < lines.length && lines[i].trim() && !/^(#{1,3}\s|```|>|[-*]\s|\d+\.\s|---+$)/.test(lines[i])) {
+        para.push(lines[i]);
+        i++;
+      }
+      out.push(`<p>${para.map(renderInline).join("<br>")}</p>`);
+    }
+    return `<div class="md-doc">${out.join("")}</div>`;
+  }
+
+  // ---------- 统一单实例大窗（作品预览 + 风格规范/笔记阅读） ----------
+  function closeModal() {
+    const m = $("#modal");
+    if (m.hidden) return;
+    m.hidden = true;
+    $("#modalBody").replaceChildren();
+    $("#modalMid").replaceChildren();
+    $("#modalActions").replaceChildren();
+    document.body.style.overflow = "";
+  }
+
+  function openWorkModal(w) {
+    const shell = $("#modalShell");
+    const body = $("#modalBody");
+    const mid = $("#modalMid");
+    const actions = $("#modalActions");
+    shell.classList.remove("reader");
+    body.classList.remove("doc-scroll");
+    $("#modalTitle").textContent = w.title;
+    $("#modalSub").textContent = `${w.kind} · ${w.sourceLabel}`;
+    mid.replaceChildren();
+    actions.replaceChildren();
+    body.replaceChildren();
+
+    if (w.media === "html") {
+      const ifr = document.createElement("iframe");
+      ifr.className = "modal-stage-frame";
+      ifr.title = w.title;
+      ifr.src = w.url;
+      body.append(ifr);
+
+      const seg = document.createElement("div");
+      seg.className = "seg";
+      seg.innerHTML = `<button type="button" class="press" aria-selected="true" data-vp="desktop">桌面</button><button type="button" class="press" aria-selected="false" data-vp="mobile">移动 390px</button>`;
+      seg.querySelectorAll("button").forEach((b) =>
+        b.addEventListener("click", () => {
+          seg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+          ifr.classList.toggle("mobile", b.dataset.vp === "mobile");
+        })
+      );
+      mid.append(seg);
+
+      const openNew = document.createElement("a");
+      openNew.className = "quiet-btn press";
+      openNew.href = w.url;
+      openNew.target = "_blank";
+      openNew.rel = "noopener";
+      openNew.innerHTML = `<span>新窗口</span>${ARROW_SVG}`;
+      actions.append(openNew);
+    } else if (w.media === "video") {
+      const v = document.createElement("video");
+      v.className = "modal-video";
+      v.controls = true;
+      v.autoplay = !reduced.matches;
+      v.loop = true;
+      v.playsInline = true;
+      v.src = w.url;
+      body.append(v);
+
+      if (w.hdUrl) {
+        const seg = document.createElement("div");
+        seg.className = "seg";
+        seg.innerHTML = `<button type="button" class="press" aria-selected="true" data-q="sd">720p</button><button type="button" class="press" aria-selected="false" data-q="hd">1440p 高清</button>`;
+        seg.querySelectorAll("button").forEach((b) =>
+          b.addEventListener("click", () => {
+            seg.querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+            const t = v.currentTime;
+            const playing = !v.paused;
+            v.src = b.dataset.q === "hd" ? w.hdUrl : w.url;
+            v.addEventListener("loadedmetadata", () => { v.currentTime = t; if (playing) v.play().catch(() => {}); }, { once: true });
+          })
+        );
+        mid.append(seg);
+      }
+    }
+
+    const cp = document.createElement("button");
+    cp.type = "button";
+    cp.className = "quiet-btn press";
+    cp.innerHTML = `${COPY_SVG}<span>复制路径</span>`;
+    cp.addEventListener("click", () => copy(w.absPath, "已复制本地文件路径"));
+    actions.append(cp);
+
+    $("#modal").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function openDocModal({ title, sub, tabs, copyText, copyLabel, absPath }) {
+    const shell = $("#modalShell");
+    const body = $("#modalBody");
+    const mid = $("#modalMid");
+    const actions = $("#modalActions");
+    shell.classList.add("reader");
+    body.classList.add("doc-scroll");
+    $("#modalTitle").textContent = title;
+    $("#modalSub").textContent = sub;
+    mid.replaceChildren();
+    actions.replaceChildren();
+
+    let activeIdx = 0;
+    const renderTab = () => {
+      const cur = tabs[activeIdx];
+      body.innerHTML = renderMarkdown(cur.content);
+      body.scrollTop = 0;
+    };
+
+    if (tabs.length > 1) {
+      const seg = document.createElement("div");
+      seg.className = "seg";
+      tabs.forEach((t, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "press";
+        b.setAttribute("aria-selected", String(idx === 0));
+        b.textContent = t.label;
+        b.addEventListener("click", () => {
+          activeIdx = idx;
+          seg.querySelectorAll("button").forEach((x, j) => x.setAttribute("aria-selected", String(j === idx)));
+          renderTab();
+        });
+        seg.append(b);
+      });
+      mid.append(seg);
+    }
+
+    if (copyText) {
+      const cp = document.createElement("button");
+      cp.type = "button";
+      cp.className = "quiet-btn solid press";
+      cp.innerHTML = `${COPY_SVG}<span>${esc(copyLabel || "复制提示词")}</span>`;
+      cp.addEventListener("click", () => copy(copyText, `已${copyLabel || "复制提示词"}`));
+      actions.append(cp);
+    }
+    if (absPath) {
+      const cpPath = document.createElement("button");
+      cpPath.type = "button";
+      cpPath.className = "quiet-btn press";
+      cpPath.innerHTML = `<span>复制路径</span>`;
+      cpPath.addEventListener("click", () => copy(absPath, "已复制原文件路径"));
+      actions.append(cpPath);
+    }
+
+    renderTab();
+    $("#modal").hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  // ---------- 作品页 ----------
+  function isDarkHex(hex) {
+    const m = String(hex ?? "").match(/^#([0-9a-f]{6})$/i);
+    if (!m) return false;
+    const n = parseInt(m[1], 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.44;
+  }
+
+  const workKinds = ["整页样例", "原型与复刻", "动效成片", "海报墙", "工程引用"];
+  function renderWorks() {
+    const tabsBox = $("#workTabs");
+    const grid = $("#worksGrid");
+    tabsBox.replaceChildren();
+    grid.replaceChildren();
+
+    const matched = S.works.filter(matches);
+    const stat = $("#worksStat");
+    if (stat) stat.textContent = `${matched.length} 项作品`;
+
+    const tab = (label, n, on, fn) => {
+      const b = document.createElement("button");
+      b.className = "stab";
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = `${esc(label)}<span class="n">${n}</span>`;
+      b.addEventListener("click", fn);
+      tabsBox.append(b);
+    };
+    tab("全部", matched.length, !state.workKind, () => setState({ workKind: null }));
+    for (const k of workKinds) {
+      const n = matched.filter((w) => w.kind === k).length;
+      if (n || state.workKind === k) tab(k, n, state.workKind === k, () => setState({ workKind: state.workKind === k ? null : k }));
+    }
+
+    const items = state.workKind ? matched.filter((w) => w.kind === state.workKind) : matched;
+    for (const w of items) {
+      const card = document.createElement("article");
+      card.className = "work-card";
+      const pal = w.palette?.length ? w.palette : ["#F5F5F3", "#17181A", "#2F6B4F"];
+      const dark = isDarkHex(pal[0]);
+      const fg = dark ? "#F4F4F2" : "#17181A";
+      const barBg = dark ? "rgba(255,255,255,.18)" : "rgba(23,24,26,.14)";
+
+      let thumbHtml = "";
+      if (w.media === "video") {
+        thumbHtml = `
+          <video muted loop playsinline preload="metadata" src="${esc(w.url)}"></video>
+          <span class="work-play-pill">${PLAY_SVG}<span>MP4</span></span>
+          <span class="work-hover-hint">点击放大播放</span>`;
+      } else {
+        const subtleBox = dark ? "rgba(255,255,255,.09)" : "rgba(23,24,26,.06)";
+        const accent = pal[2] ?? pal[1];
+        const tagLabel = w.media === "project" ? "LOCAL PROJECT" : w.tags?.[0] ?? w.kind;
+        const fileExt = w.media === "project" ? "DEV SERVER" : "HTML";
+        thumbHtml = `
+          <div class="work-matte">
+            <div class="work-sheet" style="background:${esc(pal[0])};color:${fg}">
+              <div class="work-spec-bar">
+                <span class="work-spec-dots">
+                  <i style="background:${fg};opacity:.26"></i>
+                  <i style="background:${fg};opacity:.18"></i>
+                  <i style="background:${fg};opacity:.12"></i>
+                </span>
+                <span class="work-spec-tag">${esc(tagLabel)}</span>
+              </div>
+              <div class="work-wire">
+                <div class="work-wire-col">
+                  <span class="work-wire-h" style="background:${fg};opacity:.78"></span>
+                  <span class="work-wire-p" style="background:${barBg}"></span>
+                  <span class="work-wire-cta" style="background:${esc(accent)}"></span>
+                </div>
+                <div class="work-wire-box" style="background:${subtleBox};border:1px solid ${barBg}"></div>
+              </div>
+              <div class="work-spec-foot">
+                <div class="work-spec-pal">
+                  ${pal.map((c) => `<i style="background:${esc(c)}"></i>`).join("")}
+                </div>
+                <span class="work-spec-mono">${fileExt}</span>
+              </div>
+            </div>
+          </div>
+          <span class="work-hover-hint">${w.media === "project" ? "复制启动命令" : "点击站内预览"}</span>`;
+      }
+
+      const primaryAction =
+        w.media === "project"
+          ? `<button type="button" class="quiet-btn press" data-act="cmd">${COPY_SVG}<span>复制启动命令</span></button>`
+          : `<button type="button" class="quiet-btn solid press" data-act="preview">${w.media === "video" ? "放大播放" : "站内预览"}</button>`;
+
+      const extraOpen =
+        w.media === "html"
+          ? `<a class="icon-btn press" href="${esc(w.url)}" target="_blank" rel="noopener" aria-label="新窗口打开" title="新窗口打开">${ARROW_SVG}</a>`
+          : "";
+
+      card.innerHTML = `
+        <div class="work-thumb" role="button" tabindex="0" aria-label="打开 ${esc(w.title)}">${thumbHtml}</div>
+        <div class="work-body">
+          <div class="work-meta"><span>${esc(w.kind)}</span><span>${esc(w.sourceLabel)}</span></div>
+          <h3>${esc(w.title)}</h3>
+          <p>${esc(w.summary)}</p>
+          <div class="work-actions">
+            ${primaryAction}
+            <span class="sp"></span>
+            ${extraOpen}
+            <button type="button" class="icon-btn press" data-act="path" aria-label="复制文件路径" title="复制文件路径">${COPY_SVG}</button>
+          </div>
+        </div>`;
+
+      const thumb = card.querySelector(".work-thumb");
+      const openAction = () => {
+        if (w.media === "project") copy(w.command || w.absPath, "已复制本地启动命令");
+        else openWorkModal(w);
+      };
+      thumb.addEventListener("click", openAction);
+      thumb.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openAction(); }
+      });
+
+      const vid = card.querySelector("video");
+      if (vid && finePointer.matches && !reduced.matches) {
+        thumb.addEventListener("pointerenter", () => vid.play().catch(() => {}));
+        thumb.addEventListener("pointerleave", () => { vid.pause(); });
+      }
+
+      card.querySelector('[data-act="preview"]')?.addEventListener("click", () => openWorkModal(w));
+      card.querySelector('[data-act="cmd"]')?.addEventListener("click", () => copy(w.command || w.absPath, "已复制本地启动命令"));
+      card.querySelector('[data-act="path"]')?.addEventListener("click", () => copy(w.absPath, "已复制本地文件路径"));
+      grid.append(card);
+    }
+
+    const empty = $("#worksEmpty");
+    empty.hidden = items.length > 0;
+    empty.textContent = S.works.length ? `没有找到匹配「${state.q}」的作品。` : "当前数据源未挂载本地作品目录。";
+  }
+
+  // ---------- 风格页：只展示有真实色块与字体的配色方案 ----------
+  function renderStyles() {
+    const body = $("#stylesBody");
+    body.replaceChildren();
+
+    const tokens = S.tokens.filter(matches);
+    const stat = $("#stylesStat");
+    if (stat) stat.textContent = `${tokens.length} 套配色与字体`;
+
+    if (tokens.length) {
+      const grid = document.createElement("div");
+      grid.className = "token-grid";
+      for (const tk of tokens) {
+        const el = document.createElement("article");
+        el.className = "token-card";
+        el.innerHTML = `
+          <div class="token-head">
+            <h3>${esc(tk.name)}</h3>
+            <button type="button" class="quiet-btn press" data-act="css">${COPY_SVG}<span>复制变量</span></button>
+          </div>
+          <div class="swatches">
+            ${tk.swatches.map((sw, idx) => `<button type="button" class="swatch-btn press" data-sw="${idx}" title="点击复制 ${esc(sw.color)}"><span class="swatch-chip" style="background:${esc(sw.color)}"></span><span class="swatch-label">${esc(sw.label || sw.color)}</span></button>`).join("")}
+          </div>
+          <dl class="token-specs">
+            ${tk.specs.slice(0, 6).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}
+          </dl>`;
+        el.querySelectorAll("[data-sw]").forEach((b) =>
+          b.addEventListener("click", () => {
+            const sw = tk.swatches[+b.dataset.sw];
+            copy(sw.color, `已复制 ${sw.color}`);
+          })
+        );
+        el.querySelector('[data-act="css"]').addEventListener("click", () => copy(tk.cssVars, `已复制「${tk.name}」CSS 变量`));
+        grid.append(el);
+      }
+      body.append(grid);
+    }
+
+    const empty = $("#stylesEmpty");
+    empty.hidden = tokens.length > 0;
+    empty.textContent = S.tokens.length ? `没有找到匹配「${state.q}」的配色方案。` : "当前数据源未挂载本地风格库。";
+
+    const foot = $("#stylesFoot");
+    if (foot) {
+      const pc = S.promptCount ?? 0;
+      foot.hidden = !pc;
+      if (pc) {
+        foot.innerHTML = `另有 ${pc} 份无样图文字风格模板留在底层，AI 可通过 <code>design-parts studio --type prompt</code> 按需检索；后续配齐真实样图后再上墙。`;
+      }
+    }
+  }
+
+  // ---------- 声音页：单路播放器 + HTTP Range 进度拖动 ----------
+  const player = new Audio();
+  let playingId = null;
+  const audioRows = new Map();
+
+  function fmtTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, "0")}`;
+  }
+  function fmtBytes(b) {
+    return b >= 1024 * 1024 ? `${(b / (1024 * 1024)).toFixed(1)} MB` : `${Math.round(b / 1024)} KB`;
+  }
+  function syncAudioUi() {
+    for (const [id, ui] of audioRows) {
+      const on = id === playingId && !player.paused;
+      ui.row.classList.toggle("playing", on);
+      ui.btn.innerHTML = on ? PAUSE_SVG : PLAY_SVG;
+      ui.btn.setAttribute("aria-label", on ? "暂停" : "播放");
+      if (id === playingId) {
+        const dur = player.duration || 0;
+        const pct = dur ? Math.min(100, (player.currentTime / dur) * 100) : 0;
+        ui.fill.style.width = `${pct}%`;
+        ui.range.value = String(pct);
+        ui.time.textContent = `${fmtTime(player.currentTime)} / ${fmtTime(dur)}`;
+      }
+    }
+  }
+  function stopAudio() {
+    player.pause();
+    playingId = null;
+    syncAudioUi();
+  }
+  player.addEventListener("timeupdate", syncAudioUi);
+  player.addEventListener("loadedmetadata", syncAudioUi);
+  player.addEventListener("pause", syncAudioUi);
+  player.addEventListener("play", syncAudioUi);
+  player.addEventListener("ended", () => {
+    playingId = null;
+    syncAudioUi();
+  });
+
+  const audioGroups = ["上秋子", "自建克隆", "预设参考"];
+  function renderAudio() {
+    const tabsBox = $("#audioTabs");
+    const list = $("#audioList");
+    tabsBox.replaceChildren();
+    list.replaceChildren();
+    audioRows.clear();
+
+    const matched = S.audio.filter(matches);
+    const stat = $("#audioStat");
+    if (stat) stat.textContent = `${matched.length} 条参考音色`;
+
+    const tab = (label, n, on, fn) => {
+      const b = document.createElement("button");
+      b.className = "stab";
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = `${esc(label)}<span class="n">${n}</span>`;
+      b.addEventListener("click", fn);
+      tabsBox.append(b);
+    };
+    tab("全部", matched.length, !state.audioGroup, () => setState({ audioGroup: null }));
+    for (const g of audioGroups) {
+      const n = matched.filter((a) => a.group === g).length;
+      if (n || state.audioGroup === g) tab(g, n, state.audioGroup === g, () => setState({ audioGroup: state.audioGroup === g ? null : g }));
+    }
+
+    const items = state.audioGroup ? matched.filter((a) => a.group === state.audioGroup) : matched;
+    for (const a of items) {
+      const row = document.createElement("div");
+      row.className = "audio-row";
+      row.innerHTML = `
+        <button type="button" class="audio-play press" aria-label="播放 ${esc(a.name)}">${PLAY_SVG}</button>
+        <div class="audio-info">
+          <div class="audio-name" title="${esc(a.name)}">${esc(a.name)}</div>
+          <div class="audio-meta">
+            <span class="audio-pill">${esc(a.group)}</span>
+            <span>${esc(a.format)}</span>
+            <span>${esc(fmtBytes(a.sizeBytes))}</span>
+          </div>
+        </div>
+        <div class="audio-scrub">
+          <div class="audio-track">
+            <div class="audio-rail"><div class="audio-fill"></div></div>
+            <input type="range" min="0" max="100" step="0.2" value="0" aria-label="${esc(a.name)} 播放进度" />
+          </div>
+          <span class="audio-time">0:00 / --:--</span>
+        </div>
+        <div class="audio-actions">
+          <button type="button" class="quiet-btn press" data-act="path">${COPY_SVG}<span>复制路径</span></button>
+        </div>`;
+
+      const btn = row.querySelector(".audio-play");
+      const fill = row.querySelector(".audio-fill");
+      const range = row.querySelector('input[type="range"]');
+      const time = row.querySelector(".audio-time");
+      audioRows.set(a.id, { row, btn, fill, range, time });
+
+      btn.addEventListener("click", () => {
+        if (playingId === a.id) {
+          if (player.paused) player.play().catch(() => {});
+          else player.pause();
+        } else {
+          playingId = a.id;
+          player.src = a.url;
+          player.play().catch(() => toast("音频加载失败，请确认本地服务正在运行"));
+        }
+        syncAudioUi();
+      });
+
+      range.addEventListener("input", () => {
+        if (playingId !== a.id) {
+          playingId = a.id;
+          player.src = a.url;
+          player.addEventListener("loadedmetadata", () => {
+            if (player.duration) player.currentTime = (Number(range.value) / 100) * player.duration;
+            player.play().catch(() => {});
+          }, { once: true });
+        } else if (player.duration) {
+          player.currentTime = (Number(range.value) / 100) * player.duration;
+        }
+      });
+
+      row.querySelector('[data-act="path"]').addEventListener("click", () => copy(a.absPath, "已复制音色文件路径"));
+      list.append(row);
+    }
+    syncAudioUi();
+
+    const empty = $("#audioEmpty");
+    empty.hidden = items.length > 0;
+    empty.textContent = S.audio.length ? `没有找到匹配「${state.q}」的音色。` : "当前数据源未挂载本地音色目录。";
+  }
+
+  // ---------- 原则页：交互动效课 + 精选排版与拆解笔记 ----------
+  function renderLearnNotes() {
+    const dir = $("#notesDir");
+    dir.replaceChildren();
+    const matched = S.notes.filter(matches);
+    const stat = $("#notesStat");
+    if (stat) stat.textContent = `${matched.length} 篇精选笔记`;
+
+    const groups = [...new Set(matched.map((n) => n.group))];
+    for (const g of groups) {
+      const items = matched.filter((n) => n.group === g);
+      const sec = document.createElement("section");
+      sec.className = "site-sec";
+      sec.innerHTML = `<div class="site-sec-head"><h2>${esc(g)}</h2><span>${String(items.length).padStart(2, "0")}</span></div>`;
+      const list = document.createElement("div");
+      list.className = "site-list";
+      for (const n of items) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "site-row";
+        b.innerHTML = `
+          <div class="sr-id">
+            <div class="sr-name">${esc(n.title)}</div>
+            <div class="sr-host">${esc(n.id.replace(/^note:/, ""))}.md</div>
+          </div>
+          <div class="sr-desc">
+            <div class="sr-look">${esc(n.summary)}</div>
+          </div>
+          <div class="sr-meta">
+            <span class="sr-lib">站内阅读</span>
+            <span class="sr-arrow" aria-hidden="true">${ARROW_SVG}</span>
+          </div>`;
+        b.addEventListener("click", () =>
+          openDocModal({
+            title: n.title,
+            sub: `${n.group} · 本地精选笔记`,
+            tabs: [{ label: "正文", content: n.content }],
+            absPath: n.absPath,
+          })
+        );
+        list.append(b);
+      }
+      sec.append(list);
+      dir.append(sec);
+    }
+    const empty = $("#notesEmpty");
+    empty.hidden = matched.length > 0;
+    empty.textContent = S.notes.length ? `没有找到匹配「${state.q}」的笔记。` : "当前数据源未挂载本地笔记目录。";
+  }
+
+  function applyLearnTab() {
+    const hasNotes = S.notes.length > 0;
+    const sw = $(".learn-switch-wrap");
+    if (sw) sw.hidden = !hasNotes;
+    const isNotes = hasNotes && state.learnTab === "notes";
+    $("#ltMotion")?.setAttribute("aria-selected", String(!isNotes));
+    $("#ltNotes")?.setAttribute("aria-selected", String(isNotes));
+    $("#learnMotionWrap").hidden = isNotes;
+    $("#learnNotesWrap").hidden = !isNotes;
+    if (isNotes) renderLearnNotes();
+    else window.learnInit?.();
+  }
+
+  // ---------- 参考：瑞士编辑风双栏目录 ----------
+  const KIND_LABELS = {
+    "AI 界面零件": { tab: "AI 界面", title: "AI 界面" },
+    "动效与交互组件": { tab: "动效", title: "动效与交互组件" },
+    "手绘与质感": { tab: "质感", title: "手绘与质感" },
+    "界面声音": { tab: "声音", title: "界面声音" },
+    "灵感图库": { tab: "图库", title: "灵感图库" },
+    "个人站与落地页": { tab: "落地页", title: "个人站与落地页" },
+    "交互讲解": { tab: "专栏", title: "交互专栏" },
+    "真实产品界面": { tab: "产品", title: "真实产品界面" },
+    "设计转代码工具": { tab: "转代码", title: "设计转代码" },
+    "待确认": { tab: "待整理", title: "待整理" },
+  };
+  const kindTab = (k) => KIND_LABELS[k]?.tab ?? k;
+  const kindTitle = (k) => KIND_LABELS[k]?.title ?? k;
   const siteGrid = $("#siteGrid");
-  const siteEls = new Map();
-  for (const s of D.sites) {
+  const curatedKinds = [...new Set(D.sites.map((s) => s.kind))].filter((k) => k !== "待确认");
+  const hasInbox = D.sites.some((s) => s.kind === "待确认");
+
+  function makeSiteRow(s) {
     const a = document.createElement("a");
-    a.className = "site press";
+    a.className = "site-row";
     a.href = s.url;
     a.target = "_blank";
     a.rel = "noopener";
-    const tags = [s.kind, ...(s.families ?? []).map((f) => f.split(" / ")[0]), s.inLibrary && `库里：${s.inLibrary}`].filter(Boolean);
-    a.innerHTML = `<div class="s-head"><span class="s-mark" aria-hidden="true">${esc(s.name.trim()[0]?.toUpperCase() ?? "?")}</span><span><div class="s-name">${esc(s.name)}</div><div class="s-host">${esc(host(s.url))}</div></span></div>
-      <div class="s-look">${esc(s.lookFor)}</div>
-      ${s.yourNote ? `<p class="s-quote">「${esc(s.yourNote)}」</p>` : ""}
-      <div class="s-tags">${tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>`;
-    siteEls.set(s, a);
-    siteGrid.append(a);
+    a.innerHTML = `
+      <div class="sr-id">
+        <div class="sr-name">${esc(s.name)}</div>
+        <div class="sr-host">${esc(host(s.url))}</div>
+      </div>
+      <div class="sr-desc">
+        <div class="sr-look">${esc(s.lookFor)}</div>
+        ${s.yourNote ? `<p class="sr-note">「${esc(s.yourNote)}」</p>` : ""}
+      </div>
+      <div class="sr-meta">
+        ${s.inLibrary ? `<span class="sr-lib">已收录</span>` : ""}
+        <span class="sr-arrow" aria-hidden="true">${ARROW_SVG}</span>
+      </div>`;
+    return a;
   }
+
   function renderSites() {
     const box = $("#kinds");
     box.replaceChildren();
-    const base = D.sites.filter(matches);
-    const chip = (label, n, on, fn) => {
+    const matched = D.sites.filter(matches);
+    const curated = matched.filter((s) => s.kind !== "待确认");
+    const noted = curated.filter((s) => s.yourNote);
+    const inbox = matched.filter((s) => s.kind === "待确认");
+
+    const stat = $("#sitesStat");
+    if (stat) stat.textContent = `${curated.length} 个站点 · ${noted.length} 条点评`;
+
+    const tab = (label, n, on, fn, extra = "") => {
       const b = document.createElement("button");
-      b.className = "chip press";
+      b.className = `stab${extra ? ` ${extra}` : ""}`;
       b.type = "button";
       b.setAttribute("aria-pressed", String(on));
       b.innerHTML = `${esc(label)}<span class="n">${n}</span>`;
       b.addEventListener("click", fn);
       box.append(b);
     };
-    chip("全部", base.length, !state.kind, () => setState({ kind: null }));
-    for (const k of [...new Set(D.sites.map((s) => s.kind))]) {
-      const n = base.filter((s) => s.kind === k).length;
-      if (n || state.kind === k) chip(k, n, state.kind === k, () => setState({ kind: state.kind === k ? null : k }));
+
+    tab("全部", curated.length, !state.kind, () => setState({ kind: null }));
+    if (noted.length || state.kind === "__noted__") {
+      tab("精选", noted.length, state.kind === "__noted__", () => setState({ kind: state.kind === "__noted__" ? null : "__noted__" }));
     }
-    for (const [s, el] of siteEls) el.hidden = !(matches(s) && (!state.kind || s.kind === state.kind));
+    for (const k of curatedKinds) {
+      const n = curated.filter((s) => s.kind === k).length;
+      if (n || state.kind === k) tab(kindTab(k), n, state.kind === k, () => setState({ kind: state.kind === k ? null : k }));
+    }
+    if (hasInbox && (inbox.length || state.kind === "待确认")) {
+      tab("待整理", inbox.length, state.kind === "待确认", () => setState({ kind: state.kind === "待确认" ? null : "待确认" }), "inbox");
+    }
+
+    siteGrid.replaceChildren();
+    const groups = [];
+    if (state.kind === "__noted__") {
+      if (noted.length) groups.push({ title: "带点评的精选站", items: noted });
+    } else if (state.kind === "待确认") {
+      if (inbox.length) groups.push({ title: "待整理", items: inbox });
+    } else if (state.kind) {
+      const items = curated.filter((s) => s.kind === state.kind);
+      if (items.length) groups.push({ title: kindTitle(state.kind), items });
+    } else {
+      for (const k of curatedKinds) {
+        const items = curated.filter((s) => s.kind === k);
+        if (items.length) groups.push({ title: kindTitle(k), items });
+      }
+    }
+
+    for (const g of groups) {
+      const sec = document.createElement("section");
+      sec.className = "site-sec";
+      const sorted = [...g.items].sort((a, b) => Number(Boolean(b.yourNote)) - Number(Boolean(a.yourNote)));
+      sec.innerHTML = `<div class="site-sec-head"><h2>${esc(g.title)}</h2><span>${String(sorted.length).padStart(2, "0")}</span></div>`;
+      const list = document.createElement("div");
+      list.className = "site-list";
+      for (const s of sorted) list.append(makeSiteRow(s));
+      sec.append(list);
+      siteGrid.append(sec);
+    }
+
+    const empty = $("#siteEmpty");
+    if (empty) {
+      empty.hidden = groups.length > 0;
+      empty.textContent = `没有找到匹配「${state.q}」的参考网站。`;
+    }
   }
 
   // ---------- 路由 ----------
+  const ALL_VIEWS = ["home", "detail", "works", "styles", "audio", "learn", "sites"];
+  let activeView = "home";
+
+  function updateNavMeta(view) {
+    const el = $("#navMeta");
+    if (!el) return;
+    const curatedCount = D.sites.filter((s) => s.kind !== "待确认").length;
+    el.textContent =
+      {
+        home: `${D.parts.length} 个组件`,
+        detail: `${D.parts.length} 个组件`,
+        works: `${S.works.length} 项作品`,
+        styles: `${S.tokens.length} 套配色`,
+        audio: `${S.audio.length} 条音色`,
+        learn: `${S.notes.length} 篇笔记`,
+        sites: `${curatedCount} 个参考`,
+      }[view] ?? "";
+  }
+
+  function renderActiveView() {
+    if (activeView === "home") renderWall();
+    else if (activeView === "works") renderWorks();
+    else if (activeView === "styles") renderStyles();
+    else if (activeView === "audio") renderAudio();
+    else if (activeView === "learn") applyLearnTab();
+    else if (activeView === "sites") renderSites();
+  }
+
   function route() {
+    closeModal();
     const h = decodeURIComponent(location.hash.replace(/^#/, ""));
     const m = h.match(/^\/p\/([^/]+)\/(.+)$/);
-    const view = m ? "detail" : h === "/sites" ? "sites" : h === "/learn" ? "learn" : "home";
-    for (const v of ["home", "detail", "sites", "learn"]) $(`#${v}`).hidden = v !== view;
+    const view = m
+      ? "detail"
+      : h === "/works"
+        ? "works"
+        : h === "/styles"
+          ? "styles"
+          : h === "/audio"
+            ? "audio"
+            : h === "/sites"
+              ? "sites"
+              : h === "/learn"
+                ? "learn"
+                : "home";
+    activeView = view;
+    if (view !== "audio") stopAudio();
+
+    for (const v of ALL_VIEWS) $(`#${v}`).hidden = v !== view;
     const navKey = view === "detail" ? "home" : view;
     document.querySelectorAll(".links a").forEach((a) => (a.dataset.route === navKey ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
-    $(".search").style.visibility = view === "learn" ? "hidden" : "";
+    updateNavMeta(view);
+
     if (view === "detail") {
       const p = D.parts.find((x) => x.note === m[1] && x.anchor === m[2]);
       if (!p) return (location.hash = "#/");
@@ -252,16 +1340,33 @@
     } else {
       current = null;
       frame = null;
-      $("#dBody").replaceChildren(); // 离开详情就停掉舞台
-      document.title = { sites: "参考站 · 零件库", learn: "动之前，先判断 · 零件库" }[view] ?? "零件库";
-      if (view === "learn") { window.learnInit?.(); scrollTo(0, 0); }
-      else view === "sites" ? renderSites() : renderWall();
+      delete $("#dStage").dataset.stageTheme;
+      $("#dBody").replaceChildren();
+      document.title =
+        {
+          works: "作品 · Studio",
+          styles: "风格 · Studio",
+          audio: "声音 · Studio",
+          sites: "参考 · Studio",
+          learn: "原则 · Studio",
+        }[view] ?? "Studio";
+      renderActiveView();
+      scrollTo(0, 0);
     }
-    $("#q").placeholder = view === "sites" ? "搜索参考站" : "搜索零件";
+
+    $("#q").placeholder =
+      {
+        works: "搜索作品",
+        styles: "搜索风格与配色",
+        audio: "搜索音色",
+        learn: "搜索笔记",
+        sites: "搜索参考",
+      }[view] ?? "搜索组件";
   }
+
   function setState(patch) {
     Object.assign(state, patch);
-    $("#sites").hidden ? renderWall() : renderSites();
+    renderActiveView();
   }
 
   // ---------- 复制 ----------
@@ -288,34 +1393,50 @@
   }
 
   // ---------- 事件 ----------
+  $("#themeToggle").addEventListener("click", () => setSiteTheme(siteTheme === "dark" ? "light" : "dark"));
   $("#tPreview").addEventListener("click", showPreview);
-  $("#tCode").addEventListener("click", () => showCode(0));
+  $("#tCode").addEventListener("click", () => showCode());
+  $("#copyPrompt").addEventListener("click", () => {
+    if (!current) return;
+    copy(buildAiPrompt(current, values), "已复制给 AI 的提示词（含当前参数）");
+  });
   $("#replay").addEventListener("click", () => frame?.contentWindow?.postMessage({ type: "dp:replay" }, "*"));
   $("#resetCtl").addEventListener("click", () => {
     values = Object.fromEntries(current.controls.map((c) => [c.name, c.value]));
+    if (current.supportsDark && "theme" in values) values.theme = siteTheme;
     renderControls();
     sendAll();
+    if (activeTab === "code" && activeCodeSection === "usage") renderCodeBody();
   });
-  $("#copyGet").addEventListener("click", () => copy(`design-parts get ${current.id}`, "已复制，粘给 AI 就能取到这个零件"));
+  $("#copyGet").addEventListener("click", () => copy(`design-parts get ${current.id}`, "已复制命令，粘给 AI 即可获取该组件"));
+  $("#ltMotion")?.addEventListener("click", () => { state.learnTab = "motion"; applyLearnTab(); });
+  $("#ltNotes")?.addEventListener("click", () => { state.learnTab = "notes"; applyLearnTab(); });
+  $("#modalClose").addEventListener("click", closeModal);
+  $("#modal").addEventListener("click", (e) => { if (e.target === $("#modal")) closeModal(); });
+
   let qTimer = 0;
   $("#q").addEventListener("input", (e) => {
     clearTimeout(qTimer);
     qTimer = setTimeout(() => {
+      const val = e.target.value.trim();
       if (!$("#detail").hidden) location.hash = "#/";
-      setState({ q: e.target.value.trim() });
+      if (activeView === "learn" && val && S.notes.length) state.learnTab = "notes";
+      setState({ q: val });
     }, 120);
   });
   document.addEventListener("keydown", (e) => {
     if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && document.activeElement !== $("#q"))) {
       e.preventDefault();
       $("#q").focus();
-    } else if (e.key === "Escape" && !$("#detail").hidden && document.activeElement?.tagName !== "INPUT") {
-      location.hash = "#/";
+    } else if (e.key === "Escape") {
+      if (!$("#modal").hidden) {
+        closeModal();
+      } else if (!$("#detail").hidden && document.activeElement?.tagName !== "INPUT") {
+        location.hash = "#/";
+      }
     }
   });
-  // 页面切换：支持 View Transitions 的浏览器交叉淡入，减弱动效时直接切
   addEventListener("hashchange", () => (document.startViewTransition && !reduced.matches ? document.startViewTransition(route) : route()));
   addEventListener("scroll", () => $(".nav").classList.toggle("scrolled", scrollY > 8), { passive: true });
-  $("#navMeta").textContent = `${D.parts.length} 个零件在运行`;
   route();
 })();

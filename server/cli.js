@@ -6,6 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { resolveRoot, search, getPart, getSource, searchReferences, DEFAULT_LIMIT } from "./library.js";
+import { searchStudio, getStudioAsset, STUDIO_TYPES } from "./studio-assets.js";
 import { buildGallery } from "./gallery.js";
 import { startServer, isServing, DEFAULT_PORT } from "./serve.js";
 import { spawn, execFileSync } from "node:child_process";
@@ -23,7 +24,10 @@ const HELP = `design-parts — 本地设计零件库 CLI
                                      零件真的用进代码后记一笔（只写本机调用记录）
   design-parts refs <检索词...> [--limit N]
                                      查参考站目录（外部网站：组件库、动效、灵感图库、落地页…）；不给词 = 全部
-  design-parts build                 重新生成零件库网站 living/index.html（改了 INDEX、part.json 或参考站后运行）
+  design-parts studio [检索词...] [--type token|work|audio|kit|note|prompt] [--limit N]
+                                     统一检索 Studio 本地创作资产（配色字体、作品样例、参考音色、实战套件、排版笔记、风格提示词）；不给词 = 总览
+  design-parts asset <id>            取单条 Studio 资产完整内容（CSS 变量、套件使用手册、音色路径、笔记正文或提示词）
+  design-parts build                 重新生成 Studio 网站 living/index.html（改了 INDEX、part.json 或参考站后运行）
   design-parts open [--port N]       在浏览器打开零件库网站（需要时自动起本机服务，默认端口 ${DEFAULT_PORT}）
   design-parts serve [--port N]      只起本机服务，不打开浏览器（前台运行，Ctrl+C 停）
 
@@ -139,6 +143,43 @@ switch (cmd) {
     out(res);
     break;
   }
+  case "studio": {
+    const words = [];
+    const opts = {};
+    for (let i = 0; i < rest.length; i++) {
+      if (rest[i] === "--limit") opts.limit = Number.parseInt(rest[++i], 10);
+      else if (rest[i] === "--type") opts.type = rest[++i];
+      else words.push(rest[i]);
+    }
+    if (opts.type) {
+      const bad = String(opts.type)
+        .split(/[,，\s]+/)
+        .filter(Boolean)
+        .filter((t) => !STUDIO_TYPES.includes(t.toLowerCase()));
+      if (bad.length) fail(`未知资产类型 "${bad.join(",")}"，可用：${STUDIO_TYPES.join(", ")}`, 2);
+    }
+    const query = words.join(" ");
+    const res = searchStudio(resolved, query, opts);
+    logCall("search_studio", { query, ...opts }, performance.now() - t0, {
+      total: res.total,
+      top: res.results.slice(0, 5).map((r) => r.id),
+    });
+    out(res);
+    break;
+  }
+  case "asset": {
+    const id = rest[0];
+    if (!id) fail('缺少参数 id，如 "token:warm-paper-desktop" 或 "kit:web-streaming-markdown-ui"', 2);
+    const res = getStudioAsset(resolved, id);
+    if (res.error) {
+      logCall("get_studio_asset", { id }, performance.now() - t0, { error: true });
+      out(res);
+      process.exit(1);
+    }
+    logCall("get_studio_asset", { id, type: res.type }, performance.now() - t0, { type: res.type });
+    out(res);
+    break;
+  }
   case "build": {
     const res = buildGallery(resolved);
     out(res);
@@ -147,7 +188,7 @@ switch (cmd) {
   case "serve": {
     const port = rest[0] === "--port" ? Number(rest[1]) : DEFAULT_PORT;
     await startServer(resolved.root, port);
-    console.log(`零件库服务已启动：http://127.0.0.1:${port}/living/index.html（Ctrl+C 停止）`);
+    console.log(`Studio 本机服务已启动：http://127.0.0.1:${port}/living/index.html（Ctrl+C 停止）`);
     break;
   }
   case "open": {

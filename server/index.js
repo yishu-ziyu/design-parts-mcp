@@ -12,6 +12,7 @@ import {
   CallToolRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 import { resolveRoot, search, getPart, getSource, DEFAULT_LIMIT } from "./library.js";
+import { searchStudio, getStudioAsset, STUDIO_TYPES } from "./studio-assets.js";
 
 const VERSION = "0.1.0";
 
@@ -84,6 +85,43 @@ const TOOLS = [
       properties: {
         id: { type: "string", description: '用到的零件，"note#anchor" 或笔记名' },
         note: { type: "string", description: "可选：用在哪、改了什么，一句话" },
+      },
+      required: ["id"],
+    },
+  },
+  {
+    name: "search_studio",
+    description:
+      "统一检索本地 Studio 创作资产：配色与字体令牌（token）、网页作品与动效成片（work）、本地参考音色（audio）、实战前端套件（kit）、排版与界面拆解笔记（note）、风格提示词模板（prompt）。" +
+      "不传 query 或传空字符串时返回全量资产总览与各类数量；配合 get_studio_asset 取完整 CSS 变量、套件手册、音频路径、笔记正文或提示词。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: {
+          type: "string",
+          description: "检索词（中英文均可，如「暖纸」「流式 markdown」「上秋子」「排版」「拍立得」）；传空字符串返回资产总览",
+        },
+        type: {
+          type: "string",
+          enum: STUDIO_TYPES,
+          description: `按单一资产类型过滤：${STUDIO_TYPES.join(" / ")}；不传则跨全部类型检索`,
+        },
+        limit: { type: "integer", minimum: 1, description: "最多返回条数，默认 10" },
+      },
+      required: ["query"],
+    },
+  },
+  {
+    name: "get_studio_asset",
+    description:
+      "按 id 取出单条 Studio 创作资产的完整可用内容：token 返回色卡与 CSS 变量；kit 返回入口路径与完整 AGENT_USAGE 指南；audio/work 返回绝对路径与本机预览地址；note/prompt 返回完整正文与提示词。",
+    inputSchema: {
+      type: "object",
+      properties: {
+        id: {
+          type: "string",
+          description: '资产 ID（如 "token:warm-paper-desktop"、"kit:web-streaming-markdown-ui"、"note:cjk_typography"）',
+        },
       },
       required: ["id"],
     },
@@ -183,8 +221,22 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         logCall(name, args, performance.now() - t0, {});
         return textResult({ ok: true, id: args.id });
       }
+      case "search_studio": {
+        const res = searchStudio(r.resolved, args?.query ?? "", { type: args?.type, limit: args?.limit });
+        logCall(name, args, performance.now() - t0, {
+          total: res.total,
+          top: res.results.slice(0, 5).map((x) => x.id),
+        });
+        return textResult(res);
+      }
+      case "get_studio_asset": {
+        if (!args?.id) return errorResult('缺少参数 id，如 "token:warm-paper-desktop"');
+        const res = getStudioAsset(r.resolved, args.id);
+        logCall(name, args, performance.now() - t0, { error: Boolean(res.error), type: res.type });
+        return res.error ? errorResult(JSON.stringify(res, null, 2)) : textResult(res);
+      }
       default:
-        return errorResult(`未知工具 "${name}"。可用：search_parts, get_part, get_source, report_used`);
+        return errorResult(`未知工具 "${name}"。可用：search_parts, get_part, get_source, report_used, search_studio, get_studio_asset`);
     }
   } catch (e) {
     return errorResult(`工具 ${name} 执行失败: ${e.message}`);

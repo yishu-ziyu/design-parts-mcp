@@ -586,12 +586,14 @@ export function getPart(resolved, id, onWarn = () => {}) {
     const rich = loadPartFile(resolved.livingDir, note)?.[anchor];
     if (rich) {
       const { frames = [], how, params = {}, page, ...fields } = rich;
+      const componentFile = rich.stage?.component?.file;
       return {
         note,
         anchor,
         description: how,
         params: Object.entries(params).map(([k, v]) => `${k}：${v}`),
         ...fields,
+        ...(componentFile ? { componentPath: path.join(resolved.livingDir, note, componentFile) } : {}),
         indexHtmlPath: page ? path.join(resolved.livingDir, note, page) : indexHtmlPath,
         framePaths: frames.map((f) => path.join(resolved.livingDir, note, "assets", f)),
       };

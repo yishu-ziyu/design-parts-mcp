@@ -3,57 +3,85 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>零件库</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%2210%22 fill=%22%2317181a%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2216%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22PingFang SC%22%3E%E9%9B%B6%3C/text%3E%3C/svg%3E" />
-<!-- 本页由 design-parts build 生成，不要手改。用 design-parts open 打开（舞台页需要本机服务）。 -->
+<title>Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%229%22 fill=%22%2317181a%22/%3E%3Crect x=%228%22 y=%228%22 width=%227%22 height=%227%22 rx=%222%22 fill=%22white%22/%3E%3Crect x=%2217%22 y=%228%22 width=%227%22 height=%227%22 rx=%222%22 fill=%22white%22 fill-opacity=%22.42%22/%3E%3Crect x=%228%22 y=%2217%22 width=%227%22 height=%227%22 rx=%222%22 fill=%22white%22 fill-opacity=%22.42%22/%3E%3Crect x=%2217%22 y=%2217%22 width=%227%22 height=%227%22 rx=%222%22 fill=%22white%22/%3E%3C/svg%3E" />
+<!-- 本页由 design-parts build 生成，不要手改。用 design-parts open 打开（舞台页与创作资产需要本机服务）。 -->
+<script>
+try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}
+</script>
 <style>
 /*__CSS__*/
 </style>
 </head>
 <body>
 <header class="nav">
-  <a class="brand press" href="#/" aria-label="零件库首页"><span class="mark" aria-hidden="true">零</span><span>零件库</span></a>
+  <a class="brand press" href="#/" aria-label="Studio 首页"><span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="5.2" height="5.2" rx="1.4"/><rect x="8.8" y="2" width="5.2" height="5.2" rx="1.4" opacity=".42"/><rect x="2" y="8.8" width="5.2" height="5.2" rx="1.4" opacity=".42"/><rect x="8.8" y="8.8" width="5.2" height="5.2" rx="1.4"/></svg></span><span>Studio</span></a>
   <nav class="links" aria-label="栏目">
-    <a href="#/" data-route="home">零件</a>
-    <a href="#/learn" data-route="learn">讲解</a>
-    <a href="#/sites" data-route="sites">参考站</a>
+    <a href="#/" data-route="home">组件</a>
+    <a href="#/works" data-route="works">作品</a>
+    <a href="#/styles" data-route="styles">风格</a>
+    <a href="#/audio" data-route="audio">声音</a>
+    <a href="#/learn" data-route="learn">原则</a>
+    <a href="#/sites" data-route="sites">参考</a>
   </nav>
   <label class="search press">
     <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
     <span class="sr">搜索</span>
-    <input id="q" type="search" autocomplete="off" placeholder="搜索" />
+    <input id="q" type="search" autocomplete="off" placeholder="搜索组件" />
     <kbd>⌘K</kbd>
   </label>
-  <span class="nav-meta" id="navMeta"></span>
+  <div class="nav-right">
+    <span class="nav-meta" id="navMeta"></span>
+    <button class="round theme-btn press" id="themeToggle" type="button" aria-label="切换深色模式" title="切换深色模式">
+      <svg class="ic-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.8 9.8A5.3 5.3 0 0 1 6.2 3.2a5.5 5.5 0 1 0 6.6 6.6Z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg>
+      <svg class="ic-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M8 1.8v1.6m0 9.2v1.6M1.8 8h1.6m9.2 0h1.6M3.6 3.6l1.1 1.1m6.6 6.6 1.1 1.1m0-8.8-1.1 1.1m-6.6 6.6-1.1 1.1" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>
+    </button>
+  </div>
 </header>
 
 <main id="home" class="view">
   <section class="hero">
-    <h1><span class="br">交互零件</span><span>可以直接</span><span class="rot" id="rot" aria-live="off"></span></h1>
-    <p>每个零件都在运行。点开调参数、看代码，<br />复制一行命令交给 AI。</p>
+    <h1><span class="br">交互组件</span><span>可以直接</span><span class="rot" id="rot" aria-live="off"></span></h1>
+    <p>每一个都在现场运行。点开调变体与参数，<br />复制源码或提示词直接接入。</p>
   </section>
   <div class="verbs" id="verbs" role="toolbar" aria-label="按交互动作筛选"></div>
   <div class="wall" id="wall"></div>
   <p class="empty" id="empty" hidden></p>
+  <section class="kits-sec" id="kitsSection" hidden>
+    <div class="kits-head">
+      <div>
+        <h2>实战界面套件</h2>
+        <p>来自本地组件库的多文件前端源码、模板与桌面外观规范，复制入口路径即可交给 AI 复用。</p>
+      </div>
+      <span class="sites-stat" id="kitsStat"></span>
+    </div>
+    <div class="kits-grid" id="kitsGrid"></div>
+  </section>
   <p class="foot" id="foot"></p>
 </main>
 
 <main id="detail" class="view" hidden>
   <section class="viewer">
     <div class="stage" id="dStage">
-      <a class="round back press" href="#/" aria-label="返回零件墙">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m4-4L3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-      <div class="seg" role="tablist" aria-label="视图">
-        <button class="press" role="tab" id="tPreview" aria-selected="true">预览</button>
-        <button class="press" role="tab" id="tCode" aria-selected="false">代码</button>
+      <div class="stage-bar">
+        <a class="round back press" href="#/" aria-label="返回组件墙">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m4-4L3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <div class="seg" role="tablist" aria-label="视图">
+          <button class="press" role="tab" id="tPreview" aria-selected="true">预览</button>
+          <button class="press" role="tab" id="tCode" aria-selected="false">代码</button>
+        </div>
+        <button class="prompt-btn press" id="copyPrompt" type="button" title="复制给 AI 的接入提示词">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M11 5V3.8A1.3 1.3 0 0 0 9.7 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.9A1.3 1.3 0 0 0 3.8 11H5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>
+          <span>复制提示词</span>
+        </button>
       </div>
       <div class="stage-body" id="dBody"></div>
       <div class="stage-tools">
         <button class="round press" id="replay" aria-label="重播" title="重播">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5Z" fill="currentColor"/></svg>
         </button>
-        <a class="round press" id="openPage" target="_blank" rel="noopener" aria-label="打开原标本页" title="打开原标本页">
+        <a class="round press" id="openPage" target="_blank" rel="noopener" aria-label="打开原演示页" title="打开原演示页">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
       </div>
@@ -63,7 +91,7 @@
       <div class="controls" id="dControls"></div>
       <button class="text-btn press" id="resetCtl" type="button">恢复默认</button>
       <div class="p-foot">
-        <button class="primary press" id="copyGet" type="button">复制取件命令</button>
+        <button class="primary press" id="copyGet" type="button">复制接入命令</button>
         <code class="cmd" id="dCmd"></code>
       </div>
     </aside>
@@ -71,80 +99,159 @@
   <section class="about" id="dAbout"></section>
 </main>
 
+<main id="works" class="view dir-view" hidden>
+  <header class="sites-head">
+    <div>
+      <h1>作品</h1>
+      <p>整页样例、原型复刻、动效成片与海报墙，点开即可站内大窗预览。</p>
+    </div>
+    <span class="sites-stat" id="worksStat"></span>
+  </header>
+  <nav class="site-tabs" id="workTabs" role="toolbar" aria-label="按作品类型筛选"></nav>
+  <div class="works-grid" id="worksGrid"></div>
+  <p class="empty" id="worksEmpty" hidden></p>
+</main>
+
+<main id="styles" class="view dir-view" hidden>
+  <header class="sites-head">
+    <div>
+      <h1>风格</h1>
+      <p>可直接复用的配色与字体方案，点击色块复制色值，或一键复制整套 CSS 变量。</p>
+    </div>
+    <span class="sites-stat" id="stylesStat"></span>
+  </header>
+  <div class="styles-body" id="stylesBody"></div>
+  <p class="empty" id="stylesEmpty" hidden></p>
+  <p class="styles-foot" id="stylesFoot" hidden></p>
+</main>
+
+<main id="audio" class="view dir-view" hidden>
+  <header class="sites-head">
+    <div>
+      <h1>声音</h1>
+      <p>本地参考音色与克隆样本，支持在线试听、进度拖动与路径复制。</p>
+    </div>
+    <span class="sites-stat" id="audioStat"></span>
+  </header>
+  <nav class="site-tabs" id="audioTabs" role="toolbar" aria-label="按音色分组筛选"></nav>
+  <div class="audio-list" id="audioList"></div>
+  <p class="empty" id="audioEmpty" hidden></p>
+</main>
+
 <main id="learn" class="view" hidden>
-  <nav class="toc" aria-label="本页目录">
-    <a href="#/" class="toc-back">← 零件</a>
-    <a data-sec="why">为什么先判断</a>
-    <a data-sec="freq">多频繁</a>
-    <a data-sec="dur">多快</a>
-    <a data-sec="ease">什么曲线</a>
-    <a data-sec="spring">弹簧怎么调</a>
-    <a data-sec="interrupt">能不能打断</a>
-    <a data-sec="reduce">减弱动效时</a>
-  </nav>
-  <article class="essay">
-    <header class="e-head">
-      <p class="e-meta">讲解 · 约 5 分钟</p>
-      <h1>动之前，先判断</h1>
-      <p class="e-dek">零件库回答「怎么动」。这一页回答「该不该动、动多少」。每一节都有一个可以上手的演示。</p>
+  <div class="learn-switch-wrap">
+    <div class="seg" role="tablist" aria-label="原则栏目">
+      <button class="press" role="tab" type="button" id="ltMotion" aria-selected="true">交互动效原则</button>
+      <button class="press" role="tab" type="button" id="ltNotes" aria-selected="false">排版与拆解笔记</button>
+    </div>
+  </div>
+  <div id="learnMotionWrap">
+    <nav class="toc" aria-label="本页目录">
+      <a href="#/" class="toc-back">← 组件</a>
+      <a data-sec="why">为什么先判断</a>
+      <a data-sec="freq">多频繁</a>
+      <a data-sec="dur">多快</a>
+      <a data-sec="ease">什么曲线</a>
+      <a data-sec="spring">弹簧怎么调</a>
+      <a data-sec="interrupt">能不能打断</a>
+      <a data-sec="reduce">减弱动效时</a>
+    </nav>
+    <article class="essay">
+      <header class="e-head">
+        <p class="e-meta">原则 · 约 5 分钟</p>
+        <h1>动之前，先判断</h1>
+        <p class="e-dek">组件墙回答「怎么动」。这一页回答「该不该动、动多少」。每一节都有一个可以上手的演示。</p>
+      </header>
+
+      <section id="why">
+        <h2>为什么先判断</h2>
+        <p>动效不是越多越好。用对了，它告诉人东西从哪来、到哪去，刚才那一下导致了什么。用错了，它只是在拖慢每一次操作。</p>
+        <p>动手之前问三件事：这个操作有多频繁？动效要传达什么？它能不能被打断？三个都答得上来，再去 Studio 里找做法。</p>
+      </section>
+
+      <section id="freq">
+        <h2>多频繁：高频操作少动</h2>
+        <p>一天要做几十次的操作，比如在命令列表里上下移动、切换标签，动效会被放大成延迟。用方向键在下面的列表里移动，或者点「快速连按」，再换一换时长。</p>
+        <figure class="fig" id="f-freq"></figure>
+        <p class="note">经验：键盘触发、每天几十次的操作，不动或只做 120ms 以内的状态变化。偶尔才发生的事，比如第一次进入、完成一件大事，才值得多给一点。</p>
+      </section>
+
+      <section id="dur">
+        <h2>多快：150 到 300 毫秒</h2>
+        <p>界面里的进场和反馈，大多落在 150 到 300 毫秒之间。拖动下面的时长，反复打开菜单，感受「利落」和「拖沓」的分界在哪。</p>
+        <figure class="fig" id="f-dur"></figure>
+      </section>
+
+      <section id="ease">
+        <h2>什么曲线：进场用 ease-out</h2>
+        <p>三个点同时出发、同时到达，只有曲线不同。ease-out 一开始就快，人会觉得界面「立刻回应了」；ease-in 前段慢吞吞，像是卡了一下。</p>
+        <figure class="fig" id="f-ease"></figure>
+        <p class="note">在屏幕内移动用 ease-in-out；界面里基本不用 ease-in。本库按压反馈用的强 ease-out 是 <code>cubic-bezier(0.23, 1, 0.32, 1)</code>。</p>
+      </section>
+
+      <section id="spring">
+        <h2>弹簧怎么调：时长和弹性</h2>
+        <p>跟手的东西，比如面板、抽屉、拖动，用弹簧，不用固定时长的过渡：弹簧能接住松手时的速度，也能中途换目标。Apple 用「时长 + 弹性」两个数描述弹簧，比刚度和阻尼好理解，两种写法可以互相换算。</p>
+        <figure class="fig" id="f-spring"></figure>
+        <p class="note">换算（质量取 1）：刚度 = (2π ÷ 时长)²，阻尼 = 4π × (1 − 弹性) ÷ 时长。本库拖动面板的「刚度 490、阻尼 42」，约等于时长 0.28 秒、弹性 0.05。</p>
+      </section>
+
+      <section id="interrupt">
+        <h2>能不能打断</h2>
+        <p>用户随时会反悔。连续快点「切换」：上面一行是关键帧动画，每次都从头播，画面会跳；下面一行是弹簧，从当前位置和速度接着走，始终连贯。</p>
+        <figure class="fig" id="f-interrupt"></figure>
+      </section>
+
+      <section id="reduce">
+        <h2>减弱动效时</h2>
+        <p>系统开了「减弱动态效果」，位移和缩放要换成淡入淡出或直接到位，但信息不能丢：菜单照样要出现，状态照样要变。打开下面的开关对比。</p>
+        <figure class="fig" id="f-reduce"></figure>
+        <p class="note">上线前的检查：读过避坑边界；高频操作上没有超过 200ms 的动画；连点和反向拖不会跳；减弱动效下能用；键盘能完成同样的操作。</p>
+      </section>
+    </article>
+  </div>
+  <div id="learnNotesWrap" class="learn-notes" hidden>
+    <header class="sites-head">
+      <div>
+        <h1>排版与拆解笔记</h1>
+        <p>本地沉淀的中英文排印规范、原生界面拆解与视觉工作流笔记，点开即可站内阅读。</p>
+      </div>
+      <span class="sites-stat" id="notesStat"></span>
     </header>
-
-    <section id="why">
-      <h2>为什么先判断</h2>
-      <p>动效不是越多越好。用对了，它告诉人东西从哪来、到哪去，刚才那一下导致了什么。用错了，它只是在拖慢每一次操作。</p>
-      <p>动手之前问三件事：这个操作有多频繁？动效要传达什么？它能不能被打断？三个都答得上来，再去零件库里找做法。</p>
-    </section>
-
-    <section id="freq">
-      <h2>多频繁：高频操作少动</h2>
-      <p>一天要做几十次的操作，比如在命令列表里上下移动、切换标签，动效会被放大成延迟。用方向键在下面的列表里移动，或者点「快速连按」，再换一换时长。</p>
-      <figure class="fig" id="f-freq"></figure>
-      <p class="note">经验：键盘触发、每天几十次的操作，不动或只做 120ms 以内的状态变化。偶尔才发生的事，比如第一次进入、完成一件大事，才值得多给一点。</p>
-    </section>
-
-    <section id="dur">
-      <h2>多快：150 到 300 毫秒</h2>
-      <p>界面里的进场和反馈，大多落在 150 到 300 毫秒之间。拖动下面的时长，反复打开菜单，感受「利落」和「拖沓」的分界在哪。</p>
-      <figure class="fig" id="f-dur"></figure>
-    </section>
-
-    <section id="ease">
-      <h2>什么曲线：进场用 ease-out</h2>
-      <p>三个点同时出发、同时到达，只有曲线不同。ease-out 一开始就快，人会觉得界面「立刻回应了」；ease-in 前段慢吞吞，像是卡了一下。</p>
-      <figure class="fig" id="f-ease"></figure>
-      <p class="note">在屏幕内移动用 ease-in-out；界面里基本不用 ease-in。本库按压反馈用的强 ease-out 是 <code>cubic-bezier(0.23, 1, 0.32, 1)</code>。</p>
-    </section>
-
-    <section id="spring">
-      <h2>弹簧怎么调：时长和弹性</h2>
-      <p>跟手的东西，比如面板、抽屉、拖动，用弹簧，不用固定时长的过渡：弹簧能接住松手时的速度，也能中途换目标。Apple 用「时长 + 弹性」两个数描述弹簧，比刚度和阻尼好理解，两种写法可以互相换算。</p>
-      <figure class="fig" id="f-spring"></figure>
-      <p class="note">换算（质量取 1）：刚度 = (2π ÷ 时长)²，阻尼 = 4π × (1 − 弹性) ÷ 时长。本库拖动面板的「刚度 490、阻尼 42」，约等于时长 0.28 秒、弹性 0.05。</p>
-    </section>
-
-    <section id="interrupt">
-      <h2>能不能打断</h2>
-      <p>用户随时会反悔。连续快点「切换」：上面一行是关键帧动画，每次都从头播，画面会跳；下面一行是弹簧，从当前位置和速度接着走，始终连贯。</p>
-      <figure class="fig" id="f-interrupt"></figure>
-    </section>
-
-    <section id="reduce">
-      <h2>减弱动效时</h2>
-      <p>系统开了「减弱动态效果」，位移和缩放要换成淡入淡出或直接到位，但信息不能丢：菜单照样要出现，状态照样要变。打开下面的开关对比。</p>
-      <figure class="fig" id="f-reduce"></figure>
-      <p class="note">搬零件前的检查：读过 avoid 字段；高频操作上没有超过 200ms 的动画；连点和反向拖不会跳；减弱动效下能用；键盘能完成同样的操作。</p>
-    </section>
-  </article>
+    <div class="site-dir" id="notesDir"></div>
+    <p class="empty" id="notesEmpty" hidden></p>
+  </div>
 </main>
 
-<main id="sites" class="view" hidden>
-  <section class="hero small">
-    <h1>参考站</h1>
-    <p>收藏夹和 flomo 里的设计网站。开发时 AI 检索零件，也会附上相关的几个。</p>
-  </section>
-  <div class="verbs" id="kinds" role="toolbar" aria-label="按类别筛选"></div>
-  <div class="site-grid" id="siteGrid"></div>
+<main id="sites" class="view dir-view" hidden>
+  <header class="sites-head">
+    <div>
+      <h1>参考</h1>
+      <p>日常收藏的设计、动效与交互网站，检索组件时也会附上相关参考。</p>
+    </div>
+    <span class="sites-stat" id="sitesStat"></span>
+  </header>
+  <nav class="site-tabs" id="kinds" role="toolbar" aria-label="按类别筛选"></nav>
+  <div class="site-dir" id="siteGrid"></div>
+  <p class="empty" id="siteEmpty" hidden></p>
 </main>
+
+<div class="modal-backdrop" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-shell" id="modalShell">
+    <header class="modal-head">
+      <div class="modal-title-wrap">
+        <h2 id="modalTitle"></h2>
+        <span class="modal-sub" id="modalSub"></span>
+      </div>
+      <div class="modal-mid" id="modalMid"></div>
+      <div class="modal-actions" id="modalActions"></div>
+      <button class="round press modal-close" id="modalClose" type="button" aria-label="关闭预览">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>

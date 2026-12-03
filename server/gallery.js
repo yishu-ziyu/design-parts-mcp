@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadLibrary, loadReferences } from "./library.js";
+import { collectStudioAssets } from "./studio-assets.js";
 
 const TEMPLATE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "gallery");
 export const VERBS = ["悬停", "按压", "拖动", "滑动", "输入", "选择", "加载", "转场"];
@@ -21,6 +22,24 @@ function readCode(livingDir, note, file) {
   const abs = path.resolve(dir, file);
   if (!abs.startsWith(dir + path.sep) || !fs.existsSync(abs)) return null;
   return { name: file, content: fs.readFileSync(abs, "utf8") };
+}
+
+function readComponent(livingDir, note, comp) {
+  if (!comp?.tag || !comp?.file) return null;
+  const dir = path.join(livingDir, note);
+  const abs = path.resolve(dir, comp.file);
+  if (!abs.startsWith(dir + path.sep) || !fs.existsSync(abs)) {
+    throw new Error(`组件文件不存在：${note}/${comp.file}`);
+  }
+  return {
+    tag: comp.tag,
+    file: comp.file,
+    path: `living/${note}/${comp.file}`,
+    deps: comp.deps ?? "无依赖（单个原生 Web Component 模块文件）",
+    install: comp.install ?? "",
+    usage: comp.usage ?? "",
+    attrMap: comp.attrMap ?? {},
+  };
 }
 
 export function buildGallery(resolved, { out } = {}) {
@@ -40,12 +59,18 @@ export function buildGallery(resolved, { out } = {}) {
       if (!fs.existsSync(path.join(living, note, s.page))) throw new Error(`舞台页不存在：${note}/${s.page}`);
       const unknown = (s.verbs ?? []).filter((v) => !VERBS.includes(v));
       if (unknown.length) throw new Error(`${note}#${anchor} 的交互动作不在列表里：${unknown.join("、")}（可用：${VERBS.join("、")}）`);
+      const component = readComponent(living, note, s.component);
       parts.push({
         id: `${note}#${anchor}`,
         note,
         anchor,
         name: s.name ?? p.aliases?.[0] ?? anchor,
         blurb: s.blurb ?? p.how ?? "",
+        pitch: s.pitch ?? null,
+        scenarios: Array.isArray(s.scenarios) ? s.scenarios : null,
+        principles: s.principles ?? null,
+        supportsDark: Boolean(s.supportsDark),
+        component,
         verbs: s.verbs ?? [],
         height: s.height ?? 380,
         controls: s.controls ?? [],
@@ -68,12 +93,22 @@ export function buildGallery(resolved, { out } = {}) {
   const rank = { 已验收: 0, 可参考: 1, 复刻: 2 };
   parts.sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3) || a.id.localeCompare(b.id));
 
+  const studio = collectStudioAssets(resolved);
+  const webStudio = {
+    works: studio.works,
+    tokens: studio.tokens,
+    promptCount: studio.styles.length + studio.sampleCards.length,
+    audio: studio.audio,
+    kits: studio.kits,
+    notes: studio.notes,
+  };
   const data = {
     built: new Date().toISOString().slice(0, 16).replace("T", " "),
     verbs: VERBS,
     parts,
     notOnWall: allIds.size - parts.length,
     sites: loadReferences(resolved),
+    studio: webStudio,
   };
   const read = (f) => fs.readFileSync(path.join(TEMPLATE_DIR, f), "utf8");
   const json = JSON.stringify(data).replace(/</g, "\\u003c"); // 防止数据里的 </script> 提前结束脚本
@@ -83,5 +118,16 @@ export function buildGallery(resolved, { out } = {}) {
     .replace("/*__JS__*/", () => read("learn.js") + "\n" + read("gallery.js")); // learn.js 先定义 learnInit
   const target = out ?? path.join(living, "index.html");
   fs.writeFileSync(target, html);
-  return { out: target, onWall: parts.length, notOnWall: data.notOnWall, sites: data.sites.length };
+  return {
+    out: target,
+    onWall: parts.length,
+    notOnWall: data.notOnWall,
+    sites: data.sites.length,
+    works: studio.works.length,
+    styles: studio.styles.length + studio.sampleCards.length,
+    tokens: studio.tokens.length,
+    audio: studio.audio.length,
+    kits: studio.kits.length,
+    notes: studio.notes.length,
+  };
 }

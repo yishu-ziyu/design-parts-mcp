@@ -1,8 +1,9 @@
-// serve.js — 本机静态服务：只在 127.0.0.1 监听，只提供库根目录（Design note）里的文件。
-// 零件库网站的舞台页用 ES 模块，file:// 下跑不了，所以要经它打开。
+// serve.js — 本机静态服务：只在 127.0.0.1 监听，提供 Design note 目录及只读白名单创作资产。
+// 支持 HTTP Range（206 Partial Content），确保音频与视频可顺畅拖动进度。
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { resolveStudioMounts } from "./studio-assets.js";
 
 export const DEFAULT_PORT = 4180;
 const TYPES = {
@@ -10,11 +11,35 @@ const TYPES = {
   ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml",
   ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp",
   ".woff2": "font/woff2", ".woff": "font/woff", ".mp4": "video/mp4", ".webm": "video/webm", ".mp3": "audio/mpeg",
-  ".wav": "audio/wav", ".txt": "text/plain; charset=utf-8", ".md": "text/plain; charset=utf-8", ".glb": "model/gltf-binary",
+  ".wav": "audio/wav", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".txt": "text/plain; charset=utf-8",
+  ".md": "text/plain; charset=utf-8", ".glb": "model/gltf-binary",
 };
+
+function resolveFilePath(rel, base, mounts) {
+  if (rel.startsWith("/studio-assets/")) {
+    const rest = rel.slice("/studio-assets/".length);
+    const slash = rest.indexOf("/");
+    if (slash <= 0) return { status: 404 };
+    const mountKey = rest.slice(0, slash);
+    const subPath = rest.slice(slash + 1);
+    const mountRoot = mounts[mountKey];
+    if (!mountRoot) return { status: 404 };
+    const segments = subPath.split("/").filter(Boolean);
+    if (segments.some((s) => s === ".." || s.startsWith(".") || s === "node_modules")) {
+      return { status: 403 };
+    }
+    const target = path.resolve(mountRoot, subPath);
+    if (target !== mountRoot && !target.startsWith(mountRoot + path.sep)) return { status: 403 };
+    return { status: 200, file: target };
+  }
+  const target = path.resolve(base, "." + rel);
+  if (target !== base && !target.startsWith(base + path.sep)) return { status: 403 };
+  return { status: 200, file: target };
+}
 
 export function startServer(root, port = DEFAULT_PORT) {
   const base = path.resolve(root);
+  const { mounts } = resolveStudioMounts(base);
   const server = http.createServer((req, res) => {
     let rel;
     try {
@@ -23,21 +48,62 @@ export function startServer(root, port = DEFAULT_PORT) {
       res.writeHead(400).end();
       return;
     }
-    let file = path.resolve(base, "." + rel);
-    if (file !== base && !file.startsWith(base + path.sep)) {
-      res.writeHead(403).end();
-      return;
-    }
     if (rel === "/") {
       res.writeHead(302, { Location: "/living/index.html" }).end();
       return;
     }
+    const resolved = resolveFilePath(rel, base, mounts);
+    if (resolved.status !== 200) {
+      res.writeHead(resolved.status).end();
+      return;
+    }
+    let file = resolved.file;
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
-    if (!fs.existsSync(file)) {
+    if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("找不到这个文件");
       return;
     }
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream", "Cache-Control": "no-cache" });
+    const stat = fs.statSync(file);
+    const contentType = TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream";
+    const baseHeaders = {
+      "Content-Type": contentType,
+      "Accept-Ranges": "bytes",
+      "Cache-Control": "no-cache",
+    };
+
+    if (req.method === "HEAD") {
+      res.writeHead(200, { ...baseHeaders, "Content-Length": stat.size }).end();
+      return;
+    }
+
+    const range = req.headers.range;
+    if (range) {
+      const m = range.match(/^bytes=(\d*)-(\d*)$/);
+      if (!m || (!m[1] && !m[2])) {
+        res.writeHead(416, { "Content-Range": `bytes */${stat.size}` }).end();
+        return;
+      }
+      let start = m[1] ? Number.parseInt(m[1], 10) : Math.max(0, stat.size - Number.parseInt(m[2], 10));
+      let end = m[2] ? Number.parseInt(m[2], 10) : stat.size - 1;
+      if (!m[1] && m[2]) {
+        start = Math.max(0, stat.size - Number.parseInt(m[2], 10));
+        end = stat.size - 1;
+      }
+      if (Number.isNaN(start) || Number.isNaN(end) || start < 0 || start >= stat.size || start > end) {
+        res.writeHead(416, { "Content-Range": `bytes */${stat.size}` }).end();
+        return;
+      }
+      end = Math.min(end, stat.size - 1);
+      res.writeHead(206, {
+        ...baseHeaders,
+        "Content-Range": `bytes ${start}-${end}/${stat.size}`,
+        "Content-Length": end - start + 1,
+      });
+      fs.createReadStream(file, { start, end }).pipe(res);
+      return;
+    }
+
+    res.writeHead(200, { ...baseHeaders, "Content-Length": stat.size });
     fs.createReadStream(file).pipe(res);
   });
   return new Promise((resolve, reject) => {
