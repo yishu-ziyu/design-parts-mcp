@@ -15,6 +15,11 @@ npm run preview:distribution
 
 预览默认运行在本机 `http://127.0.0.1:4179`，尚未公开部署。构建可以使用仓库内的分发快照，不依赖原设计资料目录。新增零件、来源审核、安装保护与验收步骤见 [AGENT_USAGE.md](AGENT_USAGE.md)；正式选择清单在 `.devin/distribution.json`，不通过 `sync` 批量导出研究资料。
 
+## 零件库网站与参考站
+
+- `design-parts build`：把 `living/INDEX.md`、各笔记 `part.json` 和 `原料/参考站/sites.json` 生成成一页卡片墙 `living/index.html`（单文件，双击打开；缩略图缓存在 `living/.thumbs/`）。模板在 `gallery/`，生成代码在 `server/gallery.js`。
+- `design-parts refs <词>`：查参考站目录。`search_parts` 的结果也会带上最多 3 个相关参考站（`references`）。
+
 ## 四个工具
 
 | 工具 | 入参 | 返回 |

@@ -5,7 +5,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { resolveRoot, search, getPart, getSource, DEFAULT_LIMIT } from "./library.js";
+import { resolveRoot, search, getPart, getSource, searchReferences, DEFAULT_LIMIT } from "./library.js";
+import { buildGallery } from "./gallery.js";
+import { startServer, isServing, DEFAULT_PORT } from "./serve.js";
+import { spawn, execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const HELP = `design-parts — 本地设计零件库 CLI
 
@@ -17,6 +21,11 @@ const HELP = `design-parts — 本地设计零件库 CLI
   design-parts source <note>         取笔记来源 README 与来源 URL
   design-parts used <note#anchor> [一句话说明]
                                      零件真的用进代码后记一笔（只写本机调用记录）
+  design-parts refs <检索词...> [--limit N]
+                                     查参考站目录（外部网站：组件库、动效、灵感图库、落地页…）；不给词 = 全部
+  design-parts build                 重新生成零件库网站 living/index.html（改了 INDEX、part.json 或参考站后运行）
+  design-parts open [--port N]       在浏览器打开零件库网站（需要时自动起本机服务，默认端口 ${DEFAULT_PORT}）
+  design-parts serve [--port N]      只起本机服务，不打开浏览器（前台运行，Ctrl+C 停）
 
 数据源: DESIGN_NOTES_PATH（未设置时用仓库内置 library/ 快照）
 调用记录: DESIGN_PARTS_LOG（默认 ~/.local/state/design-parts/calls.jsonl，设为 off 关闭）`;
@@ -116,6 +125,51 @@ switch (cmd) {
     const note = rest.slice(1).join(" ") || undefined;
     logCall("report_used", { id, note }, performance.now() - t0, {});
     out({ ok: true, id });
+    break;
+  }
+  case "refs": {
+    const words = [];
+    const opts = {};
+    for (let i = 0; i < rest.length; i++) {
+      if (rest[i] === "--limit") opts.limit = Number.parseInt(rest[++i], 10);
+      else words.push(rest[i]);
+    }
+    const res = searchReferences(resolved, words.join(" "), opts);
+    logCall("search_references", { query: words.join(" ") }, performance.now() - t0, { total: res.total });
+    out(res);
+    break;
+  }
+  case "build": {
+    const res = buildGallery(resolved);
+    out(res);
+    break;
+  }
+  case "serve": {
+    const port = rest[0] === "--port" ? Number(rest[1]) : DEFAULT_PORT;
+    await startServer(resolved.root, port);
+    console.log(`零件库服务已启动：http://127.0.0.1:${port}/living/index.html（Ctrl+C 停止）`);
+    break;
+  }
+  case "open": {
+    const port = rest[0] === "--port" ? Number(rest[1]) : DEFAULT_PORT;
+    const url = `http://127.0.0.1:${port}/living/index.html`;
+    if (!(await isServing(port))) {
+      // 后台起服务，命令本身马上返回
+      const child = spawn(process.execPath, [fileURLToPath(import.meta.url), "serve", "--port", String(port)], {
+        detached: true,
+        stdio: "ignore",
+        env: { ...process.env, DESIGN_NOTES_PATH: resolved.root, DESIGN_PARTS_LOG: "off" },
+      });
+      child.unref();
+      for (let i = 0; i < 30 && !(await isServing(port)); i++) await new Promise((r) => setTimeout(r, 100));
+      if (!(await isServing(port))) fail(`本机服务没能在端口 ${port} 启动，可能端口被占用：换一个，design-parts open --port 4181`);
+    }
+    try {
+      execFileSync("open", ["-a", "ego lite", url], { stdio: "ignore" }); // 用户默认用 ego 浏览器看本地预览
+    } catch {
+      try { execFileSync("open", [url], { stdio: "ignore" }); } catch {}
+    }
+    out({ url });
     break;
   }
   default:

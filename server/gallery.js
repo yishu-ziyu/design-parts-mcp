@@ -1,0 +1,87 @@
+// gallery.js — 生成零件库网站 living/index.html。
+// 只有拆成「舞台页」的零件上墙：part.json 的锚点带 stage 字段（舞台页、交互动作、可调参数、代码文件）。
+// 其余零件不上墙，AI 检索照常能查到。参考站来自 原料/参考站/sites.json。
+// 网站要用 design-parts open 起本机服务打开：舞台页里有 ES 模块，file:// 下跑不了。
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { loadLibrary, loadReferences } from "./library.js";
+
+const TEMPLATE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "gallery");
+export const VERBS = ["悬停", "按压", "拖动", "滑动", "输入", "选择", "加载", "转场"];
+
+function readPartFile(livingDir, note) {
+  const p = path.join(livingDir, note, "part.json");
+  return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf8")) : {};
+}
+
+/** 代码文件只读零件自己目录里的，防止 ../ 跑出去 */
+function readCode(livingDir, note, file) {
+  const dir = path.join(livingDir, note);
+  const abs = path.resolve(dir, file);
+  if (!abs.startsWith(dir + path.sep) || !fs.existsSync(abs)) return null;
+  return { name: file, content: fs.readFileSync(abs, "utf8") };
+}
+
+export function buildGallery(resolved, { out } = {}) {
+  const lib = loadLibrary(resolved);
+  const living = resolved.livingDir;
+  const statusOf = new Map(lib.inventions.filter((i) => i.status).map((i) => [i.note, i.status]));
+  const notes = [...new Set(lib.inventions.map((i) => i.note))];
+
+  const parts = [];
+  const allIds = new Set(lib.parts.map((p) => (p.anchor ? `${p.note}#${p.anchor}` : p.note)));
+  for (const note of notes) {
+    const pf = readPartFile(living, note);
+    for (const [anchor, p] of Object.entries(pf)) {
+      allIds.add(`${note}#${anchor}`);
+      const s = p.stage;
+      if (!s?.page) continue;
+      if (!fs.existsSync(path.join(living, note, s.page))) throw new Error(`舞台页不存在：${note}/${s.page}`);
+      const unknown = (s.verbs ?? []).filter((v) => !VERBS.includes(v));
+      if (unknown.length) throw new Error(`${note}#${anchor} 的交互动作不在列表里：${unknown.join("、")}（可用：${VERBS.join("、")}）`);
+      parts.push({
+        id: `${note}#${anchor}`,
+        note,
+        anchor,
+        name: s.name ?? p.aliases?.[0] ?? anchor,
+        blurb: s.blurb ?? p.how ?? "",
+        verbs: s.verbs ?? [],
+        height: s.height ?? 380,
+        controls: s.controls ?? [],
+        stage: `${note}/${s.page}`,
+        page: `${note}/${p.page ?? "index.html"}#${anchor}`,
+        code: (s.code ?? []).map((f) => readCode(living, note, f)).filter(Boolean),
+        status: p.status ?? statusOf.get(note) ?? null,
+        how: p.how ?? "",
+        fit: p.fit ?? null,
+        avoid: p.avoid ?? null,
+        replace: p.replace ?? null,
+        states: p.states ?? null,
+        a11y: p.a11y ?? null,
+        aliases: p.aliases ?? [],
+        params: p.params ?? null,
+        credit: p.credit ?? null,
+      });
+    }
+  }
+  const rank = { 已验收: 0, 可参考: 1, 复刻: 2 };
+  parts.sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3) || a.id.localeCompare(b.id));
+
+  const data = {
+    built: new Date().toISOString().slice(0, 16).replace("T", " "),
+    verbs: VERBS,
+    parts,
+    notOnWall: allIds.size - parts.length,
+    sites: loadReferences(resolved),
+  };
+  const read = (f) => fs.readFileSync(path.join(TEMPLATE_DIR, f), "utf8");
+  const json = JSON.stringify(data).replace(/</g, "\\u003c"); // 防止数据里的 </script> 提前结束脚本
+  const html = read("gallery.html")
+    .replace("/*__CSS__*/", () => read("gallery.css") + "\n" + read("learn.css"))
+    .replace("/*__DATA__*/", () => `window.PARTS = ${json};`)
+    .replace("/*__JS__*/", () => read("learn.js") + "\n" + read("gallery.js")); // learn.js 先定义 learnInit
+  const target = out ?? path.join(living, "index.html");
+  fs.writeFileSync(target, html);
+  return { out: target, onWall: parts.length, notOnWall: data.notOnWall, sites: data.sites.length };
+}

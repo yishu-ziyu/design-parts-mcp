@@ -24,7 +24,7 @@ const TOOLS = [
       "Visual-technique & UI-parts library with tested parameters. Call before building visual effects or UI pieces. English or Chinese. " +
       "检索设计零件库：发明表（每篇活笔记是什么、什么时候用）+ 零件表（要做哪一块 UI，打开哪一页哪一处）+ 各笔记页尾「可拆」锚点 + 已整理零件的机制和适用场景 + 各笔记 README。" +
       'query 为空字符串时返回全量发明表。排序先比整词命中了几个词，再比覆盖度，再比分数（少见的词、笔记名、已验收的零件靠前）；同一篇最多连占两条；默认回前 8 条。' +
-      '每条含 type、note、anchor、path、description、matched、status（已验收 / 可参考 / 复刻）、coverage（覆盖了查询的几成，0–1）、fragmentOnly（只靠二字片段沾上，可信度低）。unmatched 列出整库都没命中的词。' +
+      '每条含 type、note、anchor、path、description、matched、status（已验收 / 可参考 / 复刻）、coverage（覆盖了查询的几成，0–1）、fragmentOnly（只靠二字片段沾上，可信度低）。unmatched 列出整库都没命中的词。references 附上最多 3 个相关参考站（外部网站，需要细看时再打开网址）。' +
       '示例 query："镜头"、"工具栏"、"tooltip"、"批量选择"、"手风琴"、"die-cut"。中英文都可。',
     inputSchema: {
       type: "object",

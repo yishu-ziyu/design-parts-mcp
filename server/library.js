@@ -106,6 +106,7 @@ export function parseIndex(resolved) {
   const parts = [];
   let section = null; // "invention" | "parts" | null
   let subsection = null;
+  let family = null; // 「## 零件：<模式家族>」
 
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
@@ -113,6 +114,7 @@ export function parseIndex(resolved) {
     if (h2) {
       const t = h2[1].trim();
       section = t.includes("发明") ? "invention" : t.includes("零件") ? "parts" : null;
+      family = t.match(/^零件[：:]\s*(.+)/)?.[1].trim() ?? null;
       subsection = null;
       continue;
     }
@@ -147,6 +149,7 @@ export function parseIndex(resolved) {
       parts.push({
         type: "part",
         section: subsection ?? "",
+        family,
         task: cells[0] ?? "",
         title: cells[0] ?? "",
         note: link.note,
@@ -505,6 +508,48 @@ export function search(resolved, query, onWarn = () => {}, opts = {}) {
       fragmentOnly: x.whole === 0,
     })),
     unmatched: terms.map((t) => t.text).filter((t) => !seenTerms.has(t)),
+    // 相关参考站：外部网站，不是本库零件；需要细看时再打开网址
+    references: searchReferences(resolved, query, { limit: 3, attached: true }).results,
+  };
+}
+
+/** 参考站目录：<库根>/原料/参考站/sites.json（快照里没有就返回空）。 */
+export function loadReferences(resolved) {
+  const file = path.join(resolved.root, "原料", "参考站", "sites.json");
+  if (!fs.existsSync(file)) return [];
+  return JSON.parse(fs.readFileSync(file, "utf8")).sites ?? [];
+}
+
+/**
+ * 检索参考站。排序同零件：整词命中数 → 覆盖度 → 分数。
+ * opts.attached：附在零件检索后面时，不返回「待确认」的站，也不返回只靠片段沾上的站。
+ */
+export function searchReferences(resolved, query, opts = {}) {
+  const sites = loadReferences(resolved);
+  const limit = Number.isInteger(opts.limit) && opts.limit > 0 ? opts.limit : DEFAULT_LIMIT;
+  const q = (query ?? "").trim().toLowerCase();
+  if (!q) return { query: "", total: sites.length, results: sites };
+  const terms = parseQuery(q);
+  const ranked = [];
+  for (const site of sites) {
+    if (opts.attached && site.kind === "待确认") continue;
+    const host = site.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
+    const text = [site.name, host, site.kind, ...(site.families ?? []), site.lookFor, site.yourNote ?? ""].join(" ");
+    const sc = scoreText(text, terms);
+    if (!sc.score) continue;
+    if (opts.attached && sc.wholeTerms.length === 0) continue;
+    // 名字、「适合查什么」和你的原话里命中的，比只靠家族名命中的更说明问题
+    const primary = scoreText([site.name, host, site.lookFor, site.yourNote ?? ""].join(" "), terms).wholeTerms.length;
+    ranked.push({ site, whole: sc.wholeTerms.length, primary, coverage: sc.coverage, score: sc.score });
+  }
+  ranked.sort((a, b) => b.whole - a.whole || b.primary - a.primary || b.coverage - a.coverage || b.score - a.score);
+  return {
+    query,
+    total: ranked.length,
+    results: ranked.slice(0, limit).map((x) => ({
+      ...x.site,
+      coverage: terms.length ? Math.round((x.coverage / terms.length) * 100) / 100 : 0,
+    })),
   };
 }
 

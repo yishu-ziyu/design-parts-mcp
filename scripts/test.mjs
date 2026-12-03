@@ -206,6 +206,29 @@ async function runSuite(envLabel, env) {
       t.assert(new Set(keys).size === keys.length, "搜索结果里同一个锚点只出现一次", keys.length);
       const fp = c.json((await c.callTool("get_part", { id: "flood" })).text);
       t.assert(fp.anchors?.some((a) => a.anchor === "#card"), "get_part(flood) 列出 part.json 的锚点", fp.anchors?.length);
+      // 参考站目录：零件检索后面附上相关外部网站，「待确认」的不附（2026-12-03）
+      const tr = c.json((await c.callTool("search_parts", { query: "转场" })).text);
+      t.assert(
+        Array.isArray(tr.references) && tr.references.some((r) => r.name === "Transitions.dev") && tr.references.length <= 3,
+        "search_parts(转场) 附上参考站 Transitions.dev，最多 3 个",
+        JSON.stringify(tr.references?.map((r) => r.name))
+      );
+      t.assert(!tr.references.some((r) => r.kind === "待确认"), "附带的参考站不含「待确认」", tr.references.length);
+      // 网站生成：数据内联、卡片数与参考站数对得上，写到临时文件不碰正式页面
+      const { buildGallery } = await import("../server/gallery.js");
+      const { resolveRoot } = await import("../server/library.js");
+      const tmpOut = path.join(os.tmpdir(), `design-parts-gallery-${process.pid}.html`);
+      const built = buildGallery(resolveRoot(env.DESIGN_NOTES_PATH), { out: tmpOut });
+      const html = fs.readFileSync(tmpOut, "utf8");
+      fs.rmSync(tmpOut);
+      t.assert(
+        built.onWall >= 3 && built.notOnWall > 400 && built.sites > 50 && html.includes("window.PARTS = ") && !html.includes("/*__DATA__*/"),
+        "build 生成网站：只把拆好舞台页的零件上墙，数据已内联",
+        JSON.stringify(built)
+      );
+    } else {
+      const sr = c.json((await c.callTool("search_parts", { query: "镜头" })).text);
+      t.assert(Array.isArray(sr.references) && sr.references.length === 0, "快照里没有参考站目录时 references 为空", sr.references?.length);
     }
   } catch (e) {
     t.assert(false, `套件异常: ${e.message}`, c.stderr.join(""));
