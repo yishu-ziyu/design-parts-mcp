@@ -280,11 +280,28 @@ async function runSuite(envLabel, env) {
         "proto:upstatement_visual_canvas.html",
         "proto:animejs_layout_canvas_lab.html",
         "motion:output/economist.mp4",
+        "motion:output/glitch-intro.mp4",
+        "proto:wenjian-showcase.html",
+        "proto:red-herring-interaction-proposal.html",
+        "proto:luo-typography-preview.html",
+        "poster:ai-assistant-x-bookmarks",
+        "poster:shenzhen-journal-20261024",
+        "videoref:own-do-research-promo-98s.mp4",
+        "videoref:ref-swiftui-streaming-genui.mp4",
       ];
       t.assert(
         round2Ids.every((id) => (st.works ?? []).some((w) => w.id === id)),
-        "第二轮归拢的新资产（Untitled 临摹、Upstatement 临摹、Anime.js 实验、studio-vault/motion）已全部接入 Studio",
+        "第二与第三轮归拢的原型、研究海报墙、动效成片与外部视频参考已全部接入 Studio",
         JSON.stringify(round2Ids.filter((id) => !(st.works ?? []).some((w) => w.id === id)))
+      );
+      const pdfNotes = (st.notes ?? []).filter((n) => n.format === "pdf");
+      t.assert(
+        pdfNotes.length >= 6 &&
+        (st.notes ?? []).length >= 28 &&
+        (st.kits ?? []).length >= 11 &&
+        (st.tokens ?? []).some((tk) => tk.id === "token:botanical-cream-paper"),
+        "手册 PDF(≥6)、精选笔记(≥28)、视觉套件(≥11)与植物纸面色板均已接入 Studio",
+        JSON.stringify({ pdfs: pdfNotes.length, notes: st.notes?.length, kits: st.kits?.length, tokens: st.tokens?.length })
       );
       t.assert(
         !(st.audio ?? []).some((a) => a.file.includes("测试")) &&

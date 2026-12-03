@@ -29,6 +29,7 @@ export function resolveStudioMounts(designNotesRoot) {
     aesthetic: [path.join(vaultRoot, "aesthetic"), path.join(compsRoot, "aesthetic-design-lab")],
     gsap: [path.join(vaultRoot, "gsap"), path.join(compsRoot, "gsap-animation")],
     manuals: [path.join(vaultRoot, "manuals")],
+    videoRefs: [path.join(vaultRoot, "video-refs")],
   };
 
   const mounts = {};
@@ -251,6 +252,33 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
         tags: ["临摹", "案例画布"],
         sourceLabel: "临摹 · Upstatement",
         provenance: { tier: "replica", label: "临摹学习", author: "Upstatement", url: "https://upstatement.com/", boundary: "他人工作室官网画布本地临摹，仅作画布编排与悬停切换学习，严禁直接复用原品牌、案例图与文案上线" },
+      },
+      {
+        file: "wenjian-showcase.html",
+        title: "闻见 · 产品展示页",
+        summary: "自制阅读与信息流产品「闻见」的完整落地展示原型页。",
+        palette: ["#F8F8F6", "#17181A", "#2563EB"],
+        tags: ["产品展示", "自制原型"],
+        sourceLabel: "自制原型",
+        provenance: { tier: "own", label: "自研原创", author: "本机自研（闻见项目）", url: "https://wenjian.yishuziyu.cn", boundary: "自有产品展示页原型，可直接复用版式与组件代码" },
+      },
+      {
+        file: "red-herring-interaction-proposal.html",
+        title: "红鲱鱼与枪 · 交互设计提议",
+        summary: "围绕对话与叙事状态设计的完整交互方案提案原型页。",
+        palette: ["#F5F2EC", "#1A1918", "#B91C1C"],
+        tags: ["交互提案", "自制原型"],
+        sourceLabel: "自制原型",
+        provenance: { tier: "own", label: "自研原创", author: "本机自研（红鲱鱼项目）", url: null, boundary: "自有交互方案提案原型，可直接复用布局与状态交互" },
+      },
+      {
+        file: "luo-typography-preview.html",
+        title: "Luo 字型排印预览页",
+        summary: "测试与对比开源中文字体 Luo 的标题、正文与排印呼吸感实验页。",
+        palette: ["#FAFAF8", "#18181B", "#52525B"],
+        tags: ["字体排印", "预览实验"],
+        sourceLabel: "自制排印测试 · tw93/Luo",
+        provenance: { tier: "rebuilt", label: "排印测试", author: "本机自制测试页（字型源 tw93/Luo）", url: "https://github.com/tw93/Luo", boundary: "测试页面自制；Luo 字体本身遵循其开源项目许可" },
       },
     ];
     for (const p of protos) {
@@ -477,6 +505,7 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
       { file: "output/economist.mp4", title: "经济学人风数据叙事成片", summary: "Remotion 程序化生成的刊物数据图表与字幕节奏样片。", tags: ["Remotion", "数据叙事"] },
       { file: "output/teaching.mp4", title: "教学动画引擎样片", summary: "概念拆解与步骤递进的教学视频代码模板输出。", tags: ["Remotion", "教学动画"] },
       { file: "output/glitch-demo.mp4", title: "故障风文字矩阵演示", summary: "字符跳动、扫描线与高对比转场的程序化视频模板。", tags: ["Remotion", "故障风"] },
+      { file: "output/glitch-intro.mp4", title: "故障风开场片头样片", summary: "15 秒紧凑故障片头与文字扫频节奏的 Remotion 输出模板。", tags: ["Remotion", "开场片头"] },
     ];
     for (const v of videos) {
       const abs = path.join(mounts.motion, v.file);
@@ -503,6 +532,140 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
     }
   }
 
+  // 1g. Design note/原料/posters 自制交互式设计研究海报墙
+  const posterDefs = [
+    {
+      dir: "ai-assistant-x-bookmarks",
+      title: "AI 助手 X 书签对比海报墙",
+      summary: "18 条 X 设计书签与 By Your Side 真实界面逐条对照的剪贴研究海报墙。",
+      palette: ["#F6F4EF", "#18181B", "#D97757"],
+      tags: ["海报墙", "AI 助手研究"],
+    },
+    {
+      dir: "shenzhen-journal-20261024",
+      title: "深圳手账印刷与显影研究墙",
+      summary: "四轮印刷藏品感与暗房显影视觉探索的并排对照海报墙。",
+      palette: ["#F4EFE6", "#1F2937", "#0F766E"],
+      tags: ["海报墙", "印刷视觉"],
+    },
+  ];
+  for (const pd of posterDefs) {
+    const abs = path.join(notesRoot, "原料", "posters", pd.dir, "index.html");
+    if (!fs.existsSync(abs)) continue;
+    works.push({
+      id: `poster:${pd.dir}`,
+      title: pd.title,
+      kind: "原型与复刻",
+      media: "html",
+      url: toUrl("原料", "posters", pd.dir, "index.html"),
+      absPath: abs,
+      summary: pd.summary,
+      palette: pd.palette,
+      tags: pd.tags,
+      sourceLabel: "自制研究海报墙",
+      provenance: {
+        tier: "own",
+        label: "自研原创",
+        author: "本机自制设计研究海报墙（内含标注来源的对比截图）",
+        url: null,
+        boundary: "海报墙版式与复盘结论自有，墙内第三方产品截图仅作对照研究",
+      },
+    });
+  }
+
+  // 1h. studio-vault/video-refs 自制宣传动画与外部交互/动效视频参考
+  if (mounts.videoRefs) {
+    const refVideos = [
+      {
+        file: "own-do-research-promo-98s.mp4",
+        title: "Do Research 产品宣传动画（98 秒）",
+        summary: "4K 自制深度研究产品完整宣传片，展示叙事节奏、界面放大与信息递进。",
+        tags: ["宣传片", "4K"],
+        sourceLabel: "自制产品宣传片",
+        provenance: {
+          tier: "own",
+          label: "自研原创",
+          author: "本机自制产品宣传动画",
+          url: null,
+          boundary: "自有产品宣传成片，可直接剪辑、复用或作节奏标杆",
+        },
+      },
+      {
+        file: "ref-swiftui-streaming-genui.mp4",
+        title: "SwiftUI 流式 Generative UI 演示",
+        summary: "外部交互演示视频：生成式界面如何以原生 SwiftUI 节奏边流式生成边渲染。",
+        tags: ["Generative UI", "SwiftUI"],
+        sourceLabel: "外部交互参考视频",
+        provenance: {
+          tier: "third_party",
+          label: "外部原件",
+          author: "外部社媒作者（SwiftUI 流式界面演示）",
+          url: null,
+          boundary: "外部收藏的交互参考视频，仅作流式渲染节奏学习，版权归原作者所有",
+        },
+      },
+      {
+        file: "ref-one-agent-inbox.mp4",
+        title: "One · Agent 对话收件箱宣传片",
+        summary: "外部产品发布片：把多 Agent 提问收敛进单一收件箱的 4K 节奏与转场参考。",
+        tags: ["Agent 交互", "发布片"],
+        sourceLabel: "外部产品宣传参考",
+        provenance: {
+          tier: "third_party",
+          label: "外部原件",
+          author: "One 产品团队宣传片",
+          url: null,
+          boundary: "外部产品发布视频原件，仅作叙事镜头与交互展示参考，严禁商用复用",
+        },
+      },
+      {
+        file: "ref-machines-retro.mp4",
+        title: "复古机器节奏动效样片",
+        summary: "48 秒复古机械与工业质感图形节奏的外部动效参考样片。",
+        tags: ["复古动效", "节奏参考"],
+        sourceLabel: "外部动效参考",
+        provenance: {
+          tier: "third_party",
+          label: "外部原件",
+          author: "外部收集动效样片（machines_retro）",
+          url: null,
+          boundary: "外部动效参考原件，仅作画面节奏与质感对照学习，版权归原作者所有",
+        },
+      },
+      {
+        file: "ref-visual-notebook.mp4",
+        title: "Visual Notebook 视觉笔记交互演示",
+        summary: "65 秒产品原型录像：以图片为核心组织视觉笔记的画布浏览与整理交互。",
+        tags: ["视觉笔记", "产品演示"],
+        sourceLabel: "外部产品演示参考",
+        provenance: {
+          tier: "third_party",
+          label: "外部原件",
+          author: "外部独立开发者（Visual Notebook 演示）",
+          url: null,
+          boundary: "外部产品演示录像，仅作图文画布交互参考，版权归原作者所有",
+        },
+      },
+    ];
+    for (const v of refVideos) {
+      const abs = path.join(mounts.videoRefs, v.file);
+      if (!fs.existsSync(abs)) continue;
+      works.push({
+        id: `videoref:${v.file}`,
+        title: v.title,
+        kind: "动效成片",
+        media: "video",
+        url: toUrl("studio-assets", "videoRefs", v.file),
+        absPath: abs,
+        summary: v.summary,
+        palette: ["#111318", "#3B82F6", "#F5F5F4"],
+        tags: v.tags,
+        sourceLabel: v.sourceLabel,
+        provenance: v.provenance,
+      });
+    }
+  }
+
   // 自动挂载已预生成的高清静态真实缩略图（零卡顿替代灰线框占位图）
   const thumbDir = path.join(notesRoot, "living", "_stage", "work-thumbs");
   for (const w of works) {
@@ -517,8 +680,8 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
   return works;
 }
 
-/** 2. 风格：配色令牌（解析旧视觉画廊 + 桌面暖纸外观）、11 套视觉风格样本、6 张样本卡 */
-function collectStyles({ compsRoot, mounts }) {
+/** 2. 风格：配色令牌（解析旧视觉画廊 + 桌面暖纸外观 + 植物纸面令牌）、11 套视觉风格样本、6 张样本卡 */
+function collectStyles({ notesRoot, compsRoot, mounts }) {
   const tokens = [];
   const styles = [];
   const sampleCards = [];
@@ -551,6 +714,39 @@ function collectStyles({ compsRoot, mounts }) {
         author: "本机自研定稿",
         url: null,
         boundary: "自有外观色板与字体规范，可直接套用到各端产品",
+      },
+    });
+  }
+
+  // 2a2. 植物纸面配色令牌（原料/复刻素材/variables.css）
+  const botanicalVars = path.join(notesRoot, "原料", "复刻素材", "variables.css");
+  if (fs.existsSync(botanicalVars)) {
+    tokens.push({
+      id: "token:botanical-cream-paper",
+      name: "植物纸面 · Cream Paper",
+      summary: "浅奶绿纸面（#fbfdf6）配深植墨绿（#0a1d08）、树皮棕与鼠尾草灰层次，适合编辑感与有机自然气质页面。",
+      swatches: [
+        { color: "#fbfdf6", label: "Cream Paper" },
+        { color: "#eff2e8", label: "Sage Mist" },
+        { color: "#d7e8b5", label: "Moss Veil" },
+        { color: "#203b14", label: "Forest Floor" },
+        { color: "#4a3212", label: "Warm Loam" },
+        { color: "#0a1d08", label: "Botanical Ink" },
+      ],
+      specs: [
+        ["画布与浅浮层", "#fbfdf6 → #eff2e8 → #e0e5d5"],
+        ["正文与强调绿", "#0a1d08 / #203b14 / #d7e8b5"],
+        ["行动主按钮色", "#4a3212（Warm Loam 深暖棕）"],
+        ["配套字体族", "Akkurat + Fragment Mono"],
+      ],
+      cssVars: readTextSafe(botanicalVars, 4000).trim(),
+      absPath: botanicalVars,
+      provenance: {
+        tier: "third_party",
+        label: "配色参考",
+        author: "外部植物纸面令牌采集（variables.css）",
+        url: null,
+        boundary: "外部收集的色彩与字阶变量，仅作纸面与自然绿棕配色参考",
       },
     });
   }
@@ -1033,6 +1229,46 @@ function collectUiKits({ compsRoot }) {
       summary: "99 条面向 AI 编码的界面与无障碍规则、反模式清单与 25 行速查系统提示词骨架。",
       tags: ["规则集", "无障碍", "提示词"],
     },
+    {
+      dir: "agent-visual-result-panel",
+      name: "Agent 视觉结果预览面板",
+      kind: "预览工具",
+      status: "可复用",
+      summary: "让 Agent 把截图、PDF 页面、图表与 UI 产物汇总成可交互预览页的轻量工具套件。",
+      tags: ["视觉预览", "Agent 工具", "截图检查"],
+    },
+    {
+      dir: "scientific-poster-workflow",
+      name: "出版级科研图表与学术海报流",
+      kind: "排版工作流",
+      status: "可复用",
+      summary: "面向 Nature 风格多面板科学图表、A0 学术海报与色盲友好配色的出版级出图流程。",
+      tags: ["数据可视化", "学术海报", "色盲友好"],
+    },
+    {
+      dir: "beautiful-mermaid",
+      name: "Beautiful Mermaid 图表渲染引擎",
+      kind: "图表组件",
+      status: "已验证",
+      summary: "把流程图、时序图、状态机与 ER 图渲染成干净 SVG 与 ASCII 图的精美主题引擎。",
+      tags: ["Mermaid", "SVG", "流程图"],
+    },
+    {
+      dir: "amap-visual-map-component",
+      name: "高德可视化地图组件",
+      kind: "地图组件",
+      status: "可复用",
+      summary: "高德底图样式、POI 标注、热力图、飞线与 3D 建筑可视化的前端接入组件手册。",
+      tags: ["高德地图", "地理可视化", "底图样式"],
+    },
+    {
+      dir: "personal-site-development-workflow",
+      name: "个人站视觉与内容同步工作流",
+      kind: "站点工作流",
+      status: "已验证",
+      summary: "围绕个人作品集、文章排版、Vercel 部署与内容同步的整站迭代视觉与工程流程。",
+      tags: ["个人站", "作品集", "部署流"],
+    },
   ];
   const kits = [];
   for (const d of defs) {
@@ -1151,6 +1387,135 @@ function collectCraftNotes({ notesRoot, mounts }) {
       pdfUrl: toUrl("studio-assets", "manuals", "nasa_graphics_manual_nhb_1430-2_jan_1976.pdf"),
       summary: "美国宇航局 1976 年原版网格、标志、字体与印刷色彩标准手册，品牌与版式设计的经典参照。",
       provenance: { tier: "third_party", label: "外部原件", author: "NASA（1976 · Danne & Blackburn）", url: null, license: "美国联邦政府公版档案" },
+    },
+    {
+      abs: mounts.manuals ? path.join(mounts.manuals, "designing-for-the-future.pdf") : "",
+      title: "Designing for the Future · 设计未来指南（PDF）",
+      group: "经典规范",
+      format: "pdf",
+      pdfUrl: toUrl("studio-assets", "manuals", "designing-for-the-future.pdf"),
+      summary: "125 页产品与交互设计方法论读本，覆盖系统思维、界面原则与长期演进视角。",
+      provenance: { tier: "third_party", label: "外部原件", author: "Designing for the Future（125 页）", url: null, license: "个人学习归档，仅供本地查阅" },
+    },
+    {
+      abs: mounts.manuals ? path.join(mounts.manuals, "Rivet-Technical-Manual.pdf") : "",
+      title: "Rivet 工业技术手册版式参考（PDF）",
+      group: "经典规范",
+      format: "pdf",
+      pdfUrl: toUrl("studio-assets", "manuals", "Rivet-Technical-Manual.pdf"),
+      summary: "893 页工业手册级排版参考，适合研究密集表格、技术图示、章节编码与索引编排。",
+      provenance: { tier: "third_party", label: "外部原件", author: "Rivet Technical Manual（Edition 2026.08）", url: null, license: "外部技术手册原件，仅作版式参考" },
+    },
+    {
+      abs: mounts.manuals ? path.join(mounts.manuals, "Robert_Bunsen_Sweet_Tooth.pdf") : "",
+      title: "Bunsen 版式案例文档（PDF）",
+      group: "经典规范",
+      format: "pdf",
+      pdfUrl: toUrl("studio-assets", "manuals", "Robert_Bunsen_Sweet_Tooth.pdf"),
+      summary: "14 页双栏编辑感图文手册样本，与活标本 living/bunsen 配套对照阅读。",
+      provenance: { tier: "third_party", label: "外部原件", author: "Bunsen 刊物样本（14 页）", url: null, license: "外部版式样本，仅供本地参考" },
+    },
+    {
+      abs: mounts.manuals ? path.join(mounts.manuals, "99-ways-to-tell-a-story-matt-madden.pdf") : "",
+      title: "99 种讲故事的方法 · Matt Madden（PDF）",
+      group: "视觉叙事",
+      format: "pdf",
+      pdfUrl: toUrl("studio-assets", "manuals", "99-ways-to-tell-a-story-matt-madden.pdf"),
+      summary: "用 99 种不同视点、节奏与版面结构重讲同一件事，视觉叙事与信息组织练习经典。",
+      provenance: { tier: "third_party", label: "外部原件", author: "Matt Madden", url: null, license: "个人收藏电子书，仅供本地学习参考" },
+    },
+    {
+      abs: mounts.manuals ? path.join(mounts.manuals, "look-back-oneshot-fujimoto.pdf") : "",
+      title: "蓦然回首 Look Back · 藤本树分镜参考（PDF）",
+      group: "视觉叙事",
+      format: "pdf",
+      pdfUrl: toUrl("studio-assets", "manuals", "look-back-oneshot-fujimoto.pdf"),
+      summary: "单篇长镜头叙事、留白停顿与情绪转场的漫画分镜参考样本。",
+      provenance: { tier: "third_party", label: "外部原件", author: "藤本树 Tatsuki Fujimoto", url: null, license: "个人收藏作品，仅作分镜与节奏学习" },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "设计的本质，是给用户规划一条清晰的阅读路径.md"),
+      title: "设计的本质，是给用户规划一条清晰的阅读路径",
+      group: "产品与交互",
+      summary: "围绕视觉动线、扫描层级与注意力分配拆解界面阅读路径的核心原则。",
+      provenance: { tier: "third_party", label: "收藏文章", author: "外部网络文章摘存", url: null },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "designeer-mobile-jarvis-reference.md"),
+      title: "Designeer → 移动端 AI 助手设计参考包",
+      group: "产品拆解",
+      summary: "面向移动端 AI 助手整理的设计系统、交互节奏与工具索引参考包。",
+      provenance: { tier: "rebuilt", label: "案例拆解", author: "本机整理（来源 Designeer 目录）", url: "https://designeer.xyz/" },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "granola-content-first.md"),
+      title: "Granola：让内容占主要位置，让状态留在旁边",
+      group: "产品拆解",
+      summary: "拆解 Granola 如何压低 AI 控件噪音，把 90% 画面留给用户正在记录的内容本身。",
+      provenance: { tier: "rebuilt", label: "产品拆解", author: "本机拆解（参考 Granola）", url: "https://www.granola.ai/" },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "raycast-quick-to-deep.md"),
+      title: "Raycast：从快问到深入，不换一套交互",
+      group: "产品拆解",
+      summary: "拆解 Raycast 从单行命令入口平滑过渡到多轮深入对话的连续界面设计。",
+      provenance: { tier: "rebuilt", label: "产品拆解", author: "本机拆解（参考 Raycast）", url: "https://www.raycast.com/" },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "interface-craft-refinement.md"),
+      title: "Interface Craft：精修不是再加一层装饰",
+      group: "交互拆解",
+      summary: "基于公开 Before/After 案例拆解像素对齐、对比度收敛与状态反馈的精修手法。",
+      provenance: { tier: "rebuilt", label: "交互拆解", author: "本机拆解（参考 Interface Craft）", url: "https://www.designeer.xyz/" },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "ai-assistant-x-bookmarks.md"),
+      title: "AI 助手设计参考：X 书签 18 条逐条讨论",
+      group: "产品拆解",
+      summary: "围绕 18 条真实产品交互帖逐条对照评估 AI 助手界面的取舍记录。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机设计复盘（配套海报墙）", url: null },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "shenzhen-journal-print-study.md"),
+      title: "深圳手账的印刷藏品与显影探索",
+      group: "视觉创作",
+      summary: "四轮纸感印刷与暗房显影视觉探索的反馈记录、偏差复盘与复用方法。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机项目研究记录（配套海报墙）", url: null },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "km-camera-rig.md"),
+      title: "KM 相机 Rig：左边比右边重要",
+      group: "交互拆解",
+      summary: "拆解视锥沿航线移动、路径点点火与底部时间轴联动的镜头摇动机制。",
+      provenance: { tier: "rebuilt", label: "机制拆解", author: "本机拆解（原作为 @KMkota0）", url: "https://x.com/KMkota0/status/2097648429727904197" },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "ui-component-libraries.md"),
+      title: "UI 组件库参考：手绘、材质、动效与 Agent 工作空间",
+      group: "产品与交互",
+      summary: "按手绘感、材质细节、交互动效与 Agent 场景整理的 8 个组件库选型清单。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机选型整理", url: null },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "dillion-verma-portfolio.md"),
+      title: "Dillion Verma · 简历与作品集拆解",
+      group: "视觉创作",
+      summary: "以简历叙事为主线的轻量个人主页结构、信息密度与卡片收敛拆解。",
+      provenance: { tier: "rebuilt", label: "案例拆解", author: "本机拆解（原作为 Dillion Verma）", url: "https://portfolio-magicui.vercel.app/" },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "tikhon-ascii-portfolio.md"),
+      title: "Tikhon Belousko · 字符动态背景与票据履历",
+      group: "视觉创作",
+      summary: "拆解 ASCII 动态背景与单据式履历编排如何做出克制的技术辨识度。",
+      provenance: { tier: "rebuilt", label: "案例拆解", author: "本机拆解（原作为 Tikhon Belousko）", url: "https://www.tikhon.io/" },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "baytas-personal-index.md"),
+      title: "M.A. Baytaş · 个人成果索引站拆解",
+      group: "视觉创作",
+      summary: "高密度个人成果索引页的目录分组、年份轴与纯文本扫描效率研究。",
+      provenance: { tier: "rebuilt", label: "案例拆解", author: "本机拆解（原作为 M.A. Baytaş）", url: "https://www.baytas.net/" },
     },
   ];
 

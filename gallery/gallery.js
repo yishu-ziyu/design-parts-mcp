@@ -1595,7 +1595,8 @@
     const pool = S.works.filter((w) => w.kind === "原型与复刻" || w.kind === "动效成片");
     const matched = pool.filter(matches);
     const replicas = matched.filter((w) => w.provenance?.tier === "replica");
-    const ownExperiments = matched.filter((w) => w.provenance?.tier !== "replica");
+    const thirdPartyRefs = matched.filter((w) => w.provenance?.tier === "third_party");
+    const ownExperiments = matched.filter((w) => w.provenance?.tier !== "replica" && w.provenance?.tier !== "third_party");
 
     const tab = (label, n, on, fn) => {
       const b = document.createElement("button");
@@ -1608,6 +1609,9 @@
     };
     tab("全部", matched.length, !state.localKind, () => setState({ localKind: null }));
     tab("第三方作品临摹", replicas.length, state.localKind === "replica", () => setState({ localKind: state.localKind === "replica" ? null : "replica" }));
+    if (thirdPartyRefs.length || state.localKind === "third_party") {
+      tab("外部视频参考", thirdPartyRefs.length, state.localKind === "third_party", () => setState({ localKind: state.localKind === "third_party" ? null : "third_party" }));
+    }
     tab("自制原型与动效实验", ownExperiments.length, state.localKind === "own", () => setState({ localKind: state.localKind === "own" ? null : "own" }));
 
     const appendSection = ({ title, hint, banner, items }) => {
@@ -1634,17 +1638,31 @@
         items: replicas,
       });
     }
+    if (!state.localKind || state.localKind === "third_party") {
+      appendSection({
+        title: "外部视频与案例参考",
+        hint: "外部产品发布片与交互演示原件",
+        banner: "收集的外部产品宣传片与交互录像原件，仅作节奏与体验学习，版权归原作者所有。",
+        items: thirdPartyRefs,
+      });
+    }
     if (!state.localKind || state.localKind === "own") {
       appendSection({
         title: "自制原型与动效实验",
-        hint: "本机自制 HTML 原型与动效模板",
+        hint: "本机自制 HTML 原型、研究海报墙与动效样片",
         banner: "",
         items: ownExperiments,
       });
     }
 
     const empty = $("#localEmpty");
-    const totalShown = (!state.localKind ? matched.length : state.localKind === "replica" ? replicas.length : ownExperiments.length);
+    const totalShown = !state.localKind
+      ? matched.length
+      : state.localKind === "replica"
+        ? replicas.length
+        : state.localKind === "third_party"
+          ? thirdPartyRefs.length
+          : ownExperiments.length;
     if (empty) {
       empty.hidden = totalShown > 0;
       empty.textContent = pool.length ? `没有找到匹配「${state.q}」的本机参考。` : "当前数据源未挂载本机复刻或动效成片目录。";
