@@ -79,7 +79,7 @@
     if (pv.license) parts.push(`<span class="prov-author">· ${esc(pv.license)}</span>`);
     if (showBoundary && pv.boundary) parts.push(`<span class="prov-author">· ${esc(pv.boundary)}</span>`);
     if (pv.url) {
-      parts.push(`<a class="prov-link" href="${esc(pv.url)}" target="_blank" rel="noopener">原出处 ↗</a>`);
+      parts.push(`<a class="prov-link" href="${esc(pv.url)}" target="_blank" rel="noopener">查看原出处 ↗</a>`);
     }
     return `<div class="prov-line">${parts.join("")}</div>`;
   }
@@ -112,10 +112,10 @@
     el.hidden = false;
     el.classList.toggle("is-replica", pv.tier === "replica" || pv.tier === "third_party");
     const items = [provPillHtml(pv)];
-    if (pv.author) items.push(`<span>原出处：${esc(pv.author)}</span>`);
+    if (pv.author) items.push(`<span>出处：${esc(pv.author)}</span>`);
     if (pv.license) items.push(`<span>· ${esc(pv.license)}</span>`);
     if (pv.boundary) items.push(`<span>· ${esc(pv.boundary)}</span>`);
-    if (pv.url) items.push(`<a class="prov-link" href="${esc(pv.url)}" target="_blank" rel="noopener">打开原出处 ↗</a>`);
+    if (pv.url) items.push(`<a class="prov-link" href="${esc(pv.url)}" target="_blank" rel="noopener">查看原出处 ↗</a>`);
     el.innerHTML = items.join("");
   }
 
@@ -234,18 +234,14 @@
     if (homeStat) {
       const kitSuffix = S.kits.length ? ` · ${S.kits.length} 套套件` : "";
       homeStat.textContent = (state.q || state.verb)
-        ? `当前显示 ${shown} / ${D.parts.length} 个组件`
-        : `${D.parts.length} 个现场组件${kitSuffix}`;
+        ? `显示 ${shown} / ${D.parts.length} 个组件`
+        : `${D.parts.length} 个组件${kitSuffix}`;
     }
     const empty = $("#empty");
     const kitHits = !state.verb ? S.kits.filter(matches).length : 0;
     empty.hidden = shown > 0 || kitHits > 0;
-    empty.textContent = `没有找到匹配「${state.q}」的组件。本地库内另有 ${D.notOnWall} 条交互参考可供 AI 检索，也可以切换顶栏看看风格、声音或参考。`;
-    const compCount = D.parts.filter((p) => p.component).length;
-    $("#foot").textContent =
-      compCount === D.parts.length
-        ? `以上 ${D.parts.length} 个独立组件均支持直接操作与复制接入；本地库内另有 ${D.notOnWall} 条交互参考，AI 检索照常可用。`
-        : `以上 ${D.parts.length} 个组件均支持直接操作（其中 ${compCount} 个已封装为独立组件）；本地库内另有 ${D.notOnWall} 条交互参考。`;
+    empty.textContent = `未找到匹配「${state.q}」的组件。本地库另收 ${D.notOnWall} 条交互参考供 AI 检索，也可切换风格、声音或参考。`;
+    $("#foot").textContent = `以上 ${D.parts.length} 个组件均可操作与复制。本地库另收 ${D.notOnWall} 条交互参考供 AI 检索。`;
   }
 
   // ---------- 详情：舞台 + 参数面板 + 四段代码区 + 复制提示词 ----------
@@ -751,7 +747,7 @@
       openNew.href = w.url;
       openNew.target = "_blank";
       openNew.rel = "noopener";
-      openNew.innerHTML = `<span>新窗口</span>${ARROW_SVG}`;
+      openNew.innerHTML = `<span>新窗口打开</span>${ARROW_SVG}`;
       actions.append(openNew);
     } else if (w.media === "video") {
       const v = document.createElement("video");
@@ -807,8 +803,8 @@
     const aiBtn = document.createElement("button");
     aiBtn.type = "button";
     aiBtn.className = "quiet-btn solid press";
-    aiBtn.innerHTML = `${COPY_SVG}<span>给 AI 用</span>`;
-    aiBtn.addEventListener("click", () => copy(buildWorkAiPrompt(w), `已复制「${w.title}」AI 参考提示词`));
+    aiBtn.innerHTML = `${COPY_SVG}<span>复制提示词</span>`;
+    aiBtn.addEventListener("click", () => copy(buildWorkAiPrompt(w), `已复制「${w.title}」提示词`));
     actions.append(aiBtn);
 
     const cp = document.createElement("button");
@@ -1006,8 +1002,8 @@
         <h3>${esc(w.title)}</h3>
         <p>${esc(w.summary)}</p>
         <div class="work-actions">
-          <button type="button" class="quiet-btn solid press" data-act="preview">${w.media === "video" ? "放大播放" : "站内预览"}</button>
-          <button type="button" class="quiet-btn press" data-act="prompt">${COPY_SVG}<span>给 AI 用</span></button>
+          <button type="button" class="quiet-btn solid press" data-act="preview">${w.media === "video" ? "播放" : "预览"}</button>
+          <button type="button" class="quiet-btn press" data-act="prompt">${COPY_SVG}<span>复制提示词</span></button>
           <span class="sp"></span>
           ${extraOpen}
         </div>
@@ -1045,16 +1041,16 @@
           ${sc.thumbUrl ? `<img src="${esc(sc.thumbUrl)}" alt="${esc(sc.title)}" decoding="async" />` : ""}
         </a>
         <div class="showcase-copy">
-          <span class="showcase-kicker">组件组合实战样板 · 13 个独立组件直接拼装</span>
+          <span class="showcase-kicker">组件组合样板 · 13 个组件拼装</span>
           <h2>${esc(sc.title)}</h2>
           <p>${esc(sc.summary)}</p>
         </div>
         <div class="showcase-actions">
-          <a class="quiet-btn solid press" href="${esc(sc.url)}" target="_blank" rel="noopener">体验完整样板 ${ARROW_SVG}</a>
-          <button type="button" class="quiet-btn press" id="copyShowcasePrompt">${COPY_SVG}<span>给 AI 用</span></button>
+          <a class="quiet-btn solid press" href="${esc(sc.url)}" target="_blank" rel="noopener">打开样板 ${ARROW_SVG}</a>
+          <button type="button" class="quiet-btn press" id="copyShowcasePrompt">${COPY_SVG}<span>复制提示词</span></button>
         </div>
       </article>`;
-    $("#copyShowcasePrompt")?.addEventListener("click", () => copy(buildWorkAiPrompt(sc), "已复制组合样板给 AI 的参考提示词"));
+    $("#copyShowcasePrompt")?.addEventListener("click", () => copy(buildWorkAiPrompt(sc), "已复制组合样板提示词"));
   }
 
   // ---------- 风格页：配色与字体令牌 + 真实整页版式样例 ----------
@@ -1069,7 +1065,7 @@
 
     if (tokens.length) {
       const sec = document.createElement("section");
-      sec.innerHTML = `<div class="styles-sec-head"><div class="sec-left"><h2>配色与字体令牌</h2><span class="sec-hint">点色块复制色值，或一键复制整套视觉提示词交给 AI</span></div><span class="sec-count">${String(tokens.length).padStart(2, "0")}</span></div>`;
+      sec.innerHTML = `<div class="styles-sec-head"><div class="sec-left"><h2>配色与字体令牌</h2><span class="sec-hint">点色块复制色值</span></div><span class="sec-count">${String(tokens.length).padStart(2, "0")}</span></div>`;
       const grid = document.createElement("div");
       grid.className = "token-grid";
       for (const tk of tokens) {
@@ -1079,8 +1075,8 @@
           <div class="token-head">
             <h3>${esc(tk.name)}</h3>
             <div class="token-actions">
-              <button type="button" class="quiet-btn press" data-act="css">${COPY_SVG}<span>变量</span></button>
-              <button type="button" class="quiet-btn solid press" data-act="prompt">${COPY_SVG}<span>给 AI 用</span></button>
+              <button type="button" class="quiet-btn press" data-act="css">${COPY_SVG}<span>复制变量</span></button>
+              <button type="button" class="quiet-btn solid press" data-act="prompt">${COPY_SVG}<span>复制提示词</span></button>
             </div>
           </div>
           ${provLineHtml(tk.provenance)}
@@ -1106,7 +1102,7 @@
 
     if (stylePages.length) {
       const sec = document.createElement("section");
-      sec.innerHTML = `<div class="styles-sec-head"><div class="sec-left"><h2>整页版式样例</h2><span class="sec-hint">按归属严格标明：8 页 Takram 版式源自花叔设计样例（外部原件），流体玻璃为本机自研材质演示</span></div><span class="sec-count">${String(stylePages.length).padStart(2, "0")}</span></div>`;
+      sec.innerHTML = `<div class="styles-sec-head"><div class="sec-left"><h2>整页版式样例</h2><span class="sec-hint">8 页 Takram 版式为花叔外部样例，流体玻璃为自研演示</span></div><span class="sec-count">${String(stylePages.length).padStart(2, "0")}</span></div>`;
       const grid = document.createElement("div");
       grid.className = "works-grid";
       for (const w of stylePages) grid.append(makeWorkCard(w));
@@ -1116,14 +1112,14 @@
 
     const empty = $("#stylesEmpty");
     empty.hidden = tokens.length > 0 || stylePages.length > 0;
-    empty.textContent = S.tokens.length || stylePages.length ? `没有找到匹配「${state.q}」的风格或版式样例。` : "当前数据源未挂载本地风格库。";
+    empty.textContent = S.tokens.length || stylePages.length ? `未找到匹配「${state.q}」的风格或版式。` : "当前未挂载本地风格库。";
 
     const foot = $("#stylesFoot");
     if (foot) {
       const pc = S.promptCount ?? 0;
       foot.hidden = !pc;
       if (pc) {
-        foot.innerHTML = `另有 ${pc} 份无样图文字风格模板留在底层，AI 可通过 <code>design-parts studio --type prompt</code> 按需检索；后续配齐真实样图后再上墙。`;
+        foot.innerHTML = `底层另存 ${pc} 份文字风格模板，可通过 <code>design-parts studio --type prompt</code> 检索。`;
       }
     }
   }
@@ -1633,15 +1629,15 @@
     if (!state.localKind || state.localKind === "replica") {
       appendSection({
         title: "第三方作品临摹",
-        hint: "所有条目均严格标明原作者与原站链接",
-        banner: "以下为他人网站与交互作品的本地临摹存档，仅用于手感研究与交互机制学习，严禁直接复用原站品牌、文案与视觉素材上线。",
+        hint: "均已核实原作者与出处链接",
+        banner: "他人网站与作品的本地临摹，仅用于学习交互机制。严禁复用原站品牌、文案与素材。",
         items: replicas,
       });
     }
     if (!state.localKind || state.localKind === "own") {
       appendSection({
         title: "自制原型与动效实验",
-        hint: "本机自研 HTML 原型、GSAP 演示与程序化动效模板",
+        hint: "本机自制 HTML 原型与动效模板",
         banner: "",
         items: ownExperiments,
       });

@@ -42,7 +42,7 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
   <header class="sites-head home-head">
     <div>
       <h1>组件</h1>
-      <p>点开调参数与变体，复制源码或提示词直接接入。</p>
+      <p>可运行的交互组件。点开调参数，复制源码或提示词。</p>
     </div>
     <span class="sites-stat" id="homeStat"></span>
   </header>
@@ -54,7 +54,7 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
     <div class="kits-head">
       <div>
         <h2>实战界面套件</h2>
-        <p>来自本地组件库的多文件前端源码、模板与桌面外观规范，复制入口路径即可交给 AI 复用。</p>
+        <p>本地多文件源码、模板与桌面外观规范，复制路径交给 AI 复用。</p>
       </div>
       <span class="sites-stat" id="kitsStat"></span>
     </div>
@@ -94,7 +94,7 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
       <div class="controls" id="dControls"></div>
       <button class="text-btn press" id="resetCtl" type="button">恢复默认</button>
       <div class="p-foot">
-        <button class="primary press" id="copyGet" type="button">复制接入命令</button>
+        <button class="primary press" id="copyGet" type="button">复制命令</button>
         <code class="cmd" id="dCmd"></code>
       </div>
     </aside>
@@ -106,7 +106,7 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
   <header class="sites-head">
     <div>
       <h1>风格</h1>
-      <p>先挑配色与字体气质，再看整页版式落地效果；一键复制视觉基准提示词交给 AI 改造。</p>
+      <p>配色令牌与整页版式。点色块复制色值，或复制提示词。</p>
     </div>
     <span class="sites-stat" id="stylesStat"></span>
   </header>
@@ -119,7 +119,7 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
   <header class="sites-head">
     <div>
       <h1>声音</h1>
-      <p>纯 Web Audio 合成的零依赖界面音效与本地参考音色，点击试听，一键复制代码或路径。</p>
+      <p>界面音效与参考音色。点击试听，可复制源码或路径。</p>
     </div>
     <span class="sites-stat" id="audioStat"></span>
   </header>
@@ -141,7 +141,7 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
       </div>
       <span class="sfx-hint">按 1–9 试听</span>
       <div class="sfx-bar-actions">
-        <button type="button" class="quiet-btn press" id="copySfxModule">复制完整模块</button>
+        <button type="button" class="quiet-btn press" id="copySfxModule">复制源码</button>
         <button type="button" class="quiet-btn solid press" id="copySfxPrompt">复制提示词</button>
       </div>
     </div>
@@ -174,73 +174,131 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
       <a data-sec="reduce">减弱动效时</a>
       <a data-sec="origin">从哪长出来</a>
       <a data-sec="stream-sound">流式与声音</a>
+      <a data-sec="cheat">场景速查表</a>
     </nav>
     <article class="essay">
+      <div class="e-topbar">
+        <a href="#/" class="e-back">← 返回组件</a>
+        <div class="e-topbar-r">
+          <span class="e-readtime">约 5 分钟阅读</span>
+          <span class="e-sep" aria-hidden="true"></span>
+          <button type="button" class="e-copy press" id="copyLearnMd">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M11 5V3.8A1.3 1.3 0 0 0 9.7 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.9A1.3 1.3 0 0 0 3.8 11H5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>
+            <span>复制提示词</span>
+          </button>
+        </div>
+      </div>
+
       <header class="e-head">
-        <p class="e-meta">原则 · 8 个可上手演示</p>
+        <div class="e-hero-art" aria-hidden="true">
+          <svg viewBox="0 0 320 96" fill="none">
+            <line x1="20" y1="22" x2="300" y2="22" stroke="currentColor" stroke-opacity=".09" stroke-dasharray="3 4"/>
+            <line x1="20" y1="48" x2="300" y2="48" stroke="currentColor" stroke-opacity=".09" stroke-dasharray="3 4"/>
+            <line x1="20" y1="74" x2="300" y2="74" stroke="currentColor" stroke-opacity=".09" stroke-dasharray="3 4"/>
+            <!-- Ease-out curve -->
+            <path d="M 32 74 C 54 24, 96 22, 148 22" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="32" cy="74" r="3.5" fill="var(--surface)" stroke="var(--green)" stroke-width="2"/>
+            <circle cx="148" cy="22" r="3.5" fill="var(--green)"/>
+            <!-- Damped spring curve -->
+            <path d="M 164 74 C 178 24, 194 12, 206 24 C 218 35, 226 42, 238 35 C 250 28, 260 33, 288 32" stroke="var(--ink)" stroke-opacity=".68" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="164" cy="74" r="3" fill="var(--surface)" stroke="currentColor" stroke-opacity=".55" stroke-width="1.8"/>
+            <circle class="hero-dot" cx="288" cy="32" r="4" fill="var(--green)"/>
+            <!-- Playhead sweep -->
+            <g class="hero-playhead">
+              <line x1="86" y1="12" x2="86" y2="84" stroke="var(--green)" stroke-opacity=".35" stroke-width="1.4"/>
+              <rect x="82" y="8" width="8" height="6" rx="2" fill="var(--green)"/>
+            </g>
+          </svg>
+        </div>
         <h1>动之前，先判断</h1>
-        <p class="e-dek">组件墙回答「怎么动」。这一页回答「该不该动、动多少」。每一节都有一个可以上手的演示。</p>
+        <p class="e-dek">决定界面该不该动、动多久、用什么曲线。每节均附可调演示。</p>
       </header>
 
       <section id="why">
         <h2>为什么先判断</h2>
-        <p>动效不是越多越好。用对了，它告诉人东西从哪来、到哪去，刚才那一下导致了什么。用错了，它只是在拖慢每一次操作。</p>
-        <p>动手之前问三件事：这个操作有多频繁？动效要传达什么？它能不能被打断？三个都答得上来，再去 Studio 里找做法。</p>
+        <p>动效只用来交代状态变化和空间关系。没有因果的动画只会拖慢操作。</p>
+        <div class="fig-wrap">
+          <figure class="fig fig-split" id="f-why"></figure>
+          <figcaption class="fig-cap">三项里有一项答不上来，就先不动。</figcaption>
+        </div>
       </section>
 
       <section id="freq">
         <h2>多频繁：高频操作少动</h2>
-        <p>一天要做几十次的操作，比如在命令列表里上下移动、切换标签，动效会被放大成延迟。用方向键在下面的列表里移动，或者点「快速连按」，再换一换时长。</p>
-        <figure class="fig" id="f-freq"></figure>
-        <p class="note">经验：键盘触发、每天几十次的操作，不动或只做 120ms 以内的状态变化。偶尔才发生的事，比如第一次进入、完成一件大事，才值得多给一点。</p>
+        <p>高频操作别加长过渡。列表移动或标签切换超过 120ms，连续按键就会拖手。按方向键或点「连按 ↓」试三档时长。</p>
+        <div class="fig-wrap">
+          <figure class="fig" id="f-freq"></figure>
+          <figcaption class="fig-cap">高频键盘操作建议 0ms 或 ≤120ms；首次进入等低频场景再给 250ms 以上。</figcaption>
+        </div>
       </section>
 
       <section id="dur">
         <h2>多快：150 到 300 毫秒</h2>
-        <p>界面里的进场和反馈，大多落在 150 到 300 毫秒之间。拖动下面的时长，反复打开菜单，感受「利落」和「拖沓」的分界在哪。</p>
-        <figure class="fig" id="f-dur"></figure>
+        <p>大多数进场与反馈落在 150 到 300ms 之间。拖动滑块并反复点开菜单，感受利落与拖沓的分界。</p>
+        <div class="fig-wrap">
+          <figure class="fig" id="f-dur"></figure>
+          <figcaption class="fig-cap">低于 120ms 接近瞬切；160–240ms 最跟手；超过 350ms 会显迟钝。</figcaption>
+        </div>
       </section>
 
       <section id="ease">
         <h2>什么曲线：进场用 ease-out</h2>
-        <p>三个点同时出发、同时到达，只有曲线不同。ease-out 一开始就快，人会觉得界面「立刻回应了」；ease-in 前段慢吞吞，像是卡了一下。</p>
-        <figure class="fig" id="f-ease"></figure>
-        <p class="note">在屏幕内移动用 ease-in-out；界面里基本不用 ease-in。本库按压反馈用的强 ease-out 是 <code>cubic-bezier(0.23, 1, 0.32, 1)</code>。</p>
+        <p>进场与按压用 <code>ease-out</code><button type="button" class="fn-btn" data-fn="1" aria-label="术语说明 1">1</button>，界面才会跟手；<code>ease-in</code> 起步慢，会像卡顿。</p>
+        <div class="fig-wrap">
+          <figure class="fig" id="f-ease"></figure>
+          <figcaption class="fig-cap">本库按压反馈默认曲线：cubic-bezier(0.23, 1, 0.32, 1)。</figcaption>
+        </div>
       </section>
 
       <section id="spring">
         <h2>弹簧怎么调：时长和弹性</h2>
-        <p>跟手的东西，比如面板、抽屉、拖动，用弹簧，不用固定时长的过渡：弹簧能接住松手时的速度，也能中途换目标。Apple 用「时长 + 弹性」两个数描述弹簧，比刚度和阻尼好理解，两种写法可以互相换算。</p>
-        <figure class="fig" id="f-spring"></figure>
-        <p class="note">换算（质量取 1）：刚度 = (2π ÷ 时长)²，阻尼 = 4π × (1 − 弹性) ÷ 时长。本库拖动面板的「刚度 490、阻尼 42」，约等于时长 0.28 秒、弹性 0.05。</p>
+        <p>面板、抽屉和手势拖动改用弹簧，才能接住松手时的速度并随时折返。相比填刚度与阻尼<button type="button" class="fn-btn" data-fn="2" aria-label="术语说明 2">2</button>，调「时长 + 弹性」更直观。</p>
+        <div class="fig-wrap">
+          <figure class="fig" id="f-spring"></figure>
+          <figcaption class="fig-cap">本库拖动面板基准：时长 0.28s、弹性 0.05（刚度 490、阻尼 42）。</figcaption>
+        </div>
       </section>
 
       <section id="interrupt">
         <h2>能不能打断</h2>
-        <p>用户随时会反悔。连续快点「切换」：上面一行是关键帧动画，每次都从头播，画面会跳；下面一行是弹簧，从当前位置和速度接着走，始终连贯。</p>
-        <figure class="fig" id="f-interrupt"></figure>
+        <p>可反复触发的状态切换必须能中途打断。点「连点 4 下」对比：关键帧每次重头播放会跳帧，弹簧从当前位置与速度折返。</p>
+        <div class="fig-wrap">
+          <figure class="fig" id="f-interrupt"></figure>
+          <figcaption class="fig-cap">凡是用户能连续点击的控件，避免用不可打断的 CSS keyframes。</figcaption>
+        </div>
       </section>
 
       <section id="reduce">
         <h2>减弱动效时</h2>
-        <p>系统开了「减弱动态效果」，位移和缩放要换成淡入淡出或直接到位，但信息不能丢：菜单照样要出现，状态照样要变。打开下面的开关对比。</p>
-        <figure class="fig" id="f-reduce"></figure>
+        <p>系统开启「减弱动态效果」后，去掉位移与缩放，改用淡入或瞬切，但不能丢掉信息与焦点。</p>
+        <div class="fig-wrap">
+          <figure class="fig" id="f-reduce"></figure>
+          <figcaption class="fig-cap">在 @media (prefers-reduced-motion: reduce) 中保留透明度与状态变化。</figcaption>
+        </div>
       </section>
 
       <section id="origin">
-        <h2>从哪长出来：空间起点要对齐触发器</h2>
-        <p>弹出菜单、提示卡片和浮层不是凭空出现的，它们属于刚刚按下去的那枚按钮。把缩放原点对齐到触发按钮的边角，人眼立刻能看懂「是谁打开了它」；如果偷懒从卡片正中心放大，就算时长和曲线一模一样，画面也会显得脱节。</p>
-        <p>分别点下面工具条左右两端的按钮，再切换「对齐触发器」和「从中心冒出」对比；打开放慢 3 倍可以一眼看清原点位置。</p>
-        <figure class="fig" id="f-origin"></figure>
-        <p class="note">做法：靠左按钮设 <code>transform-origin: 0% 0%</code>，靠右按钮设 <code>100% 0%</code>，底部向上展开则换到 <code>100%</code> 纵坐标。如果触发器紧贴视口边缘，记得把关闭态面板的对齐方向也提前设好，避免还没打开就把页面撑出横向滚动条。</p>
+        <h2>从哪长出来：空间起点对齐触发器</h2>
+        <p>弹出菜单和浮层要从触发按钮的边角长出来。把缩放原点<button type="button" class="fn-btn" data-fn="3" aria-label="术语说明 3">3</button>贴在触发角，视线能跟住因果；从中心放大就会显得脱节。</p>
+        <div class="fig-wrap">
+          <figure class="fig" id="f-origin"></figure>
+          <figcaption class="fig-cap">关闭态面板也要预设好对齐边，避免贴近视口边缘时撑出横向滚动条。</figcaption>
+        </div>
       </section>
 
       <section id="stream-sound">
-        <h2>流式与声音：让等待安静，让反馈克制</h2>
-        <p>做 AI 对话与工具界面时，最容易毁掉质感的两件事是「边生成边整块闪跳」和「动不动就叮咚响」。流式回答一旦每来一个字就重绘整篇内容，已读段落会跟着抖动、文字选区会被清掉；而每帧或悬停都发声，几分钟就会让人烦躁。</p>
-        <p>把已经闭合的段落冻结，只增量更新最后仍在生长的尾段；声音则压在 50ms 以内，只响应主动操作或长任务完成，并随时保留显眼静音键。点下面切换两种流式模式感受差异。</p>
-        <figure class="fig" id="f-stream-sound"></figure>
-        <p class="note">上线前自查：高频操作没有超过 200ms 的过渡；连点和反向拖不会跳帧；弹出层从触发按钮边角长出来；减弱动效下信息和焦点不丢；流式回答冻结已闭合段落；交互声音克制且可随时静音。</p>
+        <h2>流式与声音：等待安静，反馈克制</h2>
+        <p>流式回答每来一个字就重绘整块，会清空文字选区并让已读区闪跳。冻结<button type="button" class="fn-btn" data-fn="4" aria-label="术语说明 4">4</button>已闭合段落，只更新尾段；音效压在 50ms 内，只响应主动操作或任务完成。</p>
+        <div class="fig-wrap">
+          <figure class="fig" id="f-stream-sound"></figure>
+          <figcaption class="fig-cap">悬停与高频按键不发声，界面始终保留静音入口。</figcaption>
+        </div>
+      </section>
+
+      <section id="cheat">
+        <h2>场景与参数速查</h2>
+        <p>按控件类型取基准参数，点开任意行可复制源码。</p>
+        <div class="cheat-wrap" id="f-cheat"></div>
       </section>
     </article>
   </div>
@@ -248,7 +306,7 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
     <header class="sites-head">
       <div>
         <h1>排版与拆解笔记</h1>
-        <p>本地沉淀的中英文排印规范、原生界面拆解与视觉工作流笔记，点开即可站内阅读。</p>
+        <p>中英文排印规范、界面拆解与设计手册。点击站内阅读。</p>
       </div>
       <span class="sites-stat" id="notesStat"></span>
     </header>
@@ -261,7 +319,7 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
   <header class="sites-head">
     <div>
       <h1>参考</h1>
-      <p>外部收藏站与本机临摹复刻、动效成片归档；挑中后可预览或一键复制给 AI 当参考基准。</p>
+      <p>收藏站点、第三方临摹与自制实验。非原创条目均标明出处。</p>
     </div>
     <span class="sites-stat" id="sitesStat"></span>
   </header>

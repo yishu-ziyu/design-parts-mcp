@@ -383,8 +383,14 @@ async function runSuite(envLabel, env) {
         const siteRes = await fetch(baseUrl + "/living/index.html");
         const siteHtml = await siteRes.text();
         t.assert(
-          siteRes.status === 200 && siteHtml.includes('id="f-origin"') && siteHtml.includes('id="f-stream-sound"'),
-          "Studio 原则页已包含第 7、8 节交互演示（空间起点与流式声音）",
+          siteRes.status === 200 &&
+          siteHtml.includes('id="f-why"') &&
+          siteHtml.includes('id="f-origin"') &&
+          siteHtml.includes('id="f-stream-sound"') &&
+          siteHtml.includes('id="f-cheat"') &&
+          siteHtml.includes('id="copyLearnMd"') &&
+          siteHtml.includes('class="fn-btn"'),
+          "Studio 原则页包含分步判断卡、行内术语脚注、实时曲线/并排对照演示、速查手风琴与一键复制原则",
           `status=${siteRes.status}`
         );
         t.assert(
