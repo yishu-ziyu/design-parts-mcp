@@ -803,7 +803,7 @@
     return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.44;
   }
 
-  const workKinds = ["整页样例", "原型与复刻", "动效成片", "海报墙", "工程引用"];
+  const workKinds = ["产品样板", "整页样例", "原型与复刻", "动效成片", "海报墙", "工程引用"];
   function renderWorks() {
     const tabsBox = $("#workTabs");
     const grid = $("#worksGrid");

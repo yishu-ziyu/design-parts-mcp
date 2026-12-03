@@ -323,6 +323,18 @@ async function runSuite(envLabel, env) {
         "get_studio_asset(sound:kit) 返回全部 16 个音效清单与用法",
         sfxKit.sounds?.length
       );
+      // B3 旗舰产品样板断言
+      t.assert(
+        st.works?.[0]?.id === "showcase:ai-reading-workbench" && st.works?.[0]?.kind === "产品样板",
+        "Studio 作品栏首位展示 AI 阅读工作台组合样板",
+        JSON.stringify(st.works?.[0]?.id)
+      );
+      const stShow = c.json((await c.callTool("search_studio", { query: "阅读 工作台 样板", type: "work" })).text);
+      t.assert(
+        stShow.results?.[0]?.id === "showcase:ai-reading-workbench",
+        "search_studio(阅读 工作台 样板, work) 首位命中组合样板",
+        JSON.stringify(stShow.results?.slice(0, 2).map((r) => r.id))
+      );
       // serve.js 实测：白名单挂载 200、音频 Range 206、目录越界 403、未知挂载 404
       const { startServer } = await import("../server/serve.js");
       const srv = await startServer(env.DESIGN_NOTES_PATH, 0);
@@ -338,6 +350,8 @@ async function runSuite(envLabel, env) {
           "serve.js 正常提供 dp-ui-sounds.js 模块（200 + JS MIME）",
           `${sfxModRes.status} ${sfxModRes.headers.get("content-type")}`
         );
+        const showRes = await fetch(baseUrl + "/living/showcase/index.html");
+        t.assert(showRes.status === 200, "serve.js 正常提供旗舰样板 /living/showcase/index.html（200）", showRes.status);
         const firstAudio = st.audio[0];
         const rangeRes = await fetch(baseUrl + firstAudio.url, { headers: { Range: "bytes=0-63" } });
         const rangeBuf = Buffer.from(await rangeRes.arrayBuffer());

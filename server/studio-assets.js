@@ -107,9 +107,26 @@ function toUrl(...parts) {
   return "/" + parts.map((p) => p.split("/").map(encodeURIComponent).join("/")).join("/");
 }
 
-/** 1. 作品：整页样例、HTML 原型、已构建静态复刻、动效成片、海报墙、工程引用 */
+/** 1. 作品：旗舰产品样板、整页样例、HTML 原型、已构建静态复刻、动效成片、海报墙、工程引用 */
 function collectWorks({ notesRoot, workspaceRoot, mounts }) {
   const works = [];
+
+  // 1.0 Studio 自家组件拼装的旗舰产品样板（排首位）
+  const showcaseAbs = path.join(notesRoot, "living", "showcase", "index.html");
+  if (fs.existsSync(showcaseAbs)) {
+    works.push({
+      id: "showcase:ai-reading-workbench",
+      title: "AI 阅读工作台 · 组件组合样板",
+      kind: "产品样板",
+      media: "html",
+      url: "/living/showcase/index.html",
+      absPath: showcaseAbs,
+      summary: "用 Studio 里的 13 个交互组件与内置界面音效直接拼出的阅读工作台，演示深浅色同步、流式追问、引用核对与可撤销清单。",
+      palette: ["#F6F6F3", "#17181A", "#2F6B4F"],
+      tags: ["官方样板", "13 组件", "AI 阅读", "界面音效"],
+      sourceLabel: "Studio 官方样板",
+    });
+  }
 
   // 1a. visual-asset-gallery 整页样例（Takram 系列 + 流体玻璃材质演示）
   if (mounts.gallery) {
