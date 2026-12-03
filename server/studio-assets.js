@@ -758,7 +758,7 @@ function collectStyles({ notesRoot, compsRoot, mounts }) {
       label: "配色提取",
       author: "源自 Jackie Zhang 作品集",
       url: "https://jackiezhang.co.za/",
-      boundary: "仅借鉴番茄红撞黑与米纸色板关系，勿照搬原站内容与个人标识；用户笔记实测原站主底为 #1a1a1a，此卡写 #000000，未复核",
+      boundary: "仅借鉴番茄红撞黑与米纸色板关系，勿照搬原站内容与个人标识；主底 #1a1a1a 取自用户笔记的真页面实测",
     },
     "nothing-bento": {
       tier: "rebuilt",
