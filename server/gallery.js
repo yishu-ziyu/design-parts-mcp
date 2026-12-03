@@ -42,6 +42,46 @@ function readComponent(livingDir, note, comp) {
   };
 }
 
+function parsePartProvenance(credit) {
+  const raw = String(credit ?? "").trim();
+  if (!raw) {
+    return { tier: "rebuilt", label: "机制重写", author: "出处待补录", url: null, boundary: "请核实原出处后再用于公开项目" };
+  }
+  if (/^(本机自有|原创笔记)/.test(raw)) {
+    const hasFluent = /Fluent Emoji/i.test(raw);
+    return {
+      tier: "own",
+      label: "自研原创",
+      author: "本机自研",
+      url: null,
+      license: hasFluent ? "MIT（含 Microsoft Fluent Emoji MIT 图标）" : "MIT / 自研",
+      boundary: "原创组件，可直接复用源码与视觉",
+    };
+  }
+  const urlMatch = raw.match(/https?:\/\/[^\s，。；、）)》"']+/);
+  const url = urlMatch ? urlMatch[0].replace(/[.,;]+$/, "") : null;
+  let author = "";
+  const atMatch = raw.match(/@[A-Za-z0-9_]+/);
+  if (/mr-tipton/i.test(raw) && /Aave/i.test(raw)) author = "mr-tipton / Aave";
+  else if (/lab01\.dev/i.test(raw)) author = "lab01.dev";
+  else if (/bencho\.dev/i.test(raw)) author = "bencho.dev";
+  else if (/MiniFolio/i.test(raw)) author = "MiniFolio";
+  else if (/cogito\.md/i.test(raw)) author = "cogito.md";
+  else if (atMatch) author = atMatch[0];
+  else if (url) {
+    try { author = new URL(url).hostname.replace(/^www\./, ""); } catch { author = "外部作者"; }
+  } else {
+    author = raw.split(/[：:，。（(]/)[0].trim().slice(0, 28) || "外部作者";
+  }
+  return {
+    tier: "rebuilt",
+    label: "机制重写",
+    author,
+    url,
+    boundary: "交互机制源自原作者，组件代码与示例内容已按中性规范重写；对外发布时请保留机制致谢",
+  };
+}
+
 export function buildGallery(resolved, { out } = {}) {
   const lib = loadLibrary(resolved);
   const living = resolved.livingDir;
@@ -87,6 +127,7 @@ export function buildGallery(resolved, { out } = {}) {
         aliases: p.aliases ?? [],
         params: p.params ?? null,
         credit: p.credit ?? null,
+        provenance: parsePartProvenance(p.credit),
       });
     }
   }

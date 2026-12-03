@@ -123,7 +123,7 @@ export function workThumbSlug(id) {
     .replace(/^-|-$/g, "");
 }
 
-/** 1. 作品：旗舰产品样板、整页样例、HTML 原型、已构建静态复刻、动效成片、海报墙、工程引用 */
+/** 1. 作品与参考样例：自研样板、外部风格样例、自制原型、已核实出处的第三方临摹、动效实验 */
 function collectWorks({ notesRoot, workspaceRoot, mounts }) {
   const works = [];
 
@@ -139,23 +139,51 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
       absPath: showcaseAbs,
       summary: "用 Studio 里的 13 个交互组件与内置界面音效直接拼出的阅读工作台，演示深浅色同步、流式追问、引用核对与可撤销清单。",
       palette: ["#F6F6F3", "#17181A", "#2F6B4F"],
-      tags: ["官方样板", "13 组件", "AI 阅读", "界面音效"],
-      sourceLabel: "Studio 官方样板",
+      tags: ["自研样板", "13 组件", "AI 阅读", "界面音效"],
+      sourceLabel: "Studio 自研样板",
+      provenance: {
+        tier: "own",
+        label: "自研原创",
+        author: "本机自研（Studio 组合样板）",
+        url: null,
+        boundary: "自有样板，可直接复用组件组合、深浅色同步与源码",
+      },
     });
   }
 
-  // 1a. visual-asset-gallery 整页样例（Takram 系列 + 流体玻璃材质演示）
+  // 1a. visual-asset-gallery 整页样例（明确区分：8 页花叔 Takram 外部风格样例 vs 1 页自研流体玻璃材质演示）
   if (mounts.gallery) {
+    const huashuProv = {
+      tier: "third_party",
+      label: "外部原件",
+      author: "花叔 huashu-design（Takram 风格样例）",
+      url: null,
+      boundary: "外部风格样例，仅参考版式结构、字号层级与留白比例，请勿照搬示例品牌与文案",
+    };
     const showcases = [
-      { file: "showcases/website-homepage/homepage-takram.html", title: "Alex Chen 个人主页", sub: "整页样例", summary: "瑞士编辑风独立开发者主页，大字号衬线标题配结构化网格留白。", palette: ["#FAF9F6", "#18181B", "#2563EB"], tags: ["个人站", "Takram"] },
-      { file: "showcases/website-saas/saas-takram.html", title: "Meridian 数据分析落地页", sub: "整页样例", summary: "商业智能产品完整落地页，克制数据卡片配清晰的层级留白。", palette: ["#FFFFFF", "#111318", "#0F766E"], tags: ["SaaS", "Takram"] },
-      { file: "showcases/website-ai-writing/aiwriting-takram.html", title: "Inkwell AI 写作助手", sub: "整页样例", summary: "编辑体验导向的 AI 写作产品页，展示工作区与辅助改写场景。", palette: ["#FBFBF9", "#17181A", "#C2410C"], tags: ["AI 产品", "Takram"] },
-      { file: "showcases/website-devdocs/devdocs-takram.html", title: "Nexus 接口文档站", sub: "整页样例", summary: "双栏 API 文档与示例代码展示模板，强调信息扫描效率。", palette: ["#FFFFFF", "#0F172A", "#4F46E5"], tags: ["文档站", "Takram"] },
-      { file: "showcases/website-ai-nav/ainav-takram.html", title: "AI Compass 导航页", sub: "整页样例", summary: "高密度 AI 工具分类索引页面，信息条理清晰不显拥挤。", palette: ["#F8F8F6", "#1C1917", "#0284C7"], tags: ["导航目录", "Takram"] },
-      { file: "showcases/infographic/infographic-takram.html", title: "AI 记忆架构信息图", sub: "整页样例", summary: "技术架构与指标并排的宽幅信息图页面，适合分享与汇报。", palette: ["#FAF8F5", "#18181B", "#059669"], tags: ["信息图", "Takram"] },
-      { file: "showcases/ppt/ppt-takram.html", title: "GLM-4.7 基准演示页", sub: "整页样例", summary: "基准评测数据可视化幻灯片版式，图表与结论对照呈现。", palette: ["#FFFFFF", "#111827", "#DC2626"], tags: ["演示稿", "Takram"] },
-      { file: "showcases/cover/cover-takram.html", title: "Claude Code 文章封面", sub: "整页样例", summary: "高辨识度技术文章封面版式，比例紧凑适合社媒分享图。", palette: ["#F7F6F2", "#141413", "#D97757"], tags: ["封面", "Takram"] },
-      { file: "demos/liquid-glass.html", title: "流体玻璃材质系统", sub: "整页样例", summary: "纯 CSS 玻璃折射、1.4px 渐变高光边与暗黑胶片颗粒的完整材质演示。", palette: ["#05050A", "#E0A352", "#FFFFFF"], tags: ["材质", "暗色"] },
+      { file: "showcases/website-homepage/homepage-takram.html", title: "Alex Chen 个人主页", summary: "瑞士编辑风独立开发者主页，大字号衬线标题配结构化网格留白。", palette: ["#FAF9F6", "#18181B", "#2563EB"], tags: ["个人站", "Takram"], sourceLabel: "花叔设计样例", provenance: huashuProv },
+      { file: "showcases/website-saas/saas-takram.html", title: "Meridian 数据分析落地页", summary: "商业智能产品完整落地页，克制数据卡片配清晰的层级留白。", palette: ["#FFFFFF", "#111318", "#0F766E"], tags: ["SaaS", "Takram"], sourceLabel: "花叔设计样例", provenance: huashuProv },
+      { file: "showcases/website-ai-writing/aiwriting-takram.html", title: "Inkwell AI 写作助手", summary: "编辑体验导向的 AI 写作产品页，展示工作区与辅助改写场景。", palette: ["#FBFBF9", "#17181A", "#C2410C"], tags: ["AI 产品", "Takram"], sourceLabel: "花叔设计样例", provenance: huashuProv },
+      { file: "showcases/website-devdocs/devdocs-takram.html", title: "Nexus 接口文档站", summary: "双栏 API 文档与示例代码展示模板，强调信息扫描效率。", palette: ["#FFFFFF", "#0F172A", "#4F46E5"], tags: ["文档站", "Takram"], sourceLabel: "花叔设计样例", provenance: huashuProv },
+      { file: "showcases/website-ai-nav/ainav-takram.html", title: "AI Compass 导航页", summary: "高密度 AI 工具分类索引页面，信息条理清晰不显拥挤。", palette: ["#F8F8F6", "#1C1917", "#0284C7"], tags: ["导航目录", "Takram"], sourceLabel: "花叔设计样例", provenance: huashuProv },
+      { file: "showcases/infographic/infographic-takram.html", title: "AI 记忆架构信息图", summary: "技术架构与指标并排的宽幅信息图页面，适合分享与汇报。", palette: ["#FAF8F5", "#18181B", "#059669"], tags: ["信息图", "Takram"], sourceLabel: "花叔设计样例", provenance: huashuProv },
+      { file: "showcases/ppt/ppt-takram.html", title: "GLM-4.7 基准演示页", summary: "基准评测数据可视化幻灯片版式，图表与结论对照呈现。", palette: ["#FFFFFF", "#111827", "#DC2626"], tags: ["演示稿", "Takram"], sourceLabel: "花叔设计样例", provenance: huashuProv },
+      { file: "showcases/cover/cover-takram.html", title: "Claude Code 文章封面", summary: "高辨识度技术文章封面版式，比例紧凑适合社媒分享图。", palette: ["#F7F6F2", "#141413", "#D97757"], tags: ["封面", "Takram"], sourceLabel: "花叔设计样例", provenance: huashuProv },
+      {
+        file: "demos/liquid-glass.html",
+        title: "流体玻璃材质系统",
+        summary: "纯 CSS 玻璃折射、1.4px 渐变高光边与暗黑胶片颗粒的完整材质演示。",
+        palette: ["#05050A", "#E0A352", "#FFFFFF"],
+        tags: ["材质", "暗色"],
+        sourceLabel: "自研材质演示",
+        provenance: {
+          tier: "own",
+          label: "自研原创",
+          author: "本机自研（纯 CSS 材质演示）",
+          url: null,
+          boundary: "自有演示源码，可直接复用玻璃层次与边框渐变写法",
+        },
+      },
     ];
     for (const s of showcases) {
       const abs = path.join(mounts.gallery, s.file);
@@ -170,17 +198,42 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
         summary: s.summary,
         palette: s.palette,
         tags: s.tags,
-        sourceLabel: "视觉资产库",
+        sourceLabel: s.sourceLabel,
+        provenance: s.provenance,
       });
     }
   }
 
-  // 1b. html-design-prototypes 活跃原型（已排除需 dev server 的未构建入口）
+  // 1b. html-design-prototypes 自制活跃原型
   if (mounts.prototypes) {
     const protos = [
-      { file: "v6_editorial_nexus.html", title: "The Editorial Nexus 个人品牌站", summary: "杂志编排风格的个人主页与作品集原型，兼顾履历叙事与视觉克制。", palette: ["#F7F4EF", "#181818", "#B45309"], tags: ["个人站", "原型"] },
-      { file: "gsap-demos/demo-gsap.html", title: "1987 黑色星期一 × AI Agent", summary: "借用报纸拼贴与 GSAP 滚动编排的叙事交互演示稿。", palette: ["#F5E1CD", "#E35342", "#1A1816"], tags: ["GSAP", "叙事页"] },
-      { file: "samples/late-night-loop/index.html", title: "Late Night Loop 深夜歌单页", summary: "Lo-fi 唱片与深夜氛围的音乐播放概念界面。", palette: ["#0E1117", "#F59E0B", "#E2E8F0"], tags: ["氛围页", "概念界面"] },
+      {
+        file: "v6_editorial_nexus.html",
+        title: "The Editorial Nexus 个人品牌站",
+        summary: "杂志编排风格的个人主页与作品集原型，兼顾履历叙事与视觉克制。",
+        palette: ["#F7F4EF", "#181818", "#B45309"],
+        tags: ["个人站", "自制原型"],
+        sourceLabel: "自制原型",
+        provenance: { tier: "own", label: "自研原创", author: "本机自研原型", url: null, boundary: "自有个人站原型，可直接复用结构与代码" },
+      },
+      {
+        file: "gsap-demos/demo-gsap.html",
+        title: "1987 黑色星期一 × AI Agent",
+        summary: "借用报纸拼贴与 GSAP 滚动编排的叙事交互演示稿。",
+        palette: ["#F5E1CD", "#E35342", "#1A1816"],
+        tags: ["GSAP", "叙事页"],
+        sourceLabel: "自制实验 · 致敬 Jackie Zhang",
+        provenance: { tier: "rebuilt", label: "机制重写", author: "自制实验（拼贴美学致敬 Jackie Zhang）", url: "https://jackiezhang.co.za/", boundary: "内容与代码自制，拼贴色彩与排版节奏致敬 Jackie Zhang" },
+      },
+      {
+        file: "samples/late-night-loop/index.html",
+        title: "Late Night Loop 深夜歌单页",
+        summary: "Lo-fi 唱片与深夜氛围的音乐播放概念界面。",
+        palette: ["#0E1117", "#F59E0B", "#E2E8F0"],
+        tags: ["氛围页", "概念界面"],
+        sourceLabel: "自制原型",
+        provenance: { tier: "own", label: "自研原创", author: "本机自研概念页", url: null, boundary: "自有概念界面，可直接复用视觉与交互结构" },
+      },
     ];
     for (const p of protos) {
       const abs = path.join(mounts.prototypes, p.file);
@@ -195,7 +248,8 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
         summary: p.summary,
         palette: p.palette,
         tags: p.tags,
-        sourceLabel: "HTML 原型库",
+        sourceLabel: p.sourceLabel,
+        provenance: p.provenance,
       });
     }
   }
@@ -214,22 +268,111 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
         summary: "暗色滚动叙事、钉住横向滚动与数字递增的 GSAP 实测页面。",
         palette: ["#0A0A0F", "#E8E8EC", "#60A5FA"],
         tags: ["GSAP", "滚动叙事"],
-        sourceLabel: "GSAP 动效包",
+        sourceLabel: "自制动效演示",
+        provenance: {
+          tier: "own",
+          label: "自研原创",
+          author: "本机自研（基于 GSAP ScrollTrigger）",
+          url: "https://gsap.com/",
+          boundary: "自有演示页，可直接复用滚动编排代码",
+        },
       });
     }
   }
 
-  // 1c. 设计工作台里已构建好的静态复刻应用（支持直接站内交互预览）
+  // 1c. 第三方网站与作品临摹（严格仅收录已核实原作者与原站出处的条目；未核实原帖出处的 opus5 / based-v3 与 6 条 DESK 重复录屏保留在硬盘但不上墙）
   if (mounts.workbench) {
     const replicas = [
-      { file: "ncdai-bizcard-replica/replication/dist/index.html", title: "折叠名片开合复刻（ncdai）", summary: "双面板铰链与差异化亮度衰减的 3D 折叠名片交互成品，可直接点击开合体验。", palette: ["#09090B", "#FAFAFA", "#71717A"], tags: ["复刻", "3D 折叠"] },
-      { file: "jackiezhang-replica/index.html", title: "Jackie Zhang 拼贴作品集复刻", summary: "番茄红大色块、米纸便签与手写导览的反 SaaS 个人作品集完整复刻页。", palette: ["#000000", "#F2E3CF", "#E35342"], tags: ["作品集", "拼贴美学"] },
-      { file: "app/dist/index.html", title: "DESK 桌面工作区复刻", summary: "还原 House of van Schneider 的桌面质感与多层窗口交互细节。", palette: ["#F4F2EE", "#17181A", "#D97706"], tags: ["复刻", "交互工作区"] },
-      { file: "app-dd/dist/index.html", title: "Devouring Details 交互拆解", summary: "围绕微交互手感、物理惯性与视觉反馈构建的互动复刻页。", palette: ["#111111", "#F5F5F5", "#3B82F6"], tags: ["复刻", "微交互"] },
-      { file: "app-lochieaxon/dist/index.html", title: "Blob Friend 流体互动伙伴", summary: "对指针有呼吸与追随反应的柔软流体角色实验。", palette: ["#FAF9F5", "#1F2937", "#EC4899"], tags: ["复刻", "流体物理"] },
-      { file: "app-yui540/dist/index.html", title: "CSS Animation Reel 动效卷轴", summary: "纯 CSS 时序编排与几何节奏组成的动态图形演示。", palette: ["#0D0D12", "#F43F5E", "#FACC15"], tags: ["复刻", "动态图形"] },
-      { file: "opus5-replica/app/dist/index.html", title: "Opus 5 概念页复刻", summary: "高对比排版与节奏化转场的品牌发布页复刻。", palette: ["#0A0A0C", "#FFFFFF", "#10B981"], tags: ["复刻", "发布页"] },
-      { file: "out-x-woo/app/dist/index.html", title: "Based v3 产品展示复刻", summary: "简洁硬件与软件结合的产品展示落地页复刻。", palette: ["#F8FAFC", "#0F172A", "#6366F1"], tags: ["复刻", "产品页"] },
+      {
+        file: "ncdai-bizcard-replica/replication/dist/index.html",
+        title: "折叠名片开合临摹（ncdai）",
+        summary: "双面板铰链与差异化亮度衰减的 3D 折叠名片交互学习复刻，可直接点击开合体验。",
+        palette: ["#09090B", "#FAFAFA", "#71717A"],
+        tags: ["临摹", "3D 折叠"],
+        sourceLabel: "临摹 · @iamncdai",
+        provenance: {
+          tier: "replica",
+          label: "临摹学习",
+          author: "Chánh Đại (@iamncdai)",
+          url: "https://x.com/iamncdai/status/2101608687702053067",
+          boundary: "他人作品本地临摹，仅作 3D 铰链与亮度衰减机制学习，严禁直接复用原作者品牌、文案与头像上线",
+        },
+      },
+      {
+        file: "jackiezhang-replica/index.html",
+        title: "Jackie Zhang 拼贴作品集临摹",
+        summary: "番茄红大色块、米纸便签与手写导览的反 SaaS 个人作品集学习复刻页。",
+        palette: ["#000000", "#F2E3CF", "#E35342"],
+        tags: ["临摹", "拼贴美学"],
+        sourceLabel: "临摹 · Jackie Zhang",
+        provenance: {
+          tier: "replica",
+          label: "临摹学习",
+          author: "Jackie Zhang",
+          url: "https://jackiezhang.co.za/",
+          boundary: "他人作品集本地临摹，仅作拼贴版式与色块节奏学习，严禁直接复用原作者内容与个人品牌上线",
+        },
+      },
+      {
+        file: "app/dist/index.html",
+        title: "DESK 杂志与目录交互临摹",
+        summary: "还原 Tobias van Schneider 的 DESK 杂志排版、侧边脊柱导航与弹出菜单手感。",
+        palette: ["#F4F2EE", "#17181A", "#D97706"],
+        tags: ["临摹", "编辑目录"],
+        sourceLabel: "临摹 · Tobias van Schneider",
+        provenance: {
+          tier: "replica",
+          label: "临摹学习",
+          author: "Tobias van Schneider · DESK",
+          url: "https://vanschneider.com/blog/",
+          boundary: "他人网站本地临摹，仅作杂志目录交互与脊柱导航手感学习，严禁直接复用 DESK 品牌、文章与图片上线",
+        },
+      },
+      {
+        file: "app-dd/dist/index.html",
+        title: "Devouring Details 交互拆解临摹",
+        summary: "还原 Rauno Freiberg 围绕微交互手感、物理惯性与视觉反馈构建的互动参考页。",
+        palette: ["#111111", "#F5F5F5", "#3B82F6"],
+        tags: ["临摹", "微交互"],
+        sourceLabel: "临摹 · Rauno Freiberg",
+        provenance: {
+          tier: "replica",
+          label: "临摹学习",
+          author: "Rauno Freiberg (Devouring Details)",
+          url: "https://devouringdetails.com/",
+          boundary: "他人交互手册本地临摹，仅作微交互物理手感学习，严禁直接复用原站课程内容与品牌上线",
+        },
+      },
+      {
+        file: "app-lochieaxon/dist/index.html",
+        title: "Blob Friend 流体互动伙伴临摹",
+        summary: "还原 Lochie Axon 对指针有呼吸与追随反应的柔软流体角色实验。",
+        palette: ["#FAF9F5", "#1F2937", "#EC4899"],
+        tags: ["临摹", "流体物理"],
+        sourceLabel: "临摹 · Lochie Axon",
+        provenance: {
+          tier: "replica",
+          label: "临摹学习",
+          author: "Lochie Axon (@lochieaxon)",
+          url: "https://x.com/lochieaxon",
+          boundary: "他人实验作品本地临摹，仅作指针跟随流体物理学习，严禁直接复用原角色设计上线",
+        },
+      },
+      {
+        file: "app-yui540/dist/index.html",
+        title: "CSS Animation Reel 动效卷轴临摹",
+        summary: "还原 yui540 纯 CSS 时序编排与几何节奏组成的动态图形演示。",
+        palette: ["#0D0D12", "#F43F5E", "#FACC15"],
+        tags: ["临摹", "动态图形"],
+        sourceLabel: "临摹 · @yui540",
+        provenance: {
+          tier: "replica",
+          label: "临摹学习",
+          author: "yui540 (@yui540)",
+          url: "https://x.com/yui540/status/2089212378982584648",
+          boundary: "他人动态图形作品本地临摹，仅作纯 CSS 时序节奏学习，严禁直接照搬原作品上线",
+        },
+      },
     ];
     for (const r of replicas) {
       const abs = path.join(mounts.workbench, r.file);
@@ -244,58 +387,53 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
         summary: r.summary,
         palette: r.palette,
         tags: r.tags,
-        sourceLabel: "设计工作台",
+        sourceLabel: r.sourceLabel,
+        provenance: r.provenance,
       });
     }
 
-    // 1d. 动效成片：ui-morph-kit（3 套主题 720p/1440p，预览优先轻量 720p 或 1440p）
-    const morphs = [
-      { file: "ui-morph-kit/out/ink-bw/ink-bw-720.mp4", hdFile: "ui-morph-kit/out/ink-bw/ink-bw-1440.mp4", title: "单一形状 UI 变形 · 黑白墨线", summary: "单个容器 28 拍不剪切连贯变形为 11 种界面组件（黑白主题）。", palette: ["#FFFFFF", "#111111", "#888888"], tags: ["UI 变形", "黑白"] },
-      { file: "ui-morph-kit/out/warm-accent/warm-accent-720.mp4", hdFile: "ui-morph-kit/out/warm-accent/warm-accent-1440.mp4", title: "单一形状 UI 变形 · 暖纸橙", summary: "同套 28 拍 UI 变形引擎的暖纸与陶橙强调配色成片。", palette: ["#F8F4EC", "#D97757", "#1F1D1B"], tags: ["UI 变形", "暖纸"] },
-      { file: "ui-morph-kit/out/dark-mono/dark-mono-720.mp4", hdFile: "ui-morph-kit/out/dark-mono/dark-mono-1440.mp4", title: "单一形状 UI 变形 · 暗底等宽", summary: "暗色终端质感配等宽字体的 UI 变形演示成片。", palette: ["#0F1014", "#E5E7EB", "#22C55E"], tags: ["UI 变形", "暗色"] },
+    // 1d. 动效成片：ui-morph-kit 同一段 28 拍变形动画合并为 1 张卡，在播放弹窗内切换三套配色与 720p/1440p
+    const morphDefs = [
+      { id: "ink-bw", label: "黑白墨线", file: "ui-morph-kit/out/ink-bw/ink-bw-720.mp4", hdFile: "ui-morph-kit/out/ink-bw/ink-bw-1440.mp4" },
+      { id: "warm-accent", label: "暖纸橙", file: "ui-morph-kit/out/warm-accent/warm-accent-720.mp4", hdFile: "ui-morph-kit/out/warm-accent/warm-accent-1440.mp4" },
+      { id: "dark-mono", label: "暗底等宽", file: "ui-morph-kit/out/dark-mono/dark-mono-720.mp4", hdFile: "ui-morph-kit/out/dark-mono/dark-mono-1440.mp4" },
     ];
-    for (const m of morphs) {
+    const morphVariants = [];
+    for (const m of morphDefs) {
       const abs = path.join(mounts.workbench, m.file);
       if (!fs.existsSync(abs)) continue;
       const hdAbs = path.join(mounts.workbench, m.hdFile);
-      works.push({
-        id: `morph:${m.file}`,
-        title: m.title,
-        kind: "动效成片",
-        media: "video",
+      morphVariants.push({
+        id: m.id,
+        label: m.label,
         url: toUrl("studio-assets", "workbench", m.file),
         hdUrl: fs.existsSync(hdAbs) ? toUrl("studio-assets", "workbench", m.hdFile) : null,
         absPath: fs.existsSync(hdAbs) ? hdAbs : abs,
-        summary: m.summary,
-        palette: m.palette,
-        tags: m.tags,
-        sourceLabel: "ui-morph-kit",
       });
     }
-
-    // 1e. 设计工作台精选录屏终版（只挑 final / take3 / cut，不堆草稿）
-    const recs = [
-      { file: "recordings/desk-demo-cut.mp4", title: "DESK 交互全流程精剪", summary: "窗口层叠、悬停与切换节奏的精剪演示视频。", tags: ["录屏", "桌面交互"] },
-      { file: "recordings/d5-fixed-spine-final.mp4", title: "侧边脊柱导航终版录屏", summary: "滚轮定位与悬停微放大的最终验收成片。", tags: ["录屏", "导航"] },
-      { file: "recordings/d2-menu-final.mp4", title: "弹出菜单手感终版录屏", summary: "展开曲线与聚焦态切换的实机录制。", tags: ["录屏", "菜单"] },
-      { file: "recordings/d4-judge-card.mp4", title: "评审卡片切换录屏", summary: "卡片状态反馈与排版节奏录屏参考。", tags: ["录屏", "卡片"] },
-      { file: "recordings/d1-row-hover-take3.mp4", title: "列表行悬停高亮录屏", summary: "高频列表移动时的无拖影高亮反馈。", tags: ["录屏", "列表"] },
-      { file: "recordings/d3-entrance.mp4", title: "首屏入场编排录屏", summary: "错峰进场节奏与留白停顿的实录样本。", tags: ["录屏", "入场"] },
-    ];
-    for (const rc of recs) {
-      const abs = path.join(mounts.workbench, rc.file);
-      if (!fs.existsSync(abs)) continue;
+    if (morphVariants.length) {
+      const primary = morphVariants[0];
       works.push({
-        id: `rec:${rc.file}`,
-        title: rc.title,
+        id: "morph:ui-morph-kit",
+        title: "单一形状 28 拍 UI 变形（3 套配色）",
         kind: "动效成片",
         media: "video",
-        url: toUrl("studio-assets", "workbench", rc.file),
-        absPath: abs,
-        summary: rc.summary,
-        palette: ["#17181A", "#E5E7EB", "#2F6B4F"],
-        tags: rc.tags,
-        sourceLabel: "工作台录屏",
+        url: primary.url,
+        hdUrl: primary.hdUrl,
+        variants: morphVariants,
+        absPath: primary.absPath,
+        summary: "单个容器 28 拍不剪切连贯变形为 11 种界面组件；点开播放弹窗可切换黑白墨线、暖纸橙、暗底等宽三套主题。",
+        palette: ["#FFFFFF", "#D97757", "#0F1014"],
+        tags: ["UI 变形", "3 主题合一"],
+        sourceLabel: "自研动效引擎",
+        provenance: {
+          tier: "own",
+          label: "自研原创",
+          author: "本机自研（ui-morph-kit）",
+          url: null,
+          license: "动效脚本自研；背景配乐采用 Mixkit 免费音乐许可（Alejandro Magaña）",
+          boundary: "自有程序化动效引擎，可直接复用脚本与主题参数",
+        },
       });
     }
   }
@@ -320,7 +458,14 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
         summary: v.summary,
         palette: ["#111318", "#EF4444", "#F5F5F4"],
         tags: v.tags,
-        sourceLabel: "motion-grammar",
+        sourceLabel: "自研 Remotion 模板",
+        provenance: {
+          tier: "own",
+          label: "自研原创",
+          author: "本机自研（motion-grammar）",
+          url: null,
+          boundary: "自有 Remotion 视频模板，可直接修改脚本与配色出片",
+        },
       });
     }
   }
@@ -367,10 +512,61 @@ function collectStyles({ compsRoot, mounts }) {
       ],
       cssVars: `:root {\n  --paper-window: rgba(245, 243, 239, 0.75);\n  --paper-solid: #f8f6f3;\n  --paper-surface: #fcfbf9;\n  --paper-sidebar: #f5f3ef;\n  --accent-send: #D97757;\n  --ink-indigo: #20274E;\n  --font-ui: "ChillDIN JinKai", "ChillDIN", "TsangerJinKai02", sans-serif;\n}`,
       absPath: desktopReadme,
+      provenance: {
+        tier: "own",
+        label: "自研原创",
+        author: "本机自研定稿",
+        url: null,
+        boundary: "自有外观色板与字体规范，可直接套用到各端产品",
+      },
     });
   }
 
   // 2b. 解析 visual-asset-gallery/index.html 里的 6 套设计令牌卡
+  const TOKEN_PROVENANCE = {
+    jackiezhang: {
+      tier: "rebuilt",
+      label: "配色提取",
+      author: "源自 Jackie Zhang 作品集",
+      url: "https://jackiezhang.co.za/",
+      boundary: "仅借鉴番茄红撞黑与米纸色板关系，勿照搬原站内容与个人标识",
+    },
+    "nothing-bento": {
+      tier: "rebuilt",
+      label: "风格致敬",
+      author: "致敬 Nothing 硬件视觉体系",
+      url: "https://nothing.tech/",
+      boundary: "仅作 OLED 暗黑高对比色板参考，勿使用 Nothing 商标与专有字体",
+    },
+    "warm-serif": {
+      tier: "own",
+      label: "自研原创",
+      author: "本机自研编辑色板",
+      url: null,
+      boundary: "自有阅读型暖底色板，可直接复用",
+    },
+    "liquid-glass": {
+      tier: "own",
+      label: "自研原创",
+      author: "本机自研材质色板",
+      url: null,
+      boundary: "自有玻璃材质色板，可直接复用",
+    },
+    openclaw: {
+      tier: "third_party",
+      label: "外部原件",
+      author: "OpenClaw Desktop Shell（Swift）",
+      url: null,
+      boundary: "外部桌面端色板记录，仅作原生工具色彩参考",
+    },
+    cinematic: {
+      tier: "own",
+      label: "自研原创",
+      author: "本机自研暗黑光场色板",
+      url: null,
+      boundary: "自有深色视觉色板，可直接复用",
+    },
+  };
   if (mounts.gallery) {
     const galleryHtml = readTextSafe(path.join(mounts.gallery, "index.html"), 60000);
     const secStart = galleryHtml.indexOf('<div class="token-grid">');
@@ -406,6 +602,13 @@ function collectStyles({ compsRoot, mounts }) {
         specs,
         cssVars: cssLines.length ? `:root {\n${cssLines.join("\n")}\n}` : varsRaw.join("\n"),
         absPath: path.join(mounts.gallery, "index.html"),
+        provenance: TOKEN_PROVENANCE[slugBase] ?? {
+          tier: "own",
+          label: "自研原创",
+          author: "本机整理色板",
+          url: null,
+          boundary: "色板变量参考",
+        },
       });
     }
 
@@ -602,13 +805,15 @@ function collectStyles({ compsRoot, mounts }) {
   return { tokens, styles, sampleCards };
 }
 
-/** 3. 声音：音色/ 目录全部本地音频样本 */
+/** 3. 声音：音色/ 目录精选定稿样本（排除带「测试」字样草稿与同一音色的旧迭代版本，原始文件保留在硬盘） */
 function collectAudio({ mounts }) {
   const tracks = [];
   if (!mounts.voices) return tracks;
   const exts = new Set([".mp3", ".wav", ".m4a", ".ogg", ".flac"]);
+  const SKIP_DRAFTS = new Set(["shangqiuzi_stepfun_s01.mp3", "shangqiuzi_stepfun_s02.mp3", "shangqiuzi_stepfun_s05.mp3"]);
   for (const f of fs.readdirSync(mounts.voices).sort()) {
     if (f.startsWith(".")) continue;
+    if (f.includes("测试") || SKIP_DRAFTS.has(f)) continue;
     const ext = path.extname(f).toLowerCase();
     if (!exts.has(ext)) continue;
     const abs = path.join(mounts.voices, f);
@@ -620,6 +825,22 @@ function collectAudio({ mounts }) {
       : baseName.includes("克隆")
         ? "自建克隆"
         : "预设参考";
+    const provenance =
+      group === "预设参考"
+        ? {
+            tier: "third_party",
+            label: "外部原件",
+            author: "TTS 平台预设参考音色",
+            url: null,
+            boundary: "第三方平台预设音色，仅作声线对照试听，不作自研宣称",
+          }
+        : {
+            tier: "own",
+            label: "自研原创",
+            author: group === "上秋子" ? "本机定稿音色（上秋子 v3）" : "本机自建克隆音色",
+            url: null,
+            boundary: "自建 / 个人授权音色样本，仅供本人项目使用",
+          };
     tracks.push({
       id: `voice:${f}`,
       name: baseName.replace(/_+/g, " ").replace(/\s+/g, " ").trim(),
@@ -629,6 +850,7 @@ function collectAudio({ mounts }) {
       group,
       url: toUrl("studio-assets", "voices", f),
       absPath: abs,
+      provenance,
     });
   }
   return tracks;
@@ -809,72 +1031,84 @@ function collectCraftNotes({ notesRoot, mounts }) {
       title: "中文与中英混排字型排印指南",
       group: "字体与排版",
       summary: "宋体、黑体、楷体的字型配对原则、字重梯度与中英混排呼吸感准则。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机沉淀", url: null },
     },
     {
       abs: mounts.aesthetic ? path.join(mounts.aesthetic, "references", "typography_guide.md") : "",
       title: "界面排版层级与网格规范",
       group: "字体与排版",
       summary: "屏显字号比例、行高控制、字距收敛与版式阅读节奏速查。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机沉淀", url: null },
     },
     {
       abs: path.join(notesRoot, "原料", "笔记", "glaze-macos-design.md"),
       title: "Glaze / Raycast 原生 Mac 工具界面规范",
       group: "产品拆解",
       summary: "桌面工具的信息层级、快捷键密度、窗口质感与原生控件取舍（长期保留参考）。",
+      provenance: { tier: "rebuilt", label: "产品拆解", author: "参考 Glaze / Raycast（原作为第三方产品）", url: "https://www.raycast.com/" },
     },
     {
       abs: path.join(notesRoot, "原料", "笔记", "ncdai-bizcard-fold.md"),
       title: "折叠名片 3D 开合机制标定",
       group: "交互拆解",
       summary: "双面板铰链、sin(θ) 差异化亮度衰减与内容连续性的几何实测笔记。",
+      provenance: { tier: "rebuilt", label: "机制拆解", author: "原作为 Chánh Đại (@iamncdai)", url: "https://x.com/iamncdai/status/2101608687702053067" },
     },
     {
       abs: path.join(notesRoot, "原料", "笔记", "scroll-story-ink-layers.md"),
       title: "滚动叙事 3D 墨线图层工作流",
       group: "视觉创作",
       summary: "手绘墨线透明图层进 Three.js、镜头轨迹编排与墨滴撕纸转场的完整方法。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机沉淀", url: null },
     },
     {
       abs: path.join(notesRoot, "原料", "笔记", "ai-assistant-app-redesign.md"),
       title: "AI 助手应用重设计五条约束",
       group: "产品拆解",
       summary: "底色、玻璃、对话首页、设置预览与动效弹簧五项落地规则及真实踩坑复盘。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机沉淀", url: null },
     },
     {
       abs: path.join(notesRoot, "原料", "笔记", "jackiezhang.co.za.md"),
       title: "反 SaaS 个人站拼贴美学拆解",
       group: "视觉创作",
       summary: "番茄红大色块、米纸便签与手工撕纸质感如何打破千篇一律的模板感。",
+      provenance: { tier: "rebuilt", label: "案例拆解", author: "原作为 Jackie Zhang", url: "https://jackiezhang.co.za/" },
     },
     {
       abs: path.join(notesRoot, "原料", "笔记", "motion-web.md"),
       title: "页面物理动效案例与成对拉扯验收法",
       group: "交互拆解",
       summary: "软体绳时钟、墨线群集等 7 组动效案例与可验证的交互断言方法。",
+      provenance: { tier: "rebuilt", label: "机制拆解", author: "外部物理动效案例拆解", url: null, license: "CC BY-NC 非商用参考", boundary: "原参考受 CC BY-NC 许可约束，禁止商用与直接搬运原仓库代码" },
     },
     {
       abs: mounts.gallery ? path.join(mounts.gallery, "reference", "字体作为视觉语境.md") : "",
       title: "字体作为视觉语境",
       group: "字体与排版",
       summary: "为什么选对字体能直接定下整页的气质，以及不同创作题材的选字思路。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机知识库沉淀", url: null },
     },
     {
       abs: mounts.gallery ? path.join(mounts.gallery, "reference", "视觉生成提示词的层级语法.md") : "",
       title: "视觉生成提示词的层级语法",
       group: "视觉创作",
       summary: "按主体、构图、光线、材质、媒介分层的出图提示词结构，减少抽卡波动。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机知识库沉淀", url: null },
     },
     {
       abs: mounts.workbench ? path.join(mounts.workbench, "ui-morph-reel.md") : "",
       title: "单一形状 28 拍 UI 变形拆解笔记",
       group: "交互拆解",
       summary: "单个容器如何不剪切连贯变形为 11 种界面组件的弹簧参数与镜头节奏笔记。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机自研项目记录", url: null },
     },
     {
       abs: mounts.workbench ? path.join(mounts.workbench, "motion-grammar.md") : "",
       title: "程序化动效语法速记",
       group: "交互拆解",
       summary: "用声明式语法编排镜头、字体节奏与转场的结构思路记录。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机自研项目记录", url: null },
     },
     {
       abs: mounts.manuals ? path.join(mounts.manuals, "nasa_graphics_manual_nhb_1430-2_jan_1976.pdf") : "",
@@ -883,6 +1117,7 @@ function collectCraftNotes({ notesRoot, mounts }) {
       format: "pdf",
       pdfUrl: toUrl("studio-assets", "manuals", "nasa_graphics_manual_nhb_1430-2_jan_1976.pdf"),
       summary: "美国宇航局 1976 年原版网格、标志、字体与印刷色彩标准手册，品牌与版式设计的经典参照。",
+      provenance: { tier: "third_party", label: "外部原件", author: "NASA（1976 · Danne & Blackburn）", url: null, license: "美国联邦政府公版档案" },
     },
   ];
 
@@ -898,6 +1133,7 @@ function collectCraftNotes({ notesRoot, mounts }) {
         pdfUrl: d.pdfUrl,
         summary: d.summary,
         absPath: d.abs,
+        provenance: d.provenance,
         content: "",
       });
       continue;
@@ -911,6 +1147,7 @@ function collectCraftNotes({ notesRoot, mounts }) {
       format: "md",
       summary: d.summary,
       absPath: d.abs,
+      provenance: d.provenance,
       content: body.trim(),
     });
   }
@@ -985,8 +1222,8 @@ function flattenStudioIndex(assets) {
       tags: w.tags ?? [],
       raw: w,
       searchTitle: `${w.id} ${w.title}`.toLowerCase(),
-      searchMeta: [w.kind, w.media, w.sourceLabel, "作品", "样例", "复刻", "原型", "work", ...(w.tags ?? [])].join(" ").toLowerCase(),
-      searchBody: [w.summary, ...(w.palette ?? [])].join(" ").toLowerCase(),
+      searchMeta: [w.kind, w.media, w.sourceLabel, w.provenance?.label, w.provenance?.author, "作品", "样例", "复刻", "临摹", "原型", "work", ...(w.tags ?? [])].filter(Boolean).join(" ").toLowerCase(),
+      searchBody: [w.summary, w.provenance?.boundary, ...(w.palette ?? [])].filter(Boolean).join(" ").toLowerCase(),
     });
   }
   if (assets.uiSounds?.items?.length) {
@@ -1118,6 +1355,7 @@ function scoreStudioRow(row, terms) {
 }
 
 function compactStudioItem(row, extra = {}) {
+  const prov = row.raw?.provenance;
   return {
     id: row.id,
     type: row.type,
@@ -1125,6 +1363,7 @@ function compactStudioItem(row, extra = {}) {
     subtitle: row.subtitle,
     summary: row.summary,
     path: row.path,
+    ...(prov ? { provenance: { tier: prov.tier, label: prov.label, author: prov.author, ...(prov.url ? { url: prov.url } : {}) } } : {}),
     ...(row.previewUrl ? { previewUrl: row.previewUrl } : {}),
     ...extra,
   };
@@ -1218,6 +1457,7 @@ export function getStudioAsset(resolved, id) {
       specs: raw.specs,
       cssVars: raw.cssVars,
       absPath: raw.absPath,
+      ...(raw.provenance ? { provenance: raw.provenance } : {}),
     };
   }
   if (row.type === "kit") {
@@ -1247,6 +1487,8 @@ export function getStudioAsset(resolved, id) {
       palette: raw.palette,
       tags: raw.tags,
       absPath: raw.absPath,
+      ...(raw.provenance ? { provenance: raw.provenance } : {}),
+      ...(raw.variants ? { variants: raw.variants } : {}),
       ...(raw.url ? { previewUrl: `http://127.0.0.1:4180${raw.url}` } : {}),
       ...(raw.hdUrl ? { hdPreviewUrl: `http://127.0.0.1:4180${raw.hdUrl}` } : {}),
       ...(raw.command ? { command: raw.command } : {}),
@@ -1294,6 +1536,7 @@ export function getStudioAsset(resolved, id) {
       sizeBytes: raw.sizeBytes,
       absPath: raw.absPath,
       previewUrl: `http://127.0.0.1:4180${raw.url}`,
+      ...(raw.provenance ? { provenance: raw.provenance } : {}),
     };
   }
   if (row.type === "note") {
@@ -1304,6 +1547,7 @@ export function getStudioAsset(resolved, id) {
       group: raw.group,
       summary: raw.summary,
       absPath: raw.absPath,
+      ...(raw.provenance ? { provenance: raw.provenance } : {}),
       content: raw.content,
     };
   }

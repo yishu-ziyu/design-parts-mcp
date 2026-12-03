@@ -248,12 +248,40 @@ async function runSuite(envLabel, env) {
         "get_part(press-feedback#buttons) 返回存在的 componentPath",
         pf.componentPath ?? ""
       );
-      // Studio 统一入口资产校验（网页保留可视化作品、令牌、音色、套件与笔记；无图文字模板仅留给 AI 检索）
+      // Studio 统一入口资产校验（去重与四级归属校验：无 DESK 录屏刷屏、ui-morph-kit 3 配色合并为 1 卡、无未核实出处复刻、无音色测试草稿）
       const st = galleryData?.studio ?? {};
       t.assert(
-        (st.works?.length ?? 0) >= 25 && (st.tokens?.length ?? 0) >= 6 && (st.promptCount ?? 0) >= 15 && (st.audio?.length ?? 0) >= 8 && (st.kits?.length ?? 0) >= 5 && (st.notes?.length ?? 0) >= 8,
-        "Studio 聚合数据覆盖作品、令牌、音色、套件、笔记及底层模板计数",
+        (st.works?.length ?? 0) >= 20 && (st.tokens?.length ?? 0) >= 6 && (st.promptCount ?? 0) >= 15 && (st.audio?.length ?? 0) >= 4 && (st.kits?.length ?? 0) >= 5 && (st.notes?.length ?? 0) >= 8,
+        "Studio 聚合数据覆盖精简后的作品、令牌、音色、套件、笔记及底层模板计数",
         JSON.stringify({ works: st.works?.length, tokens: st.tokens?.length, promptCount: st.promptCount, audio: st.audio?.length, kits: st.kits?.length, notes: st.notes?.length })
+      );
+      const validTiers = new Set(["own", "rebuilt", "replica", "third_party"]);
+      t.assert(
+        (galleryData?.parts ?? []).every((x) => validTiers.has(x?.provenance?.tier) && Boolean(x?.provenance?.author)),
+        "全部上墙组件均含结构化归属等级与原作者字段",
+        JSON.stringify((galleryData?.parts ?? []).filter((x) => !validTiers.has(x?.provenance?.tier)).map((x) => x.id))
+      );
+      t.assert(
+        (st.works ?? []).every((w) => validTiers.has(w?.provenance?.tier) && Boolean(w?.provenance?.author)) &&
+        (st.works ?? []).filter((w) => w.provenance?.tier === "replica").every((w) => /^https:\/\//.test(w.provenance?.url ?? "") && Boolean(w.provenance?.boundary)),
+        "全部作品含归属分级，且每条第三方临摹均带已核实 https 原出处链接与使用边界",
+        JSON.stringify((st.works ?? []).filter((w) => w.provenance?.tier === "replica").map((w) => ({ id: w.id, url: w.provenance?.url })))
+      );
+      const morphCard = (st.works ?? []).find((w) => w.id === "morph:ui-morph-kit");
+      t.assert(
+        !(st.works ?? []).some((w) => w.id.startsWith("rec:")) &&
+        (st.works ?? []).filter((w) => w.id.startsWith("morph:")).length === 1 &&
+        (morphCard?.variants?.length ?? 0) === 3,
+        "去重生效：6 条 DESK 重复录屏已摘牌，ui-morph-kit 3 配色合并为 1 卡 3 变体",
+        JSON.stringify({ recs: (st.works ?? []).filter((w) => w.id.startsWith("rec:")).length, morphVariants: morphCard?.variants?.length ?? 0 })
+      );
+      t.assert(
+        !(st.audio ?? []).some((a) => a.file.includes("测试")) &&
+        (st.audio ?? []).every((a) => validTiers.has(a?.provenance?.tier) && Boolean(a?.provenance?.author)) &&
+        (st.tokens ?? []).every((tk) => validTiers.has(tk?.provenance?.tier) && Boolean(tk?.provenance?.author)) &&
+        (st.notes ?? []).every((n) => validTiers.has(n?.provenance?.tier) && Boolean(n?.provenance?.author)),
+        "音色已剔除测试草稿，且音色、令牌、笔记均带完整归属与出处信息",
+        JSON.stringify({ audio: (st.audio ?? []).map((a) => a.file) })
       );
       t.assert(
         (st.tokens ?? []).every((tk) => tk.specs?.length > 0 && tk.swatches?.length > 0 && /^token:[a-z0-9_-]+$/.test(tk.id)),
@@ -263,7 +291,7 @@ async function runSuite(envLabel, env) {
       // MCP search_studio & get_studio_asset 端到端实测
       const stOverview = c.json((await c.callTool("search_studio", { query: "" })).text);
       t.assert(
-        stOverview.total >= 60 && stOverview.counts?.token >= 6 && stOverview.counts?.kit >= 5 && stOverview.counts?.prompt >= 15,
+        stOverview.total >= 50 && stOverview.counts?.token >= 6 && stOverview.counts?.kit >= 5 && stOverview.counts?.prompt >= 15,
         "search_studio(空) 返回全量 Studio 资产总览",
         JSON.stringify(stOverview.counts)
       );
@@ -281,8 +309,8 @@ async function runSuite(envLabel, env) {
       );
       const stVoice = c.json((await c.callTool("search_studio", { query: "上秋子", type: "audio" })).text);
       t.assert(
-        stVoice.results?.length >= 3 && stVoice.results.every((r) => r.type === "audio"),
-        "search_studio(上秋子, audio) 命中全部上秋子参考音色",
+        stVoice.results?.length === 1 && stVoice.results.every((r) => r.type === "audio"),
+        "search_studio(上秋子, audio) 去重后精准命中定稿音色",
         stVoice.results?.length
       );
       const tokDetail = c.json((await c.callTool("get_studio_asset", { id: "token:warm-paper-desktop" })).text);

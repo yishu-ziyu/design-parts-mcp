@@ -277,8 +277,8 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
     <p class="empty" id="siteEmpty" hidden></p>
   </div>
   <div id="sitesLocalWrap" hidden>
-    <nav class="site-tabs" id="localTabs" role="toolbar" aria-label="按本机参考类型筛选"></nav>
-    <div class="works-grid" id="localGrid"></div>
+    <nav class="site-tabs" id="localTabs" role="toolbar" aria-label="按本机参考归属筛选"></nav>
+    <div id="localSections" class="styles-body"></div>
     <p class="empty" id="localEmpty" hidden></p>
   </div>
 </main>
@@ -296,6 +296,7 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
       </button>
     </header>
+    <div class="modal-prov" id="modalProv" hidden></div>
     <div class="modal-body" id="modalBody"></div>
   </div>
 </div>

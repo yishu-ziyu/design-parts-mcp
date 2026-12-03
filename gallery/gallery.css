@@ -22,6 +22,8 @@
   --kbd-hint: #b0b0ab;
   --green: #2f6b4f;
   --green-soft: rgba(47, 107, 79, .10);
+  --amber: #8a5010;
+  --amber-soft: rgba(180, 106, 20, .11);
   --hl-tag: #1d5b8c;
   --hl-attr: #7c4d12;
   --hl-str: #2a6a4a;
@@ -63,6 +65,8 @@
   --kbd-hint: #6b6b66;
   --green: #58b989;
   --green-soft: rgba(88, 185, 137, .16);
+  --amber: #e2a858;
+  --amber-soft: rgba(226, 168, 88, .15);
   --hl-tag: #7cc0f5;
   --hl-attr: #e4b576;
   --hl-str: #7bd4a8;
@@ -332,7 +336,43 @@ button { font: inherit; color: inherit; }
 .facts ul.bullets li::before { content: ""; position: absolute; left: 0; top: 9px; width: 4px; height: 4px; border-radius: 50%; background: var(--muted); }
 .aka { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 22px; }
 .aka span { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; background: var(--tile); color: var(--soft); }
-.credit { margin: 18px 0 0; font-size: 12.5px; color: var(--muted); }
+.credit { margin: 18px 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.65; }
+.credit a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; word-break: break-all; }
+
+/* ---------- 四级归属与出处标牌（自研原创 / 机制重写 / 临摹学习 / 外部原件） ---------- */
+.prov-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 550; line-height: 1.45; white-space: nowrap;
+}
+.prov-own { background: var(--green-soft); color: var(--green); }
+.prov-rebuilt { background: var(--tile-strong); color: var(--soft); }
+.prov-replica, .prov-third_party { background: var(--amber-soft); color: var(--amber); }
+.prov-line {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px;
+  font-size: 12px; color: var(--muted); line-height: 1.45;
+}
+.work-card .prov-line { flex-wrap: nowrap; min-width: 0; }
+.work-card .prov-author { white-space: nowrap; min-width: 0; }
+.work-card .prov-link { margin-left: auto; }
+.prov-author { color: var(--soft); overflow: hidden; text-overflow: ellipsis; }
+.prov-link {
+  display: inline-flex; align-items: center; gap: 3px;
+  color: var(--ink); font-size: 11.5px; font-weight: 500; text-decoration: underline; text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.prov-link:hover { opacity: .75; }
+.prov-banner {
+  padding: 10px 14px; border-radius: 12px; margin-bottom: 16px;
+  background: var(--amber-soft); color: var(--amber); font-size: 12.5px; line-height: 1.55;
+}
+.modal-prov {
+  padding: 8px 20px; border-bottom: 1px solid var(--line); background: var(--surface);
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; font-size: 12px; color: var(--soft); flex: none;
+}
+.modal-prov.is-replica { background: var(--amber-soft); color: var(--amber); }
+.modal-prov .prov-link { margin-left: auto; }
+.tile .tag .prov-tag-sub { color: var(--muted); font-size: 11.5px; font-weight: 400; }
+:root[data-theme="dark"] .tile:not([data-dark="true"]) .tag .prov-tag-sub { color: #6c6c67; }
 
 /* ---------- 通用目录页容器（作品 / 风格 / 声音 / 参考共享瑞士编辑骨架） ---------- */
 .dir-view { max-width: 1080px; margin: 0 auto; padding: 56px 24px 104px; }
@@ -692,10 +732,12 @@ button.site-row { width: calc(100% + 24px); border: 0; background: transparent; 
 .site-row:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .sr-id { min-width: 0; }
 .sr-name { font-size: 14.5px; font-weight: 550; letter-spacing: -.01em; color: var(--ink); line-height: 1.4; }
-.sr-host { margin-top: 2px; font: 11.5px/1.4 var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-host { margin-top: 4px; display: flex; align-items: center; gap: 6px; font: 11.5px/1.4 var(--mono); color: var(--muted); min-width: 0; }
+.sr-host > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sr-desc { min-width: 0; }
 .sr-look { font-size: 13.5px; line-height: 1.6; color: var(--soft); }
 .sr-note { margin: 4px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--green); }
+.sr-warn { margin: 4px 0 0; font-size: 12.5px; line-height: 1.55; color: var(--amber); }
 .sr-meta { display: inline-flex; align-items: center; gap: 10px; justify-self: end; white-space: nowrap; }
 .sr-lib {
   display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--muted);
