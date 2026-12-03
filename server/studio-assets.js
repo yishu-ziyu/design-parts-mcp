@@ -152,37 +152,22 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
     });
   }
 
-  // 1a. visual-asset-gallery 整页样例（明确区分：8 页花叔 Takram 外部风格样例 vs 1 页自研流体玻璃材质演示）
+  // 1a. visual-asset-gallery 整页样例（只展示流体玻璃材质演示；花叔 Takram 样例已按用户决定移出 Studio，文件仍在 gallery/showcases/）
   if (mounts.gallery) {
-    const huashuProv = {
-      tier: "third_party",
-      label: "外部原件",
-      author: "花叔 huashu-design 技能样例（原技能已不在本机，仅存副本）",
-      url: null,
-      boundary: "同一种 Takram 风格（思源宋体 + Inter）落到 8 种载体上，看一个风格怎样跨载体保持一致；请勿照搬示例品牌与文案",
-    };
     const showcases = [
-      { file: "showcases/website-homepage/homepage-takram.html", title: "Alex Chen 个人主页", summary: "Takram 风格落到独立开发者主页：思源宋体大标题配 Inter 正文，结构化留白。", palette: ["#FAF9F6", "#18181B", "#2563EB"], tags: ["个人站", "Takram"], sourceLabel: "花叔设计样例", provenance: huashuProv },
-      { file: "showcases/website-saas/saas-takram.html", title: "Meridian 数据分析落地页", summary: "商业智能产品完整落地页，克制数据卡片配清晰的层级留白。", palette: ["#FFFFFF", "#111318", "#0F766E"], tags: ["SaaS", "Takram"], sourceLabel: "花叔设计样例", provenance: huashuProv },
-      { file: "showcases/website-ai-writing/aiwriting-takram.html", title: "Inkwell AI 写作助手", summary: "编辑体验导向的 AI 写作产品页，展示工作区与辅助改写场景。", palette: ["#FBFBF9", "#17181A", "#C2410C"], tags: ["AI 产品", "Takram"], sourceLabel: "花叔设计样例", provenance: huashuProv },
-      { file: "showcases/website-devdocs/devdocs-takram.html", title: "Nexus 接口文档站", summary: "双栏 API 文档与示例代码展示模板，强调信息扫描效率。", palette: ["#FFFFFF", "#0F172A", "#4F46E5"], tags: ["文档站", "Takram"], sourceLabel: "花叔设计样例", provenance: huashuProv },
-      { file: "showcases/website-ai-nav/ainav-takram.html", title: "AI Compass 导航页", summary: "高密度 AI 工具分类索引页面，信息条理清晰不显拥挤。", palette: ["#F8F8F6", "#1C1917", "#0284C7"], tags: ["导航目录", "Takram"], sourceLabel: "花叔设计样例", provenance: huashuProv },
-      { file: "showcases/infographic/infographic-takram.html", title: "AI 记忆架构信息图", summary: "技术架构与指标并排的宽幅信息图页面，适合分享与汇报。", palette: ["#FAF8F5", "#18181B", "#059669"], tags: ["信息图", "Takram"], sourceLabel: "花叔设计样例", provenance: huashuProv },
-      { file: "showcases/ppt/ppt-takram.html", title: "GLM-4.7 基准演示页", summary: "基准评测数据可视化幻灯片版式，图表与结论对照呈现。", palette: ["#FFFFFF", "#111827", "#DC2626"], tags: ["演示稿", "Takram"], sourceLabel: "花叔设计样例", provenance: huashuProv },
-      { file: "showcases/cover/cover-takram.html", title: "Claude Code 文章封面", summary: "高辨识度技术文章封面版式，比例紧凑适合社媒分享图。", palette: ["#F7F6F2", "#141413", "#D97757"], tags: ["封面", "Takram"], sourceLabel: "花叔设计样例", provenance: huashuProv },
       {
         file: "demos/liquid-glass.html",
-        title: "流体玻璃材质系统",
-        summary: "纯 CSS 玻璃折射、1.4px 渐变高光边与暗黑胶片颗粒的完整材质演示。",
-        palette: ["#05050A", "#E0A352", "#FFFFFF"],
-        tags: ["材质", "暗色"],
+        title: "液态玻璃：只给浮在内容上的那一层",
+        summary: "八条判断各配一个能上手的演示：只放在功能层、透镜而非模糊、随底下内容变深浅、越大越厚、同心圆角、按对比度定厚度、滚动边缘、网页实现边界。依据 Apple Liquid Glass 指南笔记与 Studio 折射玻璃组件。",
+        palette: ["#F4F2EE", "#2348A8", "#C8402F"],
+        tags: ["材质", "液态玻璃", "规则"],
         sourceLabel: "自研材质演示",
         provenance: {
           tier: "own",
           label: "自研原创",
-          author: "本机自研（纯 CSS 材质演示）",
+          author: "本机自研（依据 Apple Liquid Glass 指南笔记；真折射用 Studio 折射玻璃组件）",
           url: null,
-          boundary: "自有演示源码，可直接复用玻璃层次与边框渐变写法",
+          boundary: "页面与玻璃变量可直接复用；图片为深圳手账版画；04 节数值为本页取值，不是 Apple 官方参数",
         },
       },
     ];

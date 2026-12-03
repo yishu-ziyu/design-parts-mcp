@@ -1104,7 +1104,7 @@
 
     if (stylePages.length) {
       const sec = document.createElement("section");
-      sec.innerHTML = `<div class="styles-sec-head"><div class="sec-left"><h2>整页版式样例</h2><span class="sec-hint">8 页 Takram 版式为花叔外部样例，流体玻璃为自研演示</span></div><span class="sec-count">${String(stylePages.length).padStart(2, "0")}</span></div>`;
+      sec.innerHTML = `<div class="styles-sec-head"><div class="sec-left"><h2>整页版式样例</h2></div><span class="sec-count">${String(stylePages.length).padStart(2, "0")}</span></div>`;
       const grid = document.createElement("div");
       grid.className = "works-grid";
       for (const w of stylePages) grid.append(makeWorkCard(w));
