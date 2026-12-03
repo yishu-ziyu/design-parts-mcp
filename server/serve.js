@@ -64,12 +64,35 @@ export function startServer(root, port = DEFAULT_PORT) {
       return;
     }
     const stat = fs.statSync(file);
-    const contentType = TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream";
+    const ext = path.extname(file).toLowerCase();
+    const contentType = TYPES[ext] ?? "application/octet-stream";
     const baseHeaders = {
       "Content-Type": contentType,
       "Accept-Ranges": "bytes",
       "Cache-Control": "no-cache",
     };
+
+    // 兼容设计工作台里 Vite 构建出的 dist/index.html（仅内存改写，不改动原始文件）：
+    // 1) 把默认根路径 /assets/ 改写为相对 ./assets/
+    // 2) 注入 <base> 并将 location.pathname 归零到 /，使仅配了 path="/" 的 BrowserRouter 复刻页能正常渲染
+    if (
+      ext === ".html" &&
+      rel.startsWith("/studio-assets/workbench/") &&
+      fs.existsSync(path.join(path.dirname(file), "assets"))
+    ) {
+      let raw = fs.readFileSync(file, "utf8");
+      raw = raw.replace(/(src|href)="\/assets\//g, '$1="./assets/');
+      const dirHref = rel.endsWith("/") ? rel : rel.slice(0, rel.lastIndexOf("/") + 1);
+      const shim = `<base href="${dirHref}"><script>try{const D=${JSON.stringify(dirHref)};const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");if(d&&d.set)Object.defineProperty(HTMLImageElement.prototype,"src",{configurable:true,get:d.get,set(v){return d.set.call(this,typeof v==="string"&&v.startsWith("/assets/")?D+v.slice(1):v)}});if(location.pathname.startsWith("/studio-assets/workbench/"))history.replaceState(null,"","/"+location.search+location.hash)}catch{}</script>`;
+      if (/<head[^>]*>/i.test(raw)) {
+        raw = raw.replace(/<head[^>]*>/i, (m) => m + shim);
+      }
+      const rewritten = Buffer.from(raw, "utf8");
+      res.writeHead(200, { ...baseHeaders, "Content-Length": rewritten.length });
+      if (req.method === "HEAD") res.end();
+      else res.end(rewritten);
+      return;
+    }
 
     if (req.method === "HEAD") {
       res.writeHead(200, { ...baseHeaders, "Content-Length": stat.size }).end();

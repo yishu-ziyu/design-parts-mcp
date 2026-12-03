@@ -410,6 +410,13 @@ button { font: inherit; color: inherit; }
   border-bottom: 1px solid var(--line); cursor: pointer;
 }
 .work-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; background: #0f1014; }
+.work-thumb img.work-shot {
+  width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;
+  transition: transform .36s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-card:hover .work-thumb img.work-shot { transform: scale(1.024); }
+}
 .work-matte {
   width: 100%; height: 100%; padding: 14px; background: var(--tile);
   display: grid; place-items: stretch;

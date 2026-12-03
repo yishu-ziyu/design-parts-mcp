@@ -359,6 +359,34 @@ async function runSuite(envLabel, env) {
           "Studio 原则页已包含第 7、8 节交互演示（空间起点与流式声音）",
           `status=${siteRes.status}`
         );
+        // 大整理验收：所有 HTML 作品具备真实缩略图 + ncdai 复刻页内存重写可直开 + 20 隐身标本补齐 part.json
+        const htmlWorks = st.works.filter((w) => w.media === "html");
+        const missingThumbs = htmlWorks.filter((w) => !w.thumbUrl).map((w) => w.id);
+        t.assert(
+          htmlWorks.length >= 20 && missingThumbs.length === 0,
+          "全部 HTML 作品均已挂接真实静态缩略图（零灰框占位）",
+          `html=${htmlWorks.length} missing=${JSON.stringify(missingThumbs)}`
+        );
+        const thumbRes = await fetch(baseUrl + htmlWorks[0].thumbUrl);
+        t.assert(
+          thumbRes.status === 200 && (thumbRes.headers.get("content-type") ?? "").includes("image/jpeg"),
+          "serve.js 正常提供作品真实缩略图（200 + JPEG）",
+          `${thumbRes.status} ${thumbRes.headers.get("content-type")}`
+        );
+        const ncdaiWork = st.works.find((w) => w.id === "wb:ncdai-bizcard-replica/replication/dist/index.html");
+        const ncdaiRes = await fetch(baseUrl + (ncdaiWork?.url ?? "/missing"));
+        const ncdaiHtml = await ncdaiRes.text();
+        t.assert(
+          ncdaiWork?.media === "html" && ncdaiRes.status === 200 && ncdaiHtml.includes('./assets/') && ncdaiHtml.includes("<base href="),
+          "ncdai 折叠名片已升级为站内预览且 serve.js 自动完成相对路径与路由归零",
+          `status=${ncdaiRes.status}`
+        );
+        const rgPart = c.json((await c.callTool("get_part", { id: "regrid#board" })).text);
+        t.assert(
+          Array.isArray(rgPart.aliases) && rgPart.aliases.includes("三种排法 FLIP") && Boolean(rgPart.fit),
+          "原缺 part.json 的标本（如 regrid#board）已升级为结构化检索返回",
+          JSON.stringify(rgPart.aliases)
+        );
         const firstAudio = st.audio[0];
         const rangeRes = await fetch(baseUrl + firstAudio.url, { headers: { Range: "bytes=0-63" } });
         const rangeBuf = Buffer.from(await rangeRes.arrayBuffer());

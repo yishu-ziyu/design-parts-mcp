@@ -19,6 +19,7 @@ export function resolveStudioMounts(designNotesRoot) {
     voices: path.join(workspaceRoot, "音色"),
     motion: path.join(compsRoot, "motion-grammar"),
     aesthetic: path.join(compsRoot, "aesthetic-design-lab"),
+    gsap: path.join(compsRoot, "gsap-animation"),
   };
 
   const mounts = {};
@@ -107,6 +108,13 @@ function toUrl(...parts) {
   return "/" + parts.map((p) => p.split("/").map(encodeURIComponent).join("/")).join("/");
 }
 
+export function workThumbSlug(id) {
+  return String(id ?? "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 /** 1. 作品：旗舰产品样板、整页样例、HTML 原型、已构建静态复刻、动效成片、海报墙、工程引用 */
 function collectWorks({ notesRoot, workspaceRoot, mounts }) {
   const works = [];
@@ -159,14 +167,12 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
     }
   }
 
-  // 1b. html-design-prototypes 活跃原型
+  // 1b. html-design-prototypes 活跃原型（已排除需 dev server 的未构建入口）
   if (mounts.prototypes) {
     const protos = [
       { file: "v6_editorial_nexus.html", title: "The Editorial Nexus 个人品牌站", summary: "杂志编排风格的个人主页与作品集原型，兼顾履历叙事与视觉克制。", palette: ["#F7F4EF", "#181818", "#B45309"], tags: ["个人站", "原型"] },
-      { file: "framer-demos/jackiezhang-portfolio/index.html", title: "Jackie Zhang 拼贴作品集演示", summary: "番茄红大色块、米纸便签与手写导览的反 SaaS 个人作品集。", palette: ["#000000", "#E35342", "#F2E3CF"], tags: ["作品集", "拼贴美学"] },
       { file: "gsap-demos/demo-gsap.html", title: "1987 黑色星期一 × AI Agent", summary: "借用报纸拼贴与 GSAP 滚动编排的叙事交互演示稿。", palette: ["#F5E1CD", "#E35342", "#1A1816"], tags: ["GSAP", "叙事页"] },
       { file: "samples/late-night-loop/index.html", title: "Late Night Loop 深夜歌单页", summary: "Lo-fi 唱片与深夜氛围的音乐播放概念界面。", palette: ["#0E1117", "#F59E0B", "#E2E8F0"], tags: ["氛围页", "概念界面"] },
-      { file: "dashboard.html", title: "履历可视化对比看板", summary: "多套个人履历与数据信息展示方式的横向对比原型。", palette: ["#FFFFFF", "#1E293B", "#2563EB"], tags: ["看板", "原型"] },
     ];
     for (const p of protos) {
       const abs = path.join(mounts.prototypes, p.file);
@@ -186,9 +192,30 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
     }
   }
 
-  // 1c. 设计工作台里已构建好的静态复刻应用（全部使用相对 ./assets/，可直接预览）
+  // 1b2. gsap-animation 独立交互演示
+  if (mounts.gsap) {
+    const gsapDemo = path.join(mounts.gsap, "demo.html");
+    if (fs.existsSync(gsapDemo)) {
+      works.push({
+        id: "gsap:demo.html",
+        title: "GSAP ScrollTrigger 滚动编排演示",
+        kind: "原型与复刻",
+        media: "html",
+        url: toUrl("studio-assets", "gsap", "demo.html"),
+        absPath: gsapDemo,
+        summary: "暗色滚动叙事、钉住横向滚动与数字递增的 GSAP 实测页面。",
+        palette: ["#0A0A0F", "#E8E8EC", "#60A5FA"],
+        tags: ["GSAP", "滚动叙事"],
+        sourceLabel: "GSAP 动效包",
+      });
+    }
+  }
+
+  // 1c. 设计工作台里已构建好的静态复刻应用（支持直接站内交互预览）
   if (mounts.workbench) {
     const replicas = [
+      { file: "ncdai-bizcard-replica/replication/dist/index.html", title: "折叠名片开合复刻（ncdai）", summary: "双面板铰链与差异化亮度衰减的 3D 折叠名片交互成品，可直接点击开合体验。", palette: ["#09090B", "#FAFAFA", "#71717A"], tags: ["复刻", "3D 折叠"] },
+      { file: "jackiezhang-replica/index.html", title: "Jackie Zhang 拼贴作品集复刻", summary: "番茄红大色块、米纸便签与手写导览的反 SaaS 个人作品集完整复刻页。", palette: ["#000000", "#F2E3CF", "#E35342"], tags: ["作品集", "拼贴美学"] },
       { file: "app/dist/index.html", title: "DESK 桌面工作区复刻", summary: "还原 House of van Schneider 的桌面质感与多层窗口交互细节。", palette: ["#F4F2EE", "#17181A", "#D97706"], tags: ["复刻", "交互工作区"] },
       { file: "app-dd/dist/index.html", title: "Devouring Details 交互拆解", summary: "围绕微交互手感、物理惯性与视觉反馈构建的互动复刻页。", palette: ["#111111", "#F5F5F5", "#3B82F6"], tags: ["复刻", "微交互"] },
       { file: "app-lochieaxon/dist/index.html", title: "Blob Friend 流体互动伙伴", summary: "对指针有呼吸与追随反应的柔软流体角色实验。", palette: ["#FAF9F5", "#1F2937", "#EC4899"], tags: ["复刻", "流体物理"] },
@@ -312,22 +339,7 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
     });
   }
 
-  // 1h. 需本地开发服务或源码运行的工程引用（不塞死 iframe，提供明确路径与启动命令）
-  const ncdaiDir = mounts.workbench ? path.join(mounts.workbench, "ncdai-bizcard-replica") : "";
-  if (ncdaiDir && fs.existsSync(ncdaiDir)) {
-    works.push({
-      id: "ref:ncdai-bizcard",
-      title: "折叠名片开合复刻工程（ncdai）",
-      kind: "工程引用",
-      media: "project",
-      absPath: ncdaiDir,
-      command: `cd "${path.join(ncdaiDir, "replication")}" && npm run dev`,
-      summary: "双面板铰链与差异化亮度衰减的 3D 折叠名片源码工程（未预构建，详见原则页拆解笔记）。",
-      palette: ["#09090B", "#FAFAFA", "#71717A"],
-      tags: ["Vite 源码", "3D 折叠"],
-      sourceLabel: "设计工作台",
-    });
-  }
+  // 1h. 需本地开发服务运行的工程引用（不塞死 iframe，提供明确路径与启动命令）
   const nullframeDir = path.join(path.dirname(path.dirname(workspaceRoot)), "Developer", "nullframe");
   if (fs.existsSync(nullframeDir)) {
     works.push({
@@ -342,6 +354,17 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
       tags: ["React", "Nothing 语言"],
       sourceLabel: "外部工程",
     });
+  }
+
+  // 自动挂载已预生成的高清静态真实缩略图（零卡顿替代灰线框占位图）
+  const thumbDir = path.join(notesRoot, "living", "_stage", "work-thumbs");
+  for (const w of works) {
+    if (w.media !== "html") continue;
+    const slug = workThumbSlug(w.id);
+    const thumbFile = `${slug}.jpg`;
+    if (fs.existsSync(path.join(thumbDir, thumbFile))) {
+      w.thumbUrl = `/living/_stage/work-thumbs/${thumbFile}`;
+    }
   }
 
   return works;

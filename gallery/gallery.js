@@ -844,6 +844,10 @@
           <video muted loop playsinline preload="metadata" src="${esc(w.url)}"></video>
           <span class="work-play-pill">${PLAY_SVG}<span>MP4</span></span>
           <span class="work-hover-hint">点击放大播放</span>`;
+      } else if (w.thumbUrl) {
+        thumbHtml = `
+          <img class="work-shot" src="${esc(w.thumbUrl)}" alt="${esc(w.title)}" loading="lazy" decoding="async" />
+          <span class="work-hover-hint">点击站内预览</span>`;
       } else {
         const subtleBox = dark ? "rgba(255,255,255,.09)" : "rgba(23,24,26,.06)";
         const accent = pal[2] ?? pal[1];
