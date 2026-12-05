@@ -201,78 +201,81 @@ const cache = new Map();
 export const DEFAULT_LIMIT = 8;
 const RELEVANCE_FLOOR = 0.25;
 
-/** Studio 组件墙与 AI 检索共用的产品问题分组（按用户遇到的问题分类，而非按手势动作）。 */
+/** Studio 组件墙与 AI 检索共用的组件分类。 */
 export const PROBLEM_GROUPS = [
   {
-    id: "看懂系统状态",
-    label: "看懂系统状态",
-    summary: "让人看清 AI 或系统此刻在做什么、依据来自哪里，操作不丢上下文。",
+    id: "AI 交互",
+    label: "AI 交互",
+    summary: "AI 步骤轨迹、流式回答、引用溯源、上下文用量与原地确认。",
   },
   {
-    id: "随时能反悔",
-    label: "随时能反悔",
-    summary: "给手滑、误发和改主意留出可撤销、可折返的安全余地。",
+    id: "基础控件",
+    label: "基础控件",
+    summary: "按钮、分段、菜单、命令面板、列表详情、勾选与轻弹层。",
   },
   {
-    id: "高频不拖手",
-    label: "高频不拖手",
-    summary: "一天点按几十次的高频控件，反馈果断跟手，不靠多余动画拖慢节奏。",
+    id: "反馈与手势",
+    label: "反馈与手势",
+    summary: "提示条、撤销收起、拖拽抽屉、上传进度与滚动锚定。",
   },
   {
-    id: "质感与表现",
-    label: "质感与表现",
-    summary: "材质探索、叙事标题与独立工具型部件，按产品气质按需选用。",
+    id: "视觉与工具",
+    label: "视觉与工具",
+    summary: "折射玻璃、花瓣取色、轮换标题、双视图、语音连麦与图片工具。",
   },
 ];
 
 const PROBLEM_GROUP_MAP = new Map([
-  // 看懂系统状态
-  ["ai-trace-view#top", "看懂系统状态"],
-  ["ai-trace-view#list", "看懂系统状态"],
-  ["trace#sweep", "看懂系统状态"],
-  ["trace#stream", "看懂系统状态"],
-  ["trace#chip", "看懂系统状态"],
-  ["rag-flow#docs", "看懂系统状态"],
-  ["highlight-ask-landing#margin", "看懂系统状态"],
-  ["highlight-ask-landing#go", "看懂系统状态"],
-  ["flood#card", "看懂系统状态"],
-  ["minifolio#upload", "看懂系统状态"],
-  ["thought-preview#drawer", "看懂系统状态"],
-  ["someday#sheet", "看懂系统状态"],
-  // 随时能反悔
-  ["essentials#toast", "随时能反悔"],
-  ["triage#archive-collapse", "随时能反悔"],
-  ["drag-panel#panel", "随时能反悔"],
-  ["essentials#compare", "随时能反悔"],
-  ["paper-echo#sling", "随时能反悔"],
-  ["transcript-reader#now", "随时能反悔"],
-  ["essentials#timeline", "随时能反悔"],
-  ["essentials#check", "随时能反悔"],
-  // 高频不拖手
-  ["press-feedback#buttons", "高频不拖手"],
-  ["essentials#palette", "高频不拖手"],
-  ["essentials#popover", "高频不拖手"],
-  ["essentials#segmented", "高频不拖手"],
-  ["food-diary-timeline#tabs", "高频不拖手"],
-  ["list-peek#view", "高频不拖手"],
-  ["essentials#detail", "高频不拖手"],
-  ["triage#toolbar", "高频不拖手"],
-  ["spine#spine", "高频不拖手"],
-  // 质感与表现
-  ["liquid-glass#stage", "质感与表现"],
-  ["bencho#copy", "质感与表现"],
-  ["icon-toggles#slot", "质感与表现"],
-  ["cogito#swap", "质感与表现"],
-  ["minifolio#drop", "质感与表现"],
-  ["compress-images#compressor", "质感与表现"],
+  // AI 交互 (10)
+  ["context-meter#meter", "AI 交互"],
+  ["ai-trace-view#top", "AI 交互"],
+  ["ai-trace-view#list", "AI 交互"],
+  ["trace#sweep", "AI 交互"],
+  ["trace#stream", "AI 交互"],
+  ["trace#chip", "AI 交互"],
+  ["rag-flow#docs", "AI 交互"],
+  ["highlight-ask-landing#margin", "AI 交互"],
+  ["highlight-ask-landing#go", "AI 交互"],
+  ["thought-preview#drawer", "AI 交互"],
+  // 基础控件 (12)
+  ["press-feedback#buttons", "基础控件"],
+  ["essentials#segmented", "基础控件"],
+  ["food-diary-timeline#tabs", "基础控件"],
+  ["essentials#popover", "基础控件"],
+  ["essentials#palette", "基础控件"],
+  ["list-peek#view", "基础控件"],
+  ["essentials#detail", "基础控件"],
+  ["spine#spine", "基础控件"],
+  ["triage#toolbar", "基础控件"],
+  ["wake-slider#slider", "基础控件"],
+  ["essentials#check", "基础控件"],
+  ["someday#sheet", "基础控件"],
+  // 反馈与手势 (10)
+  ["essentials#toast", "反馈与手势"],
+  ["triage#archive-collapse", "反馈与手势"],
+  ["drag-panel#panel", "反馈与手势"],
+  ["essentials#compare", "反馈与手势"],
+  ["paper-echo#sling", "反馈与手势"],
+  ["transcript-reader#now", "反馈与手势"],
+  ["essentials#timeline", "反馈与手势"],
+  ["flood#card", "反馈与手势"],
+  ["minifolio#upload", "反馈与手势"],
+  ["minifolio#drop", "反馈与手势"],
+  // 视觉与工具 (6)
+  ["liquid-glass#stage", "视觉与工具"],
+  ["icon-toggles#slot", "视觉与工具"],
+  ["bencho#copy", "视觉与工具"],
+  ["cogito#swap", "视觉与工具"],
+  ["huddle-room#room", "视觉与工具"],
+  ["compress-images#compressor", "视觉与工具"],
 ]);
 
 const VALID_PROBLEM_GROUPS = new Set(PROBLEM_GROUPS.map((g) => g.id));
 
-/** 解析零件所属的产品问题分组：优先读 part.json 里 stage.problem，否则查内置映射。 */
+/** 解析零件所属的组件分类：优先读 part.json 里 stage.problem，否则查内置映射。 */
 export function problemGroupOf(note, anchor, explicit = null) {
   if (explicit && VALID_PROBLEM_GROUPS.has(explicit)) return explicit;
-  return PROBLEM_GROUP_MAP.get(`${note}#${anchor}`) ?? "质感与表现";
+  return PROBLEM_GROUP_MAP.get(`${note}#${anchor}`) ?? "视觉与工具";
 }
 
 /** 载入并缓存整库数据；warnings 通过回调给出（server 打到 stderr）。 */

@@ -261,17 +261,19 @@ async function runSuite(envLabel, env) {
       );
       const pf = c.json((await c.callTool("get_part", { id: "press-feedback#buttons" })).text);
       t.assert(
-        Boolean(pf.componentPath) && fs.existsSync(pf.componentPath) && pf.ready === true && pf.problemGroup === "高频不拖手",
-        "get_part(press-feedback#buttons) 返回存在的 componentPath、ready=true 与产品问题分组",
+        Boolean(pf.componentPath) && fs.existsSync(pf.componentPath) && pf.ready === true && pf.problemGroup === "基础控件",
+        "get_part(press-feedback#buttons) 返回存在的 componentPath、ready=true 与组件分类",
         JSON.stringify({ path: pf.componentPath, ready: pf.ready, group: pf.problemGroup })
       );
-      const validGroups = new Set(["看懂系统状态", "随时能反悔", "高频不拖手", "质感与表现"]);
+      const { PROBLEM_GROUPS } = await import("../server/library.js");
+      const { parsePartProvenance } = await import("../server/gallery.js");
+      const validGroups = new Set(PROBLEM_GROUPS.map((g) => g.id));
       const readyList = c.json((await c.callTool("search_parts", { query: "", readyOnly: true })).text);
       t.assert(
         readyList.readyOnly === true &&
         readyList.results.length >= 30 &&
         readyList.results.every((r) => r.ready === true && validGroups.has(r.problemGroup)),
-        "search_parts(空, readyOnly=true) 只返回已封装独立组件且全部带有效产品问题分组",
+        "search_parts(空, readyOnly=true) 只返回已封装独立组件且全部带有效组件分类",
         JSON.stringify({ total: readyList.total, sample: readyList.results.slice(0, 2) })
       );
       const readyDrag = c.json((await c.callTool("search_parts", { query: "拖动", readyOnly: true })).text);
@@ -281,10 +283,42 @@ async function runSuite(envLabel, env) {
         JSON.stringify(readyDrag.results.map((r) => ({ id: `${r.note}#${r.anchor}`, ready: r.ready })))
       );
       t.assert(
-        (galleryData?.problemGroups?.length ?? 0) === 4 &&
+        (galleryData?.problemGroups?.length ?? 0) === PROBLEM_GROUPS.length &&
         (galleryData?.parts ?? []).every((p) => validGroups.has(p.problemGroup)),
-        "构建数据含 4 个产品问题分组，且全部上墙组件归组完整",
+        `构建数据含 ${PROBLEM_GROUPS.length} 个组件分类，且全部上墙组件归组完整`,
         JSON.stringify((galleryData?.parts ?? []).filter((p) => !validGroups.has(p.problemGroup)).map((p) => p.id))
+      );
+      const pOwn = parsePartProvenance("本机自有原型，采用 MIT 许可发布。");
+      const pOssSingle = parsePartProvenance("开源移植自 vercel/ai-elements（https://github.com/vercel/ai-elements，Apache-2.0）。");
+      const pOssDual = parsePartProvenance("开源移植自 kvnkld/aicss（https://github.com/kvnkld/aicss，MIT）与 vercel/ai-elements（https://github.com/vercel/ai-elements，Apache-2.0）。");
+      const pVisual = parsePartProvenance("视觉与交互参考 affectui.com（https://affectui.com），独立重写。");
+      const ownIds = ["drag-panel#panel", "press-feedback#buttons", "someday#sheet"];
+      const ownOk = ownIds.every((id) => {
+        const hit = (galleryData?.parts ?? []).find((x) => x.id === id);
+        return !hit || (hit.provenance?.tier === "own" && hit.provenance?.label === "自研原创");
+      });
+      const ossParts = (galleryData?.parts ?? []).filter((x) => x.provenance?.label === "开源移植");
+      const ossPartsOk = ossParts.every((x) => Boolean(x.provenance?.license) && x.provenance?.author && x.provenance.author !== "github.com");
+      const toolApprovalPart = (galleryData?.parts ?? []).find((x) => x.id === "tool-approval#card");
+      const reasoningPart = (galleryData?.parts ?? []).find((x) => x.id === "reasoning-effort#picker");
+      const toolApprovalOk =
+        !toolApprovalPart ||
+        (toolApprovalPart.provenance?.label === "开源移植" &&
+          toolApprovalPart.provenance?.author === "vercel/ai-elements" &&
+          toolApprovalPart.provenance?.license === "Apache-2.0");
+      const reasoningOk =
+        !reasoningPart ||
+        (reasoningPart.provenance?.label === "开源移植" &&
+          reasoningPart.provenance?.author === "kvnkld/aicss + vercel/ai-elements" &&
+          reasoningPart.provenance?.license === "MIT / Apache-2.0");
+      t.assert(
+        pOwn.tier === "own" && pOwn.label === "自研原创" &&
+        pOssSingle.label === "开源移植" && pOssSingle.author === "vercel/ai-elements" && pOssSingle.license === "Apache-2.0" &&
+        pOssDual.label === "开源移植" && pOssDual.author === "kvnkld/aicss + vercel/ai-elements" && pOssDual.license === "MIT / Apache-2.0" &&
+        pVisual.label === "机制重写" && !pVisual.license &&
+        ownOk && ossPartsOk && toolApprovalOk && reasoningOk,
+        "开源移植归属解析支持单/双许可与 GitHub 仓库作者提取，且不误伤自有 MIT 组件",
+        JSON.stringify({ pOwn, pOssSingle, pOssDual, pVisual, ownOk, ossCount: ossParts.length, toolApprovalProv: toolApprovalPart?.provenance, reasoningProv: reasoningPart?.provenance })
       );
       // Studio 统一入口资产校验（去重与四级归属校验：无 DESK 录屏刷屏、ui-morph-kit 3 配色合并为 1 卡、无未核实出处复刻、无音色测试草稿）
       const st = galleryData?.studio ?? {};

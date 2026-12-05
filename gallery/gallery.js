@@ -10,12 +10,12 @@
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const host = (u) => u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
-  const hasRefinedParts = D.parts.some((p) => Boolean(p.refined));
+  const hasPartialRefined = D.parts.some((p) => Boolean(p.refined)) && D.parts.some((p) => !p.refined);
   const state = {
     q: "",
     problem: null,
     readyOnly: false,
-    refinedOnly: hasRefinedParts,
+    refinedOnly: hasPartialRefined,
     kind: null,
     sitesTab: "local",
     sitesViews: { local: "grid", notes: "list", web: "list", favs: "list" },
@@ -192,7 +192,9 @@
         const a = document.createElement("a");
         a.className = `sb-item${activeId === p.id ? " active" : ""}`;
         a.href = `#/p/${encodeURIComponent(p.note)}/${encodeURIComponent(p.anchor)}`;
-        let mark = `<span class="sb-mark is-rebuilt" title="机制重写">·</span>`;
+        const provLabel = p.provenance?.label || "机制重写";
+        const provTitle = p.provenance?.license && provLabel === "开源移植" ? `${provLabel} · ${p.provenance.license}` : provLabel;
+        let mark = `<span class="sb-mark is-rebuilt" title="${esc(provTitle)}">·</span>`;
         if (p.status === "已验收") mark = `<span class="sb-mark is-verified" title="已验收">✓</span>`;
         else if (p.provenance?.tier === "own") mark = `<span class="sb-mark is-own" title="自研原创">✦</span>`;
         a.innerHTML = `<span class="sb-item-name">${esc(p.name)}</span>${mark}`;
@@ -390,8 +392,8 @@
         </a>
         <a class="flow-card press" href="#/components">
           <span class="flow-num">02 / 组件工作台</span>
-          <h3>按产品问题归组的真组件</h3>
-          <p>${D.parts.length} 个交互组件按「状态 / 反悔 / 高频 / 质感」四类组织，点开可实时调参与复制代码。</p>
+          <h3>按品类归组的真组件</h3>
+          <p>${D.parts.length} 个交互组件按「${esc(PROBLEM_GROUPS.map((g) => g.label).join(" / "))}」${PROBLEM_GROUPS.length} 类组织，点开可实时调参与复制代码。</p>
         </a>
         <div class="flow-card flow-card-ai">
           <span class="flow-num">03 / AI 检索底座</span>
@@ -443,27 +445,22 @@
       box.append(b);
     };
     const searching = Boolean(state.q.trim());
-    if (refinedAll.length && !searching) {
+    const showCurated = refinedAll.length > 0 && refinedAll.length < base.length && !searching;
+    if (showCurated) {
       chip("精选", refinedAll.length, state.refinedOnly && !state.problem, () => setState({ refinedOnly: true, problem: null }), "is-curated");
     }
-    chip("全部", base.length, (!state.refinedOnly || searching) && !state.problem, () => setState({ refinedOnly: false, problem: null }));
+    chip("全部", base.length, (!state.refinedOnly || !showCurated || searching) && !state.problem, () => setState({ refinedOnly: false, problem: null }));
     for (const g of PROBLEM_GROUPS) {
       const n = base.filter((p) => p.problemGroup === g.id).length;
       if (n || state.problem === g.id) {
         chip(g.label, n, state.problem === g.id, () =>
-          setState(state.problem === g.id ? { problem: null, refinedOnly: hasRefinedParts } : { problem: g.id, refinedOnly: false })
+          setState(state.problem === g.id ? { problem: null, refinedOnly: hasPartialRefined } : { problem: g.id, refinedOnly: false })
         );
       }
     }
     $("#readyFilterBtn")?.setAttribute("aria-pressed", String(state.readyOnly));
     const clearBtn = $("#clearFiltersBtn");
     if (clearBtn) clearBtn.hidden = !(state.q || state.problem || state.readyOnly);
-    const hint = $("#groupHint");
-    if (hint) {
-      const activeGroup = PROBLEM_GROUPS.find((g) => g.id === state.problem);
-      hint.hidden = !activeGroup;
-      hint.textContent = activeGroup ? activeGroup.summary : "";
-    }
   }
 
   function renderKits() {
@@ -503,7 +500,9 @@
     renderEssayRibbon();
     renderProblemGroups();
     const searching = Boolean(state.q.trim());
-    const useRefined = state.refinedOnly && !searching && !state.problem;
+    const baseParts = D.parts.filter((p) => matches(p) && (!state.readyOnly || Boolean(p.component)));
+    const allBaseRefined = baseParts.length > 0 && baseParts.every((p) => Boolean(p.refined));
+    const useRefined = state.refinedOnly && !searching && !state.problem && !allBaseRefined;
     const visible = [];
     for (const p of D.parts) {
       const ok =
@@ -538,7 +537,9 @@
         ? `精选 ${shown} / 共 ${D.parts.length} 个组件`
         : (state.q || state.problem || state.readyOnly)
           ? `显示 ${shown} / ${D.parts.length} 个组件`
-          : `${D.parts.length} 个组件 · ${readyCount} 个独立封装`;
+          : allBaseRefined
+            ? `共 ${D.parts.length} 个组件`
+            : `${D.parts.length} 个组件 · ${readyCount} 个独立封装`;
     }
     const empty = $("#empty");
     const kitHits = !state.problem && !state.readyOnly ? S.kits.filter(matches).length : 0;
@@ -586,9 +587,12 @@
     }
   }
 
-  function buildUsageSnippet(p, vals) {
+  function buildUsageSnippet(p, vals, { withThemeComment = false } = {}) {
     const comp = p.component;
-    if (!comp?.usage) return `// ${p.name} 尚未封装为独立组件\n// 运行下方命令交给 AI，按源码改写接入：\ndesign-parts get ${p.id}`;
+    if (!comp?.usage) {
+      const fileList = (p.code ?? []).map((f) => `// - ${f.name}`).join("\n");
+      return `// ${p.name}（${p.kindLabel || "多文件本地工具标本"}）\n${fileList ? `// 包含模块：\n${fileList}\n` : ""}// 运行下方命令交给 AI，按模块接入：\ndesign-parts get ${p.id}`;
+    }
     const map = comp.attrMap ?? {};
     const parts = [];
     for (const c of p.controls) {
@@ -610,7 +614,14 @@
         : parts.length
           ? " " + parts.join(" ")
           : "";
-    return comp.usage.replace("{{attrs}}", attrStr);
+    const raw = comp.usage.replace("{{attrs}}", attrStr);
+    if (!withThemeComment || comp.tag === "dp-collapsible-item") return raw;
+    const themeHint = [
+      `<!-- 无需改源码，通过 --dp-* 变量即可融入宿主产品主题：`,
+      `     <${comp.tag} style="--dp-accent:#2558e8; --dp-surface:#ffffff; --dp-radius:14px">`,
+      `     完整变量：--dp-surface / --dp-ink / --dp-muted / --dp-line / --dp-accent / --dp-radius -->`,
+    ].join("\n");
+    return `${themeHint}\n${raw}`;
   }
 
   function hasNonDefaultParams(p, vals) {
@@ -635,13 +646,18 @@
       lines.push(`组件接入（${p.component.deps}）：`);
       lines.push(`- 标签：<${p.component.tag}>`);
       lines.push(`- 本地源文件：${p.component.path}`);
+      if (p.component.tag !== "dp-collapsible-item") {
+        lines.push("- 主题换肤：无需修改组件源码，在宿主容器或组件标签覆写 --dp-surface / --dp-surface-subtle / --dp-ink / --dp-ink-2 / --dp-muted / --dp-line / --dp-radius / --dp-accent / --dp-accent-soft / --dp-font / --dp-mono 即可。");
+      }
       lines.push("- 用法示例：");
       lines.push("```html");
       lines.push(buildUsageSnippet(p, vals));
       lines.push("```");
     } else {
       lines.push("");
-      lines.push(`接入命令：design-parts get ${p.id}`);
+      lines.push(`类型：${p.kindLabel || "多文件本地工具标本"}（非单文件 Web Component）`);
+      if (p.code?.length) lines.push(`- 模块文件：${p.code.map((f) => f.name).join("、")}`);
+      lines.push(`- 接入命令：design-parts get ${p.id}`);
     }
     if (p.how) {
       lines.push("");
@@ -661,7 +677,8 @@
     }
     if (p.provenance) {
       lines.push("");
-      lines.push(`来源归属：${p.provenance.label} · ${p.provenance.author}${p.provenance.url ? `（${p.provenance.url}）` : ""}`);
+      const lic = p.provenance.license ? `（${p.provenance.license}）` : "";
+      lines.push(`来源归属：${p.provenance.label}${lic} · ${p.provenance.author}${p.provenance.url ? `（${p.provenance.url}）` : ""}`);
       if (p.provenance.boundary) lines.push(`使用边界：${p.provenance.boundary}`);
     }
     return lines.join("\n");
@@ -754,24 +771,25 @@
     let contentHtml = "";
 
     if (activeCodeSection === "install") {
+      const moduleLines = !comp && files.length ? `\n# 包含模块文件（共 ${files.length} 个）：\n${files.map((f) => `# - living/${p.note}/${f.name}`).join("\n")}\n` : "";
       const installText = comp
         ? `${comp.install}\n\n# 或通过本地命令行取得路径与参数说明：\ndesign-parts get ${p.id}`
-        : `# 该条暂未拆成独立组件文件，可用命令行取出源码与参数交给 AI：\ndesign-parts get ${p.id}`;
+        : `# ${p.kindLabel || "多文件本地工具标本"}（非单文件 Web Component）${moduleLines}\n# 使用本地命令行取出完整模块与参数说明：\ndesign-parts get ${p.id}`;
       copyText = installText;
       copyLabel = "复制安装";
       contentHtml = `
         <div class="code-subbar">
-          <span class="dep-pill${comp ? "" : " plain"}">${esc(comp ? comp.deps : "演示原件 · 尚未封装独立组件")}</span>
+          <span class="dep-pill${comp ? "" : " plain"}">${esc(comp ? comp.deps : `${p.kindLabel || "多文件本地工具标本"} · ${files.length} 个模块文件`)}</span>
         </div>
         <pre>${highlightCode(installText, "html")}</pre>`;
     } else if (activeCodeSection === "usage") {
-      const snippet = buildUsageSnippet(p, values);
+      const snippet = buildUsageSnippet(p, values, { withThemeComment: true });
       copyText = snippet;
       copyLabel = "复制用法";
       const synced = comp && hasNonDefaultParams(p, values);
       contentHtml = `
         <div class="code-subbar">
-          <span class="dep-pill${comp ? "" : " plain"}">${esc(comp ? `<${comp.tag}>` : p.id)}</span>
+          <span class="dep-pill${comp ? "" : " plain"}">${esc(comp ? `<${comp.tag}>` : `${p.kindLabel || "多文件本地工具标本"} · ${p.id}`)}</span>
           ${synced ? '<span class="sync-note">已同步右侧当前参数</span>' : ""}
         </div>
         <pre>${highlightCode(snippet, "html")}</pre>`;
@@ -1031,7 +1049,14 @@
     const metaBits = [];
     if (p.problemGroup) metaBits.push(`<span>${esc(p.problemGroup)}</span>`);
     if (p.component) metaBits.push(`<button type="button" class="tag-inline" id="copyTag" title="复制组件标签">&lt;${esc(p.component.tag)}&gt;</button>`);
-    if (p.provenance?.label) metaBits.push(`<span>${esc(p.provenance.label)}</span>`);
+    else metaBits.push(`<span class="tool-badge">${esc(p.kindLabel || "多文件本地工具标本")}</span>`);
+    if (p.provenance?.label) {
+      const provText =
+        p.provenance.label === "开源移植" && p.provenance.license
+          ? `${p.provenance.label} · ${p.provenance.license}`
+          : p.provenance.label;
+      metaBits.push(`<span>${esc(provText)}</span>`);
+    }
 
     const tryHtml = p.tryIt
       ? `<div class="try-callout"><span class="try-badge">先这样试</span><p>${esc(p.tryIt)}</p></div>`
@@ -1109,6 +1134,7 @@
     st.hidden = !p.status;
     $("#dCmd").textContent = `design-parts get ${p.id}`;
     $("#openPage").href = p.page;
+    setPanelFolded(Boolean($("#dViewer")?.dataset.fold));
     renderControls();
     renderAbout(p);
     showPreview();
@@ -2601,6 +2627,8 @@
     else delete v.dataset.fold;
     const unfold = $("#unfoldPanelBtn");
     if (unfold) unfold.hidden = !folded;
+    const copyPrompt = $("#copyPrompt");
+    if (copyPrompt) copyPrompt.hidden = !folded;
     closePicker(false);
   }
 
@@ -2969,7 +2997,7 @@
   $("#readyFilterBtn")?.addEventListener("click", () => setState({ readyOnly: !state.readyOnly }));
   $("#clearFiltersBtn")?.addEventListener("click", () => {
     if ($("#topQ")) $("#topQ").value = "";
-    setState({ q: "", problem: null, readyOnly: false, refinedOnly: hasRefinedParts });
+    setState({ q: "", problem: null, readyOnly: false, refinedOnly: hasPartialRefined });
   });
   $("#drawerOpen")?.addEventListener("click", toggleDrawer);
   $("#drawerClose")?.addEventListener("click", closeDrawer);
@@ -2994,7 +3022,14 @@
     sendAll();
     if (activeTab === "code" && activeCodeSection === "usage") renderCodeBody();
   });
-  $("#copyGet").addEventListener("click", () => copy(`design-parts get ${current.id}`, "已复制命令，粘给 AI 即可获取该组件"));
+  $("#copyGet").addEventListener("click", () => {
+    if (!current) return;
+    copy(buildAiPrompt(current, values), "已复制给 AI 的提示词（含当前参数与主题变量）");
+  });
+  $("#dCmd").addEventListener("click", () => {
+    if (!current) return;
+    copy(`design-parts get ${current.id}`, "已复制命令，粘给 AI 即可获取该组件");
+  });
   $("#stNotes")?.addEventListener("click", () => { state.sitesTab = "notes"; renderSites(); });
   $("#stWeb")?.addEventListener("click", () => { state.sitesTab = "web"; renderSites(); });
   $("#stLocal")?.addEventListener("click", () => { state.sitesTab = "local"; renderSites(); });

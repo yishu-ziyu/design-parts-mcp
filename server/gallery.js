@@ -42,7 +42,7 @@ function readComponent(livingDir, note, comp) {
   };
 }
 
-function parsePartProvenance(credit) {
+export function parsePartProvenance(credit) {
   const raw = String(credit ?? "").trim();
   if (!raw) {
     return { tier: "rebuilt", label: "机制重写", author: "出处待补录", url: null, boundary: "请核实原出处后再用于公开项目" };
@@ -58,11 +58,38 @@ function parsePartProvenance(credit) {
       boundary: "原创组件，可直接复用源码与视觉",
     };
   }
-  const urlMatch = raw.match(/https?:\/\/[^\s，。；、）)》"']+/);
-  const url = urlMatch ? urlMatch[0].replace(/[.,;]+$/, "") : null;
+  const urls = raw.match(/https?:\/\/[^\s，。；、）)》"']+/g)?.map((u) => u.replace(/[.,;]+$/, "")) ?? [];
+  const url = urls[0] ?? null;
+  const ghRepos = [...new Set(
+    urls
+      .map((u) => {
+        try {
+          const parsed = new URL(u);
+          if (!/(^|\.)github\.com$/i.test(parsed.hostname)) return null;
+          const segs = parsed.pathname.split("/").filter(Boolean);
+          return segs.length >= 2 ? `${segs[0]}/${segs[1].replace(/\.git$/i, "")}` : null;
+        } catch {
+          return null;
+        }
+      })
+      .filter(Boolean)
+  )];
+  const licenseMatches = raw.match(/\b(?:Apache-2\.0|BSD-3-Clause|BSD-2-Clause|MPL-2\.0|MIT|ISC)\b/gi) ?? [];
+  const normalizeLicense = (tok) => {
+    const up = tok.toUpperCase();
+    if (up === "APACHE-2.0") return "Apache-2.0";
+    if (up === "BSD-3-CLAUSE") return "BSD-3-Clause";
+    if (up === "BSD-2-CLAUSE") return "BSD-2-Clause";
+    if (up === "MPL-2.0") return "MPL-2.0";
+    return up;
+  };
+  const licenses = [...new Set(licenseMatches.map(normalizeLicense))];
+  const license = licenses.length ? licenses.join(" / ") : null;
+
   let author = "";
   const atMatch = raw.match(/@[A-Za-z0-9_]+/);
-  if (/mr-tipton/i.test(raw) && /Aave/i.test(raw)) author = "mr-tipton / Aave";
+  if (ghRepos.length) author = ghRepos.slice(0, 2).join(" + ");
+  else if (/mr-tipton/i.test(raw) && /Aave/i.test(raw)) author = "mr-tipton / Aave";
   else if (/lab01\.dev/i.test(raw)) author = "lab01.dev";
   else if (/bencho\.dev/i.test(raw)) author = "bencho.dev";
   else if (/MiniFolio/i.test(raw)) author = "MiniFolio";
@@ -72,6 +99,17 @@ function parsePartProvenance(credit) {
     try { author = new URL(url).hostname.replace(/^www\./, ""); } catch { author = "外部作者"; }
   } else {
     author = raw.split(/[：:，。（(]/)[0].trim().slice(0, 28) || "外部作者";
+  }
+
+  if (license) {
+    return {
+      tier: "rebuilt",
+      label: "开源移植",
+      author,
+      url,
+      license,
+      boundary: `基于上游开源组件（${license}）零依赖重写为原生 Web Component，对外发布请保留上游版权与许可声明`,
+    };
   }
   return {
     tier: "rebuilt",
@@ -116,6 +154,8 @@ export function buildGallery(resolved, { out } = {}) {
         principles: s.principles ?? null,
         supportsDark: Boolean(s.supportsDark),
         component,
+        kind: component ? "component" : "tool",
+        kindLabel: component ? null : "多文件本地工具标本",
         verbs: s.verbs ?? [],
         problemGroup: problemGroupOf(note, anchor, s.problem),
         height: s.height ?? 380,

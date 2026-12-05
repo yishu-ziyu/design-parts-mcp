@@ -762,6 +762,14 @@ body.dtl-lock { overflow: hidden; }
 .p-foot { margin-top: auto; padding-top: 16px; display: flex; flex-direction: column; gap: 8px; }
 .primary { height: 42px; border: 0; border-radius: 999px; background: var(--ink); color: var(--ink-inv); font-weight: 550; font-size: 13.5px; cursor: pointer; }
 .cmd { font: 11.5px var(--mono); color: var(--muted); text-align: center; overflow-wrap: anywhere; }
+.cmd-copy {
+  width: 100%; border: 1px solid var(--line); border-radius: 9px; background: var(--stage-bg);
+  padding: 7px 10px; cursor: pointer; color: var(--soft);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cmd-copy:hover { background: var(--tile); border-color: var(--line-strong); color: var(--ink); }
+}
 .detail-pager {
   margin-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   opacity: 0; transform: translateY(10px);
@@ -798,15 +806,20 @@ body.dtl-lock { overflow: hidden; }
   font: 500 12px var(--mono); cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
 }
 .tag-inline:hover { color: var(--accent-hover); }
+.tool-badge {
+  display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 6px;
+  background: var(--tile); color: var(--soft); font: 500 11.5px/1.5 var(--sans);
+}
 .about .lead { text-wrap: pretty; margin: 0; max-width: 68ch; color: var(--prose); font-size: 15px; line-height: 1.75; }
 
 .try-callout {
-  margin-top: 20px; padding: 2px 0 2px 14px;
-  border-left: 2px solid var(--accent); background: transparent;
-  display: flex; flex-direction: column; gap: 3px;
+  margin-top: 18px; padding: 12px 0;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  background: transparent;
+  display: flex; flex-direction: column; gap: 4px;
 }
 .try-badge {
-  font: 600 11px/1.3 var(--mono); color: var(--accent); letter-spacing: .02em;
+  font: 600 12px/1.4 var(--sans); color: var(--soft);
 }
 .try-callout p { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--ink); }
 
