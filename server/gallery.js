@@ -107,6 +107,11 @@ export function buildGallery(resolved, { out } = {}) {
         name: s.name ?? p.aliases?.[0] ?? anchor,
         blurb: s.blurb ?? p.how ?? "",
         pitch: s.pitch ?? null,
+        contrast: s.contrast && (s.contrast.naive || s.contrast.better) ? s.contrast : null,
+        tryIt: s.tryIt ?? null,
+        sounds: Array.isArray(s.sounds) ? s.sounds : null,
+        formula: s.formula ?? null,
+        refined: Boolean(s.contrast && s.formula),
         scenarios: Array.isArray(s.scenarios) ? s.scenarios : null,
         principles: s.principles ?? null,
         supportsDark: Boolean(s.supportsDark),
@@ -133,7 +138,19 @@ export function buildGallery(resolved, { out } = {}) {
     }
   }
   const rank = { 已验收: 0, 可参考: 1, 复刻: 2 };
-  parts.sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3) || a.id.localeCompare(b.id));
+  const featuredOrder = new Map([
+    ["context-meter#meter", 0],
+    ["huddle-room#room", 1],
+    ["wake-slider#slider", 2],
+    ["essentials#toast", 3],
+    ["drag-panel#panel", 4],
+    ["list-peek#view", 5],
+  ]);
+  parts.sort((a, b) => {
+    const fa = featuredOrder.has(a.id) ? featuredOrder.get(a.id) : 99;
+    const fb = featuredOrder.has(b.id) ? featuredOrder.get(b.id) : 99;
+    return fa - fb || Number(b.refined) - Number(a.refined) || (rank[a.status] ?? 3) - (rank[b.status] ?? 3) || a.id.localeCompare(b.id);
+  });
 
   const studio = collectStudioAssets(resolved);
   const webStudio = {

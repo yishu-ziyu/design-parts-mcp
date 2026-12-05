@@ -14,8 +14,11 @@
     q: "",
     problem: null,
     readyOnly: false,
+    refinedOnly: false,
     kind: null,
-    sitesTab: "notes",
+    sitesTab: "local",
+    sitesView: "grid",
+    noteGroup: null,
     localKind: null,
     audioMode: SFX_ITEMS.length ? "sfx" : "voices",
     audioGroup: null,
@@ -34,6 +37,7 @@
   const CHECK_SM_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const PLAY_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6l8-4.8Z" fill="currentColor"/></svg>`;
   const PAUSE_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3.2" width="3" height="9.6" rx="1" fill="currentColor"/><rect x="9" y="3.2" width="3" height="9.6" rx="1" fill="currentColor"/></svg>`;
+  const TUNE_SVG = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><line x1="2.5" y1="4.5" x2="13.5" y2="4.5"/><circle cx="6" cy="4.5" r="1.5" fill="var(--surface)"/><line x1="2.5" y1="8" x2="13.5" y2="8"/><circle cx="10.5" cy="8" r="1.5" fill="var(--surface)"/><line x1="2.5" y1="11.5" x2="13.5" y2="11.5"/><circle cx="5.5" cy="11.5" r="1.5" fill="var(--surface)"/></svg>`;
 
   // ---------- 全站深浅色模式（默认浅色，切换后记入本地存储） ----------
   let siteTheme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
@@ -203,7 +207,7 @@
     if ($("#sbBackdrop")) $("#sbBackdrop").hidden = true;
   }
 
-  // ---------- 零件墙：AffectUI 3 列实景画廊卡（内嵌活舞台 + 底栏元信息与一键复制） ----------
+  // ---------- 零件墙：Bencho 式无杂音 28px 活卡片 + 3 列最短列优先瀑布流 ----------
   const wall = $("#wall");
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
@@ -211,33 +215,45 @@
     }
   }, { rootMargin: "700px 0px" });
   const tiles = new Map();
+  let pendingSourceTile = null;
+  let activeSourceTile = null;
+
+  function triggerZoomFromTile(p, tileEl) {
+    pendingSourceTile = tileEl;
+    location.hash = `#/p/${encodeURIComponent(p.note)}/${encodeURIComponent(p.anchor)}`;
+  }
+
+  // 接收卡片内空白区点击消息，直接从该卡原地放大进入详情工作台
+  window.addEventListener("message", (e) => {
+    if (e.data?.type !== "dp:open-stage") return;
+    if (!$("#detail").hidden) return;
+    for (const [p, t] of tiles) {
+      const ifr = t.querySelector("iframe");
+      if (ifr && ifr.contentWindow === e.source) {
+        triggerZoomFromTile(p, t);
+        return;
+      }
+    }
+  });
+
   for (const p of D.parts) {
     const t = document.createElement("article");
     t.className = "tile";
+    t.dataset.partId = p.id;
     if (p.supportsDark) t.dataset.dark = "true";
-    const detailHref = `#/p/${encodeURIComponent(p.note)}/${encodeURIComponent(p.anchor)}`;
-    const pills = [];
-    if (p.component) pills.push(`<span class="sp-pill">独立组件</span>`);
-    if (p.status === "已验收") pills.push(`<span class="sp-pill is-verified">已验收</span>`);
-    else if (p.provenance?.tier === "own") pills.push(`<span class="sp-pill is-rose">✦ 自研</span>`);
-    const scale = p.height >= 500 ? 0.60 : p.height >= 440 ? 0.68 : p.height >= 360 ? 0.78 : 1;
-    const iframeStyle =
-      scale < 1
-        ? `width:${(100 / scale).toFixed(1)}%;height:${(100 / scale).toFixed(1)}%;transform:scale(${scale});transform-origin:0 0;`
-        : "";
-    const shortDesc = p.blurb || p.pitch || p.how || "";
     t.innerHTML = `
       <div class="tile-stage">
-        <a class="tile-open-btn press" href="${detailHref}" aria-label="打开 ${esc(p.name)} 的参数和代码" title="调参数与看源码">${ARROW_SVG}</a>
-        ${pills.length ? `<div class="stage-pills">${pills.join("")}</div>` : ""}
-        <iframe title="${esc(p.name)}" data-src="${esc(p.stage)}"${iframeStyle ? ` style="${iframeStyle}"` : ""} loading="lazy"></iframe>
+        <iframe title="${esc(p.name)}" data-src="${esc(p.stage)}" style="height:${p.height}px" loading="lazy"></iframe>
       </div>
-      <div class="tile-foot">
-        <a class="tile-info" href="${detailHref}">
-          <span class="tile-title">${esc(p.name)}</span>
-          <span class="tile-desc">${esc(shortDesc)}</span>
-        </a>
-        <button type="button" class="tile-copy-btn press" aria-label="复制 ${esc(p.name)} 的 AI 检索命令" title="复制 design-parts get ${esc(p.id)}">${COPY_SVG}</button>
+      <div class="tile-hud">
+        <button type="button" class="tile-name-pill press" aria-label="打开 ${esc(p.name)} 详情与参数">
+          ${p.refined ? '<i aria-hidden="true"></i>' : ""}
+          <span>${esc(p.name)}</span>
+        </button>
+        <div class="tile-hud-r">
+          <button type="button" class="tile-fab tile-play-btn press" aria-label="演示 ${esc(p.name)}" title="重播演示">${PLAY_SVG}</button>
+          <button type="button" class="tile-fab tile-open-btn press" aria-label="放大调参 ${esc(p.name)}" title="放大并调参">${TUNE_SVG}</button>
+        </div>
       </div>`;
     const ifr = t.querySelector("iframe");
     ifr.addEventListener("load", () => {
@@ -245,21 +261,50 @@
       ifr.classList.add("ready");
       syncTileTheme(ifr, p.supportsDark);
     });
-    const copyBtn = t.querySelector(".tile-copy-btn");
-    let copyResetTimer = 0;
-    copyBtn.addEventListener("click", () => {
-      copy(`design-parts get ${p.id}`, `已复制「${p.name}」的调用命令`);
-      copyBtn.classList.add("copied");
-      copyBtn.innerHTML = CHECK_SM_SVG;
-      clearTimeout(copyResetTimer);
-      copyResetTimer = setTimeout(() => {
-        copyBtn.classList.remove("copied");
-        copyBtn.innerHTML = COPY_SVG;
-      }, 1400);
+    t.querySelector(".tile-name-pill").addEventListener("click", () => triggerZoomFromTile(p, t));
+    t.querySelector(".tile-open-btn").addEventListener("click", () => triggerZoomFromTile(p, t));
+    const playBtn = t.querySelector(".tile-play-btn");
+    playBtn.addEventListener("click", () => {
+      if (!ifr.src) ifr.src = ifr.dataset.src;
+      ifr.contentWindow?.postMessage({ type: "dp:replay" }, "*");
+      playBtn.classList.add("firing");
+      clearTimeout(playBtn._t);
+      playBtn._t = setTimeout(() => playBtn.classList.remove("firing"), 260);
     });
     io.observe(ifr);
     tiles.set(p, t);
-    wall.append(t);
+  }
+
+  let lastColCount = 0;
+  function wallColumnCount() {
+    const w = window.innerWidth;
+    if (w <= 760) return 1;
+    if (w <= 1220) return 2;
+    return 3;
+  }
+
+  function layoutWallColumns(visibleParts) {
+    const n = wallColumnCount();
+    lastColCount = n;
+    const cols = Array.from({ length: n }, () => {
+      const c = document.createElement("div");
+      c.className = "wall-col";
+      return c;
+    });
+    const heights = new Array(n).fill(0);
+    for (const p of visibleParts) {
+      let best = 0;
+      for (let i = 1; i < n; i++) {
+        if (heights[i] < heights[best]) best = i;
+      }
+      const tile = tiles.get(p);
+      if (tile) {
+        tile.hidden = false;
+        cols[best].append(tile);
+        heights[best] += (p.height ?? 380) + 14;
+      }
+    }
+    wall.replaceChildren(...cols);
   }
   populateSidebarCounts();
 
@@ -368,7 +413,7 @@
   function renderProblemGroups() {
     const box = $("#verbs");
     box.replaceChildren();
-    const base = D.parts.filter((p) => matches(p) && (!state.readyOnly || Boolean(p.component)));
+    const base = D.parts.filter((p) => matches(p) && (!state.readyOnly || Boolean(p.component)) && (!state.refinedOnly || Boolean(p.refined)));
     const chip = (label, n, on, fn) => {
       const b = document.createElement("button");
       b.className = "chip press";
@@ -385,9 +430,17 @@
         chip(g.label, n, state.problem === g.id, () => setState({ problem: state.problem === g.id ? null : g.id }));
       }
     }
+    const refinedCount = D.parts.filter((p) => Boolean(p.refined)).length;
+    const refinedBtn = $("#refinedFilterBtn");
+    if (refinedBtn) {
+      refinedBtn.hidden = refinedCount === 0;
+      refinedBtn.setAttribute("aria-pressed", String(state.refinedOnly));
+      const cnt = $("#tbRefinedCount");
+      if (cnt) cnt.textContent = String(refinedCount);
+    }
     $("#readyFilterBtn")?.setAttribute("aria-pressed", String(state.readyOnly));
     const clearBtn = $("#clearFiltersBtn");
-    if (clearBtn) clearBtn.hidden = !(state.q || state.problem || state.readyOnly);
+    if (clearBtn) clearBtn.hidden = !(state.q || state.problem || state.readyOnly || state.refinedOnly);
     const hint = $("#groupHint");
     if (hint) {
       const activeGroup = PROBLEM_GROUPS.find((g) => g.id === state.problem);
@@ -400,7 +453,7 @@
     const sec = $("#kitsSection");
     const grid = $("#kitsGrid");
     if (!sec || !grid) return;
-    if (!S.kits.length || state.problem || state.readyOnly) {
+    if (!S.kits.length || state.problem || state.readyOnly || state.refinedOnly) {
       sec.hidden = true;
       return;
     }
@@ -428,29 +481,41 @@
     }
   }
 
+  let lastVisibleParts = [];
   function renderWall() {
     renderEssayRibbon();
     renderProblemGroups();
-    let shown = 0;
-    for (const [p, t] of tiles) {
-      const ok = matches(p) && (!state.problem || p.problemGroup === state.problem) && (!state.readyOnly || Boolean(p.component));
-      t.hidden = !ok;
-      shown += ok;
+    const visible = [];
+    for (const p of D.parts) {
+      const ok =
+        matches(p) &&
+        (!state.problem || p.problemGroup === state.problem) &&
+        (!state.readyOnly || Boolean(p.component)) &&
+        (!state.refinedOnly || Boolean(p.refined));
+      if (ok) visible.push(p);
     }
+    lastVisibleParts = visible;
+    layoutWallColumns(visible);
+    const shown = visible.length;
     renderKits();
     const homeStat = $("#homeStat");
     if (homeStat) {
       const readyCount = D.readyCount ?? D.parts.filter((p) => Boolean(p.component)).length;
-      homeStat.textContent = (state.q || state.problem || state.readyOnly)
+      homeStat.textContent = (state.q || state.problem || state.readyOnly || state.refinedOnly)
         ? `显示 ${shown} / ${D.parts.length} 个组件`
         : `${D.parts.length} 个组件 · ${readyCount} 个独立封装`;
     }
     const empty = $("#empty");
-    const kitHits = !state.problem && !state.readyOnly ? S.kits.filter(matches).length : 0;
+    const kitHits = !state.problem && !state.readyOnly && !state.refinedOnly ? S.kits.filter(matches).length : 0;
     empty.hidden = shown > 0 || kitHits > 0;
     empty.textContent = `没有名字或说明里含「${state.q}」的组件。可以换个词，或到设计手记、风格、声音、资料页找找。另有 ${D.notOnWall} 条交互参考没放上页面，AI 检索时会用到。`;
     $("#foot").textContent = `这里的 ${D.parts.length} 个组件都能直接操作和复制。另有 ${D.notOnWall} 条交互参考没放上页面，AI 检索时会用到。`;
   }
+  addEventListener("resize", () => {
+    if (wallColumnCount() !== lastColCount && lastVisibleParts.length) {
+      layoutWallColumns(lastVisibleParts);
+    }
+  });
 
   // ---------- 详情：舞台 + 参数面板 + 四段代码区 + 复制提示词 ----------
   let current = null;
@@ -622,7 +687,14 @@
         ? `<ul class="theory-list">${Object.entries(obj).map(([k, v]) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join("")}</ul>`
         : "";
     const sec = (title, body) => (body ? `<div class="theory-sec"><h4>${esc(title)}</h4>${body}</div>` : "");
+    const formulaHtml = p.formula
+      ? `<div class="theory-sec">
+          <div class="formula-head"><h4>核心公式与实现要点</h4><button type="button" class="formula-copy press" id="copyFormula">复制公式</button></div>
+          <pre class="formula-pre">${highlightCode(p.formula, "js")}</pre>
+        </div>`
+      : "";
     return `<div class="theory">
+      ${formulaHtml}
       ${sec("核心机制", (p.principles || p.how) && `<p>${esc(p.principles || p.how)}</p>`)}
       ${sec("关键参数", kv(p.params))}
       ${sec("状态流转", p.states?.length && `<p>${p.states.map(esc).join(" → ")}</p>`)}
@@ -704,6 +776,7 @@
       })
     );
     box.querySelector(".copy-code")?.addEventListener("click", () => copy(copyText, `已${copyLabel}`));
+    box.querySelector("#copyFormula")?.addEventListener("click", () => p.formula && copy(p.formula, "已复制核心公式"));
     $("#dBody").replaceChildren(box);
   }
 
@@ -718,10 +791,33 @@
     renderCodeBody();
   }
 
+  // ---------- 自绘悬浮选项弹层（替代系统原生 <select>） ----------
+  let openPickerEl = null;
+  let openPickerBtn = null;
+
+  function closePicker(restoreFocus = false) {
+    if (!openPickerEl) return;
+    openPickerEl.remove();
+    openPickerEl = null;
+    if (openPickerBtn) {
+      openPickerBtn.setAttribute("aria-expanded", "false");
+      if (restoreFocus) openPickerBtn.focus({ preventScroll: true });
+      openPickerBtn = null;
+    }
+  }
+
+  document.addEventListener("pointerdown", (e) => {
+    if (!openPickerEl) return;
+    if (openPickerEl.contains(e.target) || openPickerBtn?.contains(e.target)) return;
+    closePicker(false);
+  });
+
   function renderControls() {
+    closePicker(false);
     const box = $("#dControls");
     box.replaceChildren();
     const CHEVRON = `<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const TICK_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     let prevWasSelect = false;
 
     for (const c of current.controls) {
@@ -735,20 +831,79 @@
       prevWasSelect = isSelect;
 
       if (c.type === "select") {
-        const row = document.createElement("div");
-        row.className = "ctl select";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ctl select dp-pick-btn press";
         const id = `c-${c.name.replace(/[^a-z0-9]/gi, "")}`;
-        row.innerHTML = `<label for="${id}">${esc(c.label)}</label><output>${esc(fmt(c, values[c.name]))}${CHEVRON}</output>
-          <select id="${id}">${(c.options ?? []).map((o) => `<option value="${esc(o.value)}"${String(o.value) === String(values[c.name]) ? " selected" : ""}>${esc(o.label)}</option>`).join("")}</select>`;
-        const sel = row.querySelector("select");
-        sel.addEventListener("change", () => {
-          values[c.name] = sel.value;
-          row.querySelector("output").innerHTML = `${esc(fmt(c, sel.value))}${CHEVRON}`;
-          if (c.name === "theme") applyStageTheme(sel.value);
-          else send(c.name, sel.value);
+        btn.id = id;
+        btn.dataset.control = c.name;
+        btn.dataset.value = String(values[c.name]);
+        btn.setAttribute("role", "combobox");
+        btn.setAttribute("aria-haspopup", "listbox");
+        btn.setAttribute("aria-expanded", "false");
+        btn.innerHTML = `<label>${esc(c.label)}</label><output>${esc(fmt(c, values[c.name]))}${CHEVRON}</output>`;
+
+        const applySelect = (nextVal) => {
+          values[c.name] = nextVal;
+          btn.dataset.value = String(nextVal);
+          btn.querySelector("output").innerHTML = `${esc(fmt(c, nextVal))}${CHEVRON}`;
+          if (c.name === "theme") applyStageTheme(nextVal);
+          else send(c.name, nextVal);
           if (activeTab === "code" && activeCodeSection === "usage") renderCodeBody();
+          triggerSfx("tick");
+        };
+
+        btn.addEventListener("click", () => {
+          if (openPickerBtn === btn) {
+            closePicker(false);
+            return;
+          }
+          closePicker(false);
+          const list = document.createElement("ul");
+          list.className = "dp-pick-list";
+          list.setAttribute("role", "listbox");
+          list.setAttribute("aria-label", c.label);
+          const opts = c.options ?? [];
+          for (const o of opts) {
+            const li = document.createElement("li");
+            const optBtn = document.createElement("button");
+            optBtn.type = "button";
+            optBtn.className = "dp-pick-opt";
+            optBtn.setAttribute("role", "option");
+            const isSel = String(o.value) === String(values[c.name]);
+            optBtn.setAttribute("aria-selected", String(isSel));
+            optBtn.dataset.value = String(o.value);
+            optBtn.innerHTML = `<span>${esc(o.label)}</span>${TICK_SVG}`;
+            optBtn.addEventListener("click", () => {
+              applySelect(o.value);
+              closePicker(false);
+            });
+            li.append(optBtn);
+            list.append(li);
+          }
+          document.body.append(list);
+          const br = btn.getBoundingClientRect();
+          const lh = list.offsetHeight;
+          const spaceBelow = window.innerHeight - br.bottom - 12;
+          const up = spaceBelow < lh && br.top > lh + 12;
+          list.dataset.up = String(up);
+          list.style.left = `${Math.round(br.left)}px`;
+          list.style.width = `${Math.round(br.width)}px`;
+          list.style.top = `${Math.round(up ? br.top - lh - 6 : br.bottom + 6)}px`;
+          openPickerEl = list;
+          openPickerBtn = btn;
+          btn.setAttribute("aria-expanded", "true");
+          const activeOpt = list.querySelector('[aria-selected="true"]') || list.querySelector("button");
+          activeOpt?.focus({ preventScroll: true });
+          list.addEventListener("keydown", (ev) => {
+            const all = [...list.querySelectorAll("button")];
+            const idx = all.indexOf(document.activeElement);
+            if (ev.key === "ArrowDown") { ev.preventDefault(); all[(idx + 1) % all.length]?.focus(); }
+            else if (ev.key === "ArrowUp") { ev.preventDefault(); all[(idx - 1 + all.length) % all.length]?.focus(); }
+            else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); closePicker(true); }
+          });
         });
-        box.append(row);
+        box.append(btn);
       } else if (c.type === "toggle") {
         const b = document.createElement("button");
         b.type = "button";
@@ -761,6 +916,7 @@
           b.querySelector("output").textContent = fmt(c, values[c.name]);
           send(c.name, String(values[c.name]));
           if (activeTab === "code" && activeCodeSection === "usage") renderCodeBody();
+          triggerSfx(values[c.name] ? "toggle-on" : "toggle-off");
         });
         box.append(b);
       } else {
@@ -787,6 +943,49 @@
     $("#resetCtl").hidden = !current.controls.length;
   }
 
+  const SFX_BY_ID = new Map(SFX_ITEMS.map((s) => [s.id, s]));
+
+  function buildPropsTableHtml(p) {
+    const controls = (p.controls ?? []).filter((c) => c.name !== "sound");
+    if (!controls.length) return "";
+    const attrMap = p.component?.attrMap ?? {};
+    const rows = controls.map((c) => {
+      const propName = attrMap[c.name] ?? c.name;
+      let typeLabel = "string";
+      let defLabel = String(c.value ?? "");
+      let desc = c.label;
+      if (c.type === "range") {
+        typeLabel = "number";
+        defLabel = `${c.value}${c.unit ?? ""}`;
+        desc = `${c.label}，可调范围 ${c.min}–${c.max}${c.unit ?? ""}`;
+      } else if (c.type === "toggle") {
+        typeLabel = "boolean";
+        defLabel = c.value ? "true" : "false";
+        desc = `${c.label}（默认${c.value ? "开启" : "关闭"}）`;
+      } else if (c.type === "select") {
+        typeLabel = "string";
+        const opts = (c.options ?? []).map((o) => `${o.label}（${o.value}）`).join(" / ");
+        desc = opts ? `${c.label}，可选 ${opts}` : c.label;
+      }
+      return `<tr>
+        <td><code class="prop-name">${esc(propName)}</code></td>
+        <td><span class="prop-type">${esc(typeLabel)}</span></td>
+        <td><code class="prop-def">${esc(defLabel)}</code></td>
+        <td class="prop-desc">${esc(desc)}</td>
+      </tr>`;
+    });
+    const heading = p.component ? `<${p.component.tag}> 参数与属性` : `${p.name} 可调参数`;
+    return `<div class="props-sec">
+      <h4>${esc(heading)}</h4>
+      <div class="props-wrap">
+        <table class="props-table">
+          <thead><tr><th>属性</th><th>类型</th><th>默认值</th><th>说明</th></tr></thead>
+          <tbody>${rows.join("")}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }
+
   function renderAbout(p) {
     const kvList = (o) => (o ? `<ul>${Object.entries(o).map(([k, v]) => `<li><span>${esc(k)}：</span>${esc(v)}</li>`).join("")}</ul>` : "");
     const fact = (t, html) => (html ? `<div><h4>${esc(t)}</h4>${html}</div>` : "");
@@ -798,9 +997,39 @@
       ? `<button type="button" class="tag-pill press" id="copyTag" title="复制组件标签">&lt;${esc(p.component.tag)}&gt;</button>`
       : "";
 
+    const tryHtml = p.tryIt
+      ? `<div class="try-callout"><span class="try-badge">先这样试</span><p>${esc(p.tryIt)}</p></div>`
+      : "";
+
+    const contrastHtml = p.contrast
+      ? `<div class="contrast-grid">
+          ${p.contrast.naive ? `<div class="contrast-card is-naive"><h4><i aria-hidden="true"></i>普通做法的问题</h4><p>${esc(p.contrast.naive)}</p></div>` : ""}
+          ${p.contrast.better ? `<div class="contrast-card is-better"><h4><i aria-hidden="true"></i>这个组件补上了</h4><p>${esc(p.contrast.better)}</p></div>` : ""}
+        </div>`
+      : "";
+
+    const soundIds = (p.sounds ?? []).filter((id) => SFX_BY_ID.has(id));
+    const soundsHtml = soundIds.length
+      ? `<div class="about-sounds">
+          <h4>配套音效（点击试听）</h4>
+          <div class="sound-chips">${soundIds
+            .map((id) => {
+              const s = SFX_BY_ID.get(id);
+              return `<button type="button" class="sound-chip press" data-play-sfx="${esc(id)}" title="${esc(s.when)}"><i aria-hidden="true"></i><span>${esc(s.name)}</span><code>${esc(id)}</code></button>`;
+            })
+            .join("")}</div>
+        </div>`
+      : "";
+
+    const propsHtml = buildPropsTableHtml(p);
+
     $("#dAbout").innerHTML = `
       <div class="about-head"><h3>${esc(p.name)}</h3>${p.problemGroup ? `<span class="group-pill">${esc(p.problemGroup)}</span>` : ""}${tagBtn}${provPillHtml(p.provenance)}</div>
       <p class="lead">${esc(p.pitch || p.blurb || p.how)}</p>
+      ${tryHtml}
+      ${contrastHtml}
+      ${soundsHtml}
+      ${propsHtml}
       <div class="facts">
         ${fact("适合放在什么产品里", scenariosHtml)}
         ${fact("什么时候别用", p.avoid && `<p>${esc(p.avoid)}</p>`)}
@@ -813,6 +1042,18 @@
       ${p.credit ? `<p class="credit">出处与许可：${linkifyCredit(p.credit)}</p>` : ""}`;
 
     $("#copyTag")?.addEventListener("click", () => copy(`<${p.component.tag}>`, `已复制 <${p.component.tag}>`));
+    $("#dAbout")
+      .querySelectorAll("[data-play-sfx]")
+      .forEach((btn) =>
+        btn.addEventListener("click", () => {
+          btn.classList.remove("firing");
+          void btn.offsetWidth;
+          btn.classList.add("firing");
+          clearTimeout(btn._t);
+          btn._t = setTimeout(() => btn.classList.remove("firing"), 240);
+          triggerSfx(btn.dataset.playSfx);
+        })
+      );
   }
 
   function openDetail(p) {
@@ -1667,82 +1908,7 @@
     else renderVoicePanel();
   }
 
-  // ---------- 资料页中的拆解笔记与手册 ----------
-  function renderLearnNotes() {
-    const dir = $("#notesDir");
-    if (!dir) return;
-    dir.replaceChildren();
-    const matched = S.notes.filter(matches);
-
-    const groups = [...new Set(matched.map((n) => n.group))];
-    for (const g of groups) {
-      const items = matched.filter((n) => n.group === g);
-      const sec = document.createElement("section");
-      sec.className = "site-sec";
-      sec.innerHTML = `<div class="site-sec-head"><h2>${esc(g)}</h2><span>${String(items.length).padStart(2, "0")}</span></div>`;
-      const list = document.createElement("div");
-      list.className = "site-list";
-      for (const n of items) {
-        if (n.format === "pdf" && n.pdfUrl) {
-          const a = document.createElement("a");
-          a.className = "site-row";
-          a.href = n.pdfUrl;
-          a.target = "_blank";
-          a.rel = "noopener";
-          a.innerHTML = `
-            <div class="sr-id">
-              <div class="sr-name">${esc(n.title)}</div>
-              <div class="sr-host">${provPillHtml(n.provenance)} <span>${esc(n.provenance?.author ?? `${n.id.replace(/^note:/, "")}.pdf`)}</span></div>
-            </div>
-            <div class="sr-desc">
-              <div class="sr-look">${esc(n.summary)}</div>
-              ${n.provenance?.license ? `<p class="sr-note">${esc(n.provenance.license)}</p>` : ""}
-            </div>
-            <div class="sr-meta">
-              <span class="sr-lib">打开 PDF</span>
-              <span class="sr-arrow" aria-hidden="true">${ARROW_SVG}</span>
-            </div>`;
-          list.append(a);
-          continue;
-        }
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "site-row";
-        b.innerHTML = `
-          <div class="sr-id">
-            <div class="sr-name">${esc(n.title)}</div>
-            <div class="sr-host">${provPillHtml(n.provenance)} <span>${esc(n.provenance?.author ?? `${n.id.replace(/^note:/, "")}.md`)}</span></div>
-          </div>
-          <div class="sr-desc">
-            <div class="sr-look">${esc(n.summary)}</div>
-            ${n.provenance?.license ? `<p class="${/非商用|NC/i.test(n.provenance.license) ? "sr-warn" : "sr-note"}">${esc(n.provenance.license)}</p>` : ""}
-          </div>
-          <div class="sr-meta">
-            <span class="sr-lib">站内阅读</span>
-            <span class="sr-arrow" aria-hidden="true">${ARROW_SVG}</span>
-          </div>`;
-        b.addEventListener("click", () =>
-          openDocModal({
-            title: n.title,
-            sub: `${n.group} · ${n.provenance?.author ?? "本地精选笔记"}`,
-            tabs: [{ label: "正文", content: n.content }],
-            absPath: n.absPath,
-            provenance: n.provenance,
-          })
-        );
-        list.append(b);
-      }
-      sec.append(list);
-      dir.append(sec);
-    }
-    const empty = $("#notesEmpty");
-    if (empty) {
-      empty.hidden = matched.length > 0;
-      empty.textContent = S.notes.length ? `没有找到匹配「${state.q}」的笔记。` : "当前数据源未挂载本地笔记目录。";
-    }
-  }
-
-  // ---------- 参考：瑞士编辑风双栏目录 ----------
+  // ---------- 资料页：Designeer.xyz 策展目录（视觉精选 / 拆解与手册 / 外部参考站 / 我的收藏） ----------
   const KIND_LABELS = {
     "AI 界面零件": { tab: "AI 界面", title: "AI 界面" },
     "动效与交互组件": { tab: "动效", title: "动效与交互组件" },
@@ -1756,246 +1922,592 @@
     "待确认": { tab: "待整理", title: "待整理" },
   };
   const kindTab = (k) => KIND_LABELS[k]?.tab ?? k;
-  const kindTitle = (k) => KIND_LABELS[k]?.title ?? k;
-  const siteGrid = $("#siteGrid");
   const curatedKinds = [...new Set(D.sites.map((s) => s.kind))].filter((k) => k !== "待确认");
-  const hasInbox = D.sites.some((s) => s.kind === "待确认");
-
-  function makeSiteRow(s) {
-    const a = document.createElement("a");
-    a.className = "site-row";
-    a.href = s.url;
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.innerHTML = `
-      <div class="sr-id">
-        <div class="sr-name">${esc(s.name)}</div>
-        <div class="sr-host">${esc(host(s.url))}</div>
-      </div>
-      <div class="sr-desc">
-        <div class="sr-look">${esc(s.lookFor)}</div>
-        ${s.yourNote ? `<p class="sr-note">「${esc(s.yourNote)}」</p>` : ""}
-      </div>
-      <div class="sr-meta">
-        ${s.inLibrary ? `<span class="sr-lib">已收录</span>` : ""}
-        <span class="sr-arrow" aria-hidden="true">${ARROW_SVG}</span>
-      </div>`;
-    return a;
-  }
-
   const isLocalRefWork = (w) =>
     w.kind === "原型与复刻" || w.kind === "动效成片" || w.kind === "交互机制" || w.kind === "活标本";
 
-  function renderLocalRefs() {
-    const tabsBox = $("#localTabs");
-    const box = $("#localSections");
-    if (!tabsBox || !box) return;
-    tabsBox.replaceChildren();
-    box.replaceChildren();
-
-    const pool = S.works.filter(isLocalRefWork);
-    const matched = pool.filter(matches);
-    const mechanisms = matched.filter((w) => w.kind === "交互机制");
-    const livingArchive = matched.filter((w) => w.kind === "活标本");
-    const rest = matched.filter((w) => w.kind !== "交互机制" && w.kind !== "活标本");
-    const replicas = rest.filter((w) => w.provenance?.tier === "replica");
-    const thirdPartyRefs = rest.filter((w) => w.provenance?.tier === "third_party");
-    const ownExperiments = rest.filter((w) => w.provenance?.tier !== "replica" && w.provenance?.tier !== "third_party");
-
-    const tab = (label, n, on, fn) => {
-      const b = document.createElement("button");
-      b.className = "stab";
-      b.type = "button";
-      b.setAttribute("aria-pressed", String(on));
-      b.innerHTML = `${esc(label)}<span class="n">${n}</span>`;
-      b.addEventListener("click", fn);
-      tabsBox.append(b);
-    };
-    tab("全部", matched.length, !state.localKind, () => setState({ localKind: null }));
-    if (mechanisms.length || state.localKind === "mech") {
-      tab("AI 交互机制", mechanisms.length, state.localKind === "mech", () => setState({ localKind: state.localKind === "mech" ? null : "mech" }));
+  const STAR_SVG = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 2.1 1.8 3.7 4.1.6-3 2.9.7 4.1L8 11.4l-3.6 2 .7-4.1-3-2.9 4.1-.6L8 2.1Z"/></svg>`;
+  const FAV_KEY = "dp-materials-favs";
+  let favSet = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+    if (Array.isArray(saved)) favSet = new Set(saved);
+  } catch {}
+  function toggleFav(key, label) {
+    if (favSet.has(key)) {
+      favSet.delete(key);
+      toast(`已取消收藏「${label}」`);
+    } else {
+      favSet.add(key);
+      toast(`已收藏「${label}」`);
     }
-    if (livingArchive.length || state.localKind === "living") {
-      tab("活标本归档", livingArchive.length, state.localKind === "living", () => setState({ localKind: state.localKind === "living" ? null : "living" }));
-    }
-    tab("第三方作品临摹", replicas.length, state.localKind === "replica", () => setState({ localKind: state.localKind === "replica" ? null : "replica" }));
-    if (thirdPartyRefs.length || state.localKind === "third_party") {
-      tab("外部视频参考", thirdPartyRefs.length, state.localKind === "third_party", () => setState({ localKind: state.localKind === "third_party" ? null : "third_party" }));
-    }
-    tab("自制原型与动效实验", ownExperiments.length, state.localKind === "own", () => setState({ localKind: state.localKind === "own" ? null : "own" }));
+    try { localStorage.setItem(FAV_KEY, JSON.stringify([...favSet])); } catch {}
+    renderSites();
+  }
 
-    const appendSection = ({ title, hint, banner, items }) => {
-      if (!items.length) return;
-      const sec = document.createElement("section");
-      sec.innerHTML = `
-        <div class="styles-sec-head">
-          <div class="sec-left"><h2>${esc(title)}</h2><span class="sec-hint">${esc(hint)}</span></div>
-          <span class="sec-count">${String(items.length).padStart(2, "0")}</span>
+  const SITE_ACCENTS = ["#2b65f6", "#1e6f50", "#b8431c", "#6941c6", "#0e7490", "#9a5b13", "#374151"];
+  const accentFor = (str) => {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+    return SITE_ACCENTS[h % SITE_ACCENTS.length];
+  };
+
+  function makeStarBtn(favKey, label) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "dn-star press";
+    const on = favSet.has(favKey);
+    b.setAttribute("aria-pressed", String(on));
+    b.setAttribute("aria-label", on ? `取消收藏 ${label}` : `收藏 ${label}`);
+    b.title = on ? "取消收藏" : "收藏";
+    b.innerHTML = STAR_SVG;
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      toggleFav(favKey, label);
+    });
+    return b;
+  }
+
+  function makeVisualFindCard(w) {
+    const favKey = `work:${w.id}`;
+    const card = document.createElement("article");
+    card.className = "dn-find";
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("aria-label", `预览 ${w.title}`);
+
+    let mediaHtml = "";
+    if (w.media === "video") {
+      const posterAttr = w.thumbUrl ? ` poster="${esc(w.thumbUrl)}"` : "";
+      mediaHtml = `
+        <video muted loop playsinline preload="${w.thumbUrl ? "none" : "metadata"}"${posterAttr} src="${esc(w.url)}"></video>
+        <span class="dn-find-media-tag">${PLAY_SVG}<span>MP4</span></span>`;
+    } else if (w.thumbUrl) {
+      mediaHtml = `<img src="${esc(w.thumbUrl)}" alt="${esc(w.title)}" loading="lazy" decoding="async" />`;
+    } else {
+      const pal = w.palette?.length ? w.palette : ["#F5F5F3", "#17181A", "#2b65f6"];
+      const dark = isDarkHex(pal[0]);
+      const fg = dark ? "#F4F4F2" : "#17181A";
+      mediaHtml = `
+        <div class="work-matte">
+          <div class="work-sheet" style="background:${esc(pal[0])};color:${fg}">
+            <div class="work-spec-bar"><span class="work-spec-dots"><i style="background:${fg};opacity:.3"></i><i style="background:${fg};opacity:.18"></i></span><span class="work-spec-tag">${esc(w.kind)}</span></div>
+            <div class="work-spec-foot"><div class="work-spec-pal">${pal.map((c) => `<i style="background:${esc(c)}"></i>`).join("")}</div><span class="work-spec-mono">HTML</span></div>
+          </div>
+        </div>`;
+    }
+
+    const sub = w.provenance ? `${w.provenance.label} · ${w.provenance.author}` : w.kind;
+    card.innerHTML = `
+      ${mediaHtml}
+      <div class="dn-find-scrim" aria-hidden="true"></div>
+      <div class="dn-find-foot">
+        <div class="dn-find-meta">
+          <div class="dn-find-title">${esc(w.title)}</div>
+          <div class="dn-find-sub">${esc(sub)}</div>
         </div>
-        ${banner ? `<div class="prov-banner">${esc(banner)}</div>` : ""}`;
-      const grid = document.createElement("div");
-      grid.className = "works-grid";
-      for (const w of items) grid.append(makeWorkCard(w));
-      sec.append(grid);
-      box.append(sec);
-    };
+        <span class="dn-go-circle" aria-hidden="true">${ARROW_SVG}</span>
+      </div>`;
+    card.append(makeStarBtn(favKey, w.title));
 
-    if (!state.localKind || state.localKind === "mech") {
-      appendSection({
-        title: "已验证交互机制（A 档）",
-        hint: "16 个 AI 交互模式与 1 个大气渲染演示，全部自带可操作页面与验证契约",
-        banner: "",
-        items: mechanisms,
-      });
+    const vid = card.querySelector("video");
+    if (vid) {
+      card.addEventListener("pointerenter", () => vid.play().catch(() => {}));
+      card.addEventListener("pointerleave", () => { vid.pause(); vid.currentTime = 0; });
     }
-    if (!state.localKind || state.localKind === "living") {
-      appendSection({
-        title: "已验收与可参考活标本",
-        hint: "来自 living/ 目录的独立整页标本（未拆单控件舞台页但已验收或标注可参考）",
-        banner: "",
-        items: livingArchive,
-      });
-    }
-    if (!state.localKind || state.localKind === "replica") {
-      appendSection({
-        title: "第三方作品临摹",
-        hint: "均已核实原作者与出处链接",
-        banner: "他人网站与作品的本地临摹，仅用于学习交互机制。严禁复用原站品牌、文案与素材。",
-        items: replicas,
-      });
-    }
-    if (!state.localKind || state.localKind === "third_party") {
-      appendSection({
-        title: "外部视频与案例参考",
-        hint: "外部产品发布片与交互演示原件",
-        banner: "收集的外部产品宣传片与交互录像原件，仅作节奏与体验学习，版权归原作者所有。",
-        items: thirdPartyRefs,
-      });
-    }
-    if (!state.localKind || state.localKind === "own") {
-      appendSection({
-        title: "自制原型与动效实验",
-        hint: "本机自制 HTML 原型、研究海报墙与动效样片",
-        banner: "",
-        items: ownExperiments,
-      });
-    }
+    const open = () => openWorkModal(w);
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+    });
+    return card;
+  }
 
-    const empty = $("#localEmpty");
-    const countsByKind = {
-      mech: mechanisms.length,
-      living: livingArchive.length,
-      replica: replicas.length,
-      third_party: thirdPartyRefs.length,
-      own: ownExperiments.length,
+  function makeNoteCard(n) {
+    const favKey = `note:${n.id}`;
+    const isPdf = n.format === "pdf" && n.pdfUrl;
+    const card = document.createElement("article");
+    card.className = "dn-card";
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+    card.innerHTML = `
+      <div class="dn-note-cover">
+        <span class="dn-fmt-pill${isPdf ? " is-pdf" : ""}">${isPdf ? "PDF 手册" : "MD 笔记"}</span>
+        <span class="dn-grp-txt">${esc(n.group)}</span>
+      </div>
+      <div class="dn-card-body">
+        <h3 class="dn-card-title">${esc(n.title)}</h3>
+        <p class="dn-card-desc">${esc(n.summary)}</p>
+        <div class="dn-card-foot">
+          <div class="dn-card-tags">
+            ${provPillHtml(n.provenance)}
+            <span class="dn-tag">${esc(n.provenance?.author ?? "本机笔记")}</span>
+          </div>
+          <span class="dn-go-circle" aria-hidden="true">${ARROW_SVG}</span>
+        </div>
+      </div>`;
+    card.append(makeStarBtn(favKey, n.title));
+    const open = () => {
+      if (isPdf) window.open(n.pdfUrl, "_blank", "noopener");
+      else {
+        openDocModal({
+          title: n.title,
+          sub: `${n.group} · ${n.provenance?.author ?? "本地精选笔记"}`,
+          tabs: [{ label: "正文", content: n.content }],
+          absPath: n.absPath,
+          provenance: n.provenance,
+        });
+      }
     };
-    const totalShown = !state.localKind ? matched.length : (countsByKind[state.localKind] ?? 0);
-    if (empty) {
-      empty.hidden = totalShown > 0;
-      empty.textContent = pool.length ? `没有找到匹配「${state.q}」的本机参考。` : "当前数据源未挂载本机复刻或动效成片目录。";
-    }
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+    });
+    return card;
+  }
+
+  function makeSiteCard(s) {
+    const favKey = `site:${s.url}`;
+    const h = host(s.url);
+    const initial = (s.name || h).trim().slice(0, 1).toUpperCase();
+    const color = accentFor(h);
+    const card = document.createElement("article");
+    card.className = "dn-card";
+    card.setAttribute("role", "link");
+    card.setAttribute("tabindex", "0");
+    card.innerHTML = `
+      <div class="dn-site-cover">
+        <div class="dn-site-top">
+          <span class="dn-monogram" style="background:${color}">${esc(initial)}</span>
+        </div>
+        <span class="dn-host-pill">${esc(h)}</span>
+      </div>
+      <div class="dn-card-body">
+        <h3 class="dn-card-title">${esc(s.name)}</h3>
+        <p class="dn-card-desc">${esc(s.lookFor)}</p>
+        ${s.yourNote ? `<p class="dn-card-note">「${esc(s.yourNote)}」</p>` : ""}
+        <div class="dn-card-foot">
+          <div class="dn-card-tags">
+            <span class="dn-tag">${esc(kindTab(s.kind))}</span>
+            ${s.inLibrary ? `<span class="dn-tag is-in">已收录</span>` : ""}
+          </div>
+          <span class="dn-go-circle" aria-hidden="true">${ARROW_SVG}</span>
+        </div>
+      </div>`;
+    card.append(makeStarBtn(favKey, s.name));
+    const open = () => window.open(s.url, "_blank", "noopener");
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+    });
+    return card;
+  }
+
+  function makeCompactRow({ favKey, title, sub, desc, thumbUrl, mono, monoColor, onOpen }) {
+    const row = document.createElement("div");
+    row.className = "dn-row";
+    row.setAttribute("role", "button");
+    row.setAttribute("tabindex", "0");
+    const thumbHtml = thumbUrl
+      ? `<div class="dn-row-thumb"><img src="${esc(thumbUrl)}" alt="" loading="lazy" /></div>`
+      : `<div class="dn-row-thumb" style="background:${monoColor || "#2b65f6"}">${esc(mono || "M")}</div>`;
+    row.innerHTML = `
+      ${thumbHtml}
+      <div style="min-width:0">
+        <div class="dn-row-title">${esc(title)}</div>
+        <div class="dn-row-sub">${esc(sub)}</div>
+      </div>
+      <div class="dn-row-desc">${esc(desc)}</div>
+      <div class="dn-row-acts"></div>`;
+    const acts = row.querySelector(".dn-row-acts");
+    acts.append(makeStarBtn(favKey, title));
+    const go = document.createElement("span");
+    go.className = "dn-go-circle";
+    go.innerHTML = ARROW_SVG;
+    acts.append(go);
+    row.addEventListener("click", onOpen);
+    row.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(); }
+    });
+    return row;
   }
 
   function renderSites() {
     const localPool = S.works.filter(isLocalRefWork);
-    const hasNotes = S.notes.length > 0;
-    const hasLocal = localPool.length > 0;
-    const activeMaterialsTab =
-      state.sitesTab === "notes" && hasNotes
-        ? "notes"
-        : state.sitesTab === "local" && hasLocal
-          ? "local"
-          : "web";
-
-    $("#stNotes").hidden = !hasNotes;
-    $("#stLocal").hidden = !hasLocal;
-    $("#stNotes")?.setAttribute("aria-selected", String(activeMaterialsTab === "notes"));
-    $("#stWeb")?.setAttribute("aria-selected", String(activeMaterialsTab === "web"));
-    $("#stLocal")?.setAttribute("aria-selected", String(activeMaterialsTab === "local"));
-    $("#sitesNotesWrap").hidden = activeMaterialsTab !== "notes";
-    $("#sitesWebWrap").hidden = activeMaterialsTab !== "web";
-    $("#sitesLocalWrap").hidden = activeMaterialsTab !== "local";
-
     const curatedAll = D.sites.filter((s) => s.kind !== "待确认");
-    const stat = $("#sitesStat");
-    if (stat) stat.textContent = `${S.notes.length} 篇笔记与手册 · ${curatedAll.length} 个外部站 · ${localPool.length} 项本机参考`;
+    const hasLocal = localPool.length > 0;
+    const hasNotes = S.notes.length > 0;
 
-    if (activeMaterialsTab === "notes") {
-      renderLearnNotes();
-      return;
+    let activeTab = state.sitesTab || (hasLocal ? "local" : "notes");
+    if (activeTab === "local" && !hasLocal) activeTab = hasNotes ? "notes" : "web";
+    if (activeTab === "notes" && !hasNotes) activeTab = "web";
+
+    // 更新左栏计数与激活态
+    if ($("#dnCountLocal")) $("#dnCountLocal").textContent = String(localPool.length);
+    if ($("#dnCountNotes")) $("#dnCountNotes").textContent = String(S.notes.length);
+    if ($("#dnCountWeb")) $("#dnCountWeb").textContent = String(curatedAll.length);
+    if ($("#dnCountFavs")) $("#dnCountFavs").textContent = String(favSet.size);
+    if ($("#sitesStat")) $("#sitesStat").textContent = `${localPool.length} 视觉 · ${S.notes.length} 笔记 · ${curatedAll.length} 外部站`;
+
+    for (const [id, key] of [["stLocal", "local"], ["stNotes", "notes"], ["stWeb", "web"], ["stFavs", "favs"]]) {
+      const btn = $(`#${id}`);
+      if (!btn) continue;
+      if (key === activeTab) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
     }
-    if (activeMaterialsTab === "local") {
-      renderLocalRefs();
-      return;
-    }
 
-    const box = $("#kinds");
-    box.replaceChildren();
-    const matched = D.sites.filter(matches);
-    const curated = matched.filter((s) => s.kind !== "待确认");
-    const noted = curated.filter((s) => s.yourNote);
-    const inbox = matched.filter((s) => s.kind === "待确认");
+    $("#dnViewGrid")?.setAttribute("aria-pressed", String(state.sitesView === "grid"));
+    $("#dnViewList")?.setAttribute("aria-pressed", String(state.sitesView === "list"));
 
-    const tab = (label, n, on, fn, extra = "") => {
+    const HERO_COPY = {
+      local: ["本机实跑的交互原型、复刻与动效精选。", "每一项都带真实画面或视频，悬停预览、点击即交互或播放成片。"],
+      notes: ["写给设计工程师的手册、拆解与品味笔记。", "涵盖字体排版、产品拆解、交互动效与设计规范，点击直接站内精读或打开 PDF。"],
+      web: ["手工挑选的外部设计灵感、组件库与工具站。", "按 AI 界面、动效、质感、声音与个人站分类，附带一句真实观察。"],
+      favs: ["你星标收藏的灵感、笔记与参考站。", "保存在本机浏览器中，随时跨栏目回看对照。"],
+    };
+    const [hTitle, hSub] = HERO_COPY[activeTab] ?? HERO_COPY.local;
+    if ($("#dnHeroTitle")) $("#dnHeroTitle").textContent = hTitle;
+    if ($("#dnHeroSub")) $("#dnHeroSub").textContent = hSub;
+
+    const pillsBox = $("#dnFilterPills");
+    const body = $("#dnBody");
+    const notice = $("#dnNotice");
+    const empty = $("#dnEmpty");
+    if (!pillsBox || !body) return;
+    pillsBox.replaceChildren();
+    body.replaceChildren();
+    if (notice) notice.hidden = true;
+
+    const addPill = (label, n, on, fn) => {
       const b = document.createElement("button");
-      b.className = `stab${extra ? ` ${extra}` : ""}`;
       b.type = "button";
+      b.className = "dn-pill press";
       b.setAttribute("aria-pressed", String(on));
-      b.innerHTML = `${esc(label)}<span class="n">${n}</span>`;
+      b.innerHTML = `${esc(label)}<span>${n}</span>`;
       b.addEventListener("click", fn);
-      box.append(b);
+      pillsBox.append(b);
     };
 
-    tab("已整理", curated.length, !state.kind, () => setState({ kind: null }));
-    if (noted.length || state.kind === "__noted__") {
-      tab("精选", noted.length, state.kind === "__noted__", () => setState({ kind: state.kind === "__noted__" ? null : "__noted__" }));
-    }
-    for (const k of curatedKinds) {
-      const n = curated.filter((s) => s.kind === k).length;
-      if (n || state.kind === k) tab(kindTab(k), n, state.kind === k, () => setState({ kind: state.kind === k ? null : k }));
-    }
-    if (hasInbox && (inbox.length || state.kind === "待确认")) {
-      tab("待整理", inbox.length, state.kind === "待确认", () => setState({ kind: state.kind === "待确认" ? null : "待确认" }), "inbox");
-    }
+    const isList = state.sitesView === "list";
+    const container = document.createElement("div");
+    container.className = isList ? "dn-list" : "dn-grid";
+    let shownCount = 0;
 
-    siteGrid.replaceChildren();
-    const groups = [];
-    if (state.kind === "__noted__") {
-      if (noted.length) groups.push({ title: "带点评的精选站", items: noted });
-    } else if (state.kind === "待确认") {
-      if (inbox.length) groups.push({ title: "待整理", items: inbox });
-    } else if (state.kind) {
-      const items = curated.filter((s) => s.kind === state.kind);
-      if (items.length) groups.push({ title: kindTitle(state.kind), items });
-    } else {
-      for (const k of curatedKinds) {
-        const items = curated.filter((s) => s.kind === k);
-        if (items.length) groups.push({ title: kindTitle(k), items });
+    if (activeTab === "local") {
+      const matched = localPool.filter(matches);
+      const buckets = [
+        { id: "mech", label: "AI 交互机制", items: matched.filter((w) => w.kind === "交互机制") },
+        { id: "living", label: "活标本归档", items: matched.filter((w) => w.kind === "活标本") },
+        { id: "replica", label: "第三方临摹", items: matched.filter((w) => w.kind !== "交互机制" && w.kind !== "活标本" && w.provenance?.tier === "replica"), notice: "第三方临摹仅用于学习交互机制，严禁复用原站品牌与素材。" },
+        { id: "third_party", label: "外部视频", items: matched.filter((w) => w.kind !== "交互机制" && w.kind !== "活标本" && w.provenance?.tier === "third_party"), notice: "外部产品宣传片与交互录像原件，版权归原作者所有。" },
+        { id: "own", label: "自制实验", items: matched.filter((w) => w.kind !== "交互机制" && w.kind !== "活标本" && w.provenance?.tier !== "replica" && w.provenance?.tier !== "third_party") },
+      ];
+      addPill("全部", matched.length, !state.localKind, () => setState({ localKind: null }));
+      for (const bk of buckets) {
+        if (bk.items.length || state.localKind === bk.id) {
+          addPill(bk.label, bk.items.length, state.localKind === bk.id, () => setState({ localKind: state.localKind === bk.id ? null : bk.id }));
+        }
       }
+      const activeBucket = buckets.find((bk) => bk.id === state.localKind);
+      if (activeBucket?.notice && notice) {
+        notice.textContent = activeBucket.notice;
+        notice.hidden = false;
+      }
+      const list = activeBucket ? activeBucket.items : matched;
+      // 优先展示自带高清缩略图或视频的条目
+      const sorted = [...list].sort((a, b) => Number(Boolean(b.thumbUrl || b.media === "video")) - Number(Boolean(a.thumbUrl || a.media === "video")));
+      shownCount = sorted.length;
+      for (const w of sorted) {
+        if (isList) {
+          container.append(makeCompactRow({
+            favKey: `work:${w.id}`,
+            title: w.title,
+            sub: w.provenance ? `${w.provenance.label} · ${w.provenance.author}` : w.kind,
+            desc: w.summary,
+            thumbUrl: w.thumbUrl,
+            mono: w.media === "video" ? "▶" : "H",
+            monoColor: accentFor(w.id),
+            onOpen: () => openWorkModal(w),
+          }));
+        } else {
+          container.append(makeVisualFindCard(w));
+        }
+      }
+    } else if (activeTab === "notes") {
+      const matched = S.notes.filter(matches);
+      const groups = [...new Set(matched.map((n) => n.group))];
+      addPill("全部", matched.length, !state.noteGroup, () => setState({ noteGroup: null }));
+      for (const g of groups) {
+        const cnt = matched.filter((n) => n.group === g).length;
+        addPill(g, cnt, state.noteGroup === g, () => setState({ noteGroup: state.noteGroup === g ? null : g }));
+      }
+      const items = state.noteGroup ? matched.filter((n) => n.group === state.noteGroup) : matched;
+      shownCount = items.length;
+      for (const n of items) {
+        if (isList) {
+          const isPdf = n.format === "pdf" && n.pdfUrl;
+          container.append(makeCompactRow({
+            favKey: `note:${n.id}`,
+            title: n.title,
+            sub: `${n.group} · ${n.provenance?.author ?? "本机笔记"}`,
+            desc: n.summary,
+            mono: isPdf ? "PDF" : "MD",
+            monoColor: isPdf ? "#2b65f6" : "#374151",
+            onOpen: () => isPdf ? window.open(n.pdfUrl, "_blank", "noopener") : openDocModal({ title: n.title, sub: `${n.group} · ${n.provenance?.author ?? "本地精选笔记"}`, tabs: [{ label: "正文", content: n.content }], absPath: n.absPath, provenance: n.provenance }),
+          }));
+        } else {
+          container.append(makeNoteCard(n));
+        }
+      }
+    } else if (activeTab === "web") {
+      const matched = D.sites.filter(matches);
+      const curated = matched.filter((s) => s.kind !== "待确认");
+      const noted = curated.filter((s) => s.yourNote);
+      addPill("全部", curated.length, !state.kind, () => setState({ kind: null }));
+      if (noted.length || state.kind === "__noted__") {
+        addPill("带点评", noted.length, state.kind === "__noted__", () => setState({ kind: state.kind === "__noted__" ? null : "__noted__" }));
+      }
+      for (const k of curatedKinds) {
+        const cnt = curated.filter((s) => s.kind === k).length;
+        if (cnt || state.kind === k) {
+          addPill(kindTab(k), cnt, state.kind === k, () => setState({ kind: state.kind === k ? null : k }));
+        }
+      }
+      let items = curated;
+      if (state.kind === "__noted__") items = noted;
+      else if (state.kind) items = curated.filter((s) => s.kind === state.kind);
+      const sorted = [...items].sort((a, b) => Number(Boolean(b.yourNote)) - Number(Boolean(a.yourNote)));
+      shownCount = sorted.length;
+      for (const s of sorted) {
+        if (isList) {
+          const h = host(s.url);
+          container.append(makeCompactRow({
+            favKey: `site:${s.url}`,
+            title: s.name,
+            sub: `${h} · ${kindTab(s.kind)}`,
+            desc: s.yourNote ? `「${s.yourNote}」${s.lookFor}` : s.lookFor,
+            mono: (s.name || h).trim().slice(0, 1).toUpperCase(),
+            monoColor: accentFor(h),
+            onOpen: () => window.open(s.url, "_blank", "noopener"),
+          }));
+        } else {
+          container.append(makeSiteCard(s));
+        }
+      }
+    } else {
+      // 我的收藏
+      const favWorks = localPool.filter((w) => favSet.has(`work:${w.id}`) && matches(w));
+      const favNotes = S.notes.filter((n) => favSet.has(`note:${n.id}`) && matches(n));
+      const favSites = D.sites.filter((s) => favSet.has(`site:${s.url}`) && matches(s));
+      shownCount = favWorks.length + favNotes.length + favSites.length;
+      addPill("全部收藏", shownCount, true, () => {});
+      for (const w of favWorks) container.append(isList ? makeCompactRow({ favKey: `work:${w.id}`, title: w.title, sub: w.kind, desc: w.summary, thumbUrl: w.thumbUrl, onOpen: () => openWorkModal(w) }) : makeVisualFindCard(w));
+      for (const n of favNotes) container.append(isList ? makeCompactRow({ favKey: `note:${n.id}`, title: n.title, sub: n.group, desc: n.summary, mono: "MD", onOpen: () => openDocModal({ title: n.title, sub: n.group, tabs: [{ label: "正文", content: n.content }], absPath: n.absPath, provenance: n.provenance }) }) : makeNoteCard(n));
+      for (const s of favSites) container.append(isList ? makeCompactRow({ favKey: `site:${s.url}`, title: s.name, sub: host(s.url), desc: s.lookFor, mono: s.name.slice(0, 1).toUpperCase(), monoColor: accentFor(host(s.url)), onOpen: () => window.open(s.url, "_blank", "noopener") }) : makeSiteCard(s));
     }
 
-    for (const g of groups) {
-      const sec = document.createElement("section");
-      sec.className = "site-sec";
-      const sorted = [...g.items].sort((a, b) => Number(Boolean(b.yourNote)) - Number(Boolean(a.yourNote)));
-      sec.innerHTML = `<div class="site-sec-head"><h2>${esc(g.title)}</h2><span>${String(sorted.length).padStart(2, "0")}</span></div>`;
-      const list = document.createElement("div");
-      list.className = "site-list";
-      for (const s of sorted) list.append(makeSiteRow(s));
-      sec.append(list);
-      siteGrid.append(sec);
-    }
-
-    const empty = $("#siteEmpty");
+    if ($("#dnShownCount")) $("#dnShownCount").textContent = `${shownCount} 项`;
+    if (shownCount > 0) body.append(container);
     if (empty) {
-      empty.hidden = groups.length > 0;
-      empty.textContent = `没有找到匹配「${state.q}」的参考网站。`;
+      empty.hidden = shownCount > 0;
+      empty.textContent =
+        activeTab === "favs"
+          ? "还没有星标收藏任何资料。悬停在任意视觉卡片、笔记或参考站右上角点一下星星即可加入这里。"
+          : `没有找到匹配「${state.q}」的资料条目。`;
     }
   }
 
   // ---------- 路由 ----------
   const ALL_VIEWS = ["home", "articles", "detail", "styles", "audio", "learn", "sites"];
   let activeView = "home";
+  let lastBaseView = "home";
+  let lastBaseHash = "#/";
+  let closeAnimTimer = 0;
+
+  function setPanelFolded(folded) {
+    const v = $("#dViewer");
+    if (!v) return;
+    if (folded) v.dataset.fold = "true";
+    else delete v.dataset.fold;
+    const unfold = $("#unfoldPanelBtn");
+    if (unfold) unfold.hidden = !folded;
+    closePicker(false);
+  }
+
+  let openAnimSeq = 0;
+  let liftedTile = null;
+
+  function restoreLiftedTile() {
+    if (liftedTile) {
+      liftedTile.style.visibility = "";
+      liftedTile = null;
+    }
+  }
+
+  function animateOpenOverlay(sourceTile) {
+    const detail = $("#detail");
+    const stageEl = $("#dStage");
+    clearTimeout(closeAnimTimer);
+    restoreLiftedTile();
+    const mySeq = ++openAnimSeq;
+
+    // 先在透明不可见态挂出目标布局，等新 iframe 完成首帧渲染（上限 140ms）再从原卡精确位置起飞，彻底避免空灰闪帧
+    detail.hidden = false;
+    detail.scrollTop = 0;
+    detail.dataset.open = "false";
+    detail.style.opacity = "0";
+    detail.style.pointerEvents = "none";
+    const sbw = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.paddingRight = sbw > 0 ? `${sbw}px` : "";
+    document.body.classList.add("dtl-lock");
+
+    const launch = () => {
+      if (mySeq !== openAnimSeq || detail.hidden) return;
+      detail.style.opacity = "";
+      detail.style.pointerEvents = "";
+
+      if (reduced.matches) {
+        stageEl.style.transition = "";
+        stageEl.style.transform = "";
+        stageEl.style.transformOrigin = "";
+        stageEl.style.borderRadius = "";
+        stageEl.style.opacity = "";
+        detail.dataset.open = "true";
+        return;
+      }
+
+      const fromRect = sourceTile && sourceTile.offsetParent !== null ? sourceTile.getBoundingClientRect() : null;
+      const toRect = stageEl.getBoundingClientRect();
+
+      if (fromRect && fromRect.width > 40 && fromRect.height > 40 && toRect.width > 40 && toRect.height > 40) {
+        const dx = fromRect.left - toRect.left;
+        const dy = fromRect.top - toRect.top;
+        const sx = Math.max(0.2, fromRect.width / toRect.width);
+        const sy = Math.max(0.2, fromRect.height / toRect.height);
+
+        // 原卡原地抬起，由 #dStage 接管同一坐标并平滑放大
+        liftedTile = sourceTile;
+        liftedTile.style.visibility = "hidden";
+
+        stageEl.style.transition = "none";
+        stageEl.style.transformOrigin = "0 0";
+        stageEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+        stageEl.style.borderRadius = `${Math.round(28 / Math.min(sx, sy))}px`;
+        stageEl.style.opacity = "1";
+
+        // 两帧 RAF 确保浏览器先真实画出一帧起点，再开启 GPU 放大过渡
+        requestAnimationFrame(() => {
+          if (mySeq !== openAnimSeq) return;
+          requestAnimationFrame(() => {
+            if (mySeq !== openAnimSeq) return;
+            detail.dataset.open = "true";
+            stageEl.style.transition =
+              "transform 520ms cubic-bezier(0.22, 1, 0.36, 1), border-radius 520ms cubic-bezier(0.22, 1, 0.36, 1)";
+            stageEl.style.transform = "translate3d(0, 0, 0) scale(1, 1)";
+            stageEl.style.borderRadius = "";
+          });
+        });
+      } else {
+        stageEl.style.transition = "none";
+        stageEl.style.transformOrigin = "50% 42%";
+        stageEl.style.transform = "scale(0.93)";
+        stageEl.style.opacity = "0";
+        requestAnimationFrame(() => {
+          if (mySeq !== openAnimSeq) return;
+          requestAnimationFrame(() => {
+            if (mySeq !== openAnimSeq) return;
+            detail.dataset.open = "true";
+            stageEl.style.transition = "transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease";
+            stageEl.style.transform = "translate3d(0, 0, 0) scale(1, 1)";
+            stageEl.style.opacity = "1";
+          });
+        });
+      }
+    };
+
+    const ifr = $("#dBody iframe");
+    if (ifr) {
+      let launched = false;
+      const go = () => {
+        if (launched) return;
+        launched = true;
+        // 给 iframe 内部自定义元素 1 帧绘制时间
+        requestAnimationFrame(launch);
+      };
+      ifr.addEventListener("load", go, { once: true });
+      setTimeout(go, 140);
+    } else {
+      launch();
+    }
+  }
+
+  function animateCloseOverlay(onDone) {
+    const detail = $("#detail");
+    const stageEl = $("#dStage");
+    openAnimSeq++;
+    closePicker(false);
+    if (detail.hidden) {
+      restoreLiftedTile();
+      onDone?.();
+      return;
+    }
+    const finish = () => {
+      detail.hidden = true;
+      detail.style.opacity = "";
+      detail.style.pointerEvents = "";
+      delete detail.dataset.open;
+      document.body.classList.remove("dtl-lock");
+      document.body.style.paddingRight = "";
+      stageEl.style.transition = "";
+      stageEl.style.transform = "";
+      stageEl.style.transformOrigin = "";
+      stageEl.style.borderRadius = "";
+      stageEl.style.opacity = "";
+      restoreLiftedTile();
+      current = null;
+      frame = null;
+      activeSourceTile = null;
+      delete stageEl.dataset.stageTheme;
+      $("#dBody").replaceChildren();
+      onDone?.();
+    };
+    if (reduced.matches) {
+      finish();
+      return;
+    }
+    detail.dataset.open = "false";
+    const targetTile = activeSourceTile && activeSourceTile.offsetParent !== null ? activeSourceTile : null;
+    if (targetTile && detail.scrollTop < 120) {
+      const fromRect = targetTile.getBoundingClientRect();
+      const toRect = stageEl.getBoundingClientRect();
+      if (fromRect.width > 40 && toRect.width > 40) {
+        const dx = fromRect.left - toRect.left;
+        const dy = fromRect.top - toRect.top;
+        const sx = Math.max(0.2, fromRect.width / toRect.width);
+        const sy = Math.max(0.2, fromRect.height / toRect.height);
+        stageEl.style.transformOrigin = "0 0";
+        stageEl.style.transition =
+          "transform 340ms cubic-bezier(0.32, 0.72, 0, 1), border-radius 340ms cubic-bezier(0.32, 0.72, 0, 1)";
+        stageEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+        stageEl.style.borderRadius = `${Math.round(28 / Math.min(sx, sy))}px`;
+        clearTimeout(closeAnimTimer);
+        closeAnimTimer = setTimeout(finish, 345);
+        return;
+      }
+    }
+    stageEl.style.transformOrigin = "50% 42%";
+    stageEl.style.transition = "transform 220ms ease, opacity 200ms ease";
+    stageEl.style.transform = "scale(0.94)";
+    stageEl.style.opacity = "0";
+    clearTimeout(closeAnimTimer);
+    closeAnimTimer = setTimeout(finish, 230);
+  }
+
+  function requestCloseDetail() {
+    if ($("#detail").hidden) return;
+    location.hash = lastBaseHash || "#/";
+  }
 
   function updateNavMeta(view) {
     const el = $("#navMeta");
@@ -2028,6 +2540,7 @@
   function route() {
     closeModal();
     closeMobileSidebar();
+    closePicker(false);
     const h = decodeURIComponent(location.hash.replace(/^#/, ""));
     const m = h.match(/^\/p\/([^/]+)\/(.+)$/);
     if (h === "/sites") state.sitesTab = "web";
@@ -2044,10 +2557,10 @@
               : h === "/learn"
                 ? "learn"
                 : "home";
+    const prevView = activeView;
     activeView = view;
     if (view !== "audio") stopAudio();
 
-    for (const v of ALL_VIEWS) $(`#${v}`).hidden = v !== view;
     const navKey =
       view === "detail" || view === "home"
         ? "components"
@@ -2061,32 +2574,63 @@
     if (view === "detail") {
       const p = D.parts.find((x) => x.note === m[1] && x.anchor === m[2]);
       if (!p) return (location.hash = "#/");
+      // 保持底层视图（默认首页墙）留在背后不重置滚动，首次直达链接时顺手渲染好底层画廊
+      const base = lastBaseView || "home";
+      for (const v of ALL_VIEWS) {
+        if (v !== "detail") $(`#${v}`).hidden = v !== base;
+      }
+      if (base === "home" && wall.childElementCount === 0) {
+        renderWall();
+        renderShowcaseStrip();
+      }
+      const alreadyOpen = !$("#detail").hidden;
+      const sourceTile = pendingSourceTile || tiles.get(p) || null;
+      pendingSourceTile = null;
+      activeSourceTile = sourceTile;
+      setPanelFolded(false);
       if (current !== p || $("#dBody").childElementCount === 0) openDetail(p);
+      if (!alreadyOpen) {
+        animateOpenOverlay(sourceTile);
+      } else {
+        $("#detail").scrollTop = 0;
+      }
       updateNavMeta(view);
       renderSidebarTree();
       renderDetailPager(p);
       $("#sidebarTree .sb-item.active")?.scrollIntoView({ block: "nearest" });
-      scrollTo(0, 0);
     } else {
-      current = null;
-      frame = null;
-      delete $("#dStage").dataset.stageTheme;
-      $("#dBody").replaceChildren();
-      document.title =
-        {
-          home: "Studio · 组件与设计手记",
-          articles: "设计手记 · Studio",
-          styles: "风格 · Studio",
-          audio: "声音 · Studio",
-          sites: "资料 · Studio",
-          learn: "动之前，先判断 · Studio",
-        }[view] ?? "Studio";
-      updateNavMeta(view);
-      renderActiveView();
-      scrollTo(0, 0);
+      lastBaseView = view;
+      lastBaseHash = location.hash || "#/";
+      const wasDetail = !$("#detail").hidden;
+      const showBase = () => {
+        for (const v of ALL_VIEWS) {
+          if (v !== "detail") $(`#${v}`).hidden = v !== view;
+        }
+        document.title =
+          {
+            home: "Studio · 组件与设计手记",
+            articles: "设计手记 · Studio",
+            styles: "风格 · Studio",
+            audio: "声音 · Studio",
+            sites: "资料 · Studio",
+            learn: "动之前，先判断 · Studio",
+          }[view] ?? "Studio";
+        updateNavMeta(view);
+        if (!wasDetail || view !== "home" || wall.childElementCount === 0) {
+          renderActiveView();
+          if (!wasDetail) scrollTo(0, 0);
+        } else {
+          renderSidebarTree();
+        }
+      };
+      if (wasDetail) {
+        animateCloseOverlay(showBase);
+      } else {
+        showBase();
+      }
     }
 
-    $("#q").placeholder =
+    const ph =
       {
         home: "搜索组件、手势或问题...",
         articles: "搜索手记或关联组件...",
@@ -2095,6 +2639,8 @@
         learn: "搜索资料笔记...",
         sites: "搜索笔记、参考站或复刻...",
       }[view] ?? "搜索...";
+    if ($("#q")) $("#q").placeholder = ph;
+    if ($("#topQ")) $("#topQ").placeholder = ph;
   }
 
   function setState(patch) {
@@ -2145,8 +2691,8 @@
 
   // ---------- 事件 ----------
   try {
-    if (localStorage.getItem("dp-sb-collapsed") === "1" && window.innerWidth > 960) {
-      document.body.classList.add("sb-collapsed");
+    if (localStorage.getItem("dp-sb-open") === "1" && window.innerWidth > 960) {
+      document.body.classList.remove("sb-collapsed");
     }
   } catch {}
   $("#themeLight")?.addEventListener("click", () => setSiteTheme("light"));
@@ -2154,10 +2700,12 @@
   $("#copyTopReadyCmd")?.addEventListener("click", () =>
     copy("design-parts search --ready", "已复制给 AI 的严选组件检索命令")
   );
+  $("#refinedFilterBtn")?.addEventListener("click", () => setState({ refinedOnly: !state.refinedOnly }));
   $("#readyFilterBtn")?.addEventListener("click", () => setState({ readyOnly: !state.readyOnly }));
   $("#clearFiltersBtn")?.addEventListener("click", () => {
     if ($("#q")) $("#q").value = "";
-    setState({ q: "", problem: null, readyOnly: false });
+    if ($("#topQ")) $("#topQ").value = "";
+    setState({ q: "", problem: null, readyOnly: false, refinedOnly: false });
   });
   const toggleSidebar = () => {
     if (window.innerWidth <= 960) {
@@ -2165,12 +2713,17 @@
       if ($("#sbBackdrop")) $("#sbBackdrop").hidden = !open;
     } else {
       const collapsed = document.body.classList.toggle("sb-collapsed");
-      try { localStorage.setItem("dp-sb-collapsed", collapsed ? "1" : "0"); } catch {}
+      try { localStorage.setItem("dp-sb-open", collapsed ? "0" : "1"); } catch {}
     }
   };
   $("#sidebarToggle")?.addEventListener("click", toggleSidebar);
   $("#canvasSidebarOpen")?.addEventListener("click", toggleSidebar);
   $("#sbBackdrop")?.addEventListener("click", closeMobileSidebar);
+  $("#dtlBackBtn")?.addEventListener("click", requestCloseDetail);
+  $("#dtlScrim")?.addEventListener("click", requestCloseDetail);
+  $("#foldPanelBtn")?.addEventListener("click", () => setPanelFolded(true));
+  $("#unfoldPanelBtn")?.addEventListener("click", () => setPanelFolded(false));
+  $("#detail")?.addEventListener("scroll", () => closePicker(false), { passive: true });
   $("#tPreview").addEventListener("click", showPreview);
   $("#tCode").addEventListener("click", () => showCode());
   $("#copyPrompt").addEventListener("click", () => {
@@ -2189,6 +2742,9 @@
   $("#stNotes")?.addEventListener("click", () => { state.sitesTab = "notes"; renderSites(); });
   $("#stWeb")?.addEventListener("click", () => { state.sitesTab = "web"; renderSites(); });
   $("#stLocal")?.addEventListener("click", () => { state.sitesTab = "local"; renderSites(); });
+  $("#stFavs")?.addEventListener("click", () => { state.sitesTab = "favs"; renderSites(); });
+  $("#dnViewGrid")?.addEventListener("click", () => { state.sitesView = "grid"; renderSites(); });
+  $("#dnViewList")?.addEventListener("click", () => { state.sitesView = "list"; renderSites(); });
   $("#modalClose").addEventListener("click", closeModal);
   $("#modal").addEventListener("click", (e) => { if (e.target === $("#modal")) closeModal(); });
 
@@ -2213,41 +2769,52 @@
   $("#copySfxPrompt")?.addEventListener("click", () => copy(buildSfxAiPrompt(), "已复制给 AI 的音效接入提示词"));
 
   let qTimer = 0;
-  $("#q").addEventListener("input", (e) => {
+  function handleSearchInput(val, fromEl) {
+    if ($("#q") && fromEl !== $("#q")) $("#q").value = val;
+    if ($("#topQ") && fromEl !== $("#topQ")) $("#topQ").value = val;
     clearTimeout(qTimer);
     qTimer = setTimeout(() => {
-      const val = e.target.value.trim();
+      const trimmed = val.trim();
       if (!$("#detail").hidden) location.hash = "#/";
-      if (activeView === "learn" && val) {
+      if (activeView === "learn" && trimmed) {
         state.sitesTab = "notes";
-        state.q = val;
+        state.q = trimmed;
         location.hash = "#/materials";
         return;
       }
-      setState({ q: val });
+      setState({ q: trimmed });
     }, 120);
-  });
+  }
+  $("#q")?.addEventListener("input", (e) => handleSearchInput(e.target.value, e.target));
+  $("#topQ")?.addEventListener("input", (e) => handleSearchInput(e.target.value, e.target));
+
   document.addEventListener("keydown", (e) => {
-    if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && document.activeElement !== $("#q"))) {
+    const isSearchFocused = document.activeElement === $("#q") || document.activeElement === $("#topQ");
+    if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !isSearchFocused && !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName))) {
       e.preventDefault();
-      if (document.body.classList.contains("sb-collapsed")) {
-        document.body.classList.remove("sb-collapsed");
-        try { localStorage.setItem("dp-sb-collapsed", "0"); } catch {}
+      if (!$("#detail").hidden) requestCloseDetail();
+      if (document.body.classList.contains("sb-collapsed") && $("#topQ") && $("#topQ").offsetParent !== null) {
+        $("#topQ").focus();
+      } else {
+        if (document.body.classList.contains("sb-collapsed")) {
+          document.body.classList.remove("sb-collapsed");
+        }
+        $("#q")?.focus();
       }
-      $("#q").focus();
     } else if (e.key === "\\" && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
       toggleSidebar();
     } else if (e.key === "Escape") {
-      if (document.activeElement === $("#q") && $("#q").value) {
-        $("#q").value = "";
-        setState({ q: "" });
+      if (openPickerEl) {
+        closePicker(true);
+      } else if (isSearchFocused && (document.activeElement.value || state.q)) {
+        handleSearchInput("", null);
       } else if (!$("#modal").hidden) {
         closeModal();
       } else if (document.body.classList.contains("sb-mobile-open")) {
         closeMobileSidebar();
       } else if (!$("#detail").hidden && document.activeElement?.tagName !== "INPUT") {
-        location.hash = "#/";
+        requestCloseDetail();
       }
     } else if (
       activeView === "audio" &&
@@ -2264,7 +2831,15 @@
       }
     }
   });
-  addEventListener("hashchange", () => (document.startViewTransition && !reduced.matches ? document.startViewTransition(route) : route()));
+  addEventListener("hashchange", () => {
+    const toDetail = /^#\/p\//.test(location.hash);
+    const fromDetail = !$("#detail").hidden;
+    if (toDetail || fromDetail || !document.startViewTransition || reduced.matches) {
+      route();
+    } else {
+      document.startViewTransition(route);
+    }
+  });
   addEventListener("scroll", () => $(".nav").classList.toggle("scrolled", scrollY > 8), { passive: true });
   route();
 })();
