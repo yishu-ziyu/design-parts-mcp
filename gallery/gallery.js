@@ -10,14 +10,15 @@
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const host = (u) => u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
+  const hasRefinedParts = D.parts.some((p) => Boolean(p.refined));
   const state = {
     q: "",
     problem: null,
     readyOnly: false,
-    refinedOnly: false,
+    refinedOnly: hasRefinedParts,
     kind: null,
     sitesTab: "local",
-    sitesView: "grid",
+    sitesViews: { local: "grid", notes: "list", web: "list", favs: "list" },
     noteGroup: null,
     localKind: null,
     audioMode: SFX_ITEMS.length ? "sfx" : "voices",
@@ -195,16 +196,32 @@
         if (p.status === "已验收") mark = `<span class="sb-mark is-verified" title="已验收">✓</span>`;
         else if (p.provenance?.tier === "own") mark = `<span class="sb-mark is-own" title="自研原创">✦</span>`;
         a.innerHTML = `<span class="sb-item-name">${esc(p.name)}</span>${mark}`;
-        a.addEventListener("click", closeMobileSidebar);
+        a.addEventListener("click", closeDrawer);
         list.append(a);
       }
       box.append(wrap);
     }
   }
 
-  function closeMobileSidebar() {
-    document.body.classList.remove("sb-mobile-open");
-    if ($("#sbBackdrop")) $("#sbBackdrop").hidden = true;
+  function setDrawerOpen(open) {
+    const isOpen = Boolean(open);
+    const drawer = $("#drawer");
+    document.body.classList.toggle("drawer-open", isOpen);
+    if (drawer) {
+      drawer.inert = !isOpen;
+      drawer.setAttribute("aria-hidden", String(!isOpen));
+    }
+    $("#drawerOpen")?.setAttribute("aria-expanded", String(isOpen));
+    if ($("#drawerBackdrop")) $("#drawerBackdrop").hidden = !isOpen;
+    if (isOpen) {
+      $("#sidebarTree .sb-item.active")?.scrollIntoView({ block: "nearest" });
+    }
+  }
+  function closeDrawer() {
+    setDrawerOpen(false);
+  }
+  function toggleDrawer() {
+    setDrawerOpen(!document.body.classList.contains("drawer-open"));
   }
 
   // ---------- 零件墙：Bencho 式无杂音 28px 活卡片 + 3 列最短列优先瀑布流 ----------
@@ -334,10 +351,11 @@
         )
         .join("");
       const openLinkAttrs = isRoute ? `href="${esc(e.href)}"` : `href="${esc(e.href)}" target="_blank" rel="noopener"`;
+      const issueNum = (e.issue || "").replace(/[^\d]/g, "").padStart(2, "0") || "01";
       row.innerHTML = `
+        <div class="article-num-col" aria-hidden="true">${esc(issueNum)}</div>
         <div class="article-main">
           <div class="article-meta">
-            ${e.issue ? `<span class="article-issue">${esc(e.issue)}</span>` : ""}
             <span class="article-status">${esc(e.status)}</span>
             <span>${esc(e.topic)}</span>
             ${e.readingTime ? `<span>约 ${esc(e.readingTime)}</span>` : ""}
@@ -413,34 +431,33 @@
   function renderProblemGroups() {
     const box = $("#verbs");
     box.replaceChildren();
-    const base = D.parts.filter((p) => matches(p) && (!state.readyOnly || Boolean(p.component)) && (!state.refinedOnly || Boolean(p.refined)));
-    const chip = (label, n, on, fn) => {
+    const base = D.parts.filter((p) => matches(p) && (!state.readyOnly || Boolean(p.component)));
+    const refinedAll = base.filter((p) => Boolean(p.refined));
+    const chip = (label, n, on, fn, extraClass = "") => {
       const b = document.createElement("button");
-      b.className = "chip press";
+      b.className = `chip press${extraClass ? ` ${extraClass}` : ""}`;
       b.type = "button";
       b.setAttribute("aria-pressed", String(on));
       b.innerHTML = `${esc(label)}<span class="n">${n}</span>`;
       b.addEventListener("click", fn);
       box.append(b);
     };
-    chip("全部", base.length, !state.problem, () => setState({ problem: null }));
+    const searching = Boolean(state.q.trim());
+    if (refinedAll.length && !searching) {
+      chip("精选", refinedAll.length, state.refinedOnly && !state.problem, () => setState({ refinedOnly: true, problem: null }), "is-curated");
+    }
+    chip("全部", base.length, (!state.refinedOnly || searching) && !state.problem, () => setState({ refinedOnly: false, problem: null }));
     for (const g of PROBLEM_GROUPS) {
       const n = base.filter((p) => p.problemGroup === g.id).length;
       if (n || state.problem === g.id) {
-        chip(g.label, n, state.problem === g.id, () => setState({ problem: state.problem === g.id ? null : g.id }));
+        chip(g.label, n, state.problem === g.id, () =>
+          setState(state.problem === g.id ? { problem: null, refinedOnly: hasRefinedParts } : { problem: g.id, refinedOnly: false })
+        );
       }
-    }
-    const refinedCount = D.parts.filter((p) => Boolean(p.refined)).length;
-    const refinedBtn = $("#refinedFilterBtn");
-    if (refinedBtn) {
-      refinedBtn.hidden = refinedCount === 0;
-      refinedBtn.setAttribute("aria-pressed", String(state.refinedOnly));
-      const cnt = $("#tbRefinedCount");
-      if (cnt) cnt.textContent = String(refinedCount);
     }
     $("#readyFilterBtn")?.setAttribute("aria-pressed", String(state.readyOnly));
     const clearBtn = $("#clearFiltersBtn");
-    if (clearBtn) clearBtn.hidden = !(state.q || state.problem || state.readyOnly || state.refinedOnly);
+    if (clearBtn) clearBtn.hidden = !(state.q || state.problem || state.readyOnly);
     const hint = $("#groupHint");
     if (hint) {
       const activeGroup = PROBLEM_GROUPS.find((g) => g.id === state.problem);
@@ -453,7 +470,7 @@
     const sec = $("#kitsSection");
     const grid = $("#kitsGrid");
     if (!sec || !grid) return;
-    if (!S.kits.length || state.problem || state.readyOnly || state.refinedOnly) {
+    if (!S.kits.length || state.problem || state.readyOnly) {
       sec.hidden = true;
       return;
     }
@@ -463,21 +480,21 @@
     $("#kitsStat").textContent = `${String(items.length).padStart(2, "0")} 项`;
     grid.replaceChildren();
     for (const k of items) {
-      const card = document.createElement("article");
-      card.className = "kit-card";
+      const row = document.createElement("article");
+      row.className = "kit-row";
       const isLive = k.status === "已验证" || k.status === "已定稿";
-      card.innerHTML = `
-        <div class="kit-top">
-          <h3>${esc(k.name)}</h3>
-          <span class="kit-status${isLive ? " live" : ""}">${esc(k.status)}</span>
+      row.innerHTML = `
+        <div class="kit-row-main">
+          <div class="kit-row-top">
+            ${isLive ? '<span class="kit-row-dot" title="已验证"></span>' : ""}
+            <h3>${esc(k.name)}</h3>
+            <span class="kit-row-kind">${esc(k.kind)}</span>
+          </div>
+          <p class="kit-row-desc">${esc(k.summary)}</p>
         </div>
-        <p class="kit-desc">${esc(k.summary)}</p>
-        <div class="kit-foot">
-          <span class="kit-kind">${esc(k.kind)}</span>
-          <button type="button" class="quiet-btn press">${COPY_SVG}<span>复制路径给 AI</span></button>
-        </div>`;
-      card.querySelector("button").addEventListener("click", () => copy(k.entryPath, `已复制「${k.name}」的路径`));
-      grid.append(card);
+        <button type="button" class="quiet-btn press">${COPY_SVG}<span>复制路径</span></button>`;
+      row.querySelector("button").addEventListener("click", () => copy(k.entryPath, `已复制「${k.name}」的路径`));
+      grid.append(row);
     }
   }
 
@@ -485,28 +502,46 @@
   function renderWall() {
     renderEssayRibbon();
     renderProblemGroups();
+    const searching = Boolean(state.q.trim());
+    const useRefined = state.refinedOnly && !searching && !state.problem;
     const visible = [];
     for (const p of D.parts) {
       const ok =
         matches(p) &&
         (!state.problem || p.problemGroup === state.problem) &&
         (!state.readyOnly || Boolean(p.component)) &&
-        (!state.refinedOnly || Boolean(p.refined));
+        (!useRefined || Boolean(p.refined));
       if (ok) visible.push(p);
     }
     lastVisibleParts = visible;
     layoutWallColumns(visible);
     const shown = visible.length;
+
+    const expandBox = $("#wallExpand");
+    if (expandBox) {
+      const totalAvail = D.parts.filter((p) => !state.readyOnly || Boolean(p.component)).length;
+      if (useRefined && totalAvail > shown) {
+        expandBox.hidden = false;
+        expandBox.innerHTML = `<button type="button" class="wall-expand-btn press" id="expandAllPartsBtn">展开全部 ${totalAvail} 个部件<span>含其余 ${totalAvail - shown} 项参考 ↓</span></button>`;
+        expandBox.querySelector("#expandAllPartsBtn")?.addEventListener("click", () => setState({ refinedOnly: false }));
+      } else {
+        expandBox.hidden = true;
+        expandBox.replaceChildren();
+      }
+    }
+
     renderKits();
     const homeStat = $("#homeStat");
     if (homeStat) {
       const readyCount = D.readyCount ?? D.parts.filter((p) => Boolean(p.component)).length;
-      homeStat.textContent = (state.q || state.problem || state.readyOnly || state.refinedOnly)
-        ? `显示 ${shown} / ${D.parts.length} 个组件`
-        : `${D.parts.length} 个组件 · ${readyCount} 个独立封装`;
+      homeStat.textContent = useRefined
+        ? `精选 ${shown} / 共 ${D.parts.length} 个组件`
+        : (state.q || state.problem || state.readyOnly)
+          ? `显示 ${shown} / ${D.parts.length} 个组件`
+          : `${D.parts.length} 个组件 · ${readyCount} 个独立封装`;
     }
     const empty = $("#empty");
-    const kitHits = !state.problem && !state.readyOnly && !state.refinedOnly ? S.kits.filter(matches).length : 0;
+    const kitHits = !state.problem && !state.readyOnly ? S.kits.filter(matches).length : 0;
     empty.hidden = shown > 0 || kitHits > 0;
     empty.textContent = `没有名字或说明里含「${state.q}」的组件。可以换个词，或到设计手记、风格、声音、资料页找找。另有 ${D.notOnWall} 条交互参考没放上页面，AI 检索时会用到。`;
     $("#foot").textContent = `这里的 ${D.parts.length} 个组件都能直接操作和复制。另有 ${D.notOnWall} 条交互参考没放上页面，AI 检索时会用到。`;
@@ -993,9 +1028,10 @@
       ? `<ul class="bullets">${p.scenarios.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>`
       : p.fit && `<p>${esc(p.fit)}</p>`;
 
-    const tagBtn = p.component
-      ? `<button type="button" class="tag-pill press" id="copyTag" title="复制组件标签">&lt;${esc(p.component.tag)}&gt;</button>`
-      : "";
+    const metaBits = [];
+    if (p.problemGroup) metaBits.push(`<span>${esc(p.problemGroup)}</span>`);
+    if (p.component) metaBits.push(`<button type="button" class="tag-inline" id="copyTag" title="复制组件标签">&lt;${esc(p.component.tag)}&gt;</button>`);
+    if (p.provenance?.label) metaBits.push(`<span>${esc(p.provenance.label)}</span>`);
 
     const tryHtml = p.tryIt
       ? `<div class="try-callout"><span class="try-badge">先这样试</span><p>${esc(p.tryIt)}</p></div>`
@@ -1003,8 +1039,8 @@
 
     const contrastHtml = p.contrast
       ? `<div class="contrast-grid">
-          ${p.contrast.naive ? `<div class="contrast-card is-naive"><h4><i aria-hidden="true"></i>普通做法的问题</h4><p>${esc(p.contrast.naive)}</p></div>` : ""}
-          ${p.contrast.better ? `<div class="contrast-card is-better"><h4><i aria-hidden="true"></i>这个组件补上了</h4><p>${esc(p.contrast.better)}</p></div>` : ""}
+          ${p.contrast.naive ? `<div class="contrast-card is-naive"><h4>普通做法的问题</h4><p>${esc(p.contrast.naive)}</p></div>` : ""}
+          ${p.contrast.better ? `<div class="contrast-card is-better"><h4>这个组件补上了</h4><p>${esc(p.contrast.better)}</p></div>` : ""}
         </div>`
       : "";
 
@@ -1024,7 +1060,10 @@
     const propsHtml = buildPropsTableHtml(p);
 
     $("#dAbout").innerHTML = `
-      <div class="about-head"><h3>${esc(p.name)}</h3>${p.problemGroup ? `<span class="group-pill">${esc(p.problemGroup)}</span>` : ""}${tagBtn}${provPillHtml(p.provenance)}</div>
+      <div class="about-head">
+        <h3>${esc(p.name)}</h3>
+        ${metaBits.length ? `<div class="about-meta-line">${metaBits.join('<span class="about-meta-sep" aria-hidden="true">·</span>')}</div>` : ""}
+      </div>
       <p class="lead">${esc(p.pitch || p.blurb || p.how)}</p>
       ${tryHtml}
       ${contrastHtml}
@@ -1504,7 +1543,191 @@
     $("#copyShowcasePrompt")?.addEventListener("click", () => copy(buildWorkAiPrompt(sc), "已复制组合样板提示词"));
   }
 
-  // ---------- 风格页：配色与字体令牌 + 真实整页版式样例 ----------
+  // ---------- 风格页：每套风格用自己的色板、字体与构图渲染成活标本 ----------
+  function buildStyleSpecimenHtml(tk) {
+    const id = tk.id || "";
+    const sw = (i, fb) => tk.swatches?.[i]?.color || fb;
+    if (id === "token:warm-paper-desktop") {
+      return `
+        <div class="spec-stage" style="background:#f5f3ef;color:#20274E;font-family:'Kaiti SC','STKaiti','Songti SC',serif">
+          <div class="spec-stage-top">
+            <span class="spec-stage-kicker">WARM PAPER · DESKTOP</span>
+            <span class="spec-stage-pill" style="background:#fcfbf9;color:#20274E;border:1px solid rgba(32,39,78,.10)">ChillDIN + 今楷</span>
+          </div>
+          <div class="spec-stage-card" style="background:#fcfbf9;border:1px solid rgba(32,39,78,.09);box-shadow:0 6px 18px -10px rgba(32,39,78,.16)">
+            <h4 class="spec-stage-h" style="font-weight:600;color:#20274E">纸面底色配深靛墨字</h4>
+            <p class="spec-stage-p" style="color:#3e4666">长时间阅读不刺眼，浮层比背景更实一层，只在发送动作点亮陶土橙。</p>
+          </div>
+          <div class="spec-stage-foot">
+            <span style="font-family:var(--mono);opacity:.62">#f8f6f3 / #fcfbf9</span>
+            <span class="spec-stage-cta" style="background:#D97757;color:#ffffff;font-family:var(--sans)">发送消息</span>
+          </div>
+        </div>`;
+    }
+    if (id === "token:stylus-sage-paper") {
+      return `
+        <div class="spec-stage" style="background:#eef3eb;color:#293a2d;font-family:'Iowan Old Style','Songti SC',Georgia,serif">
+          <div class="spec-stage-top">
+            <span class="spec-stage-kicker">SAGE PAPER · READING</span>
+            <span class="spec-stage-pill" style="background:#e6eee4;color:#31533a">16.5px / 1.8 行高</span>
+          </div>
+          <div class="spec-stage-card" style="background:#f8faf5;border:1px solid #cedbca">
+            <h4 class="spec-stage-h" style="font-weight:600;color:#31533a">长文对话里的护眼轻绿</h4>
+            <p class="spec-stage-p" style="color:#4a5f4f">用低饱和草木纸底替换刺眼纯白，标题沉入墨绿，留出慢读的呼吸节奏。</p>
+          </div>
+          <div class="spec-stage-foot">
+            <span style="font-family:var(--mono);color:#596d5c">浅色 #eef3eb · 深色 #161e19</span>
+            <span class="spec-stage-cta" style="background:#55745a;color:#f8faf5;font-family:var(--sans)">继续追问</span>
+          </div>
+        </div>`;
+    }
+    if (id === "token:botanical-cream-paper") {
+      return `
+        <div class="spec-stage" style="background:#fbfdf6;color:#0a1d08;font-family:var(--sans)">
+          <div class="spec-stage-top">
+            <span class="spec-stage-kicker" style="color:#203b14">CREAM PAPER · BOTANICAL</span>
+            <span class="spec-stage-pill" style="background:#d7e8b5;color:#0a1d08">Moss Veil</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;padding:6px 0">
+            <h4 class="spec-stage-h" style="font-size:22px;font-weight:600;color:#0a1d08;letter-spacing:-.03em">奶绿纸面与树皮暖棕</h4>
+            <p class="spec-stage-p" style="color:#203b14">以有机浅底托起高对比深植墨绿，行动主钮沉入 Warm Loam 深暖棕。</p>
+          </div>
+          <div class="spec-stage-foot">
+            <span style="font-family:var(--mono);color:#203b14;opacity:.75">Akkurat + Fragment Mono</span>
+            <span class="spec-stage-cta" style="background:#4a3212;color:#fbfdf6">预约到访 →</span>
+          </div>
+        </div>`;
+    }
+    if (id === "token:jackiezhang") {
+      return `
+        <div class="spec-stage" style="background:#1a1a1a;color:#f5e1cd;font-family:Georgia,'Songti SC',serif">
+          <div class="spec-stage-top">
+            <span class="spec-stage-kicker" style="color:#f2e3cf">ANTI-SAAS · COLLAGE</span>
+            <span class="spec-stage-pill" style="background:#e35342;color:#ffffff;transform:rotate(2deg)">蜡笔红印章</span>
+          </div>
+          <div class="spec-stage-card" style="background:#f2e3cf;color:#1a1a1a;transform:rotate(-1.1deg);box-shadow:0 10px 24px -10px rgba(0,0,0,.55)">
+            <h4 class="spec-stage-h" style="font-weight:700;color:#1a1a1a">原料 + 用法 + 拼贴节奏</h4>
+            <p class="spec-stage-p" style="color:#3a3128">炭黑底上斜贴暖米纸卡，拒绝冷白网格和对称模板，用手工偏角制造记忆点。</p>
+          </div>
+          <div class="spec-stage-foot">
+            <span style="font-family:var(--mono);color:#f2e3cf;opacity:.72">#1a1a1a / #f2e3cf / #e35342</span>
+            <span style="font-style:italic;color:#f5e1cd">Averia + Gochi</span>
+          </div>
+        </div>`;
+    }
+    if (id === "token:nothing-bento") {
+      return `
+        <div class="spec-stage" style="background:#000000;color:#E8E8E8;font-family:var(--mono)">
+          <div class="spec-stage-top">
+            <span class="spec-rec"><i aria-hidden="true"></i>REC · 00:42</span>
+            <span class="spec-stage-pill" style="background:#1a1a1a;color:#E8E8E8;border:1px solid rgba(255,255,255,.12)">OLED #000</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:10px">
+            <div class="spec-stage-card" style="background:#111111;border:1px solid rgba(255,255,255,.10)">
+              <span style="font-size:10px;opacity:.55">SYS.LOAD</span>
+              <span style="font-size:28px;font-weight:600;letter-spacing:-.04em;line-height:1.1">94.2<span style="font-size:13px;opacity:.5">%</span></span>
+            </div>
+            <div class="spec-stage-card" style="background:#1A1A1A;border:1px solid rgba(255,255,255,.10);justify-content:space-between">
+              <span style="font-size:10px;color:#D71921">ACTIVE</span>
+              <span style="font-size:11px;opacity:.75">点阵硬件工业风</span>
+            </div>
+          </div>
+          <div class="spec-stage-foot" style="opacity:.6;font-size:11px">
+            <span>Doto / Tabular Mono</span>
+            <span>#D71921</span>
+          </div>
+        </div>`;
+    }
+    if (id === "token:warm-serif") {
+      return `
+        <div class="spec-stage" style="background:#f5e1cd;color:#2c2416;font-family:Georgia,'Songti SC',serif">
+          <div class="spec-stage-top">
+            <span class="spec-stage-kicker" style="color:#6e5638">EDITORIAL · WARM SERIF</span>
+            <span style="width:24px;height:2px;background:#e35342;display:block"></span>
+          </div>
+          <div style="padding:8px 0">
+            <h4 class="spec-stage-h" style="font-size:23px;font-weight:600;line-height:1.32;color:#2c2416">「反冷白默认，让正文先有纸的温度。」</h4>
+            <p class="spec-stage-p" style="margin-top:8px;color:#52412c">暖米底与深焙棕字直接成版，不套多余卡片框，只留一根朱砂细线定锚。</p>
+          </div>
+          <div class="spec-stage-foot">
+            <span style="font-family:var(--mono);color:#6e5638">#f5e1cd / #2c2416</span>
+            <span style="color:#e35342;font-family:var(--sans);font-weight:600">阅读样张 →</span>
+          </div>
+        </div>`;
+    }
+    if (id === "token:liquid-glass") {
+      return `
+        <div class="spec-stage" style="background:radial-gradient(circle at 22% 18%,#263d78 0%,#0b1020 52%,#020205 100%);color:#f4f7ff">
+          <div class="spec-stage-top">
+            <span class="spec-stage-kicker" style="color:rgba(244,247,255,.72)">OPTICS · LIQUID GLASS</span>
+            <span style="font-family:var(--mono);font-size:10.5px;opacity:.6">blur 24px</span>
+          </div>
+          <div class="spec-stage-card" style="background:rgba(255,255,255,.07);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 16px 32px -12px rgba(0,0,0,.6)">
+            <h4 class="spec-stage-h" style="font-family:Georgia,serif;font-weight:500;color:#ffffff">1.4px 高光棱边与通透景深</h4>
+            <p class="spec-stage-p" style="color:rgba(244,247,255,.78)">透明层只在有真实底图或光场变化时成立，纯平底上慎用模糊玻璃。</p>
+          </div>
+          <div class="spec-stage-foot" style="color:rgba(244,247,255,.62);font-family:var(--mono)">
+            <span>Instrument Serif + Inter</span>
+            <span>#020205</span>
+          </div>
+        </div>`;
+    }
+    if (id === "token:openclaw") {
+      return `
+        <div class="spec-stage" style="background:linear-gradient(180deg,#f5f6f8 0%,#eceef2 100%);color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,var(--sans)">
+          <div class="spec-stage-top">
+            <span class="spec-dots-mac"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></span>
+            <span class="spec-stage-kicker" style="color:#6e6e73">MACOS · SWIFTUI TOKENS</span>
+          </div>
+          <div class="spec-stage-card" style="background:rgba(255,255,255,.86);border:1px solid rgba(0,0,0,.08);box-shadow:0 4px 12px -4px rgba(0,0,0,.08)">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <h4 class="spec-stage-h" style="font-size:16px;font-weight:600;color:#1d1d1f">原生系统层级与语义色</h4>
+              <span class="spec-stage-cta" style="background:#007AFF;color:#ffffff;padding:4px 11px;border-radius:7px">应用更改</span>
+            </div>
+            <p class="spec-stage-p" style="color:#6e6e73">5 份 Swift 令牌文件：Palette、Typography、Spacing、Shadow、CornerRadius。</p>
+          </div>
+          <div class="spec-stage-foot" style="font-family:var(--mono);color:#6e6e73">
+            <span>Blue #007AFF · Green #34C759 · Orange #FF9500</span>
+          </div>
+        </div>`;
+    }
+    if (id === "token:cinematic") {
+      return `
+        <div class="spec-stage" style="background:radial-gradient(ellipse at 72% 24%,rgba(224,163,82,.26) 0%,#0b0907 52%,#020205 100%);color:#f3ece1;font-family:Georgia,'Songti SC',serif">
+          <div class="spec-stage-top">
+            <span class="spec-stage-kicker" style="color:#e0a352">CINEMATIC · AMBIENT GOLD</span>
+            <span style="font-family:var(--mono);font-size:10.5px;color:#e0a352;opacity:.75">01 / SCENE</span>
+          </div>
+          <div style="padding:10px 0">
+            <h4 class="spec-stage-h" style="font-size:24px;font-weight:500;color:#faf4ea;letter-spacing:-.01em">深空暗场里的一束暖金光</h4>
+            <p class="spec-stage-p" style="margin-top:6px;color:rgba(243,236,225,.72);font-family:var(--sans)">低对比环境晕光配大字号衬线标题，适合品牌叙事与发布页主视觉。</p>
+          </div>
+          <div class="spec-stage-foot">
+            <span style="font-family:var(--mono);color:rgba(243,236,225,.58)">Playfair Display + Satoshi</span>
+            <span class="spec-stage-cta" style="background:transparent;color:#e0a352;border:1px solid rgba(224,163,82,.48);font-family:var(--sans)">进入展厅</span>
+          </div>
+        </div>`;
+    }
+    const bg = sw(0, "#f5f5f3");
+    const dark = isDarkHex(bg);
+    const fg = dark ? "#f4f4f2" : "#17181a";
+    const accent = sw(1, "#2558e8");
+    return `
+      <div class="spec-stage" style="background:${esc(bg)};color:${fg}">
+        <div class="spec-stage-top">
+          <span class="spec-stage-kicker">STYLE SPECIMEN</span>
+          <span class="spec-stage-pill" style="background:${esc(accent)};color:#ffffff">${esc(tk.swatches?.[1]?.label || "Accent")}</span>
+        </div>
+        <div style="padding:8px 0">
+          <h4 class="spec-stage-h">${esc(tk.name)}</h4>
+          <p class="spec-stage-p">${esc(tk.summary || "")}</p>
+        </div>
+        <div class="spec-stage-foot" style="font-family:var(--mono);opacity:.68">
+          <span>${esc(tk.swatches.map((x) => x.color).slice(0, 3).join(" · "))}</span>
+        </div>
+      </div>`;
+  }
+
   function renderStyles() {
     const body = $("#stylesBody");
     body.replaceChildren();
@@ -1512,31 +1735,34 @@
     const tokens = S.tokens.filter(matches);
     const stylePages = S.works.filter((w) => w.kind === "整页样例").filter(matches);
     const stat = $("#stylesStat");
-    if (stat) stat.textContent = `${tokens.length} 套配色 · ${stylePages.length} 页版式样例`;
+    if (stat) stat.textContent = `${tokens.length} 套活标本 · ${stylePages.length} 页版式样例`;
 
     if (tokens.length) {
       const sec = document.createElement("section");
-      sec.innerHTML = `<div class="styles-sec-head"><div class="sec-left"><h2>配色与字体令牌</h2><span class="sec-hint">点色块复制色值</span></div><span class="sec-count">${String(tokens.length).padStart(2, "0")}</span></div>`;
+      sec.innerHTML = `<div class="styles-sec-head"><div class="sec-left"><h2>视觉风格活标本</h2><span class="sec-hint">每张卡按自身底色、字体与节奏实景渲染，点下方色珠复制色值</span></div><span class="sec-count">${String(tokens.length).padStart(2, "0")}</span></div>`;
       const grid = document.createElement("div");
       grid.className = "token-grid";
       for (const tk of tokens) {
         const el = document.createElement("article");
-        el.className = "token-card";
+        el.className = "style-specimen";
         el.innerHTML = `
-          <div class="token-head">
-            <h3>${esc(tk.name)}</h3>
-            <div class="token-actions">
-              <button type="button" class="quiet-btn press" data-act="css">${COPY_SVG}<span>复制变量</span></button>
-              <button type="button" class="quiet-btn solid press" data-act="prompt">${COPY_SVG}<span>复制提示词</span></button>
+          ${buildStyleSpecimenHtml(tk)}
+          <div class="spec-meta">
+            <div class="token-head">
+              <h3>${esc(tk.name)}</h3>
+              <div class="token-actions">
+                <button type="button" class="quiet-btn press" data-act="css">${COPY_SVG}<span>复制变量</span></button>
+                <button type="button" class="quiet-btn solid press" data-act="prompt">${COPY_SVG}<span>复制提示词</span></button>
+              </div>
             </div>
-          </div>
-          ${provLineHtml(tk.provenance)}
-          <div class="swatches">
-            ${tk.swatches.map((sw, idx) => `<button type="button" class="swatch-btn press" data-sw="${idx}" title="点击复制 ${esc(sw.color)}"><span class="swatch-chip" style="background:${esc(sw.color)}"></span><span class="swatch-label">${esc(sw.label || sw.color)}</span></button>`).join("")}
-          </div>
-          <dl class="token-specs">
-            ${tk.specs.slice(0, 6).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}
-          </dl>`;
+            ${provLineHtml(tk.provenance)}
+            <div class="swatches">
+              ${tk.swatches.map((sw, idx) => `<button type="button" class="swatch-btn press" data-sw="${idx}" title="点击复制 ${esc(sw.color)}"><span class="swatch-chip" style="background:${esc(sw.color)}"></span><span class="swatch-label">${esc(sw.label || sw.color)}</span></button>`).join("")}
+            </div>
+            <dl class="token-specs">
+              ${tk.specs.slice(0, 3).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}
+            </dl>
+          </div>`;
         el.querySelectorAll("[data-sw]").forEach((b) =>
           b.addEventListener("click", () => {
             const sw = tk.swatches[+b.dataset.sw];
@@ -1603,20 +1829,30 @@
     mod.playSound(id, { volume: state.sfxVol, brightness: state.sfxBright });
   }
 
-  function buildSfxWaveSvg(curve) {
-    const pts = Array.isArray(curve) && curve.length ? curve : [0.1, 0.8, 1, 0.6, 0.3, 0.15, 0.06, 0.02];
-    const n = pts.length;
-    const step = 160 / n;
-    const bars = pts
-      .map((v, i) => {
-        const h = Math.max(2.5, Math.round(v * 24));
-        const y = ((28 - h) / 2).toFixed(1);
-        const x = (i * step + step * 0.25).toFixed(1);
-        const w = Math.max(2, step * 0.48).toFixed(1);
-        return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="currentColor"/>`;
-      })
-      .join("");
-    return `<svg class="sfx-wave" viewBox="0 0 160 28" preserveAspectRatio="none" aria-hidden="true">${bars}</svg>`;
+  const SFX_PATHS = {
+    tap: "M4 18 H26 Q34 18 39 7 Q44 26 50 15 Q56 20 64 18 H156",
+    click: "M4 18 H24 L29 4 L34 31 L39 11 L43 22 L48 18 H156",
+    tick: "M4 18 H52 L55 5 L58 30 L61 18 H156",
+    thud: "M4 18 H16 C24 3 34 33 44 10 C54 27 66 13 78 21 C90 16 102 19 116 18 H156",
+    "toggle-on": "M4 24 H24 Q34 24 44 18 T76 10 Q94 7 116 14 L132 18 H156",
+    "toggle-off": "M4 12 H24 Q34 12 44 18 T76 26 Q94 29 116 22 L132 18 H156",
+    "tab-switch": "M4 18 H28 L35 9 L42 25 L49 18 H72 L79 11 L86 24 L93 18 H156",
+    select: "M4 18 H28 Q36 22 44 12 Q52 6 62 18 Q74 12 86 18 H156",
+    success: "M4 22 H22 Q34 22 44 14 T74 9 Q90 6 104 14 Q118 20 136 18 H156",
+    error: "M4 18 H20 L24 7 H38 L42 29 H56 L60 9 H74 L78 27 H90 L94 18 H156",
+    warning: "M4 18 H24 Q32 7 40 27 Q48 11 56 23 H80 Q88 9 96 26 Q104 13 112 21 L120 18 H156",
+    delete: "M4 10 H18 C32 10 42 28 58 26 C74 24 88 20 112 18 H156",
+    "pop-open": "M4 18 H30 Q44 18 54 14 Q68 5 84 18 Q98 30 114 14 Q126 18 156 18",
+    "pop-close": "M4 18 H22 Q36 4 50 30 Q64 10 78 24 Q92 16 108 18 H156",
+    "ai-start": "M4 18 H22 Q30 10 38 18 Q48 27 58 14 Q70 5 84 18 Q98 25 112 13 Q124 18 156 18",
+    "ai-done": "M4 18 H18 Q32 6 46 28 Q62 7 78 25 Q96 11 114 21 Q130 16 144 18 H156",
+  };
+  function buildSfxWaveSvg(s) {
+    const d = SFX_PATHS[s?.id] || "M4 18 H28 Q44 5 60 28 Q78 10 96 22 Q114 16 132 18 H156";
+    return `<svg class="sfx-scope" viewBox="0 0 160 36" preserveAspectRatio="none" aria-hidden="true">
+      <line class="scope-axis" x1="0" y1="18" x2="160" y2="18" stroke-dasharray="2 4"/>
+      <path class="scope-path" d="${d}"/>
+    </svg>`;
   }
 
   function buildSfxAiPrompt() {
@@ -1676,7 +1912,7 @@
               <span class="sfx-dur">${s.durationMs}ms</span>
             </span>
           </div>
-          ${buildSfxWaveSvg(s.curve)}
+          ${buildSfxWaveSvg(s)}
           <p class="sfx-when">${esc(s.when)}</p>
           <div class="sfx-pad-foot">
             <span class="sfx-id">${esc(s.id)}</span>
@@ -2032,11 +2268,11 @@
     card.setAttribute("role", "button");
     card.setAttribute("tabindex", "0");
     card.innerHTML = `
-      <div class="dn-note-cover">
-        <span class="dn-fmt-pill${isPdf ? " is-pdf" : ""}">${isPdf ? "PDF 手册" : "MD 笔记"}</span>
-        <span class="dn-grp-txt">${esc(n.group)}</span>
-      </div>
       <div class="dn-card-body">
+        <div class="dn-ed-head">
+          <span class="dn-ed-fmt${isPdf ? " is-pdf" : ""}">${isPdf ? "PDF" : "MD"}</span>
+          <span>${esc(n.group)}</span>
+        </div>
         <h3 class="dn-card-title">${esc(n.title)}</h3>
         <p class="dn-card-desc">${esc(n.summary)}</p>
         <div class="dn-card-foot">
@@ -2044,7 +2280,7 @@
             ${provPillHtml(n.provenance)}
             <span class="dn-tag">${esc(n.provenance?.author ?? "本机笔记")}</span>
           </div>
-          <span class="dn-go-circle" aria-hidden="true">${ARROW_SVG}</span>
+          <span class="dn-ed-arrow" aria-hidden="true">${ARROW_SVG}</span>
         </div>
       </div>`;
     card.append(makeStarBtn(favKey, n.title));
@@ -2067,32 +2303,64 @@
     return card;
   }
 
+  function makeNoteRow(n) {
+    const favKey = `note:${n.id}`;
+    const isPdf = n.format === "pdf" && n.pdfUrl;
+    const row = document.createElement("div");
+    row.className = "dn-ed-row";
+    row.setAttribute("role", "button");
+    row.setAttribute("tabindex", "0");
+    row.innerHTML = `
+      <span class="dn-ed-col-tag${isPdf ? " is-pdf" : ""}">${isPdf ? "PDF" : "MD"}</span>
+      <div style="min-width:0">
+        <div class="dn-ed-title">${esc(n.title)}</div>
+        <div class="dn-ed-sub">${esc(n.group)} · ${esc(n.provenance?.author ?? "本机笔记")}</div>
+      </div>
+      <div class="dn-ed-desc">${esc(n.summary)}</div>
+      <div class="dn-ed-acts"></div>`;
+    const acts = row.querySelector(".dn-ed-acts");
+    acts.append(makeStarBtn(favKey, n.title));
+    acts.insertAdjacentHTML("beforeend", `<span class="dn-ed-arrow" aria-hidden="true">${ARROW_SVG}</span>`);
+    const open = () => {
+      if (isPdf) window.open(n.pdfUrl, "_blank", "noopener");
+      else {
+        openDocModal({
+          title: n.title,
+          sub: `${n.group} · ${n.provenance?.author ?? "本地精选笔记"}`,
+          tabs: [{ label: "正文", content: n.content }],
+          absPath: n.absPath,
+          provenance: n.provenance,
+        });
+      }
+    };
+    row.addEventListener("click", open);
+    row.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+    });
+    return row;
+  }
+
   function makeSiteCard(s) {
     const favKey = `site:${s.url}`;
     const h = host(s.url);
-    const initial = (s.name || h).trim().slice(0, 1).toUpperCase();
-    const color = accentFor(h);
     const card = document.createElement("article");
     card.className = "dn-card";
     card.setAttribute("role", "link");
     card.setAttribute("tabindex", "0");
     card.innerHTML = `
-      <div class="dn-site-cover">
-        <div class="dn-site-top">
-          <span class="dn-monogram" style="background:${color}">${esc(initial)}</span>
-        </div>
-        <span class="dn-host-pill">${esc(h)}</span>
-      </div>
       <div class="dn-card-body">
+        <div class="dn-ed-head">
+          <span class="dn-ed-domain">${esc(h)}</span>
+        </div>
         <h3 class="dn-card-title">${esc(s.name)}</h3>
-        <p class="dn-card-desc">${esc(s.lookFor)}</p>
         ${s.yourNote ? `<p class="dn-card-note">「${esc(s.yourNote)}」</p>` : ""}
+        <p class="dn-card-desc">${esc(s.lookFor)}</p>
         <div class="dn-card-foot">
           <div class="dn-card-tags">
             <span class="dn-tag">${esc(kindTab(s.kind))}</span>
             ${s.inLibrary ? `<span class="dn-tag is-in">已收录</span>` : ""}
           </div>
-          <span class="dn-go-circle" aria-hidden="true">${ARROW_SVG}</span>
+          <span class="dn-ed-arrow" aria-hidden="true">${ARROW_SVG}</span>
         </div>
       </div>`;
     card.append(makeStarBtn(favKey, s.name));
@@ -2102,6 +2370,32 @@
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
     });
     return card;
+  }
+
+  function makeSiteRow(s) {
+    const favKey = `site:${s.url}`;
+    const h = host(s.url);
+    const row = document.createElement("div");
+    row.className = "dn-ed-row is-site";
+    row.setAttribute("role", "link");
+    row.setAttribute("tabindex", "0");
+    row.innerHTML = `
+      <div style="min-width:0">
+        <div class="dn-ed-title">${esc(s.name)}</div>
+        <div class="dn-ed-sub">${esc(kindTab(s.kind))}${s.inLibrary ? " · 已收录" : ""}</div>
+      </div>
+      <div class="dn-ed-host">${esc(h)}</div>
+      <div class="dn-ed-desc">${s.yourNote ? `<span class="dn-ed-quote">「${esc(s.yourNote)}」</span>` : ""}${esc(s.lookFor)}</div>
+      <div class="dn-ed-acts"></div>`;
+    const acts = row.querySelector(".dn-ed-acts");
+    acts.append(makeStarBtn(favKey, s.name));
+    acts.insertAdjacentHTML("beforeend", `<span class="dn-ed-arrow" aria-hidden="true">${ARROW_SVG}</span>`);
+    const open = () => window.open(s.url, "_blank", "noopener");
+    row.addEventListener("click", open);
+    row.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+    });
+    return row;
   }
 
   function makeCompactRow({ favKey, title, sub, desc, thumbUrl, mono, monoColor, onOpen }) {
@@ -2157,8 +2451,9 @@
       else btn.removeAttribute("aria-current");
     }
 
-    $("#dnViewGrid")?.setAttribute("aria-pressed", String(state.sitesView === "grid"));
-    $("#dnViewList")?.setAttribute("aria-pressed", String(state.sitesView === "list"));
+    const activeViewMode = state.sitesViews[activeTab] || (activeTab === "local" ? "grid" : "list");
+    $("#dnViewGrid")?.setAttribute("aria-pressed", String(activeViewMode === "grid"));
+    $("#dnViewList")?.setAttribute("aria-pressed", String(activeViewMode === "list"));
 
     const HERO_COPY = {
       local: ["本机实跑的交互原型、复刻与动效精选。", "每一项都带真实画面或视频，悬停预览、点击即交互或播放成片。"],
@@ -2189,7 +2484,7 @@
       pillsBox.append(b);
     };
 
-    const isList = state.sitesView === "list";
+    const isList = activeViewMode === "list";
     const container = document.createElement("div");
     container.className = isList ? "dn-list" : "dn-grid";
     let shownCount = 0;
@@ -2245,20 +2540,7 @@
       const items = state.noteGroup ? matched.filter((n) => n.group === state.noteGroup) : matched;
       shownCount = items.length;
       for (const n of items) {
-        if (isList) {
-          const isPdf = n.format === "pdf" && n.pdfUrl;
-          container.append(makeCompactRow({
-            favKey: `note:${n.id}`,
-            title: n.title,
-            sub: `${n.group} · ${n.provenance?.author ?? "本机笔记"}`,
-            desc: n.summary,
-            mono: isPdf ? "PDF" : "MD",
-            monoColor: isPdf ? "#2b65f6" : "#374151",
-            onOpen: () => isPdf ? window.open(n.pdfUrl, "_blank", "noopener") : openDocModal({ title: n.title, sub: `${n.group} · ${n.provenance?.author ?? "本地精选笔记"}`, tabs: [{ label: "正文", content: n.content }], absPath: n.absPath, provenance: n.provenance }),
-          }));
-        } else {
-          container.append(makeNoteCard(n));
-        }
+        container.append(isList ? makeNoteRow(n) : makeNoteCard(n));
       }
     } else if (activeTab === "web") {
       const matched = D.sites.filter(matches);
@@ -2280,20 +2562,7 @@
       const sorted = [...items].sort((a, b) => Number(Boolean(b.yourNote)) - Number(Boolean(a.yourNote)));
       shownCount = sorted.length;
       for (const s of sorted) {
-        if (isList) {
-          const h = host(s.url);
-          container.append(makeCompactRow({
-            favKey: `site:${s.url}`,
-            title: s.name,
-            sub: `${h} · ${kindTab(s.kind)}`,
-            desc: s.yourNote ? `「${s.yourNote}」${s.lookFor}` : s.lookFor,
-            mono: (s.name || h).trim().slice(0, 1).toUpperCase(),
-            monoColor: accentFor(h),
-            onOpen: () => window.open(s.url, "_blank", "noopener"),
-          }));
-        } else {
-          container.append(makeSiteCard(s));
-        }
+        container.append(isList ? makeSiteRow(s) : makeSiteCard(s));
       }
     } else {
       // 我的收藏
@@ -2303,8 +2572,8 @@
       shownCount = favWorks.length + favNotes.length + favSites.length;
       addPill("全部收藏", shownCount, true, () => {});
       for (const w of favWorks) container.append(isList ? makeCompactRow({ favKey: `work:${w.id}`, title: w.title, sub: w.kind, desc: w.summary, thumbUrl: w.thumbUrl, onOpen: () => openWorkModal(w) }) : makeVisualFindCard(w));
-      for (const n of favNotes) container.append(isList ? makeCompactRow({ favKey: `note:${n.id}`, title: n.title, sub: n.group, desc: n.summary, mono: "MD", onOpen: () => openDocModal({ title: n.title, sub: n.group, tabs: [{ label: "正文", content: n.content }], absPath: n.absPath, provenance: n.provenance }) }) : makeNoteCard(n));
-      for (const s of favSites) container.append(isList ? makeCompactRow({ favKey: `site:${s.url}`, title: s.name, sub: host(s.url), desc: s.lookFor, mono: s.name.slice(0, 1).toUpperCase(), monoColor: accentFor(host(s.url)), onOpen: () => window.open(s.url, "_blank", "noopener") }) : makeSiteCard(s));
+      for (const n of favNotes) container.append(isList ? makeNoteRow(n) : makeNoteCard(n));
+      for (const s of favSites) container.append(isList ? makeSiteRow(s) : makeSiteCard(s));
     }
 
     if ($("#dnShownCount")) $("#dnShownCount").textContent = `${shownCount} 项`;
@@ -2539,7 +2808,7 @@
 
   function route() {
     closeModal();
-    closeMobileSidebar();
+    closeDrawer();
     closePicker(false);
     const h = decodeURIComponent(location.hash.replace(/^#/, ""));
     const m = h.match(/^\/p\/([^/]+)\/(.+)$/);
@@ -2599,6 +2868,7 @@
       renderDetailPager(p);
       $("#sidebarTree .sb-item.active")?.scrollIntoView({ block: "nearest" });
     } else {
+      const prevBaseView = lastBaseView;
       lastBaseView = view;
       lastBaseHash = location.hash || "#/";
       const wasDetail = !$("#detail").hidden;
@@ -2616,9 +2886,10 @@
             learn: "动之前，先判断 · Studio",
           }[view] ?? "Studio";
         updateNavMeta(view);
-        if (!wasDetail || view !== "home" || wall.childElementCount === 0) {
+        const returningSameBase = wasDetail && view === prevBaseView;
+        if (!returningSameBase || view !== "home" || wall.childElementCount === 0) {
           renderActiveView();
-          if (!wasDetail) scrollTo(0, 0);
+          if (!returningSameBase) scrollTo(0, 0);
         } else {
           renderSidebarTree();
         }
@@ -2639,7 +2910,6 @@
         learn: "搜索资料笔记...",
         sites: "搜索笔记、参考站或复刻...",
       }[view] ?? "搜索...";
-    if ($("#q")) $("#q").placeholder = ph;
     if ($("#topQ")) $("#topQ").placeholder = ph;
   }
 
@@ -2690,35 +2960,21 @@
   }
 
   // ---------- 事件 ----------
-  try {
-    if (localStorage.getItem("dp-sb-open") === "1" && window.innerWidth > 960) {
-      document.body.classList.remove("sb-collapsed");
-    }
-  } catch {}
+  try { localStorage.removeItem("dp-sb-open"); } catch {}
   $("#themeLight")?.addEventListener("click", () => setSiteTheme("light"));
   $("#themeDark")?.addEventListener("click", () => setSiteTheme("dark"));
   $("#copyTopReadyCmd")?.addEventListener("click", () =>
     copy("design-parts search --ready", "已复制给 AI 的严选组件检索命令")
   );
-  $("#refinedFilterBtn")?.addEventListener("click", () => setState({ refinedOnly: !state.refinedOnly }));
   $("#readyFilterBtn")?.addEventListener("click", () => setState({ readyOnly: !state.readyOnly }));
   $("#clearFiltersBtn")?.addEventListener("click", () => {
-    if ($("#q")) $("#q").value = "";
     if ($("#topQ")) $("#topQ").value = "";
-    setState({ q: "", problem: null, readyOnly: false, refinedOnly: false });
+    setState({ q: "", problem: null, readyOnly: false, refinedOnly: hasRefinedParts });
   });
-  const toggleSidebar = () => {
-    if (window.innerWidth <= 960) {
-      const open = document.body.classList.toggle("sb-mobile-open");
-      if ($("#sbBackdrop")) $("#sbBackdrop").hidden = !open;
-    } else {
-      const collapsed = document.body.classList.toggle("sb-collapsed");
-      try { localStorage.setItem("dp-sb-open", collapsed ? "0" : "1"); } catch {}
-    }
-  };
-  $("#sidebarToggle")?.addEventListener("click", toggleSidebar);
-  $("#canvasSidebarOpen")?.addEventListener("click", toggleSidebar);
-  $("#sbBackdrop")?.addEventListener("click", closeMobileSidebar);
+  $("#drawerOpen")?.addEventListener("click", toggleDrawer);
+  $("#drawerClose")?.addEventListener("click", closeDrawer);
+  $("#drawerBackdrop")?.addEventListener("click", closeDrawer);
+  document.querySelectorAll(".drawer-mobile-nav a").forEach((a) => a.addEventListener("click", closeDrawer));
   $("#dtlBackBtn")?.addEventListener("click", requestCloseDetail);
   $("#dtlScrim")?.addEventListener("click", requestCloseDetail);
   $("#foldPanelBtn")?.addEventListener("click", () => setPanelFolded(true));
@@ -2743,8 +2999,8 @@
   $("#stWeb")?.addEventListener("click", () => { state.sitesTab = "web"; renderSites(); });
   $("#stLocal")?.addEventListener("click", () => { state.sitesTab = "local"; renderSites(); });
   $("#stFavs")?.addEventListener("click", () => { state.sitesTab = "favs"; renderSites(); });
-  $("#dnViewGrid")?.addEventListener("click", () => { state.sitesView = "grid"; renderSites(); });
-  $("#dnViewList")?.addEventListener("click", () => { state.sitesView = "list"; renderSites(); });
+  $("#dnViewGrid")?.addEventListener("click", () => { state.sitesViews[state.sitesTab || "local"] = "grid"; renderSites(); });
+  $("#dnViewList")?.addEventListener("click", () => { state.sitesViews[state.sitesTab || "local"] = "list"; renderSites(); });
   $("#modalClose").addEventListener("click", closeModal);
   $("#modal").addEventListener("click", (e) => { if (e.target === $("#modal")) closeModal(); });
 
@@ -2769,9 +3025,8 @@
   $("#copySfxPrompt")?.addEventListener("click", () => copy(buildSfxAiPrompt(), "已复制给 AI 的音效接入提示词"));
 
   let qTimer = 0;
-  function handleSearchInput(val, fromEl) {
-    if ($("#q") && fromEl !== $("#q")) $("#q").value = val;
-    if ($("#topQ") && fromEl !== $("#topQ")) $("#topQ").value = val;
+  function handleSearchInput(val) {
+    if ($("#topQ") && $("#topQ").value !== val) $("#topQ").value = val;
     clearTimeout(qTimer);
     qTimer = setTimeout(() => {
       const trimmed = val.trim();
@@ -2785,34 +3040,27 @@
       setState({ q: trimmed });
     }, 120);
   }
-  $("#q")?.addEventListener("input", (e) => handleSearchInput(e.target.value, e.target));
-  $("#topQ")?.addEventListener("input", (e) => handleSearchInput(e.target.value, e.target));
+  $("#topQ")?.addEventListener("input", (e) => handleSearchInput(e.target.value));
 
   document.addEventListener("keydown", (e) => {
-    const isSearchFocused = document.activeElement === $("#q") || document.activeElement === $("#topQ");
+    const isSearchFocused = document.activeElement === $("#topQ");
     if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !isSearchFocused && !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName))) {
       e.preventDefault();
+      if (document.body.classList.contains("drawer-open")) closeDrawer();
       if (!$("#detail").hidden) requestCloseDetail();
-      if (document.body.classList.contains("sb-collapsed") && $("#topQ") && $("#topQ").offsetParent !== null) {
-        $("#topQ").focus();
-      } else {
-        if (document.body.classList.contains("sb-collapsed")) {
-          document.body.classList.remove("sb-collapsed");
-        }
-        $("#q")?.focus();
-      }
+      $("#topQ")?.focus();
     } else if (e.key === "\\" && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
-      toggleSidebar();
+      toggleDrawer();
     } else if (e.key === "Escape") {
       if (openPickerEl) {
         closePicker(true);
+      } else if (document.body.classList.contains("drawer-open")) {
+        closeDrawer();
       } else if (isSearchFocused && (document.activeElement.value || state.q)) {
-        handleSearchInput("", null);
+        handleSearchInput("");
       } else if (!$("#modal").hidden) {
         closeModal();
-      } else if (document.body.classList.contains("sb-mobile-open")) {
-        closeMobileSidebar();
       } else if (!$("#detail").hidden && document.activeElement?.tagName !== "INPUT") {
         requestCloseDetail();
       }

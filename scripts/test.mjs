@@ -502,8 +502,10 @@ async function runSuite(envLabel, env) {
           `status=${siteRes.status}`
         );
         t.assert(
-          siteHtml.includes('id="sidebar"') &&
+          siteHtml.includes('id="drawer"') &&
+          siteHtml.includes('id="drawerOpen"') &&
           siteHtml.includes('id="sidebarTree"') &&
+          siteHtml.includes('id="topQ"') &&
           siteHtml.includes('id="essayRibbon"') &&
           siteHtml.includes('id="readyFilterBtn"') &&
           siteHtml.includes('id="articles"') &&
@@ -513,8 +515,8 @@ async function runSuite(envLabel, env) {
           siteHtml.includes('id="showcaseStrip"') &&
           siteHtml.includes('id="stLocal"') &&
           !siteHtml.includes('href="#/works"'),
-          "Studio 已升级为侧栏目录树 + 内嵌主画布双层结构（组件库·设计手记·风格·声音·资料）",
-          `hasSidebar=${siteHtml.includes('id="sidebar"')} hasRibbon=${siteHtml.includes('id="essayRibbon"')}`
+          "Studio 为顶栏单主导航 + 按需抽屉目录树 + 单列资料页结构（组件库·设计手记·风格·声音·资料）",
+          `hasDrawer=${siteHtml.includes('id="drawer"')} hasRibbon=${siteHtml.includes('id="essayRibbon"')}`
         );
         const essayPageRes = await fetch(baseUrl + "/living/essays/beyond-the-chatbox/index.html");
         const glassPageRes = await fetch(baseUrl + "/studio-assets/gallery/demos/liquid-glass.html");
