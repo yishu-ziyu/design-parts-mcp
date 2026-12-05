@@ -1,9 +1,10 @@
 /* ---------- 讲解页：窄栏正文 + 白纸细框可上手演示 + 实时曲线 + 速查手风琴（对标 agentiquette 工艺标准） ---------- */
-#learn { position: relative; max-width: 1180px; margin: 0 auto; padding: 36px 20px 128px; }
+#learn { position: relative; max-width: 1020px; margin: 0 auto; padding: 28px 28px 112px; }
+.learn-grid { display: grid; grid-template-columns: 152px minmax(0, 640px); justify-content: center; gap: 44px; align-items: start; }
 .learn-switch-wrap { display: flex; justify-content: center; margin-bottom: 32px; }
 .learn-notes { max-width: 1080px; margin: 0 auto; }
 
-.toc { position: fixed; top: 136px; left: max(24px, calc(50% - 590px)); width: 152px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.toc { position: sticky; top: 76px; width: 152px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
 .toc a { color: var(--muted); cursor: pointer; transition: color .15s; line-height: 1.45; }
 .toc a:hover, .toc a.on { color: var(--ink); font-weight: 500; }
 .toc .toc-back { margin-bottom: 12px; opacity: .75; }
@@ -67,8 +68,8 @@
 .fn-pop b { display: block; margin-bottom: 4px; font-size: 12.5px; font-weight: 600; color: var(--ink); }
 .fn-pop[hidden] { display: none; }
 
-/* 白纸细框图版 + 居中灰色等宽短图注 */
-.fig-wrap { margin: 28px -110px 30px; }
+/* 图版留出克制外扩，不撑破右画布 */
+.fig-wrap { margin: 28px -32px 30px; }
 .fig {
   margin: 0; border-radius: 22px; background: var(--surface);
   border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(0,0,0,.025);

@@ -15,17 +15,17 @@ import { fileURLToPath } from "node:url";
 const HELP = `design-parts — 本地设计零件库 CLI
 
 用法:
-  design-parts search <检索词...> [--limit N] [--status 已验收,可参考]
-                                     检索零件（中文优先；不给词 = 全量发明表）。默认回前 ${DEFAULT_LIMIT} 条。
-                                     结果带 status（已验收 / 可参考 / 复刻）、coverage（覆盖查询几成）、fragmentOnly（只沾片段）
+  design-parts search <检索词...> [--limit N] [--status 已验收,可参考] [--ready]
+                                     检索零件（中文优先；不给词 = 全量发明表，加 --ready 只看已封装独立组件的现役件）。默认回前 ${DEFAULT_LIMIT} 条。
+                                     结果带 ready、problemGroup、status（已验收 / 可参考 / 复刻）、coverage（覆盖查询几成）、fragmentOnly（只沾片段）
   design-parts get <note#anchor|note>  取零件完整说明（机制、参数、index.html 路径、关键帧图片路径）
   design-parts source <note>         取笔记来源 README 与来源 URL
   design-parts used <note#anchor> [一句话说明]
                                      零件真的用进代码后记一笔（只写本机调用记录）
   design-parts refs <检索词...> [--limit N]
                                      查参考站目录（外部网站：组件库、动效、灵感图库、落地页…）；不给词 = 全部
-  design-parts studio [检索词...] [--type token|work|audio|kit|note|prompt] [--limit N]
-                                     统一检索 Studio 本地创作资产（配色字体、作品样例、参考音色、实战套件、排版笔记、风格提示词）；不给词 = 总览
+  design-parts studio [检索词...] [--type essay|token|work|audio|kit|note|prompt] [--limit N]
+                                     统一检索 Studio 本地创作资产（默认排除 prompt 风格提示词，需查看时加 --type prompt）；不给词 = 总览
   design-parts asset <id>            取单条 Studio 资产完整内容（CSS 变量、套件使用手册、音色路径、笔记正文或提示词）
   design-parts build                 重新生成 Studio 网站 living/index.html（改了 INDEX、part.json 或参考站后运行）
   design-parts open [--port N]       在浏览器打开零件库网站（需要时自动起本机服务，默认端口 ${DEFAULT_PORT}）
@@ -99,6 +99,7 @@ switch (cmd) {
     for (let i = 0; i < rest.length; i++) {
       if (rest[i] === "--limit") opts.limit = Number.parseInt(rest[++i], 10);
       else if (rest[i] === "--status") opts.status = (rest[++i] ?? "").split(/[,，]/).filter(Boolean);
+      else if (rest[i] === "--ready") opts.readyOnly = true;
       else words.push(rest[i]);
     }
     const query = words.join(" ");

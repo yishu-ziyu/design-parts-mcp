@@ -1,6 +1,9 @@
 (() => {
   const D = window.PARTS;
-  const S = D.studio ?? { works: [], tokens: [], promptCount: 0, audio: [], uiSounds: { items: [] }, kits: [], notes: [] };
+  const S = D.studio ?? { essays: [], works: [], tokens: [], promptCount: 0, audio: [], uiSounds: { items: [] }, kits: [], notes: [] };
+  const ESSAYS = S.essays ?? [];
+  const PROBLEM_GROUPS = D.problemGroups ?? [];
+  const PARTS_BY_ID = new Map(D.parts.map((p) => [p.id, p]));
   const SFX_ITEMS = S.uiSounds?.items ?? [];
   const $ = (s) => document.querySelector(s);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -9,15 +12,15 @@
   const host = (u) => u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
   const state = {
     q: "",
-    verb: null,
+    problem: null,
+    readyOnly: false,
     kind: null,
-    sitesTab: "web",
+    sitesTab: "notes",
     localKind: null,
     audioMode: SFX_ITEMS.length ? "sfx" : "voices",
     audioGroup: null,
     sfxVol: 0.45,
     sfxBright: "balanced",
-    learnTab: "motion",
   };
 
   if (location.protocol === "file:") {
@@ -26,18 +29,17 @@
 
   // ---------- 常用 SVG 图标 ----------
   const ARROW_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5h7v7M12.5 3.5 3.5 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const ARROW_RIGHT_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9m-3.5-3.5L12.5 8 9 11.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const COPY_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M11 5V3.8A1.3 1.3 0 0 0 9.7 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.9A1.3 1.3 0 0 0 3.8 11H5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>`;
+  const CHECK_SM_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const PLAY_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6l8-4.8Z" fill="currentColor"/></svg>`;
   const PAUSE_SVG = `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3.2" width="3" height="9.6" rx="1" fill="currentColor"/><rect x="9" y="3.2" width="3" height="9.6" rx="1" fill="currentColor"/></svg>`;
 
   // ---------- 全站深浅色模式（默认浅色，切换后记入本地存储） ----------
   let siteTheme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
   function updateThemeButton() {
-    const btn = $("#themeToggle");
-    if (!btn) return;
-    const to = siteTheme === "dark" ? "切换浅色模式" : "切换深色模式";
-    btn.setAttribute("aria-label", to);
-    btn.title = to;
+    $("#themeLight")?.setAttribute("aria-pressed", String(siteTheme === "light"));
+    $("#themeDark")?.setAttribute("aria-pressed", String(siteTheme === "dark"));
   }
   function syncTileTheme(iframe, supportsDark) {
     if (!supportsDark) return;
@@ -121,7 +123,8 @@
 
   // ---------- 搜索索引 ----------
   const hay = new Map();
-  for (const p of D.parts) hay.set(p, [p.name, p.blurb, p.pitch, p.how, p.id, p.component?.tag, p.provenance?.label, p.provenance?.author, ...p.verbs, ...(p.aliases ?? [])].join(" ").toLowerCase());
+  for (const e of ESSAYS) hay.set(e, [e.issue, e.title, e.summary, e.topic, e.status, e.slices, ...(e.tags ?? []), ...(e.relatedParts ?? []).map((id) => `${id} ${PARTS_BY_ID.get(id)?.name ?? ""}`)].join(" ").toLowerCase());
+  for (const p of D.parts) hay.set(p, [p.name, p.blurb, p.pitch, p.how, p.id, p.problemGroup, p.component?.tag, p.provenance?.label, p.provenance?.author, ...p.verbs, ...(p.aliases ?? [])].join(" ").toLowerCase());
   for (const s of D.sites) hay.set(s, [s.name, s.url, s.kind, ...(s.families ?? []), s.lookFor, s.yourNote].join(" ").toLowerCase());
   for (const w of S.works) hay.set(w, [w.title, w.kind, w.summary, w.sourceLabel, w.provenance?.label, w.provenance?.author, ...(w.tags ?? [])].join(" ").toLowerCase());
   for (const t of S.tokens) hay.set(t, [t.name, t.summary, t.provenance?.label, t.provenance?.author, ...(t.specs ?? []).flat()].join(" ").toLowerCase());
@@ -136,43 +139,236 @@
     return words.every((w) => h.includes(w));
   };
 
-  // ---------- 零件墙：卡片里就是正在运行的零件，进入视口才加载 ----------
+  // ---------- 左侧固定侧栏目录树（高信息密度，支持折叠与搜索联动） ----------
+  const sbCollapsedGroups = new Set();
+  const CHEV_SVG = `<svg class="sb-chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg>`;
+
+  function populateSidebarCounts() {
+    const curatedSites = D.sites.filter((s) => s.kind !== "待确认").length;
+    if ($("#sbCompCount")) $("#sbCompCount").textContent = String(D.parts.length);
+    if ($("#sbEssayCount")) $("#sbEssayCount").textContent = String(ESSAYS.length);
+    if ($("#sbStyleCount")) $("#sbStyleCount").textContent = String(S.tokens.length);
+    if ($("#sbAudioCount")) $("#sbAudioCount").textContent = String(SFX_ITEMS.length + S.audio.length);
+    if ($("#sbMatCount")) $("#sbMatCount").textContent = String(S.notes.length + curatedSites);
+    if ($("#sbTreeTotal")) $("#sbTreeTotal").textContent = String(D.parts.length);
+    if ($("#tbEssayCount")) $("#tbEssayCount").textContent = String(ESSAYS.length);
+  }
+
+  function renderSidebarTree() {
+    const box = $("#sidebarTree");
+    if (!box) return;
+    box.replaceChildren();
+    const activeId = current ? current.id : null;
+    const searching = Boolean(state.q.trim());
+
+    for (const g of PROBLEM_GROUPS) {
+      const items = D.parts.filter((p) => p.problemGroup === g.id && (!searching || matches(p)));
+      if (!items.length) continue;
+      const wrap = document.createElement("div");
+      const isCollapsed = !searching && sbCollapsedGroups.has(g.id);
+      wrap.className = `sb-group${isCollapsed ? " collapsed" : ""}`;
+      wrap.innerHTML = `
+        <button type="button" class="sb-group-btn" aria-expanded="${String(!isCollapsed)}">
+          ${CHEV_SVG}
+          <span>${esc(g.label)}</span>
+          <span class="n">${items.length}</span>
+        </button>
+        <div class="sb-group-items"></div>`;
+      const btn = wrap.querySelector(".sb-group-btn");
+      btn.addEventListener("click", () => {
+        if (sbCollapsedGroups.has(g.id)) sbCollapsedGroups.delete(g.id);
+        else sbCollapsedGroups.add(g.id);
+        const nowCollapsed = sbCollapsedGroups.has(g.id);
+        wrap.classList.toggle("collapsed", nowCollapsed);
+        btn.setAttribute("aria-expanded", String(!nowCollapsed));
+      });
+      const list = wrap.querySelector(".sb-group-items");
+      for (const p of items) {
+        const a = document.createElement("a");
+        a.className = `sb-item${activeId === p.id ? " active" : ""}`;
+        a.href = `#/p/${encodeURIComponent(p.note)}/${encodeURIComponent(p.anchor)}`;
+        let mark = `<span class="sb-mark is-rebuilt" title="机制重写">·</span>`;
+        if (p.status === "已验收") mark = `<span class="sb-mark is-verified" title="已验收">✓</span>`;
+        else if (p.provenance?.tier === "own") mark = `<span class="sb-mark is-own" title="自研原创">✦</span>`;
+        a.innerHTML = `<span class="sb-item-name">${esc(p.name)}</span>${mark}`;
+        a.addEventListener("click", closeMobileSidebar);
+        list.append(a);
+      }
+      box.append(wrap);
+    }
+  }
+
+  function closeMobileSidebar() {
+    document.body.classList.remove("sb-mobile-open");
+    if ($("#sbBackdrop")) $("#sbBackdrop").hidden = true;
+  }
+
+  // ---------- 零件墙：AffectUI 3 列实景画廊卡（内嵌活舞台 + 底栏元信息与一键复制） ----------
   const wall = $("#wall");
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {
       if (e.isIntersecting && !e.target.src) e.target.src = e.target.dataset.src;
     }
-  }, { rootMargin: "900px 0px" });
+  }, { rootMargin: "700px 0px" });
   const tiles = new Map();
   for (const p of D.parts) {
     const t = document.createElement("article");
     t.className = "tile";
     if (p.supportsDark) t.dataset.dark = "true";
-    const tagOrigin =
-      p.provenance?.tier === "own"
-        ? `<span class="comp-dot" title="自研原创"></span><span>${esc(p.name)}</span><span class="prov-tag-sub">· 自研</span>`
-        : `<span>${esc(p.name)}</span>${p.provenance?.author ? `<span class="prov-tag-sub">· 源自 ${esc(p.provenance.author)}</span>` : ""}`;
+    const detailHref = `#/p/${encodeURIComponent(p.note)}/${encodeURIComponent(p.anchor)}`;
+    const pills = [];
+    if (p.component) pills.push(`<span class="sp-pill">独立组件</span>`);
+    if (p.status === "已验收") pills.push(`<span class="sp-pill is-verified">已验收</span>`);
+    else if (p.provenance?.tier === "own") pills.push(`<span class="sp-pill is-rose">✦ 自研</span>`);
+    const scale = p.height >= 500 ? 0.60 : p.height >= 440 ? 0.68 : p.height >= 360 ? 0.78 : 1;
+    const iframeStyle =
+      scale < 1
+        ? `width:${(100 / scale).toFixed(1)}%;height:${(100 / scale).toFixed(1)}%;transform:scale(${scale});transform-origin:0 0;`
+        : "";
+    const shortDesc = p.blurb || p.pitch || p.how || "";
     t.innerHTML = `
-      <span class="tag">${tagOrigin}</span>
-      <a class="round open press" href="#/p/${encodeURIComponent(p.note)}/${encodeURIComponent(p.anchor)}" aria-label="打开 ${esc(p.name)} 的参数和代码">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </a>
-      <iframe title="${esc(p.name)}" data-src="${esc(p.stage)}" style="height:${p.height}px" loading="lazy"></iframe>`;
+      <div class="tile-stage">
+        <a class="tile-open-btn press" href="${detailHref}" aria-label="打开 ${esc(p.name)} 的参数和代码" title="调参数与看源码">${ARROW_SVG}</a>
+        ${pills.length ? `<div class="stage-pills">${pills.join("")}</div>` : ""}
+        <iframe title="${esc(p.name)}" data-src="${esc(p.stage)}"${iframeStyle ? ` style="${iframeStyle}"` : ""} loading="lazy"></iframe>
+      </div>
+      <div class="tile-foot">
+        <a class="tile-info" href="${detailHref}">
+          <span class="tile-title">${esc(p.name)}</span>
+          <span class="tile-desc">${esc(shortDesc)}</span>
+        </a>
+        <button type="button" class="tile-copy-btn press" aria-label="复制 ${esc(p.name)} 的 AI 检索命令" title="复制 design-parts get ${esc(p.id)}">${COPY_SVG}</button>
+      </div>`;
     const ifr = t.querySelector("iframe");
     ifr.addEventListener("load", () => {
       if (!ifr.src) return;
       ifr.classList.add("ready");
       syncTileTheme(ifr, p.supportsDark);
     });
+    const copyBtn = t.querySelector(".tile-copy-btn");
+    let copyResetTimer = 0;
+    copyBtn.addEventListener("click", () => {
+      copy(`design-parts get ${p.id}`, `已复制「${p.name}」的调用命令`);
+      copyBtn.classList.add("copied");
+      copyBtn.innerHTML = CHECK_SM_SVG;
+      clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => {
+        copyBtn.classList.remove("copied");
+        copyBtn.innerHTML = COPY_SVG;
+      }, 1400);
+    });
     io.observe(ifr);
     tiles.set(p, t);
     wall.append(t);
   }
+  populateSidebarCounts();
 
-  function renderVerbs() {
+  // ---------- 文章首页：单源双出口前台 ----------
+  function renderArticles() {
+    const list = $("#articlesList");
+    const empty = $("#articlesEmpty");
+    const stat = $("#articlesStat");
+    const flow = $("#studioFlow");
+    if (!list) return;
+
+    const readyCount = D.readyCount ?? D.parts.filter((p) => Boolean(p.component)).length;
+    if (stat) stat.textContent = `${String(ESSAYS.length).padStart(2, "0")} 篇文章 · ${readyCount} 个可复用组件`;
+
+    const matched = ESSAYS.filter(matches);
+    list.replaceChildren();
+    for (const e of matched) {
+      const row = document.createElement("article");
+      row.className = "article-item";
+      const isRoute = e.kind === "route";
+      const chips = (e.relatedParts ?? [])
+        .map((id) => PARTS_BY_ID.get(id))
+        .filter(Boolean)
+        .map(
+          (p) =>
+            `<a class="part-chip press" href="#/p/${encodeURIComponent(p.note)}/${encodeURIComponent(p.anchor)}"><span class="comp-dot" aria-hidden="true"></span><span>${esc(p.name)}</span></a>`
+        )
+        .join("");
+      const openLinkAttrs = isRoute ? `href="${esc(e.href)}"` : `href="${esc(e.href)}" target="_blank" rel="noopener"`;
+      row.innerHTML = `
+        <div class="article-main">
+          <div class="article-meta">
+            ${e.issue ? `<span class="article-issue">${esc(e.issue)}</span>` : ""}
+            <span class="article-status">${esc(e.status)}</span>
+            <span>${esc(e.topic)}</span>
+            ${e.readingTime ? `<span>约 ${esc(e.readingTime)}</span>` : ""}
+            ${e.slices ? `<span>${esc(e.slices)}</span>` : ""}
+            ${e.publicSafe ? `<span class="article-pub">可公开</span>` : ""}
+          </div>
+          <h2><a class="article-title-link" ${openLinkAttrs}>${esc(e.title)}</a></h2>
+          <p class="article-summary">${esc(e.summary)}</p>
+          ${chips ? `<div class="article-parts"><span class="article-parts-lbl">关联真组件</span>${chips}</div>` : ""}
+        </div>
+        <a class="article-open press" ${openLinkAttrs}>
+          <span>${isRoute ? "站内阅读" : "打开全文"}</span>
+          <span class="sr-arrow" aria-hidden="true">${isRoute ? ARROW_RIGHT_SVG : ARROW_SVG}</span>
+        </a>`;
+      list.append(row);
+    }
+
+    if (empty) {
+      empty.hidden = matched.length > 0;
+      empty.textContent = ESSAYS.length
+        ? `没有找到匹配「${state.q}」的文章。可以换个词，或到组件与资料页搜索。`
+        : "当前数据源未配置文章清单（living/essays/manifest.json）。";
+    }
+
+    if (flow) {
+      const curatedSites = D.sites.filter((s) => s.kind !== "待确认").length;
+      flow.innerHTML = `
+        <a class="flow-card press" href="#/materials">
+          <span class="flow-num">01 / 资料层</span>
+          <h3>保留观察、笔记与原出处</h3>
+          <p>${S.notes.length} 篇笔记与手册、${curatedSites} 个外部参考站和本机复刻归档在此，不污染文章与 AI 检索。</p>
+        </a>
+        <a class="flow-card press" href="#/components">
+          <span class="flow-num">02 / 组件工作台</span>
+          <h3>按产品问题归组的真组件</h3>
+          <p>${D.parts.length} 个交互组件按「状态 / 反悔 / 高频 / 质感」四类组织，点开可实时调参与复制代码。</p>
+        </a>
+        <div class="flow-card flow-card-ai">
+          <span class="flow-num">03 / AI 检索底座</span>
+          <h3>去噪后的严选生产池</h3>
+          <p>${readyCount} 个封装件优先召回，${S.promptCount} 份风格提示词模板已移出默认搜索池，避免 AI 抄入空话。</p>
+          <button type="button" class="quiet-btn press" id="copyReadyCmd">${COPY_SVG}<span>复制 design-parts search --ready</span></button>
+        </div>`;
+      flow.querySelector("#copyReadyCmd")?.addEventListener("click", () =>
+        copy("design-parts search --ready", "已复制严选组件检索命令")
+      );
+    }
+  }
+
+  function renderEssayRibbon() {
+    const box = $("#essayRibbon");
+    if (!box) return;
+    if (!ESSAYS.length || state.q || state.problem || state.readyOnly) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    box.innerHTML = ESSAYS.map((e) => {
+      const isRoute = e.kind === "route";
+      const attrs = isRoute ? `href="${esc(e.href)}"` : `href="${esc(e.href)}" target="_blank" rel="noopener"`;
+      return `
+        <a class="er-card press" ${attrs}>
+          <div class="er-top">
+            <span class="er-issue">${esc(e.issue)} · ${esc(e.topic)}</span>
+            <span>${esc(e.slices || e.readingTime)} ${isRoute ? "→" : "↗"}</span>
+          </div>
+          <h2 class="er-title">${esc(e.title)}</h2>
+          <span class="er-sub">${esc(e.summary)}</span>
+        </a>`;
+    }).join("");
+  }
+
+  function renderProblemGroups() {
     const box = $("#verbs");
     box.replaceChildren();
-    const base = D.parts.filter(matches);
+    const base = D.parts.filter((p) => matches(p) && (!state.readyOnly || Boolean(p.component)));
     const chip = (label, n, on, fn) => {
       const b = document.createElement("button");
       b.className = "chip press";
@@ -182,10 +378,21 @@
       b.addEventListener("click", fn);
       box.append(b);
     };
-    chip("全部", base.length, !state.verb, () => setState({ verb: null }));
-    for (const v of D.verbs) {
-      const n = base.filter((p) => p.verbs.includes(v)).length;
-      if (n || state.verb === v) chip(v, n, state.verb === v, () => setState({ verb: state.verb === v ? null : v }));
+    chip("全部", base.length, !state.problem, () => setState({ problem: null }));
+    for (const g of PROBLEM_GROUPS) {
+      const n = base.filter((p) => p.problemGroup === g.id).length;
+      if (n || state.problem === g.id) {
+        chip(g.label, n, state.problem === g.id, () => setState({ problem: state.problem === g.id ? null : g.id }));
+      }
+    }
+    $("#readyFilterBtn")?.setAttribute("aria-pressed", String(state.readyOnly));
+    const clearBtn = $("#clearFiltersBtn");
+    if (clearBtn) clearBtn.hidden = !(state.q || state.problem || state.readyOnly);
+    const hint = $("#groupHint");
+    if (hint) {
+      const activeGroup = PROBLEM_GROUPS.find((g) => g.id === state.problem);
+      hint.hidden = !activeGroup;
+      hint.textContent = activeGroup ? activeGroup.summary : "";
     }
   }
 
@@ -193,7 +400,7 @@
     const sec = $("#kitsSection");
     const grid = $("#kitsGrid");
     if (!sec || !grid) return;
-    if (!S.kits.length || state.verb) {
+    if (!S.kits.length || state.problem || state.readyOnly) {
       sec.hidden = true;
       return;
     }
@@ -222,25 +429,26 @@
   }
 
   function renderWall() {
-    renderVerbs();
+    renderEssayRibbon();
+    renderProblemGroups();
     let shown = 0;
     for (const [p, t] of tiles) {
-      const ok = matches(p) && (!state.verb || p.verbs.includes(state.verb));
+      const ok = matches(p) && (!state.problem || p.problemGroup === state.problem) && (!state.readyOnly || Boolean(p.component));
       t.hidden = !ok;
       shown += ok;
     }
     renderKits();
     const homeStat = $("#homeStat");
     if (homeStat) {
-      const kitSuffix = S.kits.length ? ` · ${S.kits.length} 套套件` : "";
-      homeStat.textContent = (state.q || state.verb)
+      const readyCount = D.readyCount ?? D.parts.filter((p) => Boolean(p.component)).length;
+      homeStat.textContent = (state.q || state.problem || state.readyOnly)
         ? `显示 ${shown} / ${D.parts.length} 个组件`
-        : `${D.parts.length} 个组件${kitSuffix}`;
+        : `${D.parts.length} 个组件 · ${readyCount} 个独立封装`;
     }
     const empty = $("#empty");
-    const kitHits = !state.verb ? S.kits.filter(matches).length : 0;
+    const kitHits = !state.problem && !state.readyOnly ? S.kits.filter(matches).length : 0;
     empty.hidden = shown > 0 || kitHits > 0;
-    empty.textContent = `没有名字或说明里含「${state.q}」的组件。可以换个词，或到风格、声音、参考页找找。另有 ${D.notOnWall} 条交互参考没放上页面，AI 检索时会用到。`;
+    empty.textContent = `没有名字或说明里含「${state.q}」的组件。可以换个词，或到设计手记、风格、声音、资料页找找。另有 ${D.notOnWall} 条交互参考没放上页面，AI 检索时会用到。`;
     $("#foot").textContent = `这里的 ${D.parts.length} 个组件都能直接操作和复制。另有 ${D.notOnWall} 条交互参考没放上页面，AI 检索时会用到。`;
   }
 
@@ -591,7 +799,7 @@
       : "";
 
     $("#dAbout").innerHTML = `
-      <div class="about-head"><h3>${esc(p.name)}</h3>${tagBtn}${provPillHtml(p.provenance)}</div>
+      <div class="about-head"><h3>${esc(p.name)}</h3>${p.problemGroup ? `<span class="group-pill">${esc(p.problemGroup)}</span>` : ""}${tagBtn}${provPillHtml(p.provenance)}</div>
       <p class="lead">${esc(p.pitch || p.blurb || p.how)}</p>
       <div class="facts">
         ${fact("适合放在什么产品里", scenariosHtml)}
@@ -1032,7 +1240,7 @@
     const box = $("#showcaseStrip");
     if (!box) return;
     const sc = S.works.find((w) => w.kind === "产品样板");
-    if (!sc || state.q || state.verb) {
+    if (!sc || state.q || state.problem) {
       box.hidden = true;
       return;
     }
@@ -1459,13 +1667,12 @@
     else renderVoicePanel();
   }
 
-  // ---------- 原则页：交互动效课 + 精选排版与拆解笔记 ----------
+  // ---------- 资料页中的拆解笔记与手册 ----------
   function renderLearnNotes() {
     const dir = $("#notesDir");
+    if (!dir) return;
     dir.replaceChildren();
     const matched = S.notes.filter(matches);
-    const stat = $("#notesStat");
-    if (stat) stat.textContent = `${matched.length} 篇精选笔记`;
 
     const groups = [...new Set(matched.map((n) => n.group))];
     for (const g of groups) {
@@ -1529,21 +1736,10 @@
       dir.append(sec);
     }
     const empty = $("#notesEmpty");
-    empty.hidden = matched.length > 0;
-    empty.textContent = S.notes.length ? `没有找到匹配「${state.q}」的笔记。` : "当前数据源未挂载本地笔记目录。";
-  }
-
-  function applyLearnTab() {
-    const hasNotes = S.notes.length > 0;
-    const sw = $(".learn-switch-wrap");
-    if (sw) sw.hidden = !hasNotes;
-    const isNotes = hasNotes && state.learnTab === "notes";
-    $("#ltMotion")?.setAttribute("aria-selected", String(!isNotes));
-    $("#ltNotes")?.setAttribute("aria-selected", String(isNotes));
-    $("#learnMotionWrap").hidden = isNotes;
-    $("#learnNotesWrap").hidden = !isNotes;
-    if (isNotes) renderLearnNotes();
-    else window.learnInit?.();
+    if (empty) {
+      empty.hidden = matched.length > 0;
+      empty.textContent = S.notes.length ? `没有找到匹配「${state.q}」的笔记。` : "当前数据源未挂载本地笔记目录。";
+    }
   }
 
   // ---------- 参考：瑞士编辑风双栏目录 ----------
@@ -1702,21 +1898,33 @@
 
   function renderSites() {
     const localPool = S.works.filter(isLocalRefWork);
+    const hasNotes = S.notes.length > 0;
     const hasLocal = localPool.length > 0;
-    const sw = $(".sites-switch-wrap");
-    if (sw) sw.hidden = !hasLocal;
-    const isLocal = hasLocal && state.sitesTab === "local";
-    $("#stWeb")?.setAttribute("aria-selected", String(!isLocal));
-    $("#stLocal")?.setAttribute("aria-selected", String(isLocal));
-    $("#sitesWebWrap").hidden = isLocal;
-    $("#sitesLocalWrap").hidden = !isLocal;
+    const activeMaterialsTab =
+      state.sitesTab === "notes" && hasNotes
+        ? "notes"
+        : state.sitesTab === "local" && hasLocal
+          ? "local"
+          : "web";
+
+    $("#stNotes").hidden = !hasNotes;
+    $("#stLocal").hidden = !hasLocal;
+    $("#stNotes")?.setAttribute("aria-selected", String(activeMaterialsTab === "notes"));
+    $("#stWeb")?.setAttribute("aria-selected", String(activeMaterialsTab === "web"));
+    $("#stLocal")?.setAttribute("aria-selected", String(activeMaterialsTab === "local"));
+    $("#sitesNotesWrap").hidden = activeMaterialsTab !== "notes";
+    $("#sitesWebWrap").hidden = activeMaterialsTab !== "web";
+    $("#sitesLocalWrap").hidden = activeMaterialsTab !== "local";
 
     const curatedAll = D.sites.filter((s) => s.kind !== "待确认");
     const stat = $("#sitesStat");
-    const inboxCount = D.sites.length - curatedAll.length;
-    if (stat) stat.textContent = `${curatedAll.length} 个已整理外部站${inboxCount ? ` · ${inboxCount} 个待整理` : ""} · ${localPool.length} 项本机参考`;
+    if (stat) stat.textContent = `${S.notes.length} 篇笔记与手册 · ${curatedAll.length} 个外部站 · ${localPool.length} 项本机参考`;
 
-    if (isLocal) {
+    if (activeMaterialsTab === "notes") {
+      renderLearnNotes();
+      return;
+    }
+    if (activeMaterialsTab === "local") {
       renderLocalRefs();
       return;
     }
@@ -1786,7 +1994,7 @@
   }
 
   // ---------- 路由 ----------
-  const ALL_VIEWS = ["home", "detail", "styles", "audio", "learn", "sites"];
+  const ALL_VIEWS = ["home", "articles", "detail", "styles", "audio", "learn", "sites"];
   let activeView = "home";
 
   function updateNavMeta(view) {
@@ -1797,50 +2005,67 @@
     const localRefs = S.works.filter(isLocalRefWork).length;
     el.textContent =
       {
-        home: `${D.parts.length} 个组件`,
-        detail: `${D.parts.length} 个组件`,
-        styles: `${S.tokens.length} 套配色 · ${stylePages} 样板`,
-        audio: `${SFX_ITEMS.length + S.audio.length} 项声音`,
-        learn: `${S.notes.length} 篇笔记`,
-        sites: `${curatedCount + localRefs} 项参考`,
+        home: `组件库 · ${D.parts.length} 个部件`,
+        detail: current ? `组件库 / ${current.problemGroup} / ${current.name}` : `组件库`,
+        articles: `设计手记 · ${ESSAYS.length} 篇`,
+        learn: `设计手记 / NO. 02 动之前，先判断`,
+        styles: `风格 · ${S.tokens.length} 套配色 · ${stylePages} 样板`,
+        audio: `声音 · ${SFX_ITEMS.length + S.audio.length} 项`,
+        sites: `资料 · ${S.notes.length + curatedCount + localRefs} 项`,
       }[view] ?? "";
   }
 
   function renderActiveView() {
-    if (activeView === "home") { renderShowcaseStrip(); renderWall(); }
+    renderSidebarTree();
+    if (activeView === "home") { renderWall(); renderShowcaseStrip(); }
+    else if (activeView === "articles") renderArticles();
     else if (activeView === "styles") renderStyles();
     else if (activeView === "audio") renderAudio();
-    else if (activeView === "learn") applyLearnTab();
+    else if (activeView === "learn") window.learnInit?.();
     else if (activeView === "sites") renderSites();
   }
 
   function route() {
     closeModal();
+    closeMobileSidebar();
     const h = decodeURIComponent(location.hash.replace(/^#/, ""));
     const m = h.match(/^\/p\/([^/]+)\/(.+)$/);
+    if (h === "/sites") state.sitesTab = "web";
     const view = m
       ? "detail"
-      : h === "/works" || h === "/styles"
-        ? "styles"
-        : h === "/audio"
-          ? "audio"
-          : h === "/sites"
-            ? "sites"
-            : h === "/learn"
-              ? "learn"
-              : "home";
+      : h === "/articles"
+        ? "articles"
+        : h === "/works" || h === "/styles"
+          ? "styles"
+          : h === "/audio"
+            ? "audio"
+            : h === "/materials" || h === "/sites"
+              ? "sites"
+              : h === "/learn"
+                ? "learn"
+                : "home";
     activeView = view;
     if (view !== "audio") stopAudio();
 
     for (const v of ALL_VIEWS) $(`#${v}`).hidden = v !== view;
-    const navKey = view === "detail" ? "home" : view;
+    const navKey =
+      view === "detail" || view === "home"
+        ? "components"
+        : view === "sites"
+          ? "materials"
+          : view === "learn"
+            ? "articles"
+            : view;
     document.querySelectorAll(".links a").forEach((a) => (a.dataset.route === navKey ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
-    updateNavMeta(view);
 
     if (view === "detail") {
       const p = D.parts.find((x) => x.note === m[1] && x.anchor === m[2]);
       if (!p) return (location.hash = "#/");
       if (current !== p || $("#dBody").childElementCount === 0) openDetail(p);
+      updateNavMeta(view);
+      renderSidebarTree();
+      renderDetailPager(p);
+      $("#sidebarTree .sb-item.active")?.scrollIntoView({ block: "nearest" });
       scrollTo(0, 0);
     } else {
       current = null;
@@ -1849,22 +2074,27 @@
       $("#dBody").replaceChildren();
       document.title =
         {
+          home: "Studio · 组件与设计手记",
+          articles: "设计手记 · Studio",
           styles: "风格 · Studio",
           audio: "声音 · Studio",
-          sites: "参考 · Studio",
-          learn: "原则 · Studio",
+          sites: "资料 · Studio",
+          learn: "动之前，先判断 · Studio",
         }[view] ?? "Studio";
+      updateNavMeta(view);
       renderActiveView();
       scrollTo(0, 0);
     }
 
     $("#q").placeholder =
       {
-        styles: "搜索风格、配色或版式",
-        audio: "搜索音效或音色",
-        learn: "搜索笔记",
-        sites: "搜索外部站或本机复刻",
-      }[view] ?? "搜索组件";
+        home: "搜索组件、手势或问题...",
+        articles: "搜索手记或关联组件...",
+        styles: "搜索风格、配色或版式...",
+        audio: "搜索音效或音色...",
+        learn: "搜索资料笔记...",
+        sites: "搜索笔记、参考站或复刻...",
+      }[view] ?? "搜索...";
   }
 
   function setState(patch) {
@@ -1895,8 +2125,52 @@
     }
   }
 
+  function renderDetailPager(p) {
+    const pager = $("#detailPager");
+    if (!pager) return;
+    const ordered = PROBLEM_GROUPS.flatMap((g) => D.parts.filter((x) => x.problemGroup === g.id));
+    const idx = ordered.findIndex((x) => x.id === p.id);
+    if (idx < 0) {
+      pager.replaceChildren();
+      return;
+    }
+    const prev = idx > 0 ? ordered[idx - 1] : null;
+    const next = idx < ordered.length - 1 ? ordered[idx + 1] : null;
+    const linkHtml = (item, dir, label) =>
+      item
+        ? `<a class="pager-link press" href="#/p/${encodeURIComponent(item.note)}/${encodeURIComponent(item.anchor)}">${dir === "prev" ? `<span>← ${label}</span><b>${esc(item.name)}</b>` : `<b>${esc(item.name)}</b><span>${label} →</span>`}</a>`
+        : `<span></span>`;
+    pager.innerHTML = `${linkHtml(prev, "prev", "上一项")}${linkHtml(next, "next", "下一项")}`;
+  }
+
   // ---------- 事件 ----------
-  $("#themeToggle").addEventListener("click", () => setSiteTheme(siteTheme === "dark" ? "light" : "dark"));
+  try {
+    if (localStorage.getItem("dp-sb-collapsed") === "1" && window.innerWidth > 960) {
+      document.body.classList.add("sb-collapsed");
+    }
+  } catch {}
+  $("#themeLight")?.addEventListener("click", () => setSiteTheme("light"));
+  $("#themeDark")?.addEventListener("click", () => setSiteTheme("dark"));
+  $("#copyTopReadyCmd")?.addEventListener("click", () =>
+    copy("design-parts search --ready", "已复制给 AI 的严选组件检索命令")
+  );
+  $("#readyFilterBtn")?.addEventListener("click", () => setState({ readyOnly: !state.readyOnly }));
+  $("#clearFiltersBtn")?.addEventListener("click", () => {
+    if ($("#q")) $("#q").value = "";
+    setState({ q: "", problem: null, readyOnly: false });
+  });
+  const toggleSidebar = () => {
+    if (window.innerWidth <= 960) {
+      const open = document.body.classList.toggle("sb-mobile-open");
+      if ($("#sbBackdrop")) $("#sbBackdrop").hidden = !open;
+    } else {
+      const collapsed = document.body.classList.toggle("sb-collapsed");
+      try { localStorage.setItem("dp-sb-collapsed", collapsed ? "1" : "0"); } catch {}
+    }
+  };
+  $("#sidebarToggle")?.addEventListener("click", toggleSidebar);
+  $("#canvasSidebarOpen")?.addEventListener("click", toggleSidebar);
+  $("#sbBackdrop")?.addEventListener("click", closeMobileSidebar);
   $("#tPreview").addEventListener("click", showPreview);
   $("#tCode").addEventListener("click", () => showCode());
   $("#copyPrompt").addEventListener("click", () => {
@@ -1912,8 +2186,7 @@
     if (activeTab === "code" && activeCodeSection === "usage") renderCodeBody();
   });
   $("#copyGet").addEventListener("click", () => copy(`design-parts get ${current.id}`, "已复制命令，粘给 AI 即可获取该组件"));
-  $("#ltMotion")?.addEventListener("click", () => { state.learnTab = "motion"; applyLearnTab(); });
-  $("#ltNotes")?.addEventListener("click", () => { state.learnTab = "notes"; applyLearnTab(); });
+  $("#stNotes")?.addEventListener("click", () => { state.sitesTab = "notes"; renderSites(); });
   $("#stWeb")?.addEventListener("click", () => { state.sitesTab = "web"; renderSites(); });
   $("#stLocal")?.addEventListener("click", () => { state.sitesTab = "local"; renderSites(); });
   $("#modalClose").addEventListener("click", closeModal);
@@ -1945,17 +2218,34 @@
     qTimer = setTimeout(() => {
       const val = e.target.value.trim();
       if (!$("#detail").hidden) location.hash = "#/";
-      if (activeView === "learn" && val && S.notes.length) state.learnTab = "notes";
+      if (activeView === "learn" && val) {
+        state.sitesTab = "notes";
+        state.q = val;
+        location.hash = "#/materials";
+        return;
+      }
       setState({ q: val });
     }, 120);
   });
   document.addEventListener("keydown", (e) => {
     if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && document.activeElement !== $("#q"))) {
       e.preventDefault();
+      if (document.body.classList.contains("sb-collapsed")) {
+        document.body.classList.remove("sb-collapsed");
+        try { localStorage.setItem("dp-sb-collapsed", "0"); } catch {}
+      }
       $("#q").focus();
+    } else if (e.key === "\\" && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      toggleSidebar();
     } else if (e.key === "Escape") {
-      if (!$("#modal").hidden) {
+      if (document.activeElement === $("#q") && $("#q").value) {
+        $("#q").value = "";
+        setState({ q: "" });
+      } else if (!$("#modal").hidden) {
         closeModal();
+      } else if (document.body.classList.contains("sb-mobile-open")) {
+        closeMobileSidebar();
       } else if (!$("#detail").hidden && document.activeElement?.tagName !== "INPUT") {
         location.hash = "#/";
       }

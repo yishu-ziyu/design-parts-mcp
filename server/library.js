@@ -201,6 +201,80 @@ const cache = new Map();
 export const DEFAULT_LIMIT = 8;
 const RELEVANCE_FLOOR = 0.25;
 
+/** Studio 组件墙与 AI 检索共用的产品问题分组（按用户遇到的问题分类，而非按手势动作）。 */
+export const PROBLEM_GROUPS = [
+  {
+    id: "看懂系统状态",
+    label: "看懂系统状态",
+    summary: "让人看清 AI 或系统此刻在做什么、依据来自哪里，操作不丢上下文。",
+  },
+  {
+    id: "随时能反悔",
+    label: "随时能反悔",
+    summary: "给手滑、误发和改主意留出可撤销、可折返的安全余地。",
+  },
+  {
+    id: "高频不拖手",
+    label: "高频不拖手",
+    summary: "一天点按几十次的高频控件，反馈果断跟手，不靠多余动画拖慢节奏。",
+  },
+  {
+    id: "质感与表现",
+    label: "质感与表现",
+    summary: "材质探索、叙事标题与独立工具型部件，按产品气质按需选用。",
+  },
+];
+
+const PROBLEM_GROUP_MAP = new Map([
+  // 看懂系统状态
+  ["ai-trace-view#top", "看懂系统状态"],
+  ["ai-trace-view#list", "看懂系统状态"],
+  ["trace#sweep", "看懂系统状态"],
+  ["trace#stream", "看懂系统状态"],
+  ["trace#chip", "看懂系统状态"],
+  ["rag-flow#docs", "看懂系统状态"],
+  ["highlight-ask-landing#margin", "看懂系统状态"],
+  ["highlight-ask-landing#go", "看懂系统状态"],
+  ["flood#card", "看懂系统状态"],
+  ["minifolio#upload", "看懂系统状态"],
+  ["thought-preview#drawer", "看懂系统状态"],
+  ["someday#sheet", "看懂系统状态"],
+  // 随时能反悔
+  ["essentials#toast", "随时能反悔"],
+  ["triage#archive-collapse", "随时能反悔"],
+  ["drag-panel#panel", "随时能反悔"],
+  ["essentials#compare", "随时能反悔"],
+  ["paper-echo#sling", "随时能反悔"],
+  ["transcript-reader#now", "随时能反悔"],
+  ["essentials#timeline", "随时能反悔"],
+  ["essentials#check", "随时能反悔"],
+  // 高频不拖手
+  ["press-feedback#buttons", "高频不拖手"],
+  ["essentials#palette", "高频不拖手"],
+  ["essentials#popover", "高频不拖手"],
+  ["essentials#segmented", "高频不拖手"],
+  ["food-diary-timeline#tabs", "高频不拖手"],
+  ["list-peek#view", "高频不拖手"],
+  ["essentials#detail", "高频不拖手"],
+  ["triage#toolbar", "高频不拖手"],
+  ["spine#spine", "高频不拖手"],
+  // 质感与表现
+  ["liquid-glass#stage", "质感与表现"],
+  ["bencho#copy", "质感与表现"],
+  ["icon-toggles#slot", "质感与表现"],
+  ["cogito#swap", "质感与表现"],
+  ["minifolio#drop", "质感与表现"],
+  ["compress-images#compressor", "质感与表现"],
+]);
+
+const VALID_PROBLEM_GROUPS = new Set(PROBLEM_GROUPS.map((g) => g.id));
+
+/** 解析零件所属的产品问题分组：优先读 part.json 里 stage.problem，否则查内置映射。 */
+export function problemGroupOf(note, anchor, explicit = null) {
+  if (explicit && VALID_PROBLEM_GROUPS.has(explicit)) return explicit;
+  return PROBLEM_GROUP_MAP.get(`${note}#${anchor}`) ?? "质感与表现";
+}
+
 /** 载入并缓存整库数据；warnings 通过回调给出（server 打到 stderr）。 */
 export function loadLibrary(resolved, onWarn = () => {}) {
   const key = resolved.root;
@@ -365,17 +439,63 @@ function hasWord(lower, word) {
 }
 
 /**
- * search_parts：无 query 返回全量发明表。
- * 排序：先比整词命中了几个查询词（泛词不算），再比覆盖了多少（片段按占比算），再比分数（少见的词权重高、笔记名命中加分、已验收略加分）。
- * opts.limit 默认 8；opts.status 只留这些成熟度（如 ["已验收", "可参考"]）。
+ * search_parts：无 query 返回全量发明表（传 readyOnly 时返回全部已封装独立组件的现役舞台件）。
+ * 排序：先比整词命中了几个查询词（泛词不算），再比覆盖了多少（片段按占比算），再比分数（少见的词权重高、笔记名命中加分、已封装独立组件与已验收加分）。
+ * opts.limit 默认 8；opts.status 只留这些成熟度（如 ["已验收", "可参考"]）；opts.readyOnly 只留已封装独立单文件组件的现役件。
  */
 export function search(resolved, query, onWarn = () => {}, opts = {}) {
   const lib = loadLibrary(resolved, onWarn);
   const limit = Number.isInteger(opts.limit) && opts.limit > 0 ? opts.limit : DEFAULT_LIMIT;
   const statusOf = noteStatusMap(lib);
   const allow = opts.status?.length ? new Set(opts.status) : null;
+  const readyOnly = Boolean(opts.readyOnly);
+  const indexed = new Set([...lib.inventions, ...lib.parts].map((e) => e.note));
+
+  // 收集 part.json 中已拆舞台页 / 已封装独立组件的元数据，供排序提权与 readyOnly 过滤
+  const partFiles = new Map();
+  const stageMeta = new Map();
+  for (const note of indexed) {
+    const pf = loadPartFile(resolved.livingDir, note);
+    if (!pf) continue;
+    partFiles.set(note, pf);
+    for (const [anchor, p] of Object.entries(pf)) {
+      if (!p?.stage?.page) continue;
+      const ready = Boolean(p.stage?.component?.file);
+      stageMeta.set(`${note}#${anchor}`, {
+        note,
+        anchor,
+        title: p.stage.name ?? p.aliases?.[0] ?? anchor,
+        description: p.stage.blurb ?? p.how ?? "",
+        path: `living/${note}/${p.page ?? "index.html"}#${anchor}`,
+        status: p.status ?? statusOf.get(note) ?? null,
+        hasStage: true,
+        ready,
+        problemGroup: problemGroupOf(note, anchor, p.stage.problem),
+      });
+    }
+  }
+
   const q = (query ?? "").trim().toLowerCase();
   if (!q) {
+    if (readyOnly) {
+      const rank = { 已验收: 0, 可参考: 1, 复刻: 2 };
+      const allReady = [...stageMeta.values()]
+        .filter((m) => m.ready && (!allow || allow.has(m.status)))
+        .sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3) || `${a.note}#${a.anchor}`.localeCompare(`${b.note}#${b.anchor}`))
+        .map((m) => ({
+          type: "part-detail",
+          title: m.title,
+          note: m.note,
+          anchor: m.anchor,
+          path: m.path,
+          description: m.description,
+          status: m.status,
+          ready: true,
+          hasStage: true,
+          problemGroup: m.problemGroup,
+        }));
+      return { query: "", readyOnly: true, total: allReady.length, results: allReady };
+    }
     const all = lib.inventions.filter((i) => !allow || allow.has(i.status));
     return { query: "", total: all.length, results: all };
   }
@@ -386,8 +506,21 @@ export function search(resolved, query, onWarn = () => {}, opts = {}) {
     if (!s.score) return;
     s.hitTerms.forEach((t) => seenTerms.add(t));
     const status = entry.status ?? statusOf.get(entry.note) ?? null;
+    const sm = entry.anchor ? stageMeta.get(`${entry.note}#${entry.anchor}`) : null;
     // primary：标题、「要做」列和别名。命中在这里比只出现在描述里更说明问题
-    scored.push({ entry: { ...entry, status, matched: s.matched }, weights: s.weights, whole: s.wholeTerms.length, coverage: Math.round(s.coverage * 100) / 100, primary });
+    scored.push({
+      entry: {
+        ...entry,
+        status,
+        ready: Boolean(sm?.ready),
+        ...(sm ? { hasStage: true, problemGroup: sm.problemGroup } : {}),
+        matched: s.matched,
+      },
+      weights: s.weights,
+      whole: s.wholeTerms.length,
+      coverage: Math.round(s.coverage * 100) / 100,
+      primary,
+    });
   };
   for (const inv of lib.inventions) {
     add(inv, scoreText([inv.note, inv.title, inv.description, inv.when].join(" "), terms), inv.description);
@@ -396,7 +529,6 @@ export function search(resolved, query, onWarn = () => {}, opts = {}) {
     add(p, scoreText([p.note, p.section, p.task, p.description, p.anchor ?? ""].join(" "), terms), p.task);
   }
   // 没登记进 INDEX 的笔记（失败或待定的复刻页）不进搜索结果
-  const indexed = new Set([...lib.inventions, ...lib.parts].map((e) => e.note));
   for (const [note, items] of Object.entries(lib.detachables)) {
     if (!indexed.has(note)) continue;
     for (const it of items) {
@@ -413,19 +545,19 @@ export function search(resolved, query, onWarn = () => {}, opts = {}) {
       );
     }
   }
-  for (const note of indexed) {
-    for (const [anchor, p] of Object.entries(loadPartFile(resolved.livingDir, note) ?? {})) {
+  for (const [note, pf] of partFiles.entries()) {
+    for (const [anchor, p] of Object.entries(pf)) {
       add(
         {
           type: "part-detail",
-          title: `${note}#${anchor}`,
+          title: p.stage?.name ?? `${note}#${anchor}`,
           note,
           anchor,
           path: `living/${note}/${p.page ?? "index.html"}#${anchor}`,
           description: p.how,
           status: p.status ?? null,
         },
-        scoreText([note, anchor, p.how, p.fit, ...(p.aliases ?? [])].join(" "), terms),
+        scoreText([note, anchor, p.how, p.fit, p.stage?.name, ...(p.aliases ?? [])].filter(Boolean).join(" "), terms),
         (p.aliases ?? []).join(" ")
       );
     }
@@ -462,11 +594,13 @@ export function search(resolved, query, onWarn = () => {}, opts = {}) {
   const sum = (w) => Object.entries(w).reduce((n, [t, v]) => n + v * (docFreq[t] ? idf(t) : 1), 0);
   const STATUS_BOOST = { 已验收: 1.15, 可参考: 1.05 };
   for (const x of scored) {
+    const readyBoost = x.entry.ready ? 1.12 : x.entry.hasStage ? 1.05 : 1;
     x.score =
       (sum(x.weights) * (x.entry.type === "readme" ? 0.5 : 1) +
         sum(scoreText(x.primary, terms).weights) * 0.8 +
         sum(scoreText(x.entry.note ?? "", terms).weights) * 1.5) *
-      (STATUS_BOOST[x.entry.status] ?? 1);
+      (STATUS_BOOST[x.entry.status] ?? 1) *
+      readyBoost;
   }
   scored.sort((a, b) => b.whole - a.whole || b.coverage - a.coverage || b.score - a.score);
   // 同一篇的同一个锚点可能同时来自零件表、页面清单和 part.json，只留排在最前的一条
@@ -478,6 +612,7 @@ export function search(resolved, query, onWarn = () => {}, opts = {}) {
     return true;
   });
   if (allow) kept = kept.filter((x) => allow.has(x.entry.status));
+  if (readyOnly) kept = kept.filter((x) => x.entry.ready);
   // 有足够的整词命中时，只靠二字片段沾上的条目不再返回（「底部抽屉」里只含「底部」的条目）
   const wholeCount = kept.filter((x) => x.whole > 0).length;
   if (wholeCount >= 3) kept = kept.filter((x) => x.whole > 0);
@@ -501,6 +636,7 @@ export function search(resolved, query, onWarn = () => {}, opts = {}) {
   return {
     query,
     total: kept.length,
+    ...(readyOnly ? { readyOnly: true } : {}),
     // coverage：这条覆盖了查询的几成（0–1）；fragmentOnly：一个整词都没命中，只靠二字片段沾上
     results: ranked.slice(0, limit).map((x) => ({
       ...x.entry,
@@ -593,6 +729,8 @@ export function getPart(resolved, id, onWarn = () => {}) {
         description: how,
         params: Object.entries(params).map(([k, v]) => `${k}：${v}`),
         ...fields,
+        ready: Boolean(componentFile),
+        ...(rich.stage?.page ? { problemGroup: problemGroupOf(note, anchor, rich.stage.problem) } : {}),
         ...(componentFile ? { componentPath: path.join(resolved.livingDir, note, componentFile) } : {}),
         indexHtmlPath: page ? path.join(resolved.livingDir, note, page) : indexHtmlPath,
         framePaths: frames.map((f) => path.join(resolved.livingDir, note, "assets", f)),

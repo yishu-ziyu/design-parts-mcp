@@ -13,43 +13,131 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
 /*__CSS__*/
 </style>
 </head>
-<body>
-<header class="nav">
-  <a class="brand press" href="#/" aria-label="Studio 首页"><span class="mark" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="5.2" height="5.2" rx="1.4"/><rect x="8.8" y="2" width="5.2" height="5.2" rx="1.4" opacity=".42"/><rect x="2" y="8.8" width="5.2" height="5.2" rx="1.4" opacity=".42"/><rect x="8.8" y="8.8" width="5.2" height="5.2" rx="1.4"/></svg></span><span>Studio</span></a>
-  <nav class="links" aria-label="栏目">
-    <a href="#/" data-route="home">组件</a>
-    <a href="#/styles" data-route="styles">风格</a>
-    <a href="#/audio" data-route="audio">声音</a>
-    <a href="#/learn" data-route="learn">原则</a>
-    <a href="#/sites" data-route="sites">参考</a>
-  </nav>
-  <label class="search press">
-    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-    <span class="sr">搜索</span>
-    <input id="q" type="search" autocomplete="off" placeholder="搜索组件" />
-    <kbd>⌘K</kbd>
-  </label>
-  <div class="nav-right">
-    <span class="nav-meta" id="navMeta"></span>
-    <button class="round theme-btn press" id="themeToggle" type="button" aria-label="切换深色模式" title="切换深色模式">
-      <svg class="ic-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.8 9.8A5.3 5.3 0 0 1 6.2 3.2a5.5 5.5 0 1 0 6.6 6.6Z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg>
-      <svg class="ic-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.8" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M8 1.8v1.6m0 9.2v1.6M1.8 8h1.6m9.2 0h1.6M3.6 3.6l1.1 1.1m6.6 6.6 1.1 1.1m0-8.8-1.1 1.1m-6.6 6.6-1.1 1.1" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>
+<body class="app-shell">
+<aside class="sidebar" id="sidebar" aria-label="Studio 导航与目录">
+  <div class="sb-top">
+    <a class="brand press" href="#/" aria-label="Studio 首页">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="currentColor">
+          <rect x="2" y="2" width="5.2" height="5.2" rx="1.4"/>
+          <rect x="8.8" y="2" width="5.2" height="5.2" rx="1.4" opacity=".42"/>
+          <rect x="2" y="8.8" width="5.2" height="5.2" rx="1.4" opacity=".42"/>
+          <rect x="8.8" y="8.8" width="5.2" height="5.2" rx="1.4"/>
+        </svg>
+      </span>
+      <span>Studio</span>
+    </a>
+    <button type="button" class="sb-toggle press" id="sidebarToggle" aria-label="收起或展开侧栏" title="收起侧栏">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="2" y="2.5" width="12" height="11" rx="2.2"/>
+        <line x1="6" y1="2.5" x2="6" y2="13.5"/>
+      </svg>
     </button>
   </div>
-</header>
+
+  <label class="sb-search" aria-label="搜索组件、手记或资料">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span class="sr">搜索</span>
+    <input id="q" type="search" autocomplete="off" placeholder="搜索组件或文章..." />
+    <kbd>⌘K</kbd>
+  </label>
+
+  <nav class="sb-nav links" aria-label="主栏目">
+    <a href="#/" data-route="components" class="sb-link">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg>
+      <span>组件库</span>
+      <span class="sb-badge" id="sbCompCount"></span>
+    </a>
+    <a href="#/articles" data-route="articles" class="sb-link">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 2.5h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z"/><line x1="5.5" y1="6" x2="10.5" y2="6"/><line x1="5.5" y1="9" x2="9" y2="9"/></svg>
+      <span>设计手记</span>
+      <span class="sb-badge" id="sbEssayCount"></span>
+    </a>
+    <a href="#/styles" data-route="styles" class="sb-link">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><circle cx="6.2" cy="6.6" r=".8" fill="currentColor" stroke="none"/><circle cx="9.8" cy="6.6" r=".8" fill="currentColor" stroke="none"/><circle cx="8" cy="9.8" r=".8" fill="currentColor" stroke="none"/></svg>
+      <span>风格</span>
+      <span class="sb-badge" id="sbStyleCount"></span>
+    </a>
+    <a href="#/audio" data-route="audio" class="sb-link">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5v3M6 4.5v7M9 3v10M12 5.5v5"/></svg>
+      <span>声音</span>
+      <span class="sb-badge" id="sbAudioCount"></span>
+    </a>
+    <a href="#/materials" data-route="materials" class="sb-link">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5A1.5 1.5 0 0 1 4 3h2.6l1.3 1.5H12A1.5 1.5 0 0 1 13.5 6v5.5A1.5 1.5 0 0 1 12 13H4a1.5 1.5 0 0 1-1.5-1.5v-7Z"/></svg>
+      <span>资料</span>
+      <span class="sb-badge" id="sbMatCount"></span>
+    </a>
+  </nav>
+
+  <div class="sb-divider" aria-hidden="true"></div>
+
+  <div class="sb-tree-head">
+    <span class="sb-tree-title">按产品问题浏览</span>
+    <span class="sb-tree-count" id="sbTreeTotal"></span>
+  </div>
+  <div class="sb-tree" id="sidebarTree" aria-label="组件目录树"></div>
+</aside>
+
+<div class="canvas-wrap">
+  <div class="canvas" id="mainCanvas">
+    <header class="canvas-bar nav">
+      <div class="cb-left">
+        <button type="button" class="sb-toggle cb-open-sb press" id="canvasSidebarOpen" aria-label="展开侧栏" title="展开侧栏">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="11" rx="2.2"/>
+            <line x1="6" y1="2.5" x2="6" y2="13.5"/>
+          </svg>
+        </button>
+        <a class="cb-mobile-brand" href="#/">Studio</a>
+        <span class="cb-crumb" id="navMeta"></span>
+      </div>
+      <div class="cb-right">
+        <div class="theme-seg" role="group" aria-label="外观模式">
+          <button type="button" class="theme-opt press" id="themeLight" aria-label="浅色模式" title="浅色模式">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.6" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M8 2v1.4m0 9.2V14M2 8h1.4m9.2 0H14M3.8 3.8l1 1m6.4 6.4 1 1m0-8.4-1 1m-6.4 6.4-1 1" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="theme-opt press" id="themeDark" aria-label="深色模式" title="深色模式">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.5 9.6A5 5 0 0 1 6.4 3.5a5.2 5.2 0 1 0 6.1 6.1Z" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <button type="button" class="cb-pill cb-pill-accent press" id="copyTopReadyCmd" title="复制给 AI 的严选组件检索命令">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M11 5V3.8A1.3 1.3 0 0 0 9.7 2.5H3.8A1.3 1.3 0 0 0 2.5 3.8v5.9A1.3 1.3 0 0 0 3.8 11H5" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/></svg>
+          <span>复制 AI 检索命令</span>
+        </button>
+      </div>
+    </header>
 
 <main id="home" class="view">
-  <header class="sites-head home-head">
-    <div>
-      <h1>组件</h1>
-      <p>每个组件都能直接操作。点开卡片可以调参数、复制源码，或复制一段让 AI 照着实现的提示词。</p>
+  <header class="lib-head">
+    <div class="lib-head-top">
+      <div>
+        <h1>面向 AI 与产品的交互部件，<br>单文件零依赖，人读与 AI 复用同源。</h1>
+      </div>
+      <span class="sites-stat" id="homeStat"></span>
     </div>
-    <span class="sites-stat" id="homeStat"></span>
+    <div class="lib-toolbar">
+      <a class="tb-accent-link press" href="#/articles">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2 9.4 6l3.8 1.4-3.8 1.4L8 12.6 6.6 8.8 2.8 7.4 6.6 6Z"/></svg>
+        <span>设计手记</span>
+        <b id="tbEssayCount">3</b>
+      </a>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <div class="verbs" id="verbs" role="toolbar" aria-label="按产品问题筛选"></div>
+      <button type="button" class="tb-ready-toggle press" id="readyFilterBtn" aria-pressed="false">
+        <span class="tb-ready-dot" aria-hidden="true"></span>
+        <span>仅看独立封装</span>
+      </button>
+      <button type="button" class="tb-clear-btn" id="clearFiltersBtn" hidden>清除筛选</button>
+    </div>
+    <p class="group-hint" id="groupHint" hidden></p>
   </header>
-  <section class="showcase-strip" id="showcaseStrip" hidden></section>
-  <div class="verbs" id="verbs" role="toolbar" aria-label="按交互动作筛选"></div>
+
+  <section class="essay-ribbon" id="essayRibbon" aria-label="精选设计手记"></section>
   <div class="wall" id="wall"></div>
   <p class="empty" id="empty" hidden></p>
+
+  <section class="showcase-strip" id="showcaseStrip" hidden></section>
   <section class="kits-sec" id="kitsSection" hidden>
     <div class="kits-head">
       <div>
@@ -63,11 +151,25 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
   <p class="foot" id="foot"></p>
 </main>
 
+<main id="articles" class="view articles-view" hidden>
+  <header class="articles-head">
+    <div>
+      <div class="articles-eyebrow">个人设计研究与可运行部件</div>
+      <h1>把观察变成判断，<br>把判断做成真组件。</h1>
+      <p class="articles-lede">文章只写经过实测的判断与边界，内嵌的交互切片直接对应底层组件库；未核验的外部素材与私人音色退在资料层。</p>
+    </div>
+    <span class="sites-stat" id="articlesStat"></span>
+  </header>
+  <section class="articles-list" id="articlesList" aria-label="设计文章列表"></section>
+  <p class="empty" id="articlesEmpty" hidden></p>
+  <section class="studio-flow" id="studioFlow" aria-label="Studio 三层结构"></section>
+</main>
+
 <main id="detail" class="view" hidden>
   <section class="viewer">
     <div class="stage" id="dStage">
       <div class="stage-bar">
-        <a class="round back press" href="#/" aria-label="返回组件墙">
+        <a class="round back press" href="#/" aria-label="返回组件库">
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m4-4L3 8l4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
         <div class="seg" role="tablist" aria-label="视图">
@@ -100,6 +202,7 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
     </aside>
   </section>
   <section class="about" id="dAbout"></section>
+  <nav class="detail-pager" id="detailPager" aria-label="切换相邻组件"></nav>
 </main>
 
 <main id="styles" class="view dir-view" hidden>
@@ -156,15 +259,9 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
 </main>
 
 <main id="learn" class="view" hidden>
-  <div class="learn-switch-wrap">
-    <div class="seg" role="tablist" aria-label="原则栏目">
-      <button class="press" role="tab" type="button" id="ltMotion" aria-selected="true">交互动效原则</button>
-      <button class="press" role="tab" type="button" id="ltNotes" aria-selected="false">排版与拆解笔记</button>
-    </div>
-  </div>
-  <div id="learnMotionWrap">
+  <div id="learnMotionWrap" class="learn-grid">
     <nav class="toc" aria-label="本页目录">
-      <a href="#/" class="toc-back">← 组件</a>
+      <a href="#/articles" class="toc-back">← 设计手记</a>
       <a data-sec="why">为什么先判断</a>
       <a data-sec="freq">多频繁</a>
       <a data-sec="dur">多快</a>
@@ -178,7 +275,7 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
     </nav>
     <article class="essay">
       <div class="e-topbar">
-        <a href="#/" class="e-back">← 返回组件</a>
+        <a href="#/articles" class="e-back">← 返回设计手记</a>
         <div class="e-topbar-r">
           <span class="e-readtime">约 5 分钟阅读</span>
           <span class="e-sep" aria-hidden="true"></span>
@@ -302,34 +399,28 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
       </section>
     </article>
   </div>
-  <div id="learnNotesWrap" class="learn-notes" hidden>
-    <header class="sites-head">
-      <div>
-        <h1>排版与拆解笔记</h1>
-        <p>中英文排印规范、界面拆解与设计手册。点击站内阅读。</p>
-      </div>
-      <span class="sites-stat" id="notesStat"></span>
-    </header>
-    <div class="site-dir" id="notesDir"></div>
-    <p class="empty" id="notesEmpty" hidden></p>
-  </div>
 </main>
 
 <main id="sites" class="view dir-view" hidden>
   <header class="sites-head">
     <div>
-      <h1>参考</h1>
-      <p>收藏站点、第三方临摹与自制实验。非原创条目均标明出处。</p>
+      <h1>资料</h1>
+      <p>拆解笔记、设计手册、外部参考站与本机复刻。仅作研究与证据归档，非原创条目均标明出处。</p>
     </div>
     <span class="sites-stat" id="sitesStat"></span>
   </header>
   <div class="sites-switch-wrap">
-    <div class="seg" role="tablist" aria-label="参考栏目">
-      <button class="press" role="tab" type="button" id="stWeb" aria-selected="true">外部参考站</button>
+    <div class="seg" role="tablist" aria-label="资料栏目">
+      <button class="press" role="tab" type="button" id="stNotes" aria-selected="true">拆解笔记与手册</button>
+      <button class="press" role="tab" type="button" id="stWeb" aria-selected="false">外部参考站</button>
       <button class="press" role="tab" type="button" id="stLocal" aria-selected="false">本机复刻与动态参考</button>
     </div>
   </div>
-  <div id="sitesWebWrap">
+  <div id="sitesNotesWrap">
+    <div class="site-dir" id="notesDir"></div>
+    <p class="empty" id="notesEmpty" hidden></p>
+  </div>
+  <div id="sitesWebWrap" hidden>
     <nav class="site-tabs" id="kinds" role="toolbar" aria-label="按类别筛选"></nav>
     <div class="site-dir" id="siteGrid"></div>
     <p class="empty" id="siteEmpty" hidden></p>
@@ -340,6 +431,10 @@ try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.
     <p class="empty" id="localEmpty" hidden></p>
   </div>
 </main>
+  </div>
+</div>
+
+<div class="sb-backdrop" id="sbBackdrop" hidden></div>
 
 <div class="modal-backdrop" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-shell" id="modalShell">

@@ -230,23 +230,61 @@ async function runSuite(envLabel, env) {
         "build 生成网站：只把拆好舞台页的零件上墙，数据已内联",
         JSON.stringify(built)
       );
-      // 全量专业化校验：全部 26 个上墙零件均含独立组件元数据、变体下拉、深色支持与产品文案，get_part 返回 componentPath
+      // 防止前端脚本出现语法错误导致页面空白（真实回归防护）
+      const inlineScripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+      let jsSyntaxOk = inlineScripts.length >= 2;
+      let jsSyntaxErr = "";
+      for (const code of inlineScripts) {
+        try { new Function(code); } catch (err) { jsSyntaxOk = false; jsSyntaxErr = err.message; break; }
+      }
+      t.assert(jsSyntaxOk, "生成的 Studio 页面内联脚本全部通过 JS 语法解析", jsSyntaxErr);
+      // 全量专业化校验：全部上墙零件含变体下拉、深色支持、产品文案与可交付源码，且至少 34 个已封装独立组件
       const dataMatch = html.match(/window\.PARTS = (\{[\s\S]*?\});\n<\/script>/);
       const galleryData = dataMatch ? JSON.parse(dataMatch[1]) : null;
-      const missingComp = (galleryData?.parts ?? []).filter(
+      const missingMeta = (galleryData?.parts ?? []).filter(
         (x) =>
-          !(x?.component?.tag && x?.component?.install && x?.component?.usage && x?.supportsDark && x?.pitch && x?.scenarios?.length && x?.controls?.some((k) => k.type === "select"))
+          !(
+            x?.supportsDark &&
+            x?.pitch &&
+            x?.scenarios?.length &&
+            x?.controls?.some((k) => k.type === "select") &&
+            ((x?.component?.tag && x?.component?.install && x?.component?.usage) || (x?.code?.length ?? 0) > 0)
+          )
       );
+      const readyCompCount = (galleryData?.parts ?? []).filter(
+        (x) => x?.component?.tag && x?.component?.install && x?.component?.usage
+      ).length;
       t.assert(
-        galleryData?.parts?.length >= 26 && missingComp.length === 0,
-        "全部上墙零件包含独立组件元数据、变体下拉、深色支持与产品文案",
-        JSON.stringify(missingComp.map((x) => x.id))
+        galleryData?.parts?.length >= 34 && readyCompCount >= 34 && missingMeta.length === 0,
+        "全部上墙零件含变体下拉、深色支持、产品文案与源码，且 ≥34 个含完整独立组件元数据",
+        JSON.stringify({ total: galleryData?.parts?.length, readyCompCount, missing: missingMeta.map((x) => x.id) })
       );
       const pf = c.json((await c.callTool("get_part", { id: "press-feedback#buttons" })).text);
       t.assert(
-        Boolean(pf.componentPath) && fs.existsSync(pf.componentPath),
-        "get_part(press-feedback#buttons) 返回存在的 componentPath",
-        pf.componentPath ?? ""
+        Boolean(pf.componentPath) && fs.existsSync(pf.componentPath) && pf.ready === true && pf.problemGroup === "高频不拖手",
+        "get_part(press-feedback#buttons) 返回存在的 componentPath、ready=true 与产品问题分组",
+        JSON.stringify({ path: pf.componentPath, ready: pf.ready, group: pf.problemGroup })
+      );
+      const validGroups = new Set(["看懂系统状态", "随时能反悔", "高频不拖手", "质感与表现"]);
+      const readyList = c.json((await c.callTool("search_parts", { query: "", readyOnly: true })).text);
+      t.assert(
+        readyList.readyOnly === true &&
+        readyList.results.length >= 30 &&
+        readyList.results.every((r) => r.ready === true && validGroups.has(r.problemGroup)),
+        "search_parts(空, readyOnly=true) 只返回已封装独立组件且全部带有效产品问题分组",
+        JSON.stringify({ total: readyList.total, sample: readyList.results.slice(0, 2) })
+      );
+      const readyDrag = c.json((await c.callTool("search_parts", { query: "拖动", readyOnly: true })).text);
+      t.assert(
+        readyDrag.results.length > 0 && readyDrag.results.every((r) => r.ready === true),
+        "search_parts(拖动, readyOnly=true) 严格过滤未封装条目",
+        JSON.stringify(readyDrag.results.map((r) => ({ id: `${r.note}#${r.anchor}`, ready: r.ready })))
+      );
+      t.assert(
+        (galleryData?.problemGroups?.length ?? 0) === 4 &&
+        (galleryData?.parts ?? []).every((p) => validGroups.has(p.problemGroup)),
+        "构建数据含 4 个产品问题分组，且全部上墙组件归组完整",
+        JSON.stringify((galleryData?.parts ?? []).filter((p) => !validGroups.has(p.problemGroup)).map((p) => p.id))
       );
       // Studio 统一入口资产校验（去重与四级归属校验：无 DESK 录屏刷屏、ui-morph-kit 3 配色合并为 1 卡、无未核实出处复刻、无音色测试草稿）
       const st = galleryData?.studio ?? {};
@@ -321,12 +359,49 @@ async function runSuite(envLabel, env) {
         "每套配色令牌含完整色块、变量说明及无空格 ASCII ID",
         JSON.stringify((st.tokens ?? []).map((tk) => ({ id: tk.id, specs: tk.specs?.length })))
       );
-      // MCP search_studio & get_studio_asset 端到端实测
+      // MCP search_studio & get_studio_asset 端到端实测（含默认排除 prompt、文章检索与 publicSafe 红线）
       const stOverview = c.json((await c.callTool("search_studio", { query: "" })).text);
       t.assert(
-        stOverview.total >= 50 && stOverview.counts?.token >= 6 && stOverview.counts?.kit >= 5 && stOverview.counts?.prompt >= 15,
-        "search_studio(空) 返回全量 Studio 资产总览",
-        JSON.stringify(stOverview.counts)
+        stOverview.total >= 50 &&
+        stOverview.counts?.essay >= 3 &&
+        stOverview.counts?.token >= 6 &&
+        stOverview.counts?.kit >= 5 &&
+        stOverview.counts?.prompt >= 15 &&
+        (stOverview.excludedDefaultTypes ?? []).includes("prompt") &&
+        stOverview.results.every((r) => r.type !== "prompt"),
+        "search_studio(空) 返回含文章的资产总览，并默认将 prompt 移出检索结果",
+        JSON.stringify({ counts: stOverview.counts, excluded: stOverview.excludedDefaultTypes })
+      );
+      const stPromptDefault = c.json((await c.callTool("search_studio", { query: "风格 提示词" })).text);
+      t.assert(
+        stPromptDefault.results.every((r) => r.type !== "prompt"),
+        "search_studio 未指定 type 时绝不返回 prompt 风格提示词",
+        JSON.stringify(stPromptDefault.results.map((r) => r.id))
+      );
+      const stPromptExplicit = c.json((await c.callTool("search_studio", { query: "", type: "prompt" })).text);
+      t.assert(
+        stPromptExplicit.results.length >= 15 && stPromptExplicit.results.every((r) => r.type === "prompt" && r.publicSafe === false),
+        "search_studio 显式传 type=prompt 时仍可查询且全部标为 publicSafe=false",
+        JSON.stringify({ total: stPromptExplicit.total })
+      );
+      const stEssay = c.json((await c.callTool("search_studio", { query: "聊天框", type: "essay" })).text);
+      t.assert(
+        stEssay.results?.[0]?.id === "essay:beyond-the-chatbox" && stEssay.results?.[0]?.publicSafe === true,
+        "search_studio(聊天框, essay) 命中首篇交互文章且标为可公开",
+        JSON.stringify(stEssay.results?.slice(0, 2))
+      );
+      const essayDetail = c.json((await c.callTool("get_studio_asset", { id: "essay:beyond-the-chatbox" })).text);
+      t.assert(
+        essayDetail.type === "essay" && essayDetail.publicSafe === true && (essayDetail.relatedParts?.length ?? 0) >= 3 && fs.existsSync(essayDetail.absPath),
+        "get_studio_asset(essay:beyond-the-chatbox) 返回真实路径、关联组件与公开标记",
+        JSON.stringify({ parts: essayDetail.relatedParts, absPath: essayDetail.absPath })
+      );
+      const wallIdSet = new Set((galleryData?.parts ?? []).map((p) => p.id));
+      t.assert(
+        (st.essays?.length ?? 0) >= 3 &&
+        (st.essays ?? []).every((e) => (e.relatedParts ?? []).every((id) => wallIdSet.has(id))),
+        "Studio 首页文章清单 ≥3 篇，且关联组件 ID 全部指向真实上墙组件",
+        JSON.stringify((st.essays ?? []).map((e) => ({ id: e.id, parts: e.relatedParts })))
       );
       const stWarm = c.json((await c.callTool("search_studio", { query: "暖纸", type: "token" })).text);
       t.assert(
@@ -342,9 +417,9 @@ async function runSuite(envLabel, env) {
       );
       const stVoice = c.json((await c.callTool("search_studio", { query: "上秋子", type: "audio" })).text);
       t.assert(
-        stVoice.results?.length === 1 && stVoice.results.every((r) => r.type === "audio"),
-        "search_studio(上秋子, audio) 去重后精准命中定稿音色",
-        stVoice.results?.length
+        stVoice.results?.length === 1 && stVoice.results.every((r) => r.type === "audio" && r.publicSafe === false),
+        "search_studio(上秋子, audio) 去重后精准命中定稿音色且严格标为 publicSafe=false",
+        JSON.stringify(stVoice.results)
       );
       const tokDetail = c.json((await c.callTool("get_studio_asset", { id: "token:warm-paper-desktop" })).text);
       t.assert(
@@ -374,8 +449,8 @@ async function runSuite(envLabel, env) {
       );
       const sfxClick = c.json((await c.callTool("get_studio_asset", { id: "sound:click" })).text);
       t.assert(
-        sfxClick.kind === "ui-sound" && sfxClick.standaloneCode?.includes("AudioContext") && fs.existsSync(sfxClick.modulePath),
-        "get_studio_asset(sound:click) 返回零依赖 Web Audio 单音代码与模块路径",
+        sfxClick.kind === "ui-sound" && sfxClick.publicSafe === true && sfxClick.standaloneCode?.includes("AudioContext") && fs.existsSync(sfxClick.modulePath),
+        "get_studio_asset(sound:click) 返回零依赖 Web Audio 单音代码、模块路径与 publicSafe=true",
         sfxClick.modulePath ?? ""
       );
       const sfxKit = c.json((await c.callTool("get_studio_asset", { id: "sound:kit" })).text);
@@ -427,9 +502,26 @@ async function runSuite(envLabel, env) {
           `status=${siteRes.status}`
         );
         t.assert(
-          siteHtml.includes('id="showcaseStrip"') && siteHtml.includes('id="stLocal"') && !siteHtml.includes('href="#/works"'),
-          "Studio 顶栏已收敛为 5 栏新骨架（组件·风格·声音·原则·参考，取消独立作品栏）",
-          `hasStrip=${siteHtml.includes('id="showcaseStrip"')} hasLocal=${siteHtml.includes('id="stLocal"')}`
+          siteHtml.includes('id="sidebar"') &&
+          siteHtml.includes('id="sidebarTree"') &&
+          siteHtml.includes('id="essayRibbon"') &&
+          siteHtml.includes('id="readyFilterBtn"') &&
+          siteHtml.includes('id="articles"') &&
+          siteHtml.includes('data-route="articles"') &&
+          siteHtml.includes('href="#/materials"') &&
+          siteHtml.includes('id="stNotes"') &&
+          siteHtml.includes('id="showcaseStrip"') &&
+          siteHtml.includes('id="stLocal"') &&
+          !siteHtml.includes('href="#/works"'),
+          "Studio 已升级为侧栏目录树 + 内嵌主画布双层结构（组件库·设计手记·风格·声音·资料）",
+          `hasSidebar=${siteHtml.includes('id="sidebar"')} hasRibbon=${siteHtml.includes('id="essayRibbon"')}`
+        );
+        const essayPageRes = await fetch(baseUrl + "/living/essays/beyond-the-chatbox/index.html");
+        const glassPageRes = await fetch(baseUrl + "/studio-assets/gallery/demos/liquid-glass.html");
+        t.assert(
+          essayPageRes.status === 200 && glassPageRes.status === 200,
+          "serve.js 正常提供首批独立文章页（beyond-the-chatbox 与 liquid-glass 均返回 200）",
+          `essay=${essayPageRes.status} glass=${glassPageRes.status}`
         );
         const nasaRes = await fetch(baseUrl + "/studio-assets/manuals/nasa_graphics_manual_nhb_1430-2_jan_1976.pdf", { method: "HEAD" });
         t.assert(

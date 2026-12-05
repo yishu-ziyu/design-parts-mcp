@@ -2,6 +2,7 @@
 // 不移动、不修改任何原始文件；在仓库 snapshot 测试环境找不到同级目录时平滑返回空数组。
 import fs from "node:fs";
 import path from "node:path";
+import { collectEssays } from "./essays.js";
 
 /** 根据 Design note 根目录推导同级工作区根，并给出只读白名单挂载映射（优先读 Design note/studio-vault/） */
 export function resolveStudioMounts(designNotesRoot) {
@@ -1909,6 +1910,7 @@ function collectCraftNotes({ notesRoot, mounts }) {
 /** 汇总所有本地创作资产（只读、零副作用） */
 export function collectStudioAssets(resolved) {
   const ctx = resolveStudioMounts(resolved.root);
+  const essays = collectEssays(resolved);
   const works = collectWorks(ctx);
   const { tokens, styles, sampleCards } = collectStyles(ctx);
   const audio = collectAudio(ctx);
@@ -1916,6 +1918,7 @@ export function collectStudioAssets(resolved) {
   const kits = collectUiKits(ctx);
   const notes = collectCraftNotes(ctx);
   return {
+    essays,
     works,
     tokens,
     styles,
@@ -1927,11 +1930,54 @@ export function collectStudioAssets(resolved) {
   };
 }
 
-export const STUDIO_TYPES = ["token", "work", "audio", "kit", "note", "prompt"];
+export const STUDIO_TYPES = ["essay", "token", "work", "audio", "kit", "note", "prompt"];
+/** 默认检索池剔除形容词堆叠的风格提示词模板，仅在显式指定 type="prompt" 时返回。 */
+export const DEFAULT_STUDIO_TYPES = ["essay", "kit", "token", "audio", "note", "work"];
 const DEFAULT_STUDIO_LIMIT = 10;
+
+/** 区分本机私用材料与可公开内容：私人克隆音色、商业扫描 PDF、未核验出处素材与内部草稿均为 false。 */
+function computePublicSafe(type, raw) {
+  if (type === "essay") return Boolean(raw.publicSafe);
+  if (type === "prompt") return false;
+  if (type === "audio") return raw.kind === "sound-kit" || raw.kind === "ui-sound";
+  if (type === "token") {
+    const noteText = `${raw.provenance?.boundary ?? ""} ${raw.summary ?? ""}`;
+    return raw.provenance?.tier === "own" && !/未记录|无法复核/.test(noteText);
+  }
+  if (type === "kit") {
+    return raw.status === "已验证" || raw.status === "已定稿";
+  }
+  if (type === "work") {
+    const boundary = String(raw.provenance?.boundary ?? "");
+    return raw.provenance?.tier === "own" && !/Editorial Nexus/i.test(String(raw.title ?? "")) && !/非商用|仅本机/.test(boundary);
+  }
+  if (type === "note") {
+    if (raw.format === "pdf") return false;
+    const lic = String(raw.provenance?.license ?? "");
+    return (raw.provenance?.tier === "own" || raw.provenance?.tier === "rebuilt") && !/非商用|NC/i.test(lic);
+  }
+  return false;
+}
 
 function flattenStudioIndex(assets) {
   const rows = [];
+  for (const e of assets.essays ?? []) {
+    rows.push({
+      id: e.id,
+      type: "essay",
+      title: e.title,
+      subtitle: [e.issue, e.topic, e.status, e.readingTime].filter(Boolean).join(" · "),
+      summary: e.summary,
+      path: e.absPath,
+      previewUrl: e.url?.startsWith("/") ? `http://127.0.0.1:4180${e.url}` : undefined,
+      tags: [...(e.tags ?? []), "文章", "手记", "essay"],
+      raw: e,
+      publicSafe: computePublicSafe("essay", e),
+      searchTitle: `${e.id} ${e.slug} ${e.title}`.toLowerCase(),
+      searchMeta: [e.issue, e.topic, e.status, "文章", "手记", "essay", ...(e.tags ?? []), ...(e.relatedParts ?? [])].filter(Boolean).join(" ").toLowerCase(),
+      searchBody: `${e.summary} ${e.slices}`.toLowerCase(),
+    });
+  }
   for (const tk of assets.tokens) {
     rows.push({
       id: tk.id,
@@ -1942,6 +1988,7 @@ function flattenStudioIndex(assets) {
       path: tk.absPath,
       tags: ["配色", "字体", "令牌", "token", "palette", "color"],
       raw: tk,
+      publicSafe: computePublicSafe("token", tk),
       searchTitle: `${tk.id} ${tk.name}`.toLowerCase(),
       searchMeta: ["配色", "字体", "令牌", "token", "palette", "color", ...tk.swatches.map((s) => `${s.label} ${s.color}`)].join(" ").toLowerCase(),
       searchBody: [tk.summary, ...tk.specs.flat(), tk.cssVars].join(" ").toLowerCase(),
@@ -1957,6 +2004,7 @@ function flattenStudioIndex(assets) {
       path: k.entryPath,
       tags: k.tags ?? [],
       raw: k,
+      publicSafe: computePublicSafe("kit", k),
       searchTitle: `${k.id} ${k.slug} ${k.name}`.toLowerCase(),
       searchMeta: [k.kind, k.status, "套件", "前端", "kit", ...(k.tags ?? [])].join(" ").toLowerCase(),
       searchBody: k.summary.toLowerCase(),
@@ -1973,12 +2021,14 @@ function flattenStudioIndex(assets) {
       previewUrl: w.url ? `http://127.0.0.1:4180${w.url}` : undefined,
       tags: w.tags ?? [],
       raw: w,
+      publicSafe: computePublicSafe("work", w),
       searchTitle: `${w.id} ${w.title}`.toLowerCase(),
       searchMeta: [w.kind, w.media, w.sourceLabel, w.provenance?.label, w.provenance?.author, "作品", "样例", "复刻", "临摹", "原型", "work", ...(w.tags ?? [])].filter(Boolean).join(" ").toLowerCase(),
       searchBody: [w.summary, w.provenance?.boundary, ...(w.palette ?? [])].filter(Boolean).join(" ").toLowerCase(),
     });
   }
   if (assets.uiSounds?.items?.length) {
+    const soundKitRaw = { kind: "sound-kit", ...assets.uiSounds };
     rows.push({
       id: "sound:kit",
       type: "audio",
@@ -1988,12 +2038,14 @@ function flattenStudioIndex(assets) {
       path: assets.uiSounds.modulePath,
       previewUrl: "http://127.0.0.1:4180/living/index.html#/audio",
       tags: ["音效", "Web Audio", "交互声音", "sound", "sfx", "ui-sounds"],
-      raw: { kind: "sound-kit", ...assets.uiSounds },
+      raw: soundKitRaw,
+      publicSafe: computePublicSafe("audio", soundKitRaw),
       searchTitle: "sound:kit dp-ui-sounds web audio 界面音效库 交互音效".toLowerCase(),
       searchMeta: "音效 声音 合成 程序化 触觉 点击 开关 提示音 web audio sound sfx ui audio".toLowerCase(),
       searchBody: assets.uiSounds.items.map((s) => `${s.id} ${s.name} ${s.when}`).join(" ").toLowerCase(),
     });
     for (const s of assets.uiSounds.items) {
+      const uiSoundRaw = { kind: "ui-sound", modulePath: assets.uiSounds.modulePath, ...s };
       rows.push({
         id: `sound:${s.id}`,
         type: "audio",
@@ -2003,7 +2055,8 @@ function flattenStudioIndex(assets) {
         path: assets.uiSounds.modulePath,
         previewUrl: "http://127.0.0.1:4180/living/index.html#/audio",
         tags: [...(s.tags ?? []), "音效", "Web Audio"],
-        raw: { kind: "ui-sound", modulePath: assets.uiSounds.modulePath, ...s },
+        raw: uiSoundRaw,
+        publicSafe: computePublicSafe("audio", uiSoundRaw),
         searchTitle: `sound:${s.id} ${s.id} ${s.name} 界面音效`.toLowerCase(),
         searchMeta: [s.group, "音效", "声音", "合成", "web audio", "sound", "sfx", "audio", ...(s.tags ?? [])].join(" ").toLowerCase(),
         searchBody: s.when.toLowerCase(),
@@ -2021,6 +2074,7 @@ function flattenStudioIndex(assets) {
       previewUrl: `http://127.0.0.1:4180${a.url}`,
       tags: [a.group, a.format, "音色", "声音"],
       raw: a,
+      publicSafe: computePublicSafe("audio", a),
       searchTitle: `${a.id} ${a.name} ${a.file}`.toLowerCase(),
       searchMeta: [a.group, a.format, "音色", "声音", "音频", "克隆", "tts", "voice", "audio"].join(" ").toLowerCase(),
       searchBody: a.file.toLowerCase(),
@@ -2036,6 +2090,7 @@ function flattenStudioIndex(assets) {
       path: n.absPath,
       tags: [n.group, "笔记", "规范"],
       raw: n,
+      publicSafe: computePublicSafe("note", n),
       searchTitle: `${n.id} ${n.title}`.toLowerCase(),
       searchMeta: [n.group, "笔记", "排版", "拆解", "规范", "原则", "note", "typography"].join(" ").toLowerCase(),
       searchBody: `${n.summary} ${n.content.slice(0, 1600)}`.toLowerCase(),
@@ -2051,6 +2106,7 @@ function flattenStudioIndex(assets) {
       path: p.absPath,
       tags: p.tags ?? [],
       raw: p,
+      publicSafe: computePublicSafe("prompt", p),
       searchTitle: `${p.id} ${p.slug} ${p.title}`.toLowerCase(),
       searchMeta: [p.group, p.useCase, "风格", "提示词", "prompt", "style", ...(p.tags ?? [])].join(" ").toLowerCase(),
       searchBody: [p.summary, p.formula, p.fit].join(" ").toLowerCase(),
@@ -2115,13 +2171,14 @@ function compactStudioItem(row, extra = {}) {
     subtitle: row.subtitle,
     summary: row.summary,
     path: row.path,
+    publicSafe: Boolean(row.publicSafe),
     ...(prov ? { provenance: { tier: prov.tier, label: prov.label, author: prov.author, ...(prov.url ? { url: prov.url } : {}) } } : {}),
     ...(row.previewUrl ? { previewUrl: row.previewUrl } : {}),
     ...extra,
   };
 }
 
-/** 跨 Studio 全类创作资产统一检索（不传 query 时返回资产总览） */
+/** 跨 Studio 全类创作资产统一检索（默认排除形容词风格提示词 prompt，显式传 type="prompt" 时返回） */
 export function searchStudio(resolved, query = "", { type, limit } = {}) {
   const assets = collectStudioAssets(resolved);
   const all = flattenStudioIndex(assets);
@@ -2132,21 +2189,24 @@ export function searchStudio(resolved, query = "", { type, limit } = {}) {
         .map((s) => s.trim().toLowerCase())
         .filter((s) => STUDIO_TYPES.includes(s))
     : null;
-  const pool = allowedTypes?.length ? all.filter((r) => allowedTypes.includes(r.type)) : all;
+  const activeTypes = allowedTypes?.length ? allowedTypes : DEFAULT_STUDIO_TYPES;
+  const excludedDefaultTypes = allowedTypes?.length ? [] : ["prompt"];
+  const pool = all.filter((r) => activeTypes.includes(r.type));
 
   const terms = tokenizeStudioQuery(query);
   if (!terms.length) {
     const cap = Number.isInteger(limit) && limit > 0 ? limit : allowedTypes?.length ? 30 : 20;
     const results = allowedTypes?.length
       ? pool.slice(0, cap).map((r) => compactStudioItem(r))
-      : STUDIO_TYPES.flatMap((t) => pool.filter((r) => r.type === t).slice(0, 4)).slice(0, cap).map((r) => compactStudioItem(r));
+      : activeTypes.flatMap((t) => pool.filter((r) => r.type === t).slice(0, 4)).slice(0, cap).map((r) => compactStudioItem(r));
     return {
       query: "",
       type: allowedTypes ?? "all",
       total: pool.length,
       counts,
+      excludedDefaultTypes,
       results,
-      hint: "用 design-parts asset <id> 取任意条目的完整内容（CSS 变量、入口说明、提示词或笔记正文）；交互组件请用 design-parts search。",
+      hint: "默认检索不含风格提示词模板（prompt）；需查看时加 --type prompt。用 design-parts asset <id> 取任意条目完整内容；交互组件请用 design-parts search --ready。",
     };
   }
 
@@ -2167,6 +2227,7 @@ export function searchStudio(resolved, query = "", { type, limit } = {}) {
     type: allowedTypes ?? "all",
     total: scored.length,
     counts,
+    excludedDefaultTypes,
     unmatched,
     results: scored.slice(0, cap).map((s) =>
       compactStudioItem(s.row, {
@@ -2199,6 +2260,29 @@ export function getStudioAsset(resolved, id) {
   }
 
   const raw = row.raw;
+  const publicSafe = Boolean(row.publicSafe);
+  if (row.type === "essay") {
+    return {
+      id: raw.id,
+      slug: raw.slug,
+      type: "essay",
+      issue: raw.issue,
+      title: raw.title,
+      topic: raw.topic,
+      status: raw.status,
+      date: raw.date,
+      readingTime: raw.readingTime,
+      slices: raw.slices,
+      summary: raw.summary,
+      href: raw.href,
+      ...(row.previewUrl ? { previewUrl: row.previewUrl } : {}),
+      relatedParts: raw.relatedParts,
+      tags: raw.tags,
+      absPath: raw.absPath,
+      publicSafe,
+      ...(raw.provenance ? { provenance: raw.provenance } : {}),
+    };
+  }
   if (row.type === "token") {
     return {
       id: raw.id,
@@ -2209,6 +2293,7 @@ export function getStudioAsset(resolved, id) {
       specs: raw.specs,
       cssVars: raw.cssVars,
       absPath: raw.absPath,
+      publicSafe,
       ...(raw.provenance ? { provenance: raw.provenance } : {}),
     };
   }
@@ -2224,6 +2309,7 @@ export function getStudioAsset(resolved, id) {
       tags: raw.tags,
       entryPath: raw.entryPath,
       dirPath: raw.dirPath,
+      publicSafe,
       usageGuide: readTextSafe(raw.entryPath, 12000),
     };
   }
@@ -2239,6 +2325,7 @@ export function getStudioAsset(resolved, id) {
       palette: raw.palette,
       tags: raw.tags,
       absPath: raw.absPath,
+      publicSafe,
       ...(raw.provenance ? { provenance: raw.provenance } : {}),
       ...(raw.variants ? { variants: raw.variants } : {}),
       ...(raw.url ? { previewUrl: `http://127.0.0.1:4180${raw.url}` } : {}),
@@ -2256,6 +2343,7 @@ export function getStudioAsset(resolved, id) {
         summary: "零依赖、零外部音频文件的原生 Web Audio 界面音效模块，直接复制到项目 import 即可使用。",
         modulePath: raw.modulePath,
         previewUrl: "http://127.0.0.1:4180/living/index.html#/audio",
+        publicSafe,
         sounds: raw.items.map((s) => ({ id: s.id, name: s.name, group: s.group, durationMs: s.durationMs, when: s.when })),
         usage: `import { playSound, createSoundKit } from "./dp-ui-sounds.js";\nplaySound("click");\n// 或全局控制音量与静音：\nconst sfx = createSoundKit({ volume: 0.4 });\nsfx.play("ai-done");`,
       };
@@ -2272,6 +2360,7 @@ export function getStudioAsset(resolved, id) {
         when: raw.when,
         tags: raw.tags,
         modulePath: raw.modulePath,
+        publicSafe,
         usage: `import { playSound } from "./dp-ui-sounds.js";\nplaySound("${raw.id}");`,
         standaloneCode: raw.snippet,
         notes: "建议仅在真实用户交互后调用（浏览器需手势解锁 AudioContext）；高频键盘导航避免连续发声，并尊重应用内静音开关。",
@@ -2288,6 +2377,7 @@ export function getStudioAsset(resolved, id) {
       sizeBytes: raw.sizeBytes,
       absPath: raw.absPath,
       previewUrl: `http://127.0.0.1:4180${raw.url}`,
+      publicSafe,
       ...(raw.provenance ? { provenance: raw.provenance } : {}),
     };
   }
@@ -2299,6 +2389,7 @@ export function getStudioAsset(resolved, id) {
       group: raw.group,
       summary: raw.summary,
       absPath: raw.absPath,
+      publicSafe,
       ...(raw.provenance ? { provenance: raw.provenance } : {}),
       content: raw.content,
     };
@@ -2318,5 +2409,6 @@ export function getStudioAsset(resolved, id) {
     styleMd: raw.styleMd,
     ...(raw.qaMd ? { qaMd: raw.qaMd } : {}),
     absPath: raw.absPath,
+    publicSafe,
   };
 }

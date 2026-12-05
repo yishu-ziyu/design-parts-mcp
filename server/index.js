@@ -24,21 +24,25 @@ const TOOLS = [
     description:
       "Visual-technique & UI-parts library with tested parameters. Call before building visual effects or UI pieces. English or Chinese. " +
       "检索设计零件库：发明表（每篇活笔记是什么、什么时候用）+ 零件表（要做哪一块 UI，打开哪一页哪一处）+ 各笔记页尾「可拆」锚点 + 已整理零件的机制和适用场景 + 各笔记 README。" +
-      'query 为空字符串时返回全量发明表。排序先比整词命中了几个词，再比覆盖度，再比分数（少见的词、笔记名、已验收的零件靠前）；同一篇最多连占两条；默认回前 8 条。' +
-      '每条含 type、note、anchor、path、description、matched、status（已验收 / 可参考 / 复刻）、coverage（覆盖了查询的几成，0–1）、fragmentOnly（只靠二字片段沾上，可信度低）。unmatched 列出整库都没命中的词。references 附上最多 3 个相关参考站（外部网站，需要细看时再打开网址）。' +
+      'query 为空字符串时返回全量发明表（传 readyOnly=true 时返回全部已封装独立单文件组件的现役件）。排序先比整词命中了几个词，再比覆盖度，再比分数（少见的词、笔记名、已封装独立组件与已验收的零件靠前）；同一篇最多连占两条；默认回前 8 条。' +
+      '每条含 type、note、anchor、path、description、matched、status（已验收 / 可参考 / 复刻）、ready（是否已封装独立组件）、problemGroup（看懂系统状态 / 随时能反悔 / 高频不拖手 / 质感与表现）、coverage（覆盖了查询的几成，0–1）、fragmentOnly（只靠二字片段沾上，可信度低）。unmatched 列出整库都没命中的词。references 附上最多 3 个相关参考站（外部网站，需要细看时再打开网址）。' +
       '示例 query："镜头"、"工具栏"、"tooltip"、"批量选择"、"手风琴"、"die-cut"。中英文都可。',
     inputSchema: {
       type: "object",
       properties: {
         query: {
           type: "string",
-          description: "检索词（关键词或一句话，中英文均可）；传空字符串返回全量发明表",
+          description: "检索词（关键词或一句话，中英文均可）；传空字符串返回全量发明表（配合 readyOnly 返回全部已封装现役组件）",
         },
         limit: { type: "integer", minimum: 1, description: `最多返回几条，默认 ${DEFAULT_LIMIT}` },
         status: {
           type: "array",
           items: { type: "string", enum: ["已验收", "可参考", "复刻"] },
           description: "只留这些成熟度，如 [\"已验收\", \"可参考\"]；不传则不过滤",
+        },
+        readyOnly: {
+          type: "boolean",
+          description: "为 true 时只返回已封装独立单文件组件的现役件（适合优先找可直接复用的成品部件）",
         },
       },
       required: ["query"],
@@ -92,8 +96,8 @@ const TOOLS = [
   {
     name: "search_studio",
     description:
-      "统一检索本地 Studio 创作资产：配色与字体令牌（token）、网页作品与动效成片（work）、本地参考音色（audio）、实战前端套件（kit）、排版与界面拆解笔记（note）、风格提示词模板（prompt）。" +
-      "不传 query 或传空字符串时返回全量资产总览与各类数量；配合 get_studio_asset 取完整 CSS 变量、套件手册、音频路径、笔记正文或提示词。",
+      "统一检索本地 Studio 创作资产：交互文章（essay）、配色与字体令牌（token）、网页作品与动效成片（work）、本地音效与参考音色（audio）、实战前端套件（kit）、排版与界面拆解笔记（note）；风格提示词模板（prompt）默认移出检索池以减少噪音，仅在显式传 type=\"prompt\" 时返回。" +
+      "不传 query 或传空字符串时返回资产总览与各类数量（每条附 publicSafe 公开边界标记）；配合 get_studio_asset 取完整文章信息、CSS 变量、套件手册、音频路径、笔记正文或提示词。",
     inputSchema: {
       type: "object",
       properties: {
@@ -187,7 +191,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   try {
     switch (name) {
       case "search_parts": {
-        const res = search(r.resolved, args?.query ?? "", warn, { limit: args?.limit, status: args?.status });
+        const res = search(r.resolved, args?.query ?? "", warn, {
+          limit: args?.limit,
+          status: args?.status,
+          readyOnly: Boolean(args?.readyOnly),
+        });
         logCall(name, args, performance.now() - t0, {
           total: res.total,
           unmatched: res.unmatched,

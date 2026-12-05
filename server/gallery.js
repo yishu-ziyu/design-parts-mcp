@@ -5,7 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadLibrary, loadReferences } from "./library.js";
+import { loadLibrary, loadReferences, PROBLEM_GROUPS, problemGroupOf } from "./library.js";
 import { collectStudioAssets } from "./studio-assets.js";
 
 const TEMPLATE_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "gallery");
@@ -112,6 +112,7 @@ export function buildGallery(resolved, { out } = {}) {
         supportsDark: Boolean(s.supportsDark),
         component,
         verbs: s.verbs ?? [],
+        problemGroup: problemGroupOf(note, anchor, s.problem),
         height: s.height ?? 380,
         controls: s.controls ?? [],
         stage: `${note}/${s.page}`,
@@ -136,6 +137,7 @@ export function buildGallery(resolved, { out } = {}) {
 
   const studio = collectStudioAssets(resolved);
   const webStudio = {
+    essays: studio.essays ?? [],
     works: studio.works,
     tokens: studio.tokens,
     promptCount: studio.styles.length + studio.sampleCards.length,
@@ -144,9 +146,12 @@ export function buildGallery(resolved, { out } = {}) {
     kits: studio.kits,
     notes: studio.notes,
   };
+  const readyCount = parts.filter((p) => Boolean(p.component)).length;
   const data = {
     built: new Date().toISOString().slice(0, 16).replace("T", " "),
     verbs: VERBS,
+    problemGroups: PROBLEM_GROUPS,
+    readyCount,
     parts,
     notOnWall: allIds.size - parts.length,
     sites: loadReferences(resolved),
@@ -162,7 +167,9 @@ export function buildGallery(resolved, { out } = {}) {
   fs.writeFileSync(target, html);
   return {
     out: target,
+    essays: (studio.essays ?? []).length,
     onWall: parts.length,
+    readyCount,
     notOnWall: data.notOnWall,
     sites: data.sites.length,
     works: studio.works.length,
