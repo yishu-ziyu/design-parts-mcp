@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>日程时间轴 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  .card { width: min(360px, calc(100vw - 40px)); padding: 16px 14px 8px 10px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 2px 6px 6px; }
+  .head h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.015em; white-space: nowrap; }
+  .head span { min-width: 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-day-timeline.js"></script>
+</head>
+<body>
+  <article class="card stage-card">
+    <header class="head"><h1>周三 · 12 月 3 日</h1><span id="said" aria-live="polite">拖动日程改时间</span></header>
+    <dp-day-timeline id="tl" start-hour="9" end-hour="17" now="13:45" aria-label="周三的日程"></dp-day-timeline>
+  </article>
+
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-day-timeline");
+
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) addEventListener(t, () => (armed = true), { capture: true, once: true });
+  const sfx = (id) => armed && kit.play(id);
+
+  const DATA = [
+    { id: "standup", title: "晨会", start: "09:30", end: "10:00" },
+    { id: "write", title: "写检索改版方案", start: "10:30", end: "12:00", tone: "accent" },
+    { id: "lunch", title: "和周叙吃午饭", start: "12:30", end: "13:30" },
+    { id: "review", title: "设计评审", start: "14:00", end: "15:30" },
+    { id: "sync", title: "和林夏对排期", start: "15:00", end: "15:30", tone: "warn" },
+    { id: "gym", title: "健身", start: "16:00", end: "17:00" },
+  ];
+  const tl = document.getElementById("tl");
+  const said = document.getElementById("said");
+
+  // 拖动途中每跨一格不发声：高频操作不发声（Studio 原则页），只在松手落定时响一次。
+  tl.addEventListener("dp-move", (e) => {
+    const ev = DATA.find((d) => d.id === e.detail.id);
+    said.textContent = `${ev.title} 改到 ${e.detail.start} – ${e.detail.end}`;
+    sfx("select");
+  });
+  tl.addEventListener("dp-open", (e) => {
+    said.textContent = `打开：${DATA.find((d) => d.id === e.detail.id).title}`;
+    sfx("tap");
+  });
+
+  let timers = [];
+  const stopDemo = () => { timers.forEach(clearTimeout); timers = []; };
+  // 演示：把「写检索改版方案」往后挪两格。发的是键盘事件，不抢页面焦点
+  const nudge = () =>
+    tl.shadowRoot
+      .querySelector('.ev[data-id="write"]')
+      ?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+  function play() {
+    stopDemo();
+    tl.events = DATA.map((d) => ({ ...d }));
+    said.textContent = "拖动日程改时间";
+    timers.push(setTimeout(nudge, 800));
+    timers.push(setTimeout(nudge, 1100));
+  }
+  addEventListener("pointerdown", stopDemo, true);
+  addEventListener("keydown", (e) => e.isTrusted && stopDemo(), true);
+
+  stage.on("density", (v) => tl.setAttribute("density", v));
+  stage.on("step", (v) => tl.setAttribute("step", v));
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.on("reduced", (v) => tl.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => tl.setAttribute("theme", theme));
+  stage.onReplay(play);
+  play();
+</script>
+</body>
+</html>

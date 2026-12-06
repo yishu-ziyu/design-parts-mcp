@@ -1,0 +1,126 @@
+{
+  "pill": {
+    "how": "低打扰的 AI 贴边待命与原地唤起胶囊：平时收成细小胶囊只显示呼吸光条、就绪状态与快捷键，有合适上下文时展开 1 条可一键忽略的轻建议，点击原地弹簧展开快捷动作面板（附上一条刚完成的浅灰结果），按 Esc 或点外部收回归位。",
+    "params": {
+      "贴边位置": "right（右侧边缘锚定）/ bottom（底部居中停靠）",
+      "展开曲线": "220ms cubic-bezier(0.22, 1, 0.36, 1) 从右下或底部中点微弹展开",
+      "呼吸待命": "3px 竖向强调光条 2.4s 柔和呼吸，reduced-motion 自动静止"
+    },
+    "fit": "浏览器扩展、文档编辑器与桌面常驻 AI 助手的低打扰待命入口与快捷唤起面板",
+    "avoid": "承载完整长对话历史的侧栏聊天窗口，或会遮住主导航栏的全宽顶部横幅",
+    "status": "可参考",
+    "aliases": [
+      "贴边唤起",
+      "待命胶囊",
+      "随身助手",
+      "ambient summon",
+      "edge pill",
+      "快捷唤起",
+      "轻建议胶囊"
+    ],
+    "states": [
+      "贴边待命态（docked）",
+      "单条轻建议态（suggesting）",
+      "原地快捷面板态（open）",
+      "一键忽略收起",
+      "底部居中停靠态（bottom）"
+    ],
+    "a11y": {
+      "键盘": "胶囊、忽略、快捷动作项均可 Tab 到达，展开态按 Esc 立即收回归位并返还焦点到胶囊按钮",
+      "读屏": "待命胶囊带 aria-expanded，展开面板标 role=dialog 与 menuitem",
+      "减弱动效": "支持 prefers-reduced-motion 与 reduced-motion 属性，停用呼吸脉动与弹簧位移动画"
+    },
+    "credit": "视觉与交互参考本机 AI 助手书签笔记第 4 / 14 / 15 条（Inspora 两行状态胶囊与 By Your Side 贴边待命光条原则），零依赖独立重写。",
+    "code": "component/dp-ambient-summon.js、stage/pill.html",
+    "stage": {
+      "page": "stage/pill.html",
+      "name": "待命与贴边唤起",
+      "problem": "AI 交互",
+      "blurb": "平时贴边低打扰待命，挑对时机给 1 条可忽略的轻建议，点一下原地展开快捷面板。",
+      "pitch": "常驻页面的 AI 助手最忌讳一直占满侧栏或反复弹窗打扰。这枚贴边胶囊平时安静收在边缘，只在有需要时伸出一条可随手忽略的轻建议；点开才原地展开快捷动作，按 Esc 立刻退回边缘。",
+      "contrast": {
+        "naive": "普通做法在页面右下角放一个大圆球图标，或每隔几秒就自动弹出挡住正文的推荐框，让人只想关掉。",
+        "better": "用 3px 呼吸光条与紧凑胶囊表达就绪，轻建议最多只给 1 条并配显眼的「忽略」，点开原地展开且按 Esc 无痕归位。"
+      },
+      "tryIt": "先点胶囊上的「展开」看快捷面板原地弹开并显示「已完成」浅灰摘要，按 Esc 或点右上关闭收回归位；再在右侧切换「贴边待命 / 轻建议 / 快捷面板」三态对比。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 按 Esc 或点击外部区域自动收回归位，键盘场景自动返还焦点到胶囊 */\ndockPill(returnFocus = false) {\n  this.setAttribute('state', 'docked');\n  if (returnFocus) requestAnimationFrame(() => this.shadowRoot.querySelector('.pill-btn')?.focus());\n}",
+      "principles": "遵循「好接受、更好忽略」与「挑对时机再开口」：展开态同时在顶部展示刚完成的一步浅灰结果（直接来自工具产出），帮用户快速衔接上下文而不必重新解释。",
+      "scenarios": [
+        "浏览器插件或 SaaS 编辑器边缘的低打扰 AI 随身唤起入口",
+        "阅读、表格或代码页上按当前语境给出 1 条轻建议的随手胶囊"
+      ],
+      "verbs": [
+        "按压",
+        "转场"
+      ],
+      "height": 340,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-ambient-summon",
+        "file": "component/dp-ambient-summon.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-ambient-summon.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-ambient-summon.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-ambient-summon.js';",
+        "usage": "<dp-ambient-summon id=\"pill\"{{attrs}} status-text=\"随时待命\" suggestion=\"需要整理本页重点吗？\" shortcut=\"⌘K\"></dp-ambient-summon>\n\n<script>\n  const el = document.getElementById('pill');\n  el.actions = [{ id: 'sum', label: '提炼要点', hint: '保留关键数字', shortcut: '1' }];\n  el.addEventListener('dp-summon-action', (e) => console.log(e.detail));\n</script>",
+        "attrMap": {
+          "dock": "dock",
+          "state": "state",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "state",
+          "label": "展示状态",
+          "type": "select",
+          "value": "suggesting",
+          "options": [
+            { "value": "docked", "label": "贴边待命" },
+            { "value": "suggesting", "label": "单条轻建议" },
+            { "value": "open", "label": "展开快捷面板" }
+          ]
+        },
+        {
+          "name": "dock",
+          "label": "停靠对齐",
+          "type": "select",
+          "value": "right",
+          "options": [
+            { "value": "right", "label": "右侧边缘" },
+            { "value": "bottom", "label": "底部居中" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-ambient-summon.js",
+        "stage/pill.html"
+      ]
+    }
+  }
+}

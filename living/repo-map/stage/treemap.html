@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>代码库热力矩形图 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-repo-map.js"></script>
+</head>
+<body>
+<dp-repo-map id="rm" repo="acme/web" branch="feat/token-refresh"></dp-repo-map>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-repo-map");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("rm");
+  el.repoData = {
+    agents: [
+      { id: "auth", name: "鉴权代理", color: "#7c3aed", soft: "rgba(124,58,237,0.13)" },
+      { id: "ui", name: "界面代理", color: "#2558e8", soft: "rgba(37,88,232,0.13)" },
+      { id: "test", name: "测试代理", color: "#15803d", soft: "rgba(22,163,74,0.13)" },
+    ],
+    dirs: [
+      {
+        name: "src/app",
+        files: [
+          { name: "layout.tsx", lines: 140 },
+          { name: "page.tsx", lines: 220, diff: "+12 -4", editors: ["ui"] },
+          { name: "route.ts", lines: 120 },
+        ],
+      },
+      {
+        name: "src/components",
+        files: [
+          { name: "LoginForm.tsx", lines: 240, diff: "+36 -14", editors: ["ui"] },
+          { name: "Header.tsx", lines: 150 },
+          { name: "Dialog.tsx", lines: 170 },
+        ],
+      },
+      {
+        name: "src/lib",
+        files: [
+          { name: "auth.ts", lines: 320, diff: "+48 -19", editors: ["auth", "test"] },
+          { name: "session.ts", lines: 240, diff: "+15 -6", editors: ["auth"] },
+          { name: "api.ts", lines: 210 },
+        ],
+      },
+      {
+        name: "tests",
+        files: [
+          { name: "auth.test.ts", lines: 230, diff: "+62 -0", editors: ["test"] },
+          { name: "login.spec.ts", lines: 170 },
+        ],
+      },
+    ],
+  };
+  el.addEventListener("dp-filter", () => sfx("tick"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.shadowRoot.querySelectorAll(".ag-btn")[0]?.click(); await wait(650);
+    el.shadowRoot.querySelectorAll(".ag-btn")[1]?.click(); await wait(650);
+    el.shadowRoot.querySelectorAll(".ag-btn")[1]?.click();
+  });
+</script>
+</body>
+</html>

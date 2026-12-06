@@ -1,0 +1,130 @@
+{
+  "field": {
+    "how": "为 Token 上限、并发数、百分比等配置项打造的专用数字输入：长按加减按钮自动连发，失焦自动格式化千分位并钳制在 min/max 之间，键盘支持上下微调、PageUp/Down 十倍步进及 Home/End 直达上下限。",
+    "params": {
+      "长按触发": "360ms 启动，75ms/次 连发",
+      "大步进": "PageUp / PageDown（默认 10× step）",
+      "数字排版": "Geist Mono + tabular-nums + 真实负号"
+    },
+    "fit": "有明确上下限与步长的单个数值参数（如 tokens、%、并发数）",
+    "avoid": "无意义的纯编号或电话号码（改用文本框）",
+    "status": "可参考",
+    "aliases": [
+      "数值输入",
+      "步进器",
+      "number input",
+      "stepper",
+      "计数器",
+      "带单位数字框"
+    ],
+    "states": [
+      "默认千分位显示态",
+      "聚焦纯数字编辑态",
+      "长按连发步进态",
+      "触底/触顶按钮禁用态"
+    ],
+    "a11y": {
+      "键盘": "role=spinbutton，支持 ↑/↓、PageUp/Down、Home/End 与 Enter 提交",
+      "读屏": "同步 aria-valuenow / aria-valuemin / aria-valuemax",
+      "减弱动效": "关闭按钮缩放与焦点环过渡"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/number-input.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-number-input.js、stage/field.html",
+    "stage": {
+      "page": "stage/field.html",
+      "name": "带单位步进数值框",
+      "problem": "基础控件",
+      "blurb": "按住 −/+ 连发步进，支持方向键微调、PageUp/Down 大步进、单位后缀与千分位格式化。",
+      "pitch": "为 Token 上限、并发数、百分比等配置项打造的专用数字输入：长按加减按钮自动连发，失焦自动格式化千分位并钳制在 min/max 之间，键盘支持上下微调、PageUp/Down 十倍步进及 Home/End 直达上下限。",
+      "contrast": {
+        "naive": "原生 input type=number 步进箭头极小、不同浏览器外观不统一，且无法直接附带 tokens 或 % 单位。",
+        "better": "左右大热区步进键支持长按连发，居中数字采用等宽千分位，带单位后缀且完整保留 spinbutton 键盘语义。"
+      },
+      "tryIt": "点按或长按两侧 −/+ 键观察连发变化，也可聚焦输入框按 ↑/↓ 微调或按 PageUp/PageDown 以 10 倍步长跳变。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 按住 360ms 后进入 75ms/次 连发步进 */\nholdTimeout = setTimeout(() => {\n  holdInterval = setInterval(() => nudge(dir * step), 75);\n}, 360);",
+      "principles": "把常见区间约束直接写在标题旁，输入越界时不弹窗报错而是失焦平滑钳回边界，大幅降低参数微调成本。",
+      "scenarios": [
+        "AI 模型 max tokens、温度参数与并发上限配置",
+        "商品数量、折扣比例与配额阈值调整"
+      ],
+      "verbs": [
+        "输入",
+        "按压"
+      ],
+      "height": 240,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-number-input",
+        "file": "component/dp-number-input.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-number-input.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-number-input.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-number-input.js';",
+        "usage": "<dp-number-input{{attrs}} label=\"单次输出上限\" value=\"4096\" min=\"256\" max=\"32768\" step=\"256\" unit=\"tokens\"></dp-number-input>",
+        "attrMap": {
+          "size": "size",
+          "disabled": "disabled",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "size",
+          "label": "高度尺寸",
+          "type": "select",
+          "value": "md",
+          "options": [
+            {
+              "value": "sm",
+              "label": "紧凑 32px"
+            },
+            {
+              "value": "md",
+              "label": "标准 38px"
+            },
+            {
+              "value": "lg",
+              "label": "宽松 44px"
+            }
+          ]
+        },
+        {
+          "name": "disabled",
+          "label": "禁用态",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

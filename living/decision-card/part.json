@@ -1,0 +1,103 @@
+{
+  "ask": {
+    "how": "面向对话流与任务详情的聚焦决策卡：将模糊的开放追问整理为带编号的 2～4 个明确选项，并用淡蓝徽章标出推荐方案；聚焦卡片后按数字键 1～4 即可秒选，也可在底栏直接输入自定义方案或点「稍后处理」暂存。",
+    "params": {
+      "快捷键": "聚焦卡片后按数字键 1～4 直选，自定义输入框内按 Enter 提交",
+      "推荐标记": "recommended=true 自动显示主题色「推荐」胶囊",
+      "可逆操作": "选择或「稍后处理」后均提供原地「重选」入口"
+    },
+    "fit": "2～4 个互斥方案 + 可选自定义补充的单题 Agent 分支决策",
+    "avoid": "多条彼此独立的待决请求批量处理（改用 decision-inbox）",
+    "status": "可参考",
+    "aliases": [
+      "决策卡",
+      "分支提问卡",
+      "decision card",
+      "数字键选择",
+      "结构化追问"
+    ],
+    "states": [
+      "待选择选项态",
+      "自定义方案输入态",
+      "已选定回执态",
+      "稍后处理暂存态"
+    ],
+    "a11y": {
+      "键盘": "卡片支持聚焦数字直选，所有选项按钮与输入框原生 Tab 可达",
+      "读屏": "决策结果区绑定 role=status 与 aria-live=polite",
+      "减弱动效": "关闭选项悬停过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/decision-card）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-decision-card.js、stage/ask.html",
+    "stage": {
+      "page": "stage/ask.html",
+      "name": "单题决策选项卡",
+      "problem": "AI 交互",
+      "blurb": "Agent 卡在关键分支时抛出的编号结构化问题卡：带推荐标签、数字键 1–4 直选、自定义输入与稍后处理。",
+      "pitch": "面向对话流与任务详情的聚焦决策卡：将模糊的开放追问整理为带编号的 2～4 个明确选项，并用淡蓝徽章标出推荐方案；聚焦卡片后按数字键 1～4 即可秒选，也可在底栏直接输入自定义方案或点「稍后处理」暂存。",
+      "contrast": {
+        "naive": "Agent 在长回复末尾用自然语言问「你想用方案 A、B 还是 C？」，用户还得重新打字拼写完整回复。",
+        "better": "把分支决策抽成独立选项卡：一眼扫清每个选项的后果说明、标明推荐项、按数字键 1 秒拍板并支持「重选」。"
+      },
+      "tryIt": "点任意带编号选项（或先点卡片再按键盘 1 / 2 / 3），或点底栏输入自定义方案、点右上「稍后处理」，选后可点「重选」恢复。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 聚焦卡片后按 1..N 数字键直选，输入自定义文本时自动跳过拦截 */\nconst n = Number(e.key);\nif (n >= 1 && n <= this._options.length) { e.preventDefault(); this.choose(this._options[n - 1]); }",
+      "principles": "把开放式提问降成清晰的多选加兜底输入框，能大幅缩短人机协作中等待人类回复的停顿时间。",
+      "scenarios": [
+        "Agent 遇到架构取舍、命名风格或依赖选型时的内联提问",
+        "需要明确标出推荐选项并支持键盘数字直选的审批分支"
+      ],
+      "verbs": [
+        "选择",
+        "输入",
+        "按压"
+      ],
+      "height": 410,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-decision-card",
+        "file": "component/dp-decision-card.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-decision-card.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-decision-card.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-decision-card.js';",
+        "usage": "<dp-decision-card{{attrs}} task=\"接口迁移\" question=\"缓存失效策略你想采用哪一种？\"></dp-decision-card>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

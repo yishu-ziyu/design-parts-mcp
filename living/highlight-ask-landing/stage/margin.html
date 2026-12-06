@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>页边 AI 解释 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  @font-face {
+    font-family: Newsreader;
+    src: url(../fonts/newsreader-opsz.woff2) format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+  }
+  dp-margin-answer {
+    width: min(416px, calc(100vw - 40px));
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-margin-answer.js"></script>
+</head>
+<body>
+  <dp-margin-answer
+    id="margin"
+    kicker="交互笔记 · 02"
+    heading="为什么弹簧比固定时长更跟手"
+    hint="点任意一句查看技术注脚。"
+    tone="amber"
+    layout="split"
+    active-id="1"
+  ></dp-margin-answer>
+<script type="module">
+  await customElements.whenDefined("dp-margin-answer");
+  const el = document.getElementById("margin");
+
+  el.paragraphs = [
+    [
+      {
+        id: "0",
+        paragraph: 1,
+        text: "传统缓动只管起点和终点，不关心用户松手时的速度。",
+        lead: "固定时长过渡会把|松手速度|直接丢掉。",
+        rest: "快速甩动抽屉时，|界面仍按|固定毫秒|匀速慢滑，|手感立刻发飘。",
+      },
+      {
+        id: "1",
+        paragraph: 1,
+        text: "弹簧按当前速度接着算轨迹，中途转向也不会跳回起点。",
+        lead: "速度继承与|中途可打断，|是跟手的关键。",
+        rest: "当用户在回弹途中|反手再抓或取消，|弹簧从当前位置|和速度平滑衔接。",
+      },
+      {
+        id: "2",
+        paragraph: 1,
+        text: "界面弹簧通常把弹性压在 0 到 0.2，既利落又不晃眼。",
+        lead: "界面弹簧重在|自然减速，|不是为了反复回弹。",
+        rest: "只有拖拽归位|才适合给一点过冲，|日常按钮和菜单|保持零弹跳更稳。",
+      },
+    ],
+    [
+      {
+        id: "3",
+        paragraph: 2,
+        text: "用时长和弹性两个数调参，比刚度和阻尼直观得多。",
+        lead: "时长决定快慢，|弹性决定过冲幅度。",
+        rest: "底层仍可按固定公式|换算成刚度与阻尼，|设计和开发之间|沟通成本更低。",
+      },
+      {
+        id: "4",
+        paragraph: 2,
+        text: "高频键盘操作宁可不用动画，也不要用慢弹簧拖累节奏。",
+        lead: "使用频率决定|该不该动，|不是越精致越好。",
+        rest: "每天触发几十次的|方向键与命令面板，|瞬时响应永远比|200ms 过渡更干脆。",
+      },
+    ],
+  ];
+
+  stage.on("tone", (v) => el.setAttribute("tone", v));
+  stage.on("layout", (v) => el.setAttribute("layout", v));
+  stage.on("leadMs", (v) => el.setAttribute("lead-ms", v));
+  stage.on("restMs", (v) => el.setAttribute("rest-ms", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => el.setAttribute("theme", theme));
+  stage.onReplay(() => el.replay("1"));
+
+  (document.fonts?.ready ?? Promise.resolve()).then(() => el.replay("1"));
+</script>
+</body>
+</html>

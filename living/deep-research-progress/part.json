@@ -1,0 +1,103 @@
+{
+  "split": {
+    "how": "让耗时数分钟的深度研究过程变得可信可跟进的双栏进度卡：左侧实时列出来源标题、域名与已读状态，右侧按章节展示正在撰写、等待来源或已完成的字数与引用角标；点击任一章节立刻同步点亮左侧为其提供依据的来源，底栏实时汇总已读来源、总引用与总字数。",
+    "params": {
+      "双向高亮": "点击章节高亮其引用来源，点击来源定位首个引用该来源的章节",
+      "动态推进": "推进阶段同步标记新来源已读、推进撰写中章节字数与总耗时",
+      "窄屏兼容": "≤520px 自动切为上下单栏，366px 零溢出"
+    },
+    "fit": "4～10 个检索来源汇总生成 3～6 个章节的深度研究或调研任务",
+    "avoid": "已经定稿的长文与行内上标引用阅读（改用 rag-flow#docs）",
+    "status": "可参考",
+    "aliases": [
+      "深度研究进度",
+      "双栏来源联动",
+      "deep research",
+      "报告生长",
+      "来源引用关联"
+    ],
+    "states": [
+      "边读边写进行态",
+      "章节来源联动高亮态",
+      "逐节推进态",
+      "全章节完成态"
+    ],
+    "a11y": {
+      "键盘": "左侧来源行、右侧章节卡与推进按钮均为原生 button，键盘顺序可达",
+      "读屏": "底栏指标区绑定 aria-live=polite 实时播报来源数、字数与已完成节数",
+      "减弱动效": "关闭高亮与边框过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/deep-research-progress）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-deep-research-progress.js、stage/split.html",
+    "stage": {
+      "page": "stage/split.html",
+      "name": "深度研究双栏联动",
+      "problem": "AI 交互",
+      "blurb": "左栏展示正在研读的外部来源，右栏展示逐节生长的报告大纲与字数，点选任意来源或章节双向点亮引用对应关系。",
+      "pitch": "让耗时数分钟的深度研究过程变得可信可跟进的双栏进度卡：左侧实时列出来源标题、域名与已读状态，右侧按章节展示正在撰写、等待来源或已完成的字数与引用角标；点击任一章节立刻同步点亮左侧为其提供依据的来源，底栏实时汇总已读来源、总引用与总字数。",
+      "contrast": {
+        "naive": "深度调研跑 5 分钟页面上只有一个不断转圈的「正在研究中…」，用户完全不知道它读了哪些网站、写到哪一节。",
+        "better": "把「读了什么」和「写到哪一节」左右并排并双向点亮来源引用，等待过程变成看得见的知识汇聚。"
+      },
+      "tryIt": "点右侧不同报告章节（或左侧来源行）观察左右引用的联动高亮；连点右上「推进下一节」看来源逐一读完、各章节字数生长直至报告完工。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 点选右侧章节取出 sourceIds 集合，同步点亮左侧对应来源行 */\nconst linked = new Set(activeSection.sourceIds);\nrow.classList.toggle(\"linked\", linked.has(src.id));",
+      "principles": "长等待最怕黑盒感；把正在检索的真实来源和正在长出的章节骨架摆在眼前，用户就愿意放心等它写完。",
+      "scenarios": [
+        "Deep Research、尽职调查、市场竞品分析与长报告生成进度面板",
+        "需要向用户展示各章节分别引用了哪些来源的透明研究视图"
+      ],
+      "verbs": [
+        "选择",
+        "按压",
+        "加载"
+      ],
+      "height": 440,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-deep-research-progress",
+        "file": "component/dp-deep-research-progress.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-deep-research-progress.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-deep-research-progress.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-deep-research-progress.js';",
+        "usage": "<dp-deep-research-progress{{attrs}} model=\"Claude Opus 5.5\"></dp-deep-research-progress>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

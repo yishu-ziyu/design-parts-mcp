@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>评测两两淘汰赛 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-judge-bracket.js"></script>
+</head>
+<body>
+<dp-judge-bracket id="jb" task="修复支付重试导致的重复扣款"></dp-judge-bracket>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-judge-bracket");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("jb");
+  el.tournament = {
+    candidates: {
+      c1: { name: "幂等键保护", model: "Sonnet 5.5", stats: "+18 -4 · 42/42 通过", summary: "每次结账绑定唯一幂等键，重试直接返回原扣款单。", code: "pay.create(p, { idempotencyKey: order.id })" },
+      c2: { name: "内存防重锁", model: "GPT-5", stats: "+9 -1 · 41/42 通过", summary: "在进程内 Map 拦截进行中请求，但跨实例或回调先到会失效。", code: "if (pending.has(id)) return pending.get(id)" },
+      c3: { name: "数据库行锁", model: "Gemini Pro", stats: "+31 -8 · 42/42 通过", summary: "加事务行锁串行化支付状态，强一致但锁竞争偏重。", code: "SELECT * FROM orders WHERE id=? FOR UPDATE" },
+      c4: { name: "前端按钮防抖", model: "Grok 4", stats: "+6 -0 · 38/42 通过", summary: "仅在前端禁用按钮 3 秒，无法拦截网络超时自动重试。", code: "btn.disabled = true; setTimeout(enable, 3000)" },
+    },
+    matches: [
+      { id: "sf1", round: "semi", label: "半决赛 1", a: "c1", b: "c2", winner: "c1", judged: false, reason: "幂等键跨多实例与 Webhook 乱序均生效，42/42 全过。" },
+      { id: "sf2", round: "semi", label: "半决赛 2", a: "c3", b: "c4", winner: "c3", judged: false, reason: "仅靠前端防抖拦不住后端超时重试，数据库行锁才根治并发。" },
+      { id: "fin", round: "final", label: "总决赛", a: null, b: null, winner: "c1", judged: false, reason: "两者均通过全部用例，但幂等键改动更小且不增加数据库锁竞争。" },
+    ],
+  };
+  el.addEventListener("dp-judge", () => sfx("toggle-on"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.judgeNext(); await wait(650);
+    el.judgeNext(); await wait(650);
+    el.judgeNext();
+  });
+</script>
+</body>
+</html>

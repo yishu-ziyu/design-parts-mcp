@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多分支冲突解决对照表 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-conflict-radar.js"></script>
+</head>
+<body>
+<dp-conflict-radar id="cr" title="并行分支冲突对照"></dp-conflict-radar>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-conflict-radar");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("cr");
+  const initRadar = () => ({
+    agents: [
+      { id: "chk", name: "结账修复", branch: "fix/checkout" },
+      { id: "sdk", name: "支付升级", branch: "chore/sdk-v2" },
+      { id: "ret", name: "重试策略", branch: "feat/retry" },
+    ],
+    files: [
+      {
+        path: "src/checkout/payment.ts",
+        edits: {
+          chk: { lines: "+18 -6", way: "为重复点击增加幂等键校验，阻止并发扣款。" },
+          ret: { lines: "+24 -9", way: "改用指数退避重试包装支付提交函数并透传错误码。" },
+        },
+      },
+      {
+        path: "src/lib/gateway.ts",
+        edits: {
+          sdk: { lines: "+42 -31", way: "迁移至新版客户端初始化并移除旧超时配置。" },
+          ret: { lines: "+14 -4", way: "在旧版客户端响应拦截器内挂接 429 自动退避。" },
+        },
+      },
+      {
+        path: "src/checkout/receipt.tsx",
+        edits: { chk: { lines: "+9 -2", way: "补充扣款处理中占位提示。" } },
+      },
+      {
+        path: "package.json",
+        edits: { sdk: { lines: "+2 -2", way: "升级支付客户端主版本号至 2.4.0。" } },
+      },
+    ],
+  });
+  el.radarData = initRadar();
+  el.addEventListener("dp-resolve", () => sfx("tick"));
+  el.addEventListener("dp-merge", () => sfx("toggle-on"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.radarData = initRadar();
+    await wait(500);
+    el.pickKeep("src/checkout/payment.ts", "chk");
+    await wait(550);
+    el.pickKeep("src/lib/gateway.ts", "sdk");
+    await wait(550);
+    el.mergeAll();
+  });
+</script>
+</body>
+</html>

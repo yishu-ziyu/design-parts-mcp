@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>色块展开取色 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  :root {
+    --tag: #DF9142;
+  }
+
+  .card {
+    position: relative;
+    width: min(340px, calc(100vw - 40px));
+    height: 344px;
+  }
+
+  .head {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--tag);
+    box-shadow: inset 0 0 0 0.5px rgba(23, 24, 26, 0.18);
+    transition: background-color 220ms var(--ease-out);
+  }
+  :root[data-theme="dark"] .dot {
+    box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.24);
+  }
+
+  .t {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 20px;
+    color: var(--ink);
+  }
+  .s {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 16px;
+  }
+
+  .meta {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hex-badge {
+    font-family: "Geist Mono", ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: var(--wash);
+  }
+  .count {
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .well {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 68px;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-petal-picker.js"></script>
+</head>
+<body>
+  <article class="card stage-card">
+    <header class="head">
+      <span class="dot" id="dot" aria-hidden="true"></span>
+      <div>
+        <div class="t">读书笔记</div>
+        <div class="s">标签颜色</div>
+      </div>
+      <div class="meta">
+        <span class="hex-badge" id="hexBadge">#DF9142</span>
+        <span class="count">32 条</span>
+      </div>
+    </header>
+    <div class="well">
+      <dp-petal-picker
+        id="picker"
+        palette="botanical"
+        value="#DF9142"
+        size="30"
+      ></dp-petal-picker>
+    </div>
+  </article>
+
+<script type="module">
+  await customElements.whenDefined("dp-petal-picker");
+  const picker = document.getElementById("picker");
+  const hexBadge = document.getElementById("hexBadge");
+
+  const syncTag = (hex) => {
+    document.documentElement.style.setProperty("--tag", hex);
+    hexBadge.textContent = hex;
+  };
+
+  picker.addEventListener("dp-color-change", (e) => {
+    syncTag(e.detail.value);
+  });
+
+  stage.on("palette", (v) => picker.setAttribute("palette", v));
+  stage.on("size", (v) => picker.setAttribute("size", String(v)));
+  stage.on("--dur-petal", (v) => picker.setAttribute("petal-duration", String(v)));
+  stage.on("bouncy", (v) => picker.toggleAttribute("bouncy", v === "true"));
+  stage.on("reduced", (v) => picker.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => picker.setAttribute("theme", theme));
+  stage.onReplay(() => picker.replay());
+
+  syncTag(picker.value);
+  document.fonts.ready.then(() => {
+    setTimeout(() => picker.open(false), 460);
+  });
+</script>
+</body>
+</html>

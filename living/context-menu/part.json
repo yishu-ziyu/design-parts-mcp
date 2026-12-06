@@ -1,0 +1,104 @@
+{
+  "surface": {
+    "how": "专为文件行、画布元素与桌面级工作区打造的右键上下文菜单：支持鼠标右键定位、触控 500ms 长按及键盘 Shift+F10 唤起，内置单选/复选勾、悬停或右方向键展开的子菜单与红色高危项警示。",
+    "params": {
+      "触控长按": "500ms（移动超过 10px 取消）",
+      "高亮条": "150ms cubic-bezier(0.22, 1, 0.36, 1)",
+      "键盘唤起": "Shift + F10 / ContextMenu 键"
+    },
+    "fit": "列表行、文件、画布卡片等需要就地呼出多组快捷命令的区域",
+    "avoid": "页面主操作按钮或表单字段选择（改用 popover 或 select）",
+    "status": "可参考",
+    "aliases": [
+      "右键菜单",
+      "上下文菜单",
+      "context menu",
+      "子菜单",
+      "长按菜单"
+    ],
+    "states": [
+      "待触发画布态",
+      "主菜单定位展开态",
+      "子菜单侧向展开态",
+      "复选保持打开态",
+      "危险项红底高亮态"
+    ],
+    "a11y": {
+      "键盘": "Shift+F10 打开，↑↓ 循环移动，→/← 进出子菜单，Esc 关闭并把焦点返还给触发区域",
+      "读屏": "role=menu / menuitem / menuitemcheckbox，操作反馈经 live region 播报",
+      "减弱动效": "关闭菜单缩放与高亮条滑动"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/context-menu.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-context-menu.js、stage/surface.html",
+    "stage": {
+      "page": "stage/surface.html",
+      "name": "定位右键菜单",
+      "problem": "基础控件",
+      "blurb": "在右键坐标原地弹出并自动避边翻转，带顺滑跟随高亮条、嵌套子菜单、复选保持打开与高危红项。",
+      "pitch": "专为文件行、画布元素与桌面级工作区打造的右键上下文菜单：支持鼠标右键定位、触控 500ms 长按及键盘 Shift+F10 唤起，内置单选/复选勾、悬停或右方向键展开的子菜单与红色高危项警示。",
+      "contrast": {
+        "naive": "普通自定义右键菜单不计算视口边界经常被裁切，缺少子菜单与复选态，且无法通过键盘 Shift+F10 呼出。",
+        "better": "视口自动避边定位 + 滑动高亮条 + 子菜单左右智能展开 + 勾选复选项可 keepOpen 连选不闪退。"
+      },
+      "tryIt": "在虚线卡片任意位置点击鼠标右键（或点中间按钮），悬停「导出格式」展开子菜单，点击「显示网格线」体验复选保持打开。",
+      "sounds": [
+        "tick",
+        "toggle-on",
+        "thud"
+      ],
+      "formula": "/* 右键坐标弹出并钳制在视口内，防止贴边被裁切 */\nconst left = Math.max(8, Math.min(x, window.innerWidth - r.width - 8));\nconst top = Math.max(8, Math.min(y, window.innerHeight - r.height - 8));",
+      "principles": "右键菜单必须贴手、可预测且尊重系统习惯：在输入框内保留浏览器原生菜单，在自定义画布和列表行上提供完整快捷键与高危色区分。",
+      "scenarios": [
+        "文件管理器、画布节点、表格行与消息卡片的快捷上下文操作",
+        "桌面感 Web 应用的完整右键与 Shift+F10 菜单"
+      ],
+      "verbs": [
+        "按压",
+        "选择"
+      ],
+      "height": 340,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-context-menu",
+        "file": "component/dp-context-menu.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-context-menu.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-context-menu.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-context-menu.js';",
+        "usage": "<dp-context-menu{{attrs}} title=\"画布操作\"></dp-context-menu>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

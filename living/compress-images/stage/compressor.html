@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>轻图台 · 图片压缩、去底与装裱工具箱</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+</head>
+<body>
+  <iframe id="frame" src="../index.html" title="轻图台交互演示"></iframe>
+<script>
+  const frame = document.getElementById("frame");
+  let api = null;
+
+  frame.addEventListener("load", async () => {
+    api = frame.contentWindow?.__toolbox || frame.contentWindow?.__compressor;
+    if (!api) return;
+    const bar = frame.contentDocument?.querySelector(".desk-bar");
+    if (bar) bar.style.display = "none";
+    await api.loadSampleImage();
+  });
+
+  stage.onTheme((theme) => {
+    api?.setTheme(theme === "dark" ? "dark" : "light");
+  });
+  stage.on("blade", async (v) => {
+    if (!api) return;
+    api.setBlade(v || "compress");
+    await api.loadSampleImage();
+  });
+  stage.on("reduced", (v) => {
+    api?.setReduced(v === "true" || v === true);
+  });
+  stage.on("popover", (v) => {
+    api?.setPopover(v === "true" || v === true);
+  });
+  stage.onReplay(async () => {
+    if (!api) return;
+    api.setBlade("compress");
+    await api.loadSampleImage();
+    setTimeout(() => api.runCompress(), 180);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星级与赞踩评分 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-rating.js"></script>
+</head>
+<body>
+<dp-rating id="rt" variant="stars" value="4" label="本次体验满意度"></dp-rating>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-rating");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("rt");
+  el.addEventListener("dp-change", (e) => sfx(e.detail.value ? "toggle-on" : "tick"));
+  stage.on("mode", (v) => {
+    if (v === "readonly") {
+      el.setAttribute("variant", "stars");
+      el.setAttribute("read-only", "");
+      el.setAttribute("value", "4.5");
+      el.setAttribute("label", "综合用户评分");
+    } else if (v === "thumbs") {
+      el.removeAttribute("read-only");
+      el.setAttribute("variant", "thumbs");
+      el.setAttribute("value", "up");
+      el.setAttribute("label", "这条回答有帮助吗？");
+    } else {
+      el.removeAttribute("read-only");
+      el.setAttribute("variant", "stars");
+      el.setAttribute("value", "4");
+      el.setAttribute("label", "本次体验满意度");
+    }
+  });
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.removeAttribute("read-only");
+    el.setAttribute("variant", "stars");
+    for (const v of ["2", "3", "5", "4"]) {
+      el.setAttribute("value", v);
+      await wait(380);
+    }
+  });
+</script>
+</body>
+</html>

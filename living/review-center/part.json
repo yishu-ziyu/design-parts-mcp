@@ -1,0 +1,103 @@
+{
+  "queue": {
+    "how": "面向高吞吐 AI 产出人工把关的集中审批台：左侧按紧急度列出待审队列，右侧亮明拦截原因并用波浪虚线标出模型拿不准的存疑片段；按下 A/E/R/S 单键即可完成批准、原地改稿、拒绝或跳过，顶部进度条实时推进并自动定位下一条待审项。",
+    "params": {
+      "单键快审": "聚焦后 A 批准 / E 原地编辑 / R 拒绝 / S 跳过",
+      "存疑标注": "虚线下划线标出拿不准片段并附一行存疑说明",
+      "窄屏自适应": "≤540px 自动从左右分栏切为上下排布"
+    },
+    "fit": "多条 AI 待外发或高风险产出的连续集中人工审核与就地修订",
+    "avoid": "只需确认 1 个工具调用权限的聊天内联卡片（改用 tool-approval）",
+    "status": "可参考",
+    "aliases": [
+      "审批工作台",
+      "风险快审",
+      "review center",
+      "快捷键审核",
+      "HITL 队列"
+    ],
+    "states": [
+      "待审队列检视态",
+      "原地编辑改稿态",
+      "判定推进进度态",
+      "全部审完态"
+    ],
+    "a11y": {
+      "键盘": "工作台卡片可聚焦响应 A/E/R/S，编辑模式下自动暂停快捷键防冲突",
+      "读屏": "顶栏进度读数绑定 role=status 与 aria-live=polite",
+      "减弱动效": "关闭进度条与列表项过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/review-center）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-review-center.js、stage/queue.html",
+    "stage": {
+      "page": "stage/queue.html",
+      "name": "键盘快审风险工作台",
+      "problem": "AI 交互",
+      "blurb": "左队列右详审的集中把关台：存疑片段虚线下划线标出，支持 A 批准 / E 原地修改 / R 拒绝 / S 跳过并自动切下一条。",
+      "pitch": "面向高吞吐 AI 产出人工把关的集中审批台：左侧按紧急度列出待审队列，右侧亮明拦截原因并用波浪虚线标出模型拿不准的存疑片段；按下 A/E/R/S 单键即可完成批准、原地改稿、拒绝或跳过，顶部进度条实时推进并自动定位下一条待审项。",
+      "contrast": {
+        "naive": "把 20 条需要人工抽检的 AI 回复摊成普通后台列表，每次审批要点进详情、点按钮、再返回列表，效率极低。",
+        "better": "把队列和检视器合在一张快审卡里：高亮存疑句省去通读全文，单键 A/E/R/S 流式清完一整批。"
+      },
+      "tryIt": "点击工作台后直接按键盘 A（批准）、E（修改草稿）、R（拒绝）、S（跳过），或点击底部按钮看顶部进度条推进与左侧队列自动跳至下一条。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 判定完成后自动跳向下一条未审项，不让双手离开键盘 */\nconst nextPending = this._items.findIndex((x, i) => i > this._idx && !x.verdict);\nthis._idx = nextPending !== -1 ? nextPending : anyPending;",
+      "principles": "高频人工复核台的第一指标是「每条少点 3 下鼠标」：直接把最可疑的那半句话标出来，给单字母快捷键和原地改稿。",
+      "scenarios": [
+        "外发邮件、客服自动回复、财务草稿与内容合规的人工集中抽审",
+        "需要标出低置信度片段并支持键盘流式清理的 HITL 审批台"
+      ],
+      "verbs": [
+        "选择",
+        "输入",
+        "按压"
+      ],
+      "height": 440,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-review-center",
+        "file": "component/dp-review-center.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-review-center.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-review-center.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-review-center.js';",
+        "usage": "<dp-review-center{{attrs}}></dp-review-center>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

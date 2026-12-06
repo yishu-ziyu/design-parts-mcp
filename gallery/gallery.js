@@ -1885,7 +1885,7 @@
     const ids = SFX_ITEMS.map((s) => `${s.id}（${s.name}：${s.when}）`).join("\n- ");
     return [
       "请使用本地 Studio 的零依赖纯 Web Audio 界面音效模块（无音频文件）：",
-      `- 本地源文件：${S.uiSounds?.modulePath || "Design note/living/_stage/dp-ui-sounds.js"}`,
+      `- 本地源文件：${S.uiSounds?.modulePath || "living/_stage/dp-ui-sounds.js"}`,
       "- 命令行按需取单个音效：design-parts asset sound:click（或 sound:kit 取整包）",
       `- 当前试听参数：音量 ${Math.round(state.sfxVol * 100)}%，质感 ${state.sfxBright}`,
       "",

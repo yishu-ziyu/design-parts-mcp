@@ -1,0 +1,123 @@
+{
+  "flame": {
+    "how": "面向多代理复杂调用栈的性能剖析火焰图：顶层主控、中层子代理与底层模型/动作逐级叠放，每一格的横向宽度直接对应所选维度（耗时 / Token / 费用）的占比；点击含子项的色块可立即放大聚焦并生成面包屑路径，输入模型名或动作名可跨层点亮所有匹配调用。",
+    "params": {
+      "三维切换": "耗时（秒）/ Token（k）/ 费用（$）一键切换重算宽度",
+      "点击放大": "点击含子项块铺满 100% 宽度，顶部面包屑随时回退",
+      "跨层检索": "输入关键字高亮命中色块、其余块淡化至 0.28"
+    },
+    "fit": "2～4 层嵌套、含多个子代理和模型/工具调用的耗时与费用占比分析",
+    "avoid": "逐行核对每次调用的请求与响应 JSON 明细（改用 tool-calls-network）",
+    "status": "可参考",
+    "aliases": [
+      "火焰图",
+      "调用栈剖析",
+      "agent flame graph",
+      "性能瓶颈",
+      "缩放聚焦"
+    ],
+    "states": [
+      "全量火焰图态",
+      "切 Token/费用维度重排态",
+      "点击子代理放大聚焦态",
+      "关键字高亮筛选态"
+    ],
+    "a11y": {
+      "键盘": "维度切换、面包屑、搜索框与全部色块均为原生控件，键盘可达",
+      "读屏": "底栏聚焦详情绑定 aria-live=polite 实时汇报选中块数据",
+      "减弱动效": "关闭色块悬停微抬与淡入过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/agent-flame-graph）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-agent-flame-graph.js、stage/flame.html",
+    "stage": {
+      "page": "stage/flame.html",
+      "name": "调用栈火焰图",
+      "problem": "AI 交互",
+      "blurb": "按耗时、Token 或费用编码调用栈方块宽度，一眼找出性能大头；点击任意子代理放大铺满整宽，并支持关键字检索高亮。",
+      "pitch": "面向多代理复杂调用栈的性能剖析火焰图：顶层主控、中层子代理与底层模型/动作逐级叠放，每一格的横向宽度直接对应所选维度（耗时 / Token / 费用）的占比；点击含子项的色块可立即放大聚焦并生成面包屑路径，输入模型名或动作名可跨层点亮所有匹配调用。",
+      "contrast": {
+        "naive": "只看总耗时 1 分 33 秒却找不到是哪一个子代理、哪一次模型调用把时间全吃掉了。",
+        "better": "宽度直白编码占比 + 三维一键切换（耗时/Token/费用）+ 点击放大与跨层检索高亮，1 秒定位最大开销块。"
+      },
+      "tryIt": "切换右上「耗时 / Token / 费用」观察色块宽度重排；点中层「编码代理」放大铺满全宽再点面包屑「全部运行」退回；或在搜索框键入「sonnet」高亮同类调用。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 每层色块按当前度量值占聚焦根节点比例分配 flex 宽度，点击子块即压栈放大 */\nconst pct = Math.max(8, (node[metric] / focusRoot[metric]) * 100);",
+      "principles": "性能排查不需要先看数字表：最宽的那一块就是最该先优化的大头，点击放大再顺藤摸瓜看内部子调用。",
+      "scenarios": [
+        "多 Agent 编排链路的性能瓶颈、Token 消耗与费用大头剖析",
+        "跨多层子代理按模型或工具名快速检索统计占比"
+      ],
+      "verbs": [
+        "选择",
+        "输入",
+        "按压"
+      ],
+      "height": 390,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-agent-flame-graph",
+        "file": "component/dp-agent-flame-graph.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-agent-flame-graph.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-agent-flame-graph.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-agent-flame-graph.js';",
+        "usage": "<dp-agent-flame-graph{{attrs}} metric=\"time\"></dp-agent-flame-graph>",
+        "attrMap": {
+          "metric": "metric",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "metric",
+          "label": "度量维度",
+          "type": "select",
+          "value": "time",
+          "options": [
+            {
+              "value": "time",
+              "label": "按耗时"
+            },
+            {
+              "value": "tokens",
+              "label": "按 Token"
+            },
+            {
+              "value": "cost",
+              "label": "按费用"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

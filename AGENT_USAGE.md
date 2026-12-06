@@ -6,24 +6,23 @@
 
 ## 位置与启动
 
-当前项目：`/Users/mahaoxuan/Desktop/AI工作资料/AI组件工作流库/components/design-parts-mcp`。
+当前项目：`~/Desktop/AI工作资料/AI组件工作流库/components/design-parts-mcp`。
 
 需要 Node.js 22 或以上。此次整体迁移保留了源码、Git 历史和已安装的 `node_modules`，无需重新安装依赖。
 
 本地 stdio 启动命令：
 
 ```sh
-node "/Users/mahaoxuan/Desktop/AI工作资料/AI组件工作流库/components/design-parts-mcp/server/index.js"
+node "~/Desktop/AI工作资料/AI组件工作流库/components/design-parts-mcp/server/index.js"
 ```
 
 MCP 客户端应使用 `command: "node"`，`args` 为上面的 `server/index.js` 绝对路径。登记入库不等于启用连接；只有明确接入任务时才修改客户端配置。
 
 ## 数据源
 
-- 不设置 `DESIGN_NOTES_PATH`：读取项目内 `library/` 快照。
-- 使用本机活资料：设置 `DESIGN_NOTES_PATH=/Users/mahaoxuan/Desktop/AI工作资料/Design note`。
-- 环境变量必须指向包含 `living/` 的根目录，不能指向 `living/` 本身。索引为 `living/INDEX.md`，笔记为 `living/<name>/index.html`。
-- 不为迁移运行 `npm run sync`；该命令会改写内置快照。
+- 默认直接读取本仓库自身的 `living/`（全部 122 个上墙组件、`_stage/`、`showcase/` 与 `essays/` 的唯一真源），无需同步副本。
+- 本机存在 `~/Desktop/AI工作资料/Design note`（或显式设置 `DESIGN_NOTES_PATH`）时，自动按只读方式挂接其中的历史研究笔记、参考站和重媒体素材。
+- 设置 `DESIGN_NOTES_PATH=none` 可强制进入纯独立仓库模式，仅读取本仓库内文件。
 
 ## 使用步骤
 

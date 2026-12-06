@@ -1,0 +1,145 @@
+{
+  "toggle": {
+    "how": "面向即时生效的开关设置项：保留原生 checkbox + role=\"switch\" 语义，按住时圆钮向移动方向轻微拉长，给出实体拨动反馈，并支持「左置/右置」与「标准/紧凑」双尺寸。",
+    "params": {
+      "位移曲线": "260ms cubic-bezier(0.22, 1, 0.36, 1)",
+      "按压拉伸": "width: var(--h) + 1px（160ms）",
+      "尺寸": "md 34×20px / sm 28×16px"
+    },
+    "fit": "点击后立即生效、不需要额外点「保存」的二元设置项",
+    "avoid": "需要提交表单才生效的多选协议勾选（改用复选框）",
+    "status": "可参考",
+    "aliases": [
+      "开关",
+      "按压拉伸开关",
+      "拨动开关",
+      "switch",
+      "toggle",
+      "设置行开关"
+    ],
+    "states": [
+      "关闭态",
+      "开启态",
+      "按压拉伸态",
+      "禁用态",
+      "设置行右置态"
+    ],
+    "a11y": {
+      "键盘": "原生 checkbox + role=switch，支持 Tab 聚焦与 Space 切换",
+      "读屏": "同步 aria-checked 与关联标题说明",
+      "减弱动效": "支持 prefers-reduced-motion 与 reduced-motion"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/switch.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-switch.js、stage/toggle.html",
+    "stage": {
+      "page": "stage/toggle.html",
+      "name": "按压拉伸开关",
+      "problem": "基础控件",
+      "blurb": "按住时滑块向目标方向拉伸 5px，松手顺滑落位；支持设置行右置与紧凑尺寸。",
+      "pitch": "面向即时生效的开关设置项：保留原生 checkbox + role=\"switch\" 语义，按住时圆钮向移动方向轻微拉长，给出实体拨动反馈，并支持「左置/右置」与「标准/紧凑」双尺寸。",
+      "contrast": {
+        "naive": "普通开关只有生硬的左右位移，按住没有形变反馈，且缺少「文字在左、开关在右」的设置行布局。",
+        "better": "按压态让圆钮向行进方向拉长 5px 再顺滑落位，焦点环只在键盘导航时出现，触控端自动放大点击热区。"
+      },
+      "tryIt": "按住开关不放观察滑块朝目标方向拉长，松手完成切换；在右侧切换「位置」为设置行右置或切「紧凑」尺寸。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 按住时滑块向行进方向拉长 */\n.input:active:not(:disabled) + .track .thumb { width: calc(var(--h) + 1px); }\n.input:active:not(:disabled):checked + .track .thumb { transform: translateX(calc(var(--w) - var(--h) - 5px)); }\n/* 松手沿指数缓出落位 */\n.thumb { transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), width 160ms cubic-bezier(0.22, 1, 0.36, 1); }",
+      "principles": "即时生效的配置使用开关而非复选框；通过按压时滑块沿运动方向拉伸 5px，提前告知用户即将切向哪一侧，同时保留 100% 原生键盘空格切换。",
+      "scenarios": [
+        "设置页即时生效的偏好项与权限开关",
+        "工具面板内紧凑型功能启停开关"
+      ],
+      "verbs": [
+        "按压",
+        "选择"
+      ],
+      "height": 250,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-switch",
+        "file": "component/dp-switch.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-switch.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-switch.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-switch.js';",
+        "usage": "<dp-switch{{attrs}} checked label=\"自动同步工作区配置\" description=\"更改保存后立即同步到当前设备\"></dp-switch>",
+        "attrMap": {
+          "placement": "placement",
+          "size": "size",
+          "disabled": "disabled",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "placement",
+          "label": "排布位置",
+          "type": "select",
+          "value": "end",
+          "options": [
+            {
+              "value": "end",
+              "label": "设置行右置"
+            },
+            {
+              "value": "start",
+              "label": "图标左置"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "label": "尺寸",
+          "type": "select",
+          "value": "md",
+          "options": [
+            {
+              "value": "md",
+              "label": "标准"
+            },
+            {
+              "value": "sm",
+              "label": "紧凑"
+            }
+          ]
+        },
+        {
+          "name": "disabled",
+          "label": "禁用态",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

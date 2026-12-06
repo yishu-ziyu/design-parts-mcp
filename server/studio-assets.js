@@ -4,8 +4,18 @@ import fs from "node:fs";
 import path from "node:path";
 import { collectEssays } from "./essays.js";
 
-/** 根据 Design note 根目录推导同级工作区根，并给出只读白名单挂载映射（优先读 Design note/studio-vault/） */
-export function resolveStudioMounts(designNotesRoot) {
+/** 根据可选 Design note 根目录推导同级工作区根，并给出只读白名单挂载映射（优先读 Design note/studio-vault/） */
+export function resolveStudioMounts(designNotesRoot, livingDir = null) {
+  if (!designNotesRoot) {
+    return {
+      livingDir: livingDir ? path.resolve(livingDir) : null,
+      notesRoot: null,
+      workspaceRoot: null,
+      compsRoot: null,
+      vaultRoot: null,
+      mounts: {},
+    };
+  }
   const notesRoot = path.resolve(designNotesRoot);
   const workspaceRoot = process.env.STUDIO_WORKSPACE_PATH
     ? path.resolve(process.env.STUDIO_WORKSPACE_PATH)
@@ -38,7 +48,14 @@ export function resolveStudioMounts(designNotesRoot) {
     const hit = pickDir(...list);
     if (hit) mounts[key] = hit;
   }
-  return { notesRoot, workspaceRoot, compsRoot, vaultRoot, mounts };
+  return {
+    livingDir: livingDir ? path.resolve(livingDir) : path.join(notesRoot, "living"),
+    notesRoot,
+    workspaceRoot,
+    compsRoot,
+    vaultRoot,
+    mounts,
+  };
 }
 
 function readTextSafe(file, maxChars = 24000) {
@@ -126,12 +143,12 @@ export function workThumbSlug(id) {
 }
 
 /** 1. 作品与参考样例：自研样板、外部风格样例、自制原型、已核实出处的第三方临摹、动效实验 */
-function collectWorks({ notesRoot, workspaceRoot, mounts }) {
+function collectWorks({ livingDir, notesRoot, workspaceRoot, mounts }) {
   const works = [];
 
-  // 1.0 Studio 自家组件拼装的旗舰产品样板（排首位）
-  const showcaseAbs = path.join(notesRoot, "living", "showcase", "index.html");
-  if (fs.existsSync(showcaseAbs)) {
+  // 1.0 Studio 自家组件拼装的旗舰产品样板（排首位，独立仓库模式也可用）
+  const showcaseAbs = livingDir ? path.join(livingDir, "showcase", "index.html") : null;
+  if (showcaseAbs && fs.existsSync(showcaseAbs)) {
     works.push({
       id: "showcase:ai-reading-workbench",
       title: "AI 阅读工作台",
@@ -536,6 +553,7 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
     },
   ];
   for (const pd of posterDefs) {
+    if (!notesRoot) break;
     const abs = path.join(notesRoot, "原料", "posters", pd.dir, "index.html");
     if (!fs.existsSync(abs)) continue;
     works.push({
@@ -562,6 +580,20 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
   // 1h. studio-vault/video-refs 自制宣传动画与外部交互/动效视频参考
   if (mounts.videoRefs) {
     const refVideos = [
+      {
+        file: "own-cuplore-iphone-shader-40s.mp4",
+        title: "Cuplore 咖啡日记 · 真机框与流体着色器宣传片（40 秒）",
+        summary: "可选竖屏产品视频风格标本：苹果官方 iPhone 16 Pro 原色钛金属透明模具 + 外层 WebGL2 暖咖流体光场与细胶片颗粒背景，内屏按 1206×2622 比例重排，供移动 App 演示与版本预告按需选用。",
+        tags: ["宣传片", "真机框", "着色器", "流体光场", "竖屏视频"],
+        sourceLabel: "自制视频风格标本",
+        provenance: {
+          tier: "own",
+          label: "自研原创",
+          author: "本机自制（Cuplore onetake v10 + 苹果官方 iPhone 16 Pro 模具）",
+          url: null,
+          boundary: "自有产品宣传样片，可作可选视频包装风格参考与代码复用；外框 PNG 遵循苹果官方 Design Resources 许可",
+        },
+      },
       {
         file: "own-do-research-promo-98s.mp4",
         title: "Do Research 产品宣传动画（98 秒）",
@@ -653,8 +685,8 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
   }
 
   // 1i. Design note/原料/mechanisms/ 已验证 A 档交互机制（从 registry/mechanisms.json 动态读取）
-  const mechRegPath = path.join(notesRoot, "原料", "mechanisms", "registry", "mechanisms.json");
-  if (fs.existsSync(mechRegPath)) {
+  const mechRegPath = notesRoot ? path.join(notesRoot, "原料", "mechanisms", "registry", "mechanisms.json") : null;
+  if (mechRegPath && fs.existsSync(mechRegPath)) {
     try {
       const reg = JSON.parse(fs.readFileSync(mechRegPath, "utf8"));
       const list = Array.isArray(reg) ? reg : reg.mechanisms ?? [];
@@ -703,8 +735,8 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
     }
   }
 
-  // 1j. Design note/living/ 未拆舞台页但已标「已验收 / 可参考」的独立活标本（仅在本地 Studio 挂载存在时收录，避免污染仓库 snapshot 模式）
-  if (Object.keys(mounts).length) {
+  // 1j. Design note/living/ 未拆舞台页但已标「已验收 / 可参考」的独立活标本（仅在本地 Studio 挂载存在时收录）
+  if (notesRoot && Object.keys(mounts).length) {
   const livingArchiveDefs = [
     {
       slug: "skill-samples",
@@ -847,9 +879,9 @@ function collectWorks({ notesRoot, workspaceRoot, mounts }) {
   }
 
   // 自动挂载已预生成的高清静态真实缩略图（HTML 卡片零灰框占位，视频卡片首屏不黑屏）
-  const thumbDir = path.join(notesRoot, "living", "_stage", "work-thumbs");
+  const thumbDir = livingDir ? path.join(livingDir, "_stage", "work-thumbs") : null;
   for (const w of works) {
-    if (w.media !== "html" && w.media !== "video") continue;
+    if (!thumbDir || (w.media !== "html" && w.media !== "video")) continue;
     const slug = workThumbSlug(w.id);
     const thumbFile = `${slug}.jpg`;
     if (fs.existsSync(path.join(thumbDir, thumbFile))) {
@@ -865,6 +897,7 @@ function collectStyles({ notesRoot, compsRoot, mounts }) {
   const tokens = [];
   const styles = [];
   const sampleCards = [];
+  if (!notesRoot || !compsRoot) return { tokens, styles, sampleCards };
 
   // 2a. 桌面客户端已定稿暖纸外观令牌
   const desktopReadme = path.join(compsRoot, "desktop-client-appearance", "README.md");
@@ -1377,9 +1410,13 @@ function buildSingleSoundSnippet(sound) {
   return lines.join("\n");
 }
 
-function collectUiSounds({ notesRoot }) {
-  const modPath = path.join(notesRoot, "living", "_stage", "dp-ui-sounds.js");
-  if (!fs.existsSync(modPath)) return { modulePath: null, moduleUrl: null, source: "", items: [] };
+function collectUiSounds({ livingDir, notesRoot }) {
+  const modPath = livingDir
+    ? path.join(livingDir, "_stage", "dp-ui-sounds.js")
+    : notesRoot
+      ? path.join(notesRoot, "living", "_stage", "dp-ui-sounds.js")
+      : null;
+  if (!modPath || !fs.existsSync(modPath)) return { modulePath: null, moduleUrl: null, source: "", items: [] };
   const source = fs.readFileSync(modPath, "utf8");
   const m = source.match(/\/\*@sounds-start\*\/([\s\S]*?)\/\*@sounds-end\*\//);
   if (!m) return { modulePath: modPath, moduleUrl: "/living/_stage/dp-ui-sounds.js", source, items: [] };
@@ -1402,6 +1439,7 @@ function collectUiSounds({ notesRoot }) {
 
 /** 4. 实战界面套件：AI组件工作流库里的 6 个前端与视觉相关多文件套件（只索引，不搬家） */
 function collectUiKits({ compsRoot }) {
+  if (!compsRoot) return [];
   const defs = [
     {
       dir: "web-streaming-markdown-ui",
@@ -1516,6 +1554,7 @@ function collectUiKits({ compsRoot }) {
 
 /** 5. 精选排版与拆解笔记：纳入「原则」页阅读器，不塞杂乱草稿 */
 function collectCraftNotes({ notesRoot, mounts }) {
+  if (!notesRoot) return [];
   const defs = [
     {
       abs: mounts.aesthetic ? path.join(mounts.aesthetic, "references", "cjk_typography.md") : "",
@@ -1544,6 +1583,13 @@ function collectCraftNotes({ notesRoot, mounts }) {
       group: "交互拆解",
       summary: "双面板铰链、sin(θ) 差异化亮度衰减与内容连续性的几何实测笔记。",
       provenance: { tier: "rebuilt", label: "机制拆解", author: "原作为 Chánh Đại (@iamncdai)", url: "https://x.com/iamncdai/status/2101608687702053067" },
+    },
+    {
+      abs: path.join(notesRoot, "原料", "笔记", "video-style-iphone-shader-frame.md"),
+      title: "可选视频包装风格：苹果官方真机框 + WebGL2 流体光场底",
+      group: "视觉创作",
+      summary: "面向移动 App 竖屏演示的可选视频风格规范：苹果官方透明模具提取与轮廓投影防漏角、1206×2622 内屏与灵动岛避让、外层 WebGL2 流体光场与停留段静帧时钟、首帧封面与 -3 dBFS 音轨余量。",
+      provenance: { tier: "own", label: "自写笔记", author: "本机实测总结（Cuplore 40s 宣传片，2026-12-04）", url: null },
     },
     {
       abs: path.join(notesRoot, "原料", "笔记", "scroll-story-ink-layers.md"),
@@ -1909,7 +1955,7 @@ function collectCraftNotes({ notesRoot, mounts }) {
 
 /** 汇总所有本地创作资产（只读、零副作用） */
 export function collectStudioAssets(resolved) {
-  const ctx = resolveStudioMounts(resolved.root);
+  const ctx = resolveStudioMounts(resolved.notesRoot, resolved.livingDir);
   const essays = collectEssays(resolved);
   const works = collectWorks(ctx);
   const { tokens, styles, sampleCards } = collectStyles(ctx);

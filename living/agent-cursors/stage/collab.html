@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文档多 Agent 光标 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-agent-cursors.js"></script>
+</head>
+<body>
+<dp-agent-cursors id="ac" path="产品 / 发布简报"></dp-agent-cursors>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-agent-cursors");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("ac");
+  const initDoc = () => ({
+    path: "产品 / 发布简报",
+    cost: "$0.07",
+    title: "Pulse 2.0 发布简报",
+    agents: [
+      { name: "调研助手", color: "#2558e8" },
+      { name: "写作助手", color: "#7c3aed" },
+      { name: "代码助手", color: "#d97706" },
+    ],
+    suggestions: [
+      { id: "s1", agent: "调研助手", activity: "已核对数据", color: "#2558e8", soft: "rgba(37,88,232,0.12)", text: "约 38% 的工时", accepted: false },
+      { id: "s2", agent: "写作助手", activity: "精简措辞", color: "#7c3aed", soft: "rgba(124,58,237,0.12)", text: "周一早上三分钟读完，不必再开同步会", accepted: false },
+    ],
+    paragraphs: [
+      [{ text: "团队每周平均把 " }, { sugId: "s1" }, { text: " 花在手写状态同步上。Pulse 直接从真实提交与任务变动里生成简短日报。" }],
+      [{ text: "核心体验是一屏安静的早间摘要：" }, { sugId: "s2" }, { text: "。" }],
+    ],
+    code: `const rollout = {\n  waitlist: "11月3日",\n  everyone: "十一月第二周",\n};`,
+    comment: {
+      agent: "代码助手",
+      color: "#d97706",
+      text: "waitlist 与 everyone 两处日期格式不统一，建议统一写为 YYYY-MM-DD。",
+      fixedCode: `const rollout = {\n  waitlist: "2026-11-03",\n  everyone: "2026-11-10",\n};`,
+      applied: false,
+    },
+  });
+  el.documentData = initDoc();
+  el.addEventListener("dp-accept", () => sfx("toggle-on"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.documentData = initDoc();
+    await wait(550);
+    el.acceptSuggestion("s1");
+    await wait(550);
+    el.applyComment();
+  });
+</script>
+</body>
+</html>

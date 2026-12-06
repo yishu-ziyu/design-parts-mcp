@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>按压反馈 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  .card { width: min(320px, calc(100vw - 40px)); padding: 18px; }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .cover {
+    width: 44px; height: 44px; border-radius: 10px; flex: none;
+    background: linear-gradient(135deg, #e9e2d3, #c9d4c5);
+  }
+  :root[data-theme="dark"] .cover {
+    background: linear-gradient(135deg, #3c3a34, #2c3c33);
+  }
+  .t { font-weight: 550; font-size: 15px; letter-spacing: -.01em; }
+  .s { color: var(--muted); font-size: 12.5px; }
+  .actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 16px; align-items: center; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-press-button.js"></script>
+</head>
+<body>
+  <article class="card stage-card" id="buttons">
+    <div class="row">
+      <div class="cover" aria-hidden="true"></div>
+      <div>
+        <div class="t">界面动效的 12 条约束</div>
+        <div class="s">8 分钟 · 设计规范</div>
+      </div>
+    </div>
+    <div class="actions">
+      <dp-press-button id="save" variant="solid" tone="ink" size="md" aria-pressed="false">收藏</dp-press-button>
+      <dp-press-button id="share" variant="soft" tone="ink" size="md" aria-label="分享">分享</dp-press-button>
+    </div>
+  </article>
+<script>
+  const save = document.getElementById("save");
+  const share = document.getElementById("share");
+  const all = [save, share];
+  let baseTone = "ink";
+
+  const syncSavedTone = () => {
+    const on = save.getAttribute("aria-pressed") === "true";
+    save.setAttribute("tone", on && baseTone === "ink" ? "accent" : baseTone);
+    save.textContent = on ? "已收藏" : "收藏";
+  };
+
+  save.addEventListener("click", () => {
+    const on = save.getAttribute("aria-pressed") !== "true";
+    save.setAttribute("aria-pressed", String(on));
+    syncSavedTone();
+  });
+
+  let shareTimer = 0;
+  share.addEventListener("click", () => {
+    share.textContent = "已复制";
+    clearTimeout(shareTimer);
+    shareTimer = setTimeout(() => { share.textContent = "分享"; }, 1200);
+  });
+
+  stage.on("variant", (v) => {
+    save.setAttribute("variant", v);
+    share.setAttribute("variant", v === "soft" ? "outline" : "soft");
+  });
+  stage.on("tone", (v) => {
+    baseTone = v;
+    syncSavedTone();
+  });
+  stage.on("size", (v) => {
+    all.forEach((b) => b.setAttribute("size", v));
+  });
+  stage.on("reduced", (v) => {
+    all.forEach((b) => b.toggleAttribute("reduced-motion", v === "true"));
+  });
+  stage.onTheme((theme) => {
+    all.forEach((b) => b.setAttribute("theme", theme));
+  });
+</script>
+</body>
+</html>

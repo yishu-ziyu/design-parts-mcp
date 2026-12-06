@@ -12,7 +12,6 @@ import { spawn } from "node:child_process";
 import { resolveRoot, loadLibrary, PROBLEM_GROUPS, problemGroupOf } from "../server/library.js";
 import { startServer } from "../server/serve.js";
 
-const DEFAULT_NOTES_PATH = path.join(os.homedir(), "Desktop/AI工作资料/Design note");
 const DEFAULT_CHROME_MAC = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 // 122 个上墙组件的显式视觉角色表（诚实区分 headless / tool / material / standard）
@@ -782,8 +781,7 @@ async function auditShowcase(cdp, baseUrl, opts) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const explicitRoot = process.env.DESIGN_NOTES_PATH || (fs.existsSync(DEFAULT_NOTES_PATH) ? DEFAULT_NOTES_PATH : undefined);
-  const resolved = resolveRoot(explicitRoot);
+  const resolved = resolveRoot(false);
   let parts = collectParts(resolved);
 
   if (opts.group) {
@@ -805,7 +803,7 @@ async function main() {
   let showcaseErrors = [];
 
   if (opts.render) {
-    const server = await startServer(resolved.root, 0);
+    const server = await startServer(resolved, 0);
     const { port } = server.address();
     const baseUrl = `http://127.0.0.1:${port}`;
     let cdp = null;

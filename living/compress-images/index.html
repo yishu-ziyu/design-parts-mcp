@@ -1,0 +1,2736 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232558E8'/%3E%3Crect x='7' y='9' width='18' height='14' rx='3' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Ccircle cx='12.5' cy='14' r='1.7' fill='%23fff'/%3E%3Cpath d='M8.5 21l5-5 3.5 3.5 2.5-2.5 4 4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>轻图台 · 本地图片压缩、去底与装裱工具箱</title>
+<style>
+  :root {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --canvas-bg: #EEF1F4;
+    --canvas-dot: rgba(15, 23, 42, 0.082);
+    --win-bg: #F8F7F4;
+    --win-border: rgba(0, 0, 0, 0.085);
+    --win-shadow: 0 28px 64px -18px rgba(15, 23, 42, 0.22), 0 6px 18px -6px rgba(15, 23, 42, 0.09);
+    --drop-bg: #FFFFFF;
+    --drop-border: rgba(0, 0, 0, 0.068);
+    --drop-dot: rgba(0, 0, 0, 0.066);
+    --tray-bg: #F1F0EC;
+    --ink: #1D1D1F;
+    --ink-2: #525257;
+    --ink-3: #86868B;
+    --accent: var(--dp-accent, #2558E8);
+    --accent-hover: #1D49C8;
+    --accent-soft: #9BB8FA;
+    --surface-sub: #ECEBE7;
+    --surface-sub-hover: #E2E1DC;
+    --pop-bg: #FFFFFF;
+    --seg-bg: #EAEAE7;
+    --seg-thumb: #FFFFFF;
+    --track-bg: #E7E6E3;
+    --track-fill: #C7C6C2;
+    --stamp-bg: rgba(29, 29, 31, 0.045);
+    --stamp-border: rgba(29, 29, 31, 0.11);
+    --checker-a: #E8E7E3;
+    --checker-b: #F7F6F3;
+  }
+
+  [data-theme="dark"] {
+    --canvas-bg: #111215;
+    --canvas-dot: rgba(255, 255, 255, 0.07);
+    --win-bg: #1F1F22;
+    --win-border: rgba(255, 255, 255, 0.10);
+    --win-shadow: 0 32px 72px -16px rgba(0, 0, 0, 0.65), 0 6px 20px -6px rgba(0, 0, 0, 0.42);
+    --drop-bg: #26262A;
+    --drop-border: rgba(255, 255, 255, 0.08);
+    --drop-dot: rgba(255, 255, 255, 0.08);
+    --tray-bg: #18181B;
+    --ink: #F5F5F7;
+    --ink-2: #C7C7CC;
+    --ink-3: #8E8E93;
+    --accent: var(--dp-accent, #5B8CFF);
+    --accent-hover: #4778EB;
+    --accent-soft: #263F78;
+    --surface-sub: #2E2E32;
+    --surface-sub-hover: #3A3A40;
+    --pop-bg: #28282C;
+    --seg-bg: #17171A;
+    --seg-thumb: #36363B;
+    --track-bg: #35353A;
+    --track-fill: #64646C;
+    --stamp-bg: rgba(255, 255, 255, 0.05);
+    --stamp-border: rgba(255, 255, 255, 0.12);
+    --checker-a: #2B2B30;
+    --checker-b: #1F1F23;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
+    background: var(--canvas-bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  .desk {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 32px;
+    background:
+      radial-gradient(ellipse 88% 42% at 50% 104%, rgba(37, 88, 232, 0.11), transparent 70%),
+      radial-gradient(circle, var(--canvas-dot) 1px, transparent 1px),
+      var(--canvas-bg);
+    background-size: 100% 100%, 16px 16px, 100% 100%;
+  }
+
+  .desk-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--win-border);
+    background: color-mix(in srgb, var(--canvas-bg) 92%, transparent);
+    z-index: 2;
+  }
+  .desk-brand {
+    font-size: 12px;
+    color: var(--ink-3);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .desk-brand strong { color: var(--ink-2); font-weight: 600; }
+  .desk-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .desk-chip {
+    border: 1px solid var(--win-border);
+    background: var(--win-bg);
+    color: var(--ink-2);
+    font-size: 12px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 140ms ease, transform 120ms var(--ease-out);
+  }
+  .desk-chip:hover { background: var(--surface-sub); color: var(--ink); }
+  .desk-chip:active { transform: scale(0.97); }
+
+  /* Floating Utility Window */
+  .window {
+    position: relative;
+    width: min(396px, calc(100vw - 24px));
+    height: min(538px, calc(100vh - 68px));
+    background: var(--win-bg);
+    border: 1px solid var(--win-border);
+    border-radius: 18px;
+    box-shadow: var(--win-shadow);
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    transition: width 240ms var(--ease-out);
+    contain: layout style;
+  }
+  .window.is-wide {
+    width: min(604px, calc(100vw - 24px));
+  }
+
+  .toast {
+    position: absolute;
+    bottom: 58px;
+    left: 50%;
+    transform: translate(-50%, 6px);
+    background: #1D1D1F;
+    color: #F5F5F7;
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 99px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease, transform 180ms var(--ease-out);
+    z-index: 30;
+    white-space: nowrap;
+  }
+  [data-theme="dark"] .toast {
+    background: #F5F5F7;
+    color: #1D1D1F;
+  }
+  .toast.is-show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .titlebar {
+    height: 46px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .title-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .lights { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .dot {
+    width: 11.5px;
+    height: 11.5px;
+    border-radius: 50%;
+    border: 0.5px solid rgba(0, 0, 0, 0.14);
+  }
+  .dot.red { background: #FF5F57; }
+  .dot.yellow { background: #FEBC2E; }
+  .dot.green { background: #28C840; }
+  .win-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  /* 3-Blade Switcher */
+  .blade-tabs {
+    display: inline-grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--seg-bg);
+    border-radius: 9px;
+    padding: 2.5px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .blade-tab {
+    border: none;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 12px;
+    font-weight: 500;
+    height: 25px;
+    padding: 0 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: color 130ms ease, background-color 130ms ease;
+    white-space: nowrap;
+  }
+  .blade-tab:hover { color: var(--ink-2); }
+  .blade-tab.is-active {
+    background: var(--seg-thumb);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  }
+
+  .body {
+    position: relative;
+    flex: 1;
+    padding: 2px 14px 8px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* Empty Dropzone (Paper Engraving Aesthetic) */
+  .dropzone {
+    position: relative;
+    flex: 1;
+    border-radius: 14px;
+    border: 1.5px solid var(--drop-border);
+    background:
+      radial-gradient(circle, var(--drop-dot) 1px, transparent 1px),
+      var(--drop-bg);
+    background-size: 14px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  }
+  .dropzone:hover { border-color: rgba(37, 88, 232, 0.45); }
+  .dropzone.is-dragover {
+    border-color: var(--accent);
+    border-width: 2px;
+    box-shadow: inset 0 0 0 3px rgba(37, 88, 232, 0.08);
+  }
+  .dropzone.is-hidden { display: none; }
+
+  .engraving {
+    width: 224px;
+    height: auto;
+    opacity: 0.78;
+    pointer-events: none;
+    transition: transform 220ms var(--ease-out), opacity 180ms ease;
+  }
+  [data-theme="dark"] .engraving {
+    filter: invert(1);
+    opacity: 0.68;
+  }
+  .dropzone.is-dragover .engraving { transform: scale(1.04) translateY(-2px); opacity: 0.92; }
+
+  .drop-label {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .drop-hint {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+  .sample-link {
+    border: none;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+  .sample-link:hover { text-decoration: underline; }
+
+  .recipe-bar {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .recipe-chip {
+    border: 1px solid var(--win-border);
+    background: var(--win-bg);
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 9px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
+  }
+  .recipe-chip:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  /* Blade 1: Compression Stage */
+  .stage-view {
+    position: relative;
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 4px 2px;
+    min-height: 0;
+  }
+  .stage-view.is-visible { display: flex; }
+
+  .preview-box {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+  }
+  .preview-img {
+    max-width: 258px;
+    max-height: 220px;
+    width: auto;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.24), 0 2px 6px rgba(15, 23, 42, 0.08);
+    display: block;
+    transition: opacity 140ms ease, transform 180ms var(--ease-out);
+  }
+  .preview-img.is-dissolved { opacity: 0; transform: scale(0.98); }
+
+  .peek-pill {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(29, 29, 31, 0.78);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 99px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 120ms ease;
+    z-index: 6;
+  }
+  .peek-pill.is-show { opacity: 1; }
+
+  .particle-canvas {
+    position: absolute;
+    inset: -20px -14px -10px -14px;
+    width: calc(100% + 28px);
+    height: calc(100% + 30px);
+    pointer-events: none;
+  }
+
+  /* Darkroom Split Compare View */
+  .compare-wrap {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 268px;
+    border-radius: 14px;
+    background: var(--tray-bg);
+    border: 1px solid var(--win-border);
+    overflow: hidden;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+  }
+  .compare-wrap.is-visible { display: flex; }
+  .compare-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    cursor: ew-resize;
+    --split: 50%;
+  }
+  .compare-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .compare-layer img {
+    max-width: calc(100% - 28px);
+    max-height: calc(100% - 58px);
+    width: auto;
+    height: auto;
+    border-radius: 8px;
+    transform-origin: center center;
+    transition: transform 180ms var(--ease-out);
+  }
+  .compare-layer.is-zoomed img {
+    transform: scale(2) translate(var(--pan-x, 0px), var(--pan-y, 0px));
+  }
+  .compare-orig {
+    clip-path: inset(0 calc(100% - var(--split)) 0 0);
+  }
+  .compare-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--split);
+    width: 2px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.25), 0 0 12px rgba(0, 0, 0, 0.24);
+    transform: translateX(-1px);
+    pointer-events: none;
+    z-index: 4;
+  }
+  .compare-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: #1D1D1F;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.08);
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .compare-badge {
+    position: absolute;
+    top: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(29, 29, 31, 0.72);
+    color: #FFFFFF;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .compare-badge.left { left: 10px; }
+  .compare-badge.right { right: 10px; background: rgba(37, 88, 232, 0.88); }
+
+  .compare-tools {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: color-mix(in srgb, var(--win-bg) 92%, transparent);
+    border: 1px solid var(--win-border);
+    border-radius: 99px;
+    padding: 3px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+    z-index: 6;
+  }
+  .mini-pill {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 9px;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+  .mini-pill:hover { color: var(--ink); }
+  .mini-pill.is-active {
+    background: var(--ink);
+    color: var(--win-bg);
+    font-weight: 600;
+  }
+
+  .readout {
+    text-align: center;
+    min-height: 62px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .metric-main {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .metric-sub {
+    font-size: 12px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    max-width: 340px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .spec-stamp {
+    margin-top: 2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--stamp-border);
+    background: var(--stamp-bg);
+    color: var(--ink-2);
+    font-size: 10.5px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    letter-spacing: 0.02em;
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+  .spec-stamp.is-visible { opacity: 1; }
+
+  /* Split Workbench for Blade 2 (Matting) & Blade 3 (Framing) */
+  .workbench {
+    flex: 1;
+    display: none;
+    gap: 12px;
+    min-height: 0;
+  }
+  .workbench.is-visible { display: flex; }
+
+  .wb-preview {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    border-radius: 14px;
+    border: 1px solid var(--win-border);
+    background: var(--tray-bg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .wb-topbar {
+    height: 34px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--win-border);
+    background: color-mix(in srgb, var(--win-bg) 82%, transparent);
+    flex-shrink: 0;
+  }
+  .wb-meta {
+    font-size: 11px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wb-canvas-area {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    overflow: hidden;
+  }
+  .wb-canvas-area.bg-checker {
+    background-image:
+      linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+    background-size: 14px 14px;
+    background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+    background-color: var(--checker-b);
+  }
+  .wb-canvas-area.bg-paper {
+    background:
+      radial-gradient(circle, var(--drop-dot) 1px, transparent 1px),
+      var(--drop-bg);
+    background-size: 14px 14px;
+  }
+  .wb-canvas-area.bg-dark {
+    background: #17171A;
+  }
+  .wb-canvas-area img,
+  .wb-canvas-area canvas {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    border-radius: 6px;
+  }
+
+  .wb-controls {
+    width: 214px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding: 10px;
+    border-radius: 14px;
+    border: 1px solid var(--win-border);
+    background: var(--pop-bg);
+    overflow-y: auto;
+  }
+  .ctrl-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ctrl-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .ctrl-val {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .ratio-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+  }
+  .ratio-btn {
+    border: 1px solid var(--win-border);
+    background: var(--win-bg);
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 6px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 130ms ease;
+  }
+  .ratio-btn:hover { border-color: rgba(37, 88, 232, 0.45); color: var(--ink); }
+  .ratio-btn.is-active {
+    background: var(--ink);
+    color: var(--win-bg);
+    border-color: var(--ink);
+    font-weight: 600;
+  }
+
+  .swatch-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch-btn {
+    flex: 1;
+    border: 1px solid var(--win-border);
+    background: var(--win-bg);
+    color: var(--ink-2);
+    font-size: 11px;
+    padding: 5px 6px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .swatch-btn.is-active {
+    border-color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .swatch-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 0.5px solid rgba(0, 0, 0, 0.22);
+    flex-shrink: 0;
+  }
+  .inline-note {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--ink-3);
+    background: var(--surface-sub);
+    padding: 6px 8px;
+    border-radius: 8px;
+  }
+
+  /* Batch Queue View */
+  .batch-view {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+  .batch-view.is-visible { display: flex; }
+  .batch-recipes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .recipe-card {
+    border: 1px solid var(--win-border);
+    background: var(--pop-bg);
+    border-radius: 11px;
+    padding: 8px 9px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+  .recipe-card:hover { border-color: rgba(37, 88, 232, 0.45); }
+  .recipe-card.is-active {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .recipe-card strong { font-size: 12px; color: var(--ink); }
+  .recipe-card span { font-size: 10.5px; color: var(--ink-3); line-height: 1.35; }
+
+  .batch-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    border-radius: 12px;
+    border: 1px solid var(--win-border);
+    background: var(--pop-bg);
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .batch-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--win-bg);
+    font-size: 12px;
+  }
+  .batch-item-name {
+    min-width: 0;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .batch-item-stat {
+    font-size: 11px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .batch-item-stat.is-done { color: var(--accent); font-weight: 600; }
+  .batch-dl-btn {
+    border: none;
+    background: var(--surface-sub);
+    color: var(--ink-2);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .batch-dl-btn:hover { background: var(--surface-sub-hover); color: var(--ink); }
+
+  /* Footer Bar */
+  .footer {
+    position: relative;
+    height: 50px;
+    padding: 0 14px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .summary-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .summary-btn:hover { background: var(--surface-sub); color: var(--ink); }
+  .summary-btn.is-static { cursor: default; pointer-events: none; color: var(--ink-3); }
+  .chevron {
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
+    transition: transform 180ms var(--ease-out);
+  }
+  .summary-btn[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+  .summary-btn.is-static .chevron { display: none; }
+
+  .footer-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .footer-right.is-hidden { display: none; }
+
+  .icon-btn {
+    width: 30px;
+    height: 28px;
+    border: none;
+    border-radius: 9px;
+    background: var(--surface-sub);
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 140ms ease, transform 120ms var(--ease-out);
+  }
+  .icon-btn:hover { background: var(--surface-sub-hover); color: var(--ink); }
+  .icon-btn:active { transform: scale(0.95); }
+  .icon-btn.is-hidden { display: none; }
+
+  .sec-btn {
+    height: 28px;
+    padding: 0 11px;
+    border: 1px solid var(--win-border);
+    border-radius: 14px;
+    background: var(--pop-bg);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 130ms ease, color 130ms ease, border-color 130ms ease;
+    white-space: nowrap;
+  }
+  .sec-btn:hover { background: var(--surface-sub); color: var(--ink); }
+  .sec-btn.is-active {
+    background: var(--ink);
+    color: var(--win-bg);
+    border-color: var(--ink);
+  }
+  .sec-btn.is-hidden { display: none; }
+
+  .go-btn {
+    min-width: 62px;
+    height: 28px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 14px;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms ease, transform 120ms var(--ease-out);
+    white-space: nowrap;
+  }
+  .go-btn:hover:not(:disabled) { background: var(--accent-hover); }
+  .go-btn:active:not(:disabled) { transform: scale(0.96); }
+  .go-btn:disabled {
+    background: var(--accent-soft);
+    color: rgba(255, 255, 255, 0.9);
+    cursor: default;
+  }
+
+  /* Blade 1 Settings Popover */
+  .popover {
+    position: absolute;
+    left: 12px;
+    width: min(368px, calc(100% - 24px));
+    bottom: 50px;
+    background: var(--pop-bg);
+    border: 1px solid var(--win-border);
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 18px 42px -12px rgba(15, 23, 42, 0.22), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transform-origin: bottom left;
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    pointer-events: none;
+    transition: opacity 160ms var(--ease-out), transform 180ms var(--ease-out);
+    z-index: 20;
+  }
+  .popover.is-open {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .seg {
+    display: grid;
+    background: var(--seg-bg);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .seg.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .seg.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 11.5px;
+    font-weight: 500;
+    height: 26px;
+    border-radius: 7.5px;
+    cursor: pointer;
+    transition: color 130ms ease, background-color 130ms ease;
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+  .seg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .seg-btn.is-active {
+    background: var(--seg-thumb);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .row.is-disabled { opacity: 0.42; pointer-events: none; }
+
+  .slider-wrap {
+    position: relative;
+    flex: 1;
+    height: 20px;
+    display: flex;
+    align-items: center;
+  }
+  .slider-track {
+    position: relative;
+    width: 100%;
+    height: 16px;
+    border-radius: 99px;
+    background: var(--track-bg);
+    overflow: hidden;
+  }
+  .slider-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--track-fill);
+    border-radius: 99px;
+    pointer-events: none;
+  }
+  .slider-thumb {
+    position: absolute;
+    top: 50%;
+    width: 7px;
+    height: 13px;
+    border-radius: 99px;
+    background: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .slider-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: ew-resize;
+    margin: 0;
+  }
+  .qual-val {
+    min-width: 34px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .native-range {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: ew-resize;
+  }
+
+  .max-select {
+    appearance: none;
+    border: none;
+    background: var(--surface-sub);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 22px 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%236E6E73' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 7px center;
+  }
+
+  .switch {
+    position: relative;
+    width: 34px;
+    height: 20px;
+    border: none;
+    border-radius: 99px;
+    background: var(--track-bg);
+    cursor: pointer;
+    transition: background-color 160ms var(--ease-out);
+    flex-shrink: 0;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+    transition: transform 160ms var(--ease-out);
+  }
+  .switch[aria-checked="true"] { background: var(--accent); }
+  .switch[aria-checked="true"]::after { transform: translateX(14px); }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  @media (max-width: 620px) {
+    .desk-tagline { display: none; }
+    .window.is-wide { width: calc(100vw - 16px); height: calc(100vh - 60px); }
+    .workbench.is-visible { flex-direction: column; }
+    .wb-controls { width: 100%; max-height: 210px; }
+    .batch-recipes { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="desk" id="desk">
+  <div class="desk-bar">
+    <div class="desk-brand">
+      <strong>轻图台</strong>
+      <span class="desk-tagline">·</span>
+      <span class="desk-tagline">本地零上传 · ⌘V 粘贴 · ⌘C 复制</span>
+    </div>
+    <div class="desk-actions">
+      <button class="desk-chip" id="btnSampleTop" type="button">载入示例图</button>
+      <button class="desk-chip" id="btnTheme" type="button">深浅色</button>
+    </div>
+  </div>
+
+  <main class="window" id="win" aria-label="轻图台本地图片工具箱">
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <header class="titlebar">
+      <div class="title-left">
+        <div class="lights" aria-hidden="true">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <div class="win-title">轻图台</div>
+      </div>
+      <nav class="blade-tabs" id="bladeTabs" aria-label="工具刀片">
+        <button class="blade-tab is-active" type="button" data-blade="compress">压缩</button>
+        <button class="blade-tab" type="button" data-blade="matting">去底</button>
+        <button class="blade-tab" type="button" data-blade="frame">装裱</button>
+      </nav>
+    </header>
+
+    <section class="body">
+      <input class="visually-hidden" id="fileInput" type="file" multiple accept="image/png,image/jpeg,image/webp,image/avif">
+
+      <!-- Shared Empty Dropzone -->
+      <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="把图片拖到这里、点击选择或 Cmd+V 粘贴">
+        <img class="engraving" src="assets/engraving.png" alt="" draggable="false" aria-hidden="true">
+        <div class="drop-label" id="dropLabel">把图片拖到这里，或 ⌘V 直接粘贴</div>
+        <div class="drop-hint">
+          <span>支持单图 / 多图批量</span>
+          <span>·</span>
+          <button class="sample-link" id="btnSample" type="button">用示例图试试</button>
+        </div>
+        <div class="recipe-bar" id="emptyRecipes" aria-label="一键配方快捷入口">
+          <button class="recipe-chip" type="button" data-recipe="xhs-pack">发小红书 3:4</button>
+          <button class="recipe-chip" type="button" data-recipe="web-slim">网页瘦身</button>
+          <button class="recipe-chip" type="button" data-recipe="alpha-art">透明素材</button>
+        </div>
+      </div>
+
+      <!-- Blade 1: Compression Stage -->
+      <div class="stage-view" id="compressView">
+        <div class="preview-box" id="previewBox">
+          <span class="peek-pill" id="peekPill">按住空格查看原图</span>
+          <img class="preview-img" id="previewImg" alt="待压缩图片预览">
+          <canvas class="particle-canvas" id="particleCanvas"></canvas>
+        </div>
+
+        <div class="compare-wrap" id="compareWrap" aria-label="暗房分屏对比视图">
+          <div class="compare-stage" id="compareStage">
+            <div class="compare-layer" id="compareOutLayer"><img id="compareOutImg" alt="压缩后结果"></div>
+            <div class="compare-layer compare-orig" id="compareOrigLayer"><img id="compareOrigImg" alt="原始图片"></div>
+            <div class="compare-divider" id="compareDivider"><span class="compare-knob" aria-hidden="true">⇄</span></div>
+            <span class="compare-badge left" id="compareOrigBadge">原图</span>
+            <span class="compare-badge right" id="compareOutBadge">压缩</span>
+            <div class="compare-tools" id="compareTools">
+              <button class="mini-pill is-active" type="button" data-zoom="1">1×</button>
+              <button class="mini-pill" type="button" data-zoom="2">2×</button>
+              <button class="mini-pill" type="button" id="btnExitCompare">收起对比</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout" aria-live="polite">
+          <div class="metric-main" id="metricMain">—</div>
+          <div class="metric-sub" id="metricSub">—</div>
+          <div class="spec-stamp" id="specStamp"></div>
+        </div>
+      </div>
+
+      <!-- Blade 2: Matting & Auto-Trim Workbench -->
+      <div class="workbench" id="mattingView">
+        <div class="wb-preview">
+          <div class="wb-topbar">
+            <span class="wb-meta" id="matMeta">处理中…</span>
+            <div style="display:flex;gap:2px;" id="matBgSwitch">
+              <button class="mini-pill is-active" type="button" data-bg="checker">棋盘</button>
+              <button class="mini-pill" type="button" data-bg="paper">纸面</button>
+              <button class="mini-pill" type="button" data-bg="dark">暗底</button>
+            </div>
+          </div>
+          <div class="wb-canvas-area bg-checker" id="matCanvasArea">
+            <img id="matPreviewImg" alt="去底透明预览">
+          </div>
+        </div>
+        <aside class="wb-controls" aria-label="去底参数">
+          <div class="ctrl-group">
+            <span class="ctrl-label">通道模式</span>
+            <div class="seg cols-3" id="matModeSeg">
+              <button class="seg-btn is-active" type="button" data-mmode="white-to-alpha">白底</button>
+              <button class="seg-btn" type="button" data-mmode="black-to-alpha">黑底</button>
+              <button class="seg-btn" type="button" data-mmode="trim-only">仅裁边</button>
+            </div>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-label"><span>背景阈值</span><span class="ctrl-val" id="matThreshVal">242</span></span>
+            <input class="native-range" id="matThreshInput" type="range" min="195" max="252" step="1" value="242" aria-label="背景阈值">
+          </div>
+          <div class="ctrl-group" id="matGammaGroup">
+            <span class="ctrl-label"><span>抗锯齿柔边</span><span class="ctrl-val" id="matGammaVal">0.85</span></span>
+            <input class="native-range" id="matGammaInput" type="range" min="0.55" max="1.45" step="0.05" value="0.85" aria-label="抗锯齿柔边">
+          </div>
+          <div class="ctrl-group" id="matInkGroup">
+            <div class="row">
+              <span>统一墨色</span>
+              <button class="switch" id="matUnifySwitch" type="button" role="switch" aria-checked="false" aria-label="统一墨色"></button>
+            </div>
+            <div class="swatch-row" id="matInkSwatches">
+              <button class="swatch-btn is-active" type="button" data-ink="#5C5C62"><span class="swatch-dot" style="background:#5C5C62"></span>石墨灰</button>
+              <button class="swatch-btn" type="button" data-ink="#1D1D1F"><span class="swatch-dot" style="background:#1D1D1F"></span>深墨黑</button>
+            </div>
+          </div>
+          <div class="ctrl-group">
+            <div class="row">
+              <span>自动裁白边</span>
+              <button class="switch" id="matTrimSwitch" type="button" role="switch" aria-checked="true" aria-label="自动裁白边"></button>
+            </div>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-label">安全留白 (px)</span>
+            <div class="seg cols-4" id="matPadSeg">
+              <button class="seg-btn" type="button" data-pad="0">0</button>
+              <button class="seg-btn is-active" type="button" data-pad="12">12</button>
+              <button class="seg-btn" type="button" data-pad="24">24</button>
+              <button class="seg-btn" type="button" data-pad="48">48</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Blade 3: Social Framing Workbench -->
+      <div class="workbench" id="frameView">
+        <div class="wb-preview">
+          <div class="wb-topbar">
+            <span class="wb-meta" id="frameMeta">1200 × 1600 px</span>
+            <span class="wb-meta" id="frameModeBadge">装裱预览</span>
+          </div>
+          <div class="wb-canvas-area bg-paper" id="frameCanvasArea">
+            <canvas id="framePreviewCanvas"></canvas>
+          </div>
+        </div>
+        <aside class="wb-controls" aria-label="装裱参数">
+          <div class="ctrl-group">
+            <span class="ctrl-label">输出画幅</span>
+            <div class="ratio-grid" id="frameRatioGrid">
+              <button class="ratio-btn" type="button" data-ratio="auto">原比例留白</button>
+              <button class="ratio-btn is-active" type="button" data-ratio="xhs">小红书 3:4</button>
+              <button class="ratio-btn" type="button" data-ratio="dy">竖屏 9:16</button>
+              <button class="ratio-btn" type="button" data-ratio="x">X 横卡 16:9</button>
+            </div>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-label">展台背景</span>
+            <div class="seg cols-3" id="frameBgSeg">
+              <button class="seg-btn" type="button" data-fbg="paper">暖棉纸</button>
+              <button class="seg-btn is-active" type="button" data-fbg="shader">流体光场</button>
+              <button class="seg-btn" type="button" data-fbg="iphone" id="btnIphoneBg">真机框</button>
+            </div>
+            <div class="swatch-row" id="framePaletteRow">
+              <button class="swatch-btn is-active" type="button" data-pal="coffee"><span class="swatch-dot" style="background:#8D5732"></span>咖棕</button>
+              <button class="swatch-btn" type="button" data-pal="mist"><span class="swatch-dot" style="background:#41776D"></span>雾青</button>
+              <button class="swatch-btn" type="button" data-pal="paper"><span class="swatch-dot" style="background:#DFD7C8"></span>暖纸</button>
+            </div>
+            <div class="inline-note" id="bezelNote" style="display:none;">
+              当前为本地文件打开，真机框需通过 <code>design-parts serve</code> 访问以载入官方模具。
+            </div>
+          </div>
+          <div class="ctrl-group" id="frameRadiusGroup">
+            <span class="ctrl-label"><span>画面圆角</span><span class="ctrl-val" id="frameRadiusVal">28px</span></span>
+            <input class="native-range" id="frameRadiusInput" type="range" min="0" max="56" step="2" value="28" aria-label="画面圆角">
+          </div>
+          <div class="ctrl-group" id="frameShadowGroup">
+            <span class="ctrl-label"><span>展台投影</span><span class="ctrl-val" id="frameShadowVal">28%</span></span>
+            <input class="native-range" id="frameShadowInput" type="range" min="0" max="50" step="2" value="28" aria-label="展台投影">
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-label">导出格式</span>
+            <div class="seg cols-2" id="frameFmtSeg">
+              <button class="seg-btn is-active" type="button" data-ffmt="jpeg">JPEG 86%</button>
+              <button class="seg-btn" type="button" data-ffmt="png">PNG 无损</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Multi-File Batch Recipe Queue -->
+      <div class="batch-view" id="batchView">
+        <div class="batch-recipes" id="batchRecipes"></div>
+        <div class="batch-list" id="batchList"></div>
+      </div>
+    </section>
+
+    <!-- Blade 1 Settings Popover -->
+    <div class="popover" id="popover" role="dialog" aria-label="压缩参数设置">
+      <div class="seg cols-2" id="segMode">
+        <button class="seg-btn" type="button" data-mode="lossless">无损</button>
+        <button class="seg-btn is-active" type="button" data-mode="smaller">更小体积</button>
+      </div>
+      <div class="seg cols-4" id="segFormat">
+        <button class="seg-btn" type="button" data-fmt="same">原格式</button>
+        <button class="seg-btn is-active" type="button" data-fmt="jpeg">JPEG</button>
+        <button class="seg-btn" type="button" data-fmt="webp">WebP</button>
+        <button class="seg-btn" type="button" data-fmt="avif">AVIF</button>
+      </div>
+      <div class="row" id="qualityRow">
+        <span>画质</span>
+        <div class="slider-wrap">
+          <div class="slider-track">
+            <div class="slider-fill" id="sliderFill" style="width:75%"></div>
+          </div>
+          <div class="slider-thumb" id="sliderThumb" style="left:75%"></div>
+          <input class="slider-input" id="qualityInput" type="range" min="10" max="100" step="1" value="75" aria-label="压缩画质">
+        </div>
+        <span class="qual-val" id="qualVal">75%</span>
+      </div>
+      <div class="row">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span>最长边</span>
+          <select class="max-select" id="maxSelect" aria-label="最大边长">
+            <option value="0" selected>原尺寸</option>
+            <option value="2048">2048px</option>
+            <option value="1600">1600px</option>
+            <option value="1200">1200px</option>
+            <option value="800">800px</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;" title="对透明 PNG 使用 256 色中位切分调色板量化">
+          <span>PNG 量化</span>
+          <button class="switch" id="quantSwitch" type="button" role="switch" aria-checked="true" aria-label="启用 PNG 256 色量化"></button>
+        </div>
+      </div>
+      <div class="row">
+        <span style="font-size:11px;color:var(--ink-3);">重编码自动剥离 EXIF 隐私 · 输出 sRGB</span>
+        <div style="display:flex;align-items:center;gap:7px;">
+          <span>元数据</span>
+          <button class="switch" id="metaSwitch" type="button" role="switch" aria-checked="false" aria-label="保留元数据"></button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <button class="summary-btn" id="summaryBtn" type="button" aria-expanded="false">
+        <span id="summaryText">更小体积 · JPEG · 75% · 无 EXIF</span>
+        <svg class="chevron" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.5 7.5L6 4L9.5 7.5"/>
+        </svg>
+      </button>
+      <div class="footer-right is-hidden" id="footerRight">
+        <button class="sec-btn is-hidden" id="compareBtn" type="button">对比</button>
+        <button class="sec-btn is-hidden" id="handoffBtn" type="button">送去压缩</button>
+        <button class="icon-btn is-hidden" id="copyBtn" type="button" aria-label="复制成图到剪贴板" title="复制成图 (⌘C)">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5.5" y="5.5" width="8" height="8" rx="1.8"/>
+            <path d="M3.5 10.5H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6A1.5 1.5 0 0 1 10.5 3v.5"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="clearBtn" type="button" aria-label="清空当前图片" title="清空">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5"/>
+          </svg>
+        </button>
+        <button class="go-btn" id="goBtn" type="button">压缩</button>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<script type="module">
+import { buildParticleSystem, renderParticleFrame } from './lib/particles.js';
+import { runWorkerCompress, runWorkerMatting } from './lib/matting.js';
+import { FRAME_RATIOS, SHADER_PALETTES, RECIPES, canUseBezel, renderFramedCanvas } from './lib/frame-preset.js';
+
+const state = {
+  blade: 'compress',       // 'compress' | 'matting' | 'frame'
+  mode: 'smaller',         // 'lossless' | 'smaller'
+  format: 'jpeg',          // 'same' | 'jpeg' | 'webp' | 'avif'
+  quality: 75,
+  maxDim: 0,
+  quantizePng: true,
+  keepMeta: false,
+  reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+
+  file: null,              // { rawFile, name, mime, size, img, url }
+  result: null,            // { blob, url, size, mime, ext, keptOriginal, w, h, quantized }
+  status: 'empty',         // 'empty' | 'ready' | 'compressing' | 'done'
+  dirtySettings: false,
+
+  compareOpen: false,
+  compareZoom: 1,
+  compareSplit: 50,
+
+  matting: {
+    mode: 'white-to-alpha',
+    threshold: 242,
+    gamma: 0.85,
+    unifyInk: false,
+    inkHex: '#5C5C62',
+    autoTrim: true,
+    pad: 12,
+    bg: 'checker',
+    previewUrl: null,
+    previewW: 0,
+    previewH: 0,
+    lastFullBlob: null,
+  },
+
+  framing: {
+    ratio: 'xhs',
+    bgType: 'shader',
+    shaderPalette: 'coffee',
+    radius: 28,
+    shadow: 0.28,
+    padPct: 0.11,
+    exportFmt: 'jpeg',
+    outW: 1200,
+    outH: 1600,
+  },
+
+  batch: {
+    active: false,
+    recipeId: 'web-slim',
+    running: false,
+    items: [], // { file, name, origSize, status, outBlob, outUrl, outSize, outExt, w, h }
+  },
+
+  lastPerf: { avgFrameMs: 0, p95FrameMs: 0, totalWallMs: 0 },
+};
+
+const $ = (id) => document.getElementById(id);
+const winEl = $('win');
+const toastEl = $('toast');
+const dropzone = $('dropzone');
+const dropLabel = $('dropLabel');
+const fileInput = $('fileInput');
+
+const compressView = $('compressView');
+const previewBox = $('previewBox');
+const previewImg = $('previewImg');
+const peekPill = $('peekPill');
+const pCanvas = $('particleCanvas');
+const pCtx = pCanvas.getContext('2d', { willReadFrequently: false });
+const compareWrap = $('compareWrap');
+const compareStage = $('compareStage');
+const compareOrigLayer = $('compareOrigLayer');
+const compareOutLayer = $('compareOutLayer');
+const compareOrigImg = $('compareOrigImg');
+const compareOutImg = $('compareOutImg');
+const compareOrigBadge = $('compareOrigBadge');
+const compareOutBadge = $('compareOutBadge');
+
+const metricMain = $('metricMain');
+const metricSub = $('metricSub');
+const specStamp = $('specStamp');
+
+const mattingView = $('mattingView');
+const matMeta = $('matMeta');
+const matCanvasArea = $('matCanvasArea');
+const matPreviewImg = $('matPreviewImg');
+
+const frameView = $('frameView');
+const frameMeta = $('frameMeta');
+const frameModeBadge = $('frameModeBadge');
+const framePreviewCanvas = $('framePreviewCanvas');
+
+const batchView = $('batchView');
+const batchRecipesEl = $('batchRecipes');
+const batchListEl = $('batchList');
+
+const footerRight = $('footerRight');
+const summaryBtn = $('summaryBtn');
+const summaryText = $('summaryText');
+const popover = $('popover');
+const qualityRow = $('qualityRow');
+const qualityInput = $('qualityInput');
+const sliderFill = $('sliderFill');
+const sliderThumb = $('sliderThumb');
+const qualVal = $('qualVal');
+const maxSelect = $('maxSelect');
+const quantSwitch = $('quantSwitch');
+const metaSwitch = $('metaSwitch');
+
+const compareBtn = $('compareBtn');
+const handoffBtn = $('handoffBtn');
+const copyBtn = $('copyBtn');
+const clearBtn = $('clearBtn');
+const goBtn = $('goBtn');
+
+let rafId = null;
+let toastTimer = null;
+let cachedCardSample = null;
+let cachedLineartSample = null;
+let mattingBusy = false;
+let mattingPending = false;
+let frameRenderSeq = 0;
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('is-show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), 1250);
+}
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  toastEl.classList.remove('is-show');
+}
+
+function formatBytes(bytes) {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${bytes} B`;
+}
+
+function loadImageFromBlob(blob) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => resolve({ img, url });
+    img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+    img.src = url;
+  });
+}
+
+async function copyBlobAsPng(blob) {
+  if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+    showToast('当前环境不支持剪贴板写入');
+    return false;
+  }
+  let pngBlob = blob;
+  if (blob.type !== 'image/png') {
+    const { img, url } = await loadImageFromBlob(blob);
+    const cv = document.createElement('canvas');
+    cv.width = img.naturalWidth;
+    cv.height = img.naturalHeight;
+    cv.getContext('2d').drawImage(img, 0, 0);
+    URL.revokeObjectURL(url);
+    pngBlob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+  }
+  await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+  showToast('已复制到剪贴板');
+  return true;
+}
+
+function triggerDownload(blobOrUrl, filename) {
+  const isUrl = typeof blobOrUrl === 'string';
+  const url = isUrl ? blobOrUrl : URL.createObjectURL(blobOrUrl);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  if (!isUrl) setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function syncLayout() {
+  const hasFile = !!state.file;
+  const isBatch = state.batch.active;
+
+  dropzone.classList.toggle('is-hidden', hasFile || isBatch);
+  compressView.classList.toggle('is-visible', hasFile && !isBatch && state.blade === 'compress');
+  mattingView.classList.toggle('is-visible', hasFile && !isBatch && state.blade === 'matting');
+  frameView.classList.toggle('is-visible', hasFile && !isBatch && state.blade === 'frame');
+  batchView.classList.toggle('is-visible', isBatch);
+
+  const shouldWiden =
+    isBatch ||
+    (hasFile && state.blade === 'matting') ||
+    (hasFile && state.blade === 'frame') ||
+    (hasFile && state.blade === 'compress' && state.compareOpen);
+  winEl.classList.toggle('is-wide', shouldWiden);
+
+  // Compress preview vs compare view
+  if (state.blade === 'compress' && hasFile) {
+    previewBox.style.display = state.compareOpen ? 'none' : 'flex';
+    compareWrap.classList.toggle('is-visible', state.compareOpen);
+  }
+
+  // Footer controls per blade
+  footerRight.classList.toggle('is-hidden', !hasFile && !isBatch);
+  const isCompressBlade = state.blade === 'compress' && !isBatch;
+  summaryBtn.classList.toggle('is-static', !isCompressBlade);
+  if (!isCompressBlade) setPopover(false);
+
+  compareBtn.classList.toggle('is-hidden', !(isCompressBlade && state.status === 'done' && state.result));
+  compareBtn.classList.toggle('is-active', state.compareOpen);
+  handoffBtn.classList.toggle('is-hidden', !(hasFile && !isBatch && state.blade === 'matting'));
+  copyBtn.classList.toggle('is-hidden', !(hasFile && !isBatch && (state.blade !== 'compress' || state.status === 'done')));
+
+  if (isBatch) {
+    const doneCnt = state.batch.items.filter((it) => it.status === 'done').length;
+    const total = state.batch.items.length;
+    summaryText.textContent = `批量队列 · ${doneCnt}/${total} 张已完成`;
+    goBtn.disabled = state.batch.running;
+    goBtn.textContent = state.batch.running ? '处理中…' : doneCnt === total && total > 0 ? '全部导出' : '开始批量';
+  } else if (state.blade === 'matting') {
+    const mLabel = state.matting.mode === 'white-to-alpha' ? '白底转透明' : state.matting.mode === 'black-to-alpha' ? '黑底转透明' : '仅裁白边';
+    summaryText.textContent = `${mLabel} · 阈值 ${state.matting.threshold} · 留白 ${state.matting.pad}px`;
+    goBtn.disabled = false;
+    goBtn.textContent = '保存 PNG';
+  } else if (state.blade === 'frame') {
+    const rSpec = FRAME_RATIOS[state.framing.ratio] || FRAME_RATIOS.xhs;
+    const bgLabel = state.framing.bgType === 'iphone' ? '真机框' : state.framing.bgType === 'shader' ? '流体光场' : '暖棉纸';
+    summaryText.textContent = `${rSpec.label} · ${bgLabel} · ${state.framing.exportFmt.toUpperCase()}`;
+    goBtn.disabled = false;
+    goBtn.textContent = '导出成图';
+  } else {
+    updateSummary();
+  }
+}
+
+function updateSummary() {
+  const modeLabel = state.mode === 'lossless' ? '无损' : '更小体积';
+  const fmtLabel = state.format === 'same' ? '原格式' : state.format.toUpperCase();
+  const parts = [modeLabel, fmtLabel];
+  if (state.mode === 'smaller') parts.push(`${state.quality}%`);
+  if (state.maxDim > 0) parts.push(`≤${state.maxDim}px`);
+  parts.push(state.keepMeta ? '保留元数据' : '无 EXIF');
+  if (state.blade === 'compress' && !state.batch.active) {
+    summaryText.textContent = parts.join(' · ');
+  }
+  qualityRow.classList.toggle('is-disabled', state.mode === 'lossless');
+  sliderFill.style.width = `${state.quality}%`;
+  sliderThumb.style.left = `${state.quality}%`;
+  qualVal.textContent = `${state.quality}%`;
+  quantSwitch.setAttribute('aria-checked', String(state.quantizePng));
+  metaSwitch.setAttribute('aria-checked', String(state.keepMeta));
+
+  if (state.blade === 'compress' && !state.batch.active && state.file) {
+    if (state.status === 'compressing') {
+      goBtn.disabled = true;
+      goBtn.textContent = '压缩中';
+    } else if (state.status === 'done' && !state.dirtySettings) {
+      goBtn.disabled = false;
+      goBtn.textContent = '保存';
+    } else {
+      goBtn.disabled = false;
+      goBtn.textContent = '压缩';
+    }
+  }
+}
+
+function setPopover(open) {
+  popover.classList.toggle('is-open', open);
+  summaryBtn.setAttribute('aria-expanded', String(open));
+}
+
+function setBlade(blade) {
+  if (!['compress', 'matting', 'frame'].includes(blade)) return;
+  hideToast();
+  state.blade = blade;
+  state.batch.active = false;
+  if (blade !== 'compress') state.compareOpen = false;
+  $('bladeTabs').querySelectorAll('.blade-tab').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.blade === blade);
+  });
+  syncLayout();
+  if (state.file) {
+    if (blade === 'matting') scheduleMattingPreview();
+    if (blade === 'frame') scheduleFramePreview();
+  }
+}
+
+/* ==================== Sample Generators ==================== */
+async function buildCardSampleFile() {
+  if (cachedCardSample) return cachedCardSample;
+  const cv = document.createElement('canvas');
+  cv.width = 1200;
+  cv.height = 900;
+  const ctx = cv.getContext('2d');
+  const bg = ctx.createLinearGradient(0, 0, cv.width, cv.height);
+  bg.addColorStop(0, '#7AB2EE');
+  bg.addColorStop(0.45, '#A9D3F5');
+  bg.addColorStop(1, '#F6C078');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, cv.width, cv.height);
+
+  const blobs = [
+    { x: 150, y: 690, r: 350, c: 'rgba(235, 92, 134, 0.72)' },
+    { x: 1060, y: 650, r: 360, c: 'rgba(232, 62, 48, 0.78)' },
+    { x: 980, y: 260, r: 300, c: 'rgba(255, 168, 66, 0.76)' },
+    { x: 260, y: 210, r: 260, c: 'rgba(130, 178, 245, 0.65)' },
+    { x: 640, y: 790, r: 300, c: 'rgba(255, 224, 128, 0.75)' },
+  ];
+  for (const b of blobs) {
+    const g = ctx.createRadialGradient(b.x, b.y, 10, b.x, b.y, b.r);
+    g.addColorStop(0, b.c);
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, cv.width, cv.height);
+  }
+  const gCv = document.createElement('canvas');
+  gCv.width = 128; gCv.height = 128;
+  const gCtx = gCv.getContext('2d');
+  const gImg = gCtx.createImageData(128, 128);
+  let seed = 1337;
+  for (let i = 0; i < gImg.data.length; i += 4) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const v = seed >>> 24;
+    gImg.data[i] = v; gImg.data[i + 1] = v; gImg.data[i + 2] = v; gImg.data[i + 3] = 26;
+  }
+  gCtx.putImageData(gImg, 0, 0);
+  ctx.fillStyle = ctx.createPattern(gCv, 'repeat');
+  ctx.fillRect(0, 0, cv.width, cv.height);
+
+  const cx = 350, cy = 70, cw = 500, ch = 760;
+  ctx.save();
+  ctx.shadowColor = 'rgba(25, 35, 55, 0.16)';
+  ctx.shadowBlur = 36;
+  ctx.shadowOffsetY = 14;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 52); ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = '#E5E7EB';
+  ctx.beginPath(); ctx.roundRect(cx + cw / 2 - 36, cy + 28, 72, 20, 10); ctx.fill();
+  ctx.fillStyle = '#1D1D1F';
+  ctx.font = '600 36px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('Where I Lived,', cx + cw / 2, cy + 140);
+  ctx.fillText('and What I Lived For', cx + cw / 2, cy + 188);
+
+  ctx.fillStyle = '#FEF08A';
+  ctx.fillRect(cx + 64, cy + 324, 358, 28);
+  ctx.fillRect(cx + 64, cy + 364, 338, 28);
+  ctx.fillRect(cx + 64, cy + 404, 284, 28);
+
+  ctx.fillStyle = '#3A3A3C';
+  ctx.font = '21px -apple-system, sans-serif';
+  ctx.textAlign = 'left';
+  [
+    'I went to the woods because I wished to',
+    'live deliberately, to front only the',
+    'essential facts of life, and see if I could',
+    'not learn what it had to teach, and not,',
+    'when I came to die, discover that I had',
+    'not lived.',
+  ].forEach((ln, i) => ctx.fillText(ln, cx + 68, cy + 346 + i * 40));
+
+  const dockCols = ['#FDE047', '#FDBA74', '#FCA5A5', '#F9A8D4', '#C4B5FD', '#93C5FD', '#6EE7B7', '#86EFAC'];
+  const dx = cx + 52, dy = cy + 628, dw = cw - 104, dh = 68;
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.12)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 6;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath(); ctx.roundRect(dx, dy, dw, dh, 34); ctx.fill();
+  ctx.restore();
+  dockCols.forEach((col, i) => {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(dx + 36 + i * 46, dy + dh / 2, 16, 0, Math.PI * 2); ctx.fill();
+  });
+
+  const blob = await new Promise((res) => cv.toBlob(res, 'image/png'));
+  cachedCardSample = new File([blob], 'sample_card.png', { type: 'image/png' });
+  return cachedCardSample;
+}
+
+async function buildLineartSampleFile() {
+  if (cachedLineartSample) return cachedLineartSample;
+  const cv = document.createElement('canvas');
+  cv.width = 920;
+  cv.height = 560;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  const eng = document.querySelector('.engraving');
+  if (eng && eng.complete && eng.naturalWidth > 0) {
+    const dw = 600;
+    const dh = Math.round(dw * (eng.naturalHeight / eng.naturalWidth));
+    ctx.drawImage(eng, (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
+  } else {
+    ctx.strokeStyle = '#333336';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(460, 280, 140, 0, Math.PI * 2); ctx.stroke();
+  }
+  const blob = await new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.92));
+  cachedLineartSample = new File([blob], 'swallows_white_bg.jpg', { type: 'image/jpeg' });
+  return cachedLineartSample;
+}
+
+async function loadSampleImage() {
+  const f = state.blade === 'matting' ? await buildLineartSampleFile() : await buildCardSampleFile();
+  await acceptFile(f);
+}
+
+/* ==================== File Acceptance & Clear ==================== */
+async function acceptFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  if (rafId) cancelAnimationFrame(rafId);
+  clearBatchUrls();
+  state.batch.active = false;
+
+  if (state.file?.url) URL.revokeObjectURL(state.file.url);
+  if (state.result?.url && !state.result.keptOriginal) URL.revokeObjectURL(state.result.url);
+  if (state.matting.previewUrl) { URL.revokeObjectURL(state.matting.previewUrl); state.matting.previewUrl = null; }
+
+  const { img, url } = await loadImageFromBlob(file);
+  state.file = { rawFile: file, name: file.name || 'clipboard.png', mime: file.type, size: file.size, img, url };
+  state.result = null;
+  state.status = 'ready';
+  state.dirtySettings = false;
+  state.compareOpen = false;
+
+  previewImg.src = url;
+  previewImg.classList.remove('is-dissolved');
+  pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+  metricMain.textContent = formatBytes(file.size);
+  metricSub.textContent = `${state.file.name} · ${img.naturalWidth}×${img.naturalHeight}`;
+  specStamp.textContent = '';
+  specStamp.classList.remove('is-visible');
+
+  syncLayout();
+  if (state.blade === 'matting') scheduleMattingPreview();
+  if (state.blade === 'frame') scheduleFramePreview();
+}
+
+async function acceptFiles(fileList) {
+  const imgs = Array.from(fileList || []).filter((f) => f && f.type.startsWith('image/'));
+  if (!imgs.length) return;
+  if (imgs.length === 1) {
+    await acceptFile(imgs[0]);
+    return;
+  }
+  enterBatchQueue(imgs);
+}
+
+function clearBatchUrls() {
+  for (const it of state.batch.items) {
+    if (it.outUrl) URL.revokeObjectURL(it.outUrl);
+  }
+  state.batch.items = [];
+}
+
+function clearFile() {
+  if (rafId) cancelAnimationFrame(rafId);
+  if (state.file?.url) URL.revokeObjectURL(state.file.url);
+  if (state.result?.url && !state.result.keptOriginal) URL.revokeObjectURL(state.result.url);
+  if (state.matting.previewUrl) { URL.revokeObjectURL(state.matting.previewUrl); state.matting.previewUrl = null; }
+  clearBatchUrls();
+
+  state.file = null;
+  state.result = null;
+  state.status = 'empty';
+  state.dirtySettings = false;
+  state.compareOpen = false;
+  state.batch.active = false;
+  state.batch.running = false;
+  fileInput.value = '';
+  setPopover(false);
+  syncLayout();
+}
+
+/* ==================== Blade 1: Compression & Darkroom Compare ==================== */
+function targetMimeAndExt() {
+  const orig = state.file?.mime || 'image/jpeg';
+  const origExt = orig.includes('png') ? 'png' : orig.includes('webp') ? 'webp' : orig.includes('avif') ? 'avif' : 'jpg';
+  if (state.format === 'jpeg') return { mime: 'image/jpeg', ext: 'jpg', changedFormat: orig !== 'image/jpeg' };
+  if (state.format === 'webp') return { mime: 'image/webp', ext: 'webp', changedFormat: orig !== 'image/webp' };
+  if (state.format === 'avif') return { mime: 'image/avif', ext: 'avif', changedFormat: orig !== 'image/avif' };
+  if (state.mode === 'lossless' && orig === 'image/png') return { mime: 'image/png', ext: 'png', changedFormat: false };
+  return { mime: orig, ext: origExt, changedFormat: false };
+}
+
+async function compressRealBlob() {
+  const { rawFile, img, size: origSize } = state.file;
+  const { mime, ext, changedFormat } = targetMimeAndExt();
+  const quality = state.mode === 'lossless' ? 0.96 : state.quality / 100;
+  const resized = state.maxDim > 0 && Math.max(img.naturalWidth, img.naturalHeight) > state.maxDim;
+  const quantizePng = state.quantizePng && state.mode === 'smaller' && mime === 'image/png';
+
+  const out = await runWorkerCompress({
+    file: rawFile,
+    img,
+    mime,
+    ext,
+    quality,
+    maxDim: state.maxDim,
+    quantizePng,
+  });
+
+  // Strict non-bloat guarantee when keeping same format & size (or in lossless mode)
+  if (out.blob.size >= origSize && (!changedFormat || state.mode === 'lossless') && !resized) {
+    const origExt = rawFile.type.includes('png') ? 'png' : rawFile.type.includes('webp') ? 'webp' : 'jpg';
+    return {
+      blob: rawFile,
+      url: state.file.url,
+      size: origSize,
+      mime: rawFile.type,
+      ext: origExt,
+      w: img.naturalWidth,
+      h: img.naturalHeight,
+      keptOriginal: true,
+      quantized: false,
+    };
+  }
+
+  return {
+    blob: out.blob,
+    url: URL.createObjectURL(out.blob),
+    size: out.blob.size,
+    mime: out.mime,
+    ext: out.ext,
+    w: out.w,
+    h: out.h,
+    keptOriginal: false,
+    quantized: quantizePng,
+  };
+}
+
+async function runCompress() {
+  if (!state.file || state.status === 'compressing') return;
+  setPopover(false);
+
+  if (state.status === 'done' && !state.dirtySettings && state.result) {
+    const base = state.file.name.replace(/\.[^.]+$/, '');
+    const dlName = state.result.keptOriginal ? state.file.name : `${base}-compressed.${state.result.ext}`;
+    triggerDownload(state.result.url, dlName);
+    return;
+  }
+
+  state.compareOpen = false;
+  state.status = 'compressing';
+  state.dirtySettings = false;
+  syncLayout();
+
+  const origSize = state.file.size;
+  const wallT0 = performance.now();
+  let resolvedResult = null;
+  const compressPromise = compressRealBlob().then((res) => {
+    resolvedResult = res;
+    return res;
+  });
+
+  if (state.reduced) {
+    const res = await compressPromise;
+    state.lastPerf = { avgFrameMs: 0, p95FrameMs: 0, totalWallMs: performance.now() - wallT0 };
+    finishCompressVisual(res, origSize);
+    return;
+  }
+
+  const ps = buildParticleSystem(pCanvas, pCtx, previewImg, state.file.img);
+  previewImg.classList.add('is-dissolved');
+
+  const totalMs = 1100;
+  const t0 = performance.now();
+  const frameTimes = [];
+  let keepRatio = 0.45;
+  let swappedImg = false;
+  let lastShownText = '';
+
+  await new Promise((doneResolve) => {
+    function frame(now) {
+      const fStart = performance.now();
+      const elapsed = now - t0;
+      let p = elapsed / totalMs;
+      if (p > 0.62 && !resolvedResult) p = 0.62;
+      if (p > 1) p = 1;
+
+      if (resolvedResult) {
+        keepRatio = Math.max(0.28, Math.min(0.88, resolvedResult.size / origSize));
+      }
+
+      const targetSize = resolvedResult ? resolvedResult.size : origSize * 0.45;
+      if (p < 0.84) {
+        const cp = p <= 0.16 ? 0 : p >= 0.74 ? 1 : (p - 0.16) / 0.58;
+        const easeCp = cp < 0.5 ? 4 * cp * cp * cp : 1 - Math.pow(-2 * cp + 2, 3) * 0.5;
+        const txt = formatBytes(origSize + (targetSize - origSize) * easeCp);
+        if (txt !== lastShownText) {
+          metricMain.textContent = txt;
+          lastShownText = txt;
+        }
+      } else if (resolvedResult && lastShownText !== '__done__') {
+        const savedPct = Math.max(0, (1 - resolvedResult.size / origSize) * 100);
+        metricMain.textContent = savedPct >= 0.5 ? `体积减小 ${savedPct.toFixed(1)}%` : '已是最小体积';
+        metricSub.textContent = resolvedResult.keptOriginal
+          ? `保留原图 ${formatBytes(origSize)}（未放大体积）`
+          : `${formatBytes(origSize)} → ${formatBytes(resolvedResult.size)}`;
+        lastShownText = '__done__';
+      }
+
+      renderParticleFrame(pCtx, ps, p, keepRatio);
+      frameTimes.push(performance.now() - fStart);
+
+      if (p >= 0.86 && resolvedResult && !swappedImg) {
+        swappedImg = true;
+        previewImg.src = resolvedResult.url;
+        previewImg.classList.remove('is-dissolved');
+      }
+
+      if (p < 1 || !resolvedResult) {
+        rafId = requestAnimationFrame(frame);
+      } else {
+        pCtx.clearRect(0, 0, ps.W, ps.H);
+        const sorted = [...frameTimes].sort((a, b) => a - b);
+        const avg = sorted.reduce((a, b) => a + b, 0) / (sorted.length || 1);
+        const p95 = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] || 0;
+        state.lastPerf = {
+          avgFrameMs: Number(avg.toFixed(3)),
+          p95FrameMs: Number(p95.toFixed(3)),
+          totalWallMs: Math.round(performance.now() - wallT0),
+        };
+        finishCompressVisual(resolvedResult, origSize);
+        doneResolve();
+      }
+    }
+    rafId = requestAnimationFrame(frame);
+  });
+}
+
+function finishCompressVisual(res, origSize) {
+  if (state.result?.url && !state.result.keptOriginal && state.result.url !== res.url) {
+    URL.revokeObjectURL(state.result.url);
+  }
+  state.result = res;
+  previewImg.src = res.url;
+  previewImg.classList.remove('is-dissolved');
+
+  const savedPct = Math.max(0, (1 - res.size / origSize) * 100);
+  if (res.keptOriginal || savedPct < 0.5) {
+    metricMain.textContent = '已是最小体积';
+    metricSub.textContent = `保留原图 ${formatBytes(origSize)}（未放大体积）`;
+  } else {
+    metricMain.textContent = `体积减小 ${savedPct.toFixed(1)}%`;
+    metricSub.textContent = `${formatBytes(origSize)} → ${formatBytes(res.size)} · 按住空格看原图`;
+  }
+
+  // Darkroom spec stamp
+  const fmtTag = res.quantized ? 'PNG-8 量化' : res.ext.toUpperCase();
+  const qualTag = res.keptOriginal ? '原图直出' : state.mode === 'lossless' ? '无损' : `${state.quality}%`;
+  const metaTag = res.keptOriginal ? '保留原文件' : '无 EXIF · sRGB';
+  specStamp.textContent = `${fmtTag} · ${res.w}×${res.h} · ${qualTag} · ${metaTag}`;
+  specStamp.classList.add('is-visible');
+
+  // Sync darkroom compare images
+  compareOrigImg.src = state.file.url;
+  compareOutImg.src = res.url;
+  compareOrigBadge.textContent = `原图 · ${formatBytes(origSize)}`;
+  compareOutBadge.textContent = `${fmtTag} · ${formatBytes(res.size)}`;
+
+  state.status = 'done';
+  syncLayout();
+}
+
+function setCompare(open) {
+  if (!state.result || !state.file) return;
+  state.compareOpen = !!open;
+  if (state.compareOpen) {
+    setCompareSplit(state.compareSplit);
+    setCompareZoom(state.compareZoom);
+  }
+  syncLayout();
+}
+
+function setCompareSplit(pct) {
+  state.compareSplit = Math.max(4, Math.min(96, pct));
+  compareStage.style.setProperty('--split', `${state.compareSplit}%`);
+}
+
+function setCompareZoom(zoom) {
+  state.compareZoom = zoom === 2 ? 2 : 1;
+  compareOrigLayer.classList.toggle('is-zoomed', state.compareZoom === 2);
+  compareOutLayer.classList.toggle('is-zoomed', state.compareZoom === 2);
+  $('compareTools').querySelectorAll('[data-zoom]').forEach((b) => {
+    b.classList.toggle('is-active', Number(b.dataset.zoom) === state.compareZoom);
+  });
+}
+
+/* ==================== Blade 2: Matting & Auto-Trim ==================== */
+function scheduleMattingPreview() {
+  if (!state.file) return;
+  if (mattingBusy) {
+    mattingPending = true;
+    return;
+  }
+  runMattingPreviewLoop();
+}
+
+async function runMattingPreviewLoop() {
+  mattingBusy = true;
+  do {
+    mattingPending = false;
+    if (!state.file) break;
+    const t0 = performance.now();
+    const res = await runWorkerMatting(state.file.rawFile, state.file.img, {
+      ...state.matting,
+      maxPreview: 1024,
+    });
+    if (!state.file) break;
+    if (state.matting.previewUrl) URL.revokeObjectURL(state.matting.previewUrl);
+    state.matting.previewUrl = URL.createObjectURL(res.blob);
+    state.matting.previewW = res.w;
+    state.matting.previewH = res.h;
+    matPreviewImg.src = state.matting.previewUrl;
+    const dt = Math.round(performance.now() - t0);
+    matMeta.textContent = `${res.w}×${res.h} · ${formatBytes(res.blob.size)} · ${dt}ms`;
+  } while (mattingPending);
+  mattingBusy = false;
+}
+
+async function runMattingFull() {
+  if (!state.file) return null;
+  const res = await runWorkerMatting(state.file.rawFile, state.file.img, {
+    ...state.matting,
+    maxPreview: 0,
+  });
+  state.matting.lastFullBlob = res.blob;
+  return res;
+}
+
+async function handoffMattingToCompress() {
+  if (!state.file) return;
+  handoffBtn.disabled = true;
+  try {
+    const res = await runMattingFull();
+    if (!res) return;
+    const base = state.file.name.replace(/\.[^.]+$/, '');
+    const alphaFile = new File([res.blob], `${base}-alpha.png`, { type: 'image/png' });
+    state.format = 'same';
+    state.mode = 'smaller';
+    state.quantizePng = true;
+    $('segFormat').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.fmt === 'same'));
+    $('segMode').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.mode === 'smaller'));
+    setBlade('compress');
+    await acceptFile(alphaFile);
+    showToast('透明 PNG 已送入压缩刀片');
+  } finally {
+    handoffBtn.disabled = false;
+  }
+}
+
+/* ==================== Blade 3: Social Framing ==================== */
+function syncFramingControlsUI() {
+  const bezelOk = canUseBezel();
+  $('btnIphoneBg').disabled = !bezelOk;
+  $('bezelNote').style.display = bezelOk ? 'none' : 'block';
+  const isIphone = state.framing.bgType === 'iphone';
+  if (isIphone && state.framing.ratio !== 'dy') {
+    state.framing.ratio = 'dy';
+  }
+  $('frameRatioGrid').querySelectorAll('.ratio-btn').forEach((b) => {
+    const active = b.dataset.ratio === state.framing.ratio;
+    b.classList.toggle('is-active', active);
+    b.disabled = isIphone && b.dataset.ratio !== 'dy';
+    b.style.opacity = isIphone && b.dataset.ratio !== 'dy' ? '0.42' : '1';
+  });
+  $('framePaletteRow').style.display = state.framing.bgType === 'paper' ? 'none' : 'flex';
+  $('frameRadiusGroup').style.opacity = isIphone ? '0.42' : '1';
+  $('frameShadowGroup').style.opacity = isIphone ? '0.42' : '1';
+  $('frameRadiusInput').disabled = isIphone;
+  $('frameShadowInput').disabled = isIphone;
+}
+
+async function scheduleFramePreview() {
+  if (!state.file) return;
+  syncFramingControlsUI();
+  const seq = ++frameRenderSeq;
+  const cv = await renderFramedCanvas(state.file.img, {
+    ...state.framing,
+    previewScale: 0.42,
+  });
+  if (seq !== frameRenderSeq) return;
+  framePreviewCanvas.width = cv.width;
+  framePreviewCanvas.height = cv.height;
+  framePreviewCanvas.getContext('2d').drawImage(cv, 0, 0);
+
+  const spec = FRAME_RATIOS[state.framing.ratio] || FRAME_RATIOS.xhs;
+  const fullW = state.framing.bgType === 'iphone' ? 1080 : (spec.w || Math.round(state.file.img.naturalWidth * (1 + state.framing.padPct * 2)));
+  const fullH = state.framing.bgType === 'iphone' ? 1920 : (spec.h || Math.round(state.file.img.naturalHeight * (1 + state.framing.padPct * 2)));
+  state.framing.outW = fullW;
+  state.framing.outH = fullH;
+  frameMeta.textContent = `${fullW} × ${fullH} px`;
+  frameModeBadge.textContent = state.framing.bgType === 'iphone' ? 'iPhone 16 Pro' : state.framing.bgType === 'shader' ? SHADER_PALETTES[state.framing.shaderPalette].label : '暖棉纸';
+}
+
+async function renderFrameFull() {
+  if (!state.file) return null;
+  const cv = await renderFramedCanvas(state.file.img, {
+    ...state.framing,
+    previewScale: 1,
+  });
+  const isPng = state.framing.exportFmt === 'png';
+  const mime = isPng ? 'image/png' : 'image/jpeg';
+  const ext = isPng ? 'png' : 'jpg';
+  const blob = await new Promise((res) => cv.toBlob(res, mime, isPng ? undefined : 0.86));
+  return { blob, mime, ext, w: cv.width, h: cv.height };
+}
+
+/* ==================== Multi-File Batch Recipes ==================== */
+function renderBatchUI() {
+  batchRecipesEl.innerHTML = RECIPES.map((r) => `
+    <button class="recipe-card ${state.batch.recipeId === r.id ? 'is-active' : ''}" type="button" data-rid="${r.id}">
+      <strong>${r.name}</strong>
+      <span>${r.desc}</span>
+    </button>
+  `).join('');
+
+  batchListEl.innerHTML = state.batch.items.map((it, idx) => {
+    let stat = formatBytes(it.origSize);
+    let cls = 'batch-item-stat';
+    if (it.status === 'running') stat = '处理中…';
+    if (it.status === 'done') {
+      stat = `${formatBytes(it.origSize)} → ${formatBytes(it.outSize)} (${it.w}×${it.h})`;
+      cls = 'batch-item-stat is-done';
+    }
+    if (it.status === 'error') stat = '失败';
+    return `
+      <div class="batch-item">
+        <span class="batch-item-name" title="${it.name}">${it.name}</span>
+        <span class="${cls}">${stat}</span>
+        ${it.status === 'done' ? `<button class="batch-dl-btn" type="button" data-dl="${idx}">保存</button>` : ''}
+      </div>
+    `;
+  }).join('');
+  syncLayout();
+}
+
+function enterBatchQueue(files, presetRecipeId) {
+  clearBatchUrls();
+  if (presetRecipeId) state.batch.recipeId = presetRecipeId;
+  state.batch.active = true;
+  state.batch.running = false;
+  state.batch.items = files.map((f) => ({
+    file: f,
+    name: f.name || 'image.png',
+    origSize: f.size,
+    status: 'pending',
+    outBlob: null,
+    outUrl: null,
+    outSize: 0,
+    outExt: 'png',
+    w: 0,
+    h: 0,
+  }));
+  renderBatchUI();
+}
+
+async function runBatchRecipe(recipeId = state.batch.recipeId) {
+  const recipe = RECIPES.find((r) => r.id === recipeId) || RECIPES[0];
+  state.batch.recipeId = recipe.id;
+  if (!state.batch.items.length) return [];
+  state.batch.running = true;
+  renderBatchUI();
+
+  const outputs = [];
+  for (const it of state.batch.items) {
+    it.status = 'running';
+    renderBatchUI();
+    try {
+      const { img, url } = await loadImageFromBlob(it.file);
+      let out;
+      if (recipe.action === 'compress') {
+        const co = recipe.compressOpts;
+        const mime = co.format === 'webp' ? 'image/webp' : 'image/jpeg';
+        const ext = co.format === 'webp' ? 'webp' : 'jpg';
+        out = await runWorkerCompress({
+          file: it.file,
+          img,
+          mime,
+          ext,
+          quality: co.quality / 100,
+          maxDim: co.maxDim,
+          quantizePng: true,
+        });
+      } else if (recipe.action === 'matting') {
+        out = await runWorkerMatting(it.file, img, recipe.mattingOpts);
+      } else {
+        const cv = await renderFramedCanvas(img, { ...recipe.frameOpts, previewScale: 1 });
+        const blob = await new Promise((res) => cv.toBlob(res, recipe.exportMime, recipe.exportQuality));
+        out = { blob, mime: recipe.exportMime, ext: recipe.exportExt, w: cv.width, h: cv.height };
+      }
+      URL.revokeObjectURL(url);
+      if (it.outUrl) URL.revokeObjectURL(it.outUrl);
+      it.outBlob = out.blob;
+      it.outUrl = URL.createObjectURL(out.blob);
+      it.outSize = out.blob.size;
+      it.outExt = out.ext;
+      it.w = out.w;
+      it.h = out.h;
+      it.status = 'done';
+      outputs.push({ name: it.name, blob: out.blob, origSize: it.origSize, outSize: out.blob.size, w: out.w, h: out.h, ext: out.ext });
+    } catch {
+      it.status = 'error';
+    }
+    renderBatchUI();
+  }
+
+  state.batch.running = false;
+  renderBatchUI();
+  showToast(`已完成 ${outputs.length}/${state.batch.items.length} 张`);
+  return outputs;
+}
+
+/* ==================== Event Bindings ==================== */
+$('bladeTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.blade-tab');
+  if (btn) setBlade(btn.dataset.blade);
+});
+
+dropzone.addEventListener('click', (e) => {
+  if (e.target.closest('#btnSample') || e.target.closest('.recipe-chip')) return;
+  fileInput.click();
+});
+dropzone.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+});
+fileInput.addEventListener('change', () => {
+  if (fileInput.files?.length) acceptFiles(fileInput.files);
+});
+
+['dragenter', 'dragover'].forEach((ev) => {
+  dropzone.addEventListener(ev, (e) => {
+    e.preventDefault();
+    dropzone.classList.add('is-dragover');
+    dropLabel.textContent = '松手导入图片';
+  });
+});
+['dragleave', 'drop'].forEach((ev) => {
+  dropzone.addEventListener(ev, (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('is-dragover');
+    dropLabel.textContent = '把图片拖到这里，或 ⌘V 直接粘贴';
+  });
+});
+dropzone.addEventListener('drop', (e) => {
+  if (e.dataTransfer?.files?.length) acceptFiles(e.dataTransfer.files);
+});
+
+winEl.addEventListener('dragover', (e) => e.preventDefault());
+winEl.addEventListener('drop', (e) => {
+  e.preventDefault();
+  if (e.dataTransfer?.files?.length && (state.file || state.batch.active)) {
+    acceptFiles(e.dataTransfer.files);
+  }
+});
+
+// Quick recipe chips on empty dropzone: apply to sample or open picker
+$('emptyRecipes').addEventListener('click', async (e) => {
+  const chip = e.target.closest('.recipe-chip');
+  if (!chip) return;
+  e.stopPropagation();
+  const rid = chip.dataset.recipe;
+  if (rid === 'alpha-art') {
+    setBlade('matting');
+    await loadSampleImage();
+  } else if (rid === 'xhs-pack') {
+    state.framing.ratio = 'xhs';
+    state.framing.bgType = 'paper';
+    setBlade('frame');
+    await loadSampleImage();
+    showToast('已套用「发小红书 3:4」规格');
+  } else {
+    state.format = 'webp';
+    state.quality = 78;
+    state.maxDim = 1600;
+    qualityInput.value = '78';
+    maxSelect.value = '1600';
+    $('segFormat').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.fmt === 'webp'));
+    setBlade('compress');
+    await loadSampleImage();
+    showToast('已套用「网页瘦身」参数');
+  }
+});
+
+$('btnSample').addEventListener('click', (e) => { e.stopPropagation(); loadSampleImage(); });
+$('btnSampleTop').addEventListener('click', () => loadSampleImage());
+$('btnTheme').addEventListener('click', () => {
+  document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+});
+
+// Global clipboard paste (Cmd+V) & copy (Cmd+C) + Space hold peek
+document.addEventListener('paste', async (e) => {
+  const items = e.clipboardData?.items;
+  if (!items) return;
+  for (const item of items) {
+    if (item.type.startsWith('image/')) {
+      const f = item.getAsFile();
+      if (f) {
+        e.preventDefault();
+        await acceptFile(f);
+        showToast('已从剪贴板载入');
+        return;
+      }
+    }
+  }
+});
+
+document.addEventListener('keydown', async (e) => {
+  if (e.key === 'Escape') {
+    setPopover(false);
+    if (state.compareOpen) setCompare(false);
+    return;
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'c' && !window.getSelection()?.toString()) {
+    if (state.file && !state.batch.active) {
+      e.preventDefault();
+      await copyCurrentOutput();
+    }
+    return;
+  }
+  if (e.code === 'Space' && !e.repeat && state.blade === 'compress' && state.status === 'done' && !state.compareOpen && state.file) {
+    const tag = document.activeElement?.tagName;
+    if (tag !== 'BUTTON' && tag !== 'INPUT' && tag !== 'SELECT') {
+      e.preventDefault();
+      previewImg.src = state.file.url;
+      peekPill.textContent = '原图';
+      peekPill.classList.add('is-show');
+    }
+  }
+});
+
+document.addEventListener('keyup', (e) => {
+  if (e.code === 'Space' && state.blade === 'compress' && state.status === 'done' && !state.compareOpen && state.result) {
+    previewImg.src = state.result.url;
+    peekPill.classList.remove('is-show');
+  }
+});
+
+async function copyCurrentOutput() {
+  if (!state.file) return;
+  if (state.blade === 'compress' && state.result) {
+    await copyBlobAsPng(state.result.blob);
+  } else if (state.blade === 'matting') {
+    const res = await runMattingFull();
+    if (res) await copyBlobAsPng(res.blob);
+  } else if (state.blade === 'frame') {
+    const res = await renderFrameFull();
+    if (res) await copyBlobAsPng(res.blob);
+  }
+}
+
+// Primary action button router
+goBtn.addEventListener('click', async () => {
+  if (state.batch.active) {
+    const allDone = state.batch.items.length > 0 && state.batch.items.every((it) => it.status === 'done');
+    if (allDone) {
+      state.batch.items.forEach((it, idx) => {
+        const base = it.name.replace(/\.[^.]+$/, '');
+        setTimeout(() => triggerDownload(it.outUrl, `${base}-${state.batch.recipeId}.${it.outExt}`), idx * 140);
+      });
+      showToast(`已开始导出 ${state.batch.items.length} 张`);
+    } else {
+      await runBatchRecipe(state.batch.recipeId);
+    }
+    return;
+  }
+  if (state.blade === 'compress') {
+    await runCompress();
+  } else if (state.blade === 'matting') {
+    goBtn.disabled = true;
+    goBtn.textContent = '导出中…';
+    try {
+      const res = await runMattingFull();
+      if (res) {
+        const base = state.file.name.replace(/\.[^.]+$/, '');
+        triggerDownload(res.blob, `${base}-alpha.png`);
+        showToast(`已保存透明 PNG (${res.w}×${res.h})`);
+      }
+    } finally {
+      syncLayout();
+    }
+  } else if (state.blade === 'frame') {
+    goBtn.disabled = true;
+    goBtn.textContent = '渲染中…';
+    try {
+      const res = await renderFrameFull();
+      if (res) {
+        const base = state.file.name.replace(/\.[^.]+$/, '');
+        triggerDownload(res.blob, `${base}-${state.framing.ratio}.${res.ext}`);
+        showToast(`已导出 ${res.w}×${res.h}`);
+      }
+    } finally {
+      syncLayout();
+    }
+  }
+});
+
+clearBtn.addEventListener('click', clearFile);
+copyBtn.addEventListener('click', copyCurrentOutput);
+compareBtn.addEventListener('click', () => setCompare(!state.compareOpen));
+handoffBtn.addEventListener('click', handoffMattingToCompress);
+
+// Darkroom split drag interaction
+let draggingSplit = false;
+function updateSplitFromPointer(clientX) {
+  const r = compareStage.getBoundingClientRect();
+  if (r.width <= 0) return;
+  setCompareSplit(((clientX - r.left) / r.width) * 100);
+}
+compareStage.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('#compareTools')) return;
+  draggingSplit = true;
+  compareStage.setPointerCapture(e.pointerId);
+  updateSplitFromPointer(e.clientX);
+});
+compareStage.addEventListener('pointermove', (e) => {
+  if (!draggingSplit) return;
+  updateSplitFromPointer(e.clientX);
+});
+compareStage.addEventListener('pointerup', () => { draggingSplit = false; });
+compareStage.addEventListener('pointercancel', () => { draggingSplit = false; });
+
+$('compareTools').addEventListener('click', (e) => {
+  const zBtn = e.target.closest('[data-zoom]');
+  if (zBtn) { setCompareZoom(Number(zBtn.dataset.zoom)); return; }
+  if (e.target.closest('#btnExitCompare')) setCompare(false);
+});
+
+// Blade 1 Popover
+summaryBtn.addEventListener('click', (e) => {
+  if (state.blade !== 'compress' || state.batch.active) return;
+  e.stopPropagation();
+  setPopover(!popover.classList.contains('is-open'));
+});
+document.addEventListener('click', (e) => {
+  if (!popover.contains(e.target) && !summaryBtn.contains(e.target)) setPopover(false);
+});
+
+$('segMode').addEventListener('click', (e) => {
+  const btn = e.target.closest('.seg-btn');
+  if (!btn) return;
+  state.mode = btn.dataset.mode;
+  state.dirtySettings = true;
+  $('segMode').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+  updateSummary();
+});
+$('segFormat').addEventListener('click', (e) => {
+  const btn = e.target.closest('.seg-btn');
+  if (!btn) return;
+  state.format = btn.dataset.fmt;
+  state.dirtySettings = true;
+  $('segFormat').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+  updateSummary();
+});
+qualityInput.addEventListener('input', () => {
+  state.quality = Number(qualityInput.value);
+  state.dirtySettings = true;
+  updateSummary();
+});
+maxSelect.addEventListener('change', () => {
+  state.maxDim = Number(maxSelect.value);
+  state.dirtySettings = true;
+  updateSummary();
+});
+quantSwitch.addEventListener('click', () => {
+  state.quantizePng = !state.quantizePng;
+  state.dirtySettings = true;
+  updateSummary();
+});
+metaSwitch.addEventListener('click', () => {
+  state.keepMeta = !state.keepMeta;
+  state.dirtySettings = true;
+  updateSummary();
+});
+
+// Blade 2 Controls
+$('matBgSwitch').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-bg]');
+  if (!btn) return;
+  state.matting.bg = btn.dataset.bg;
+  $('matBgSwitch').querySelectorAll('[data-bg]').forEach((b) => b.classList.toggle('is-active', b === btn));
+  matCanvasArea.className = `wb-canvas-area bg-${state.matting.bg}`;
+});
+$('matModeSeg').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-mmode]');
+  if (!btn) return;
+  state.matting.mode = btn.dataset.mmode;
+  $('matModeSeg').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+  const trimOnly = state.matting.mode === 'trim-only';
+  $('matGammaGroup').style.opacity = trimOnly ? '0.4' : '1';
+  $('matInkGroup').style.opacity = trimOnly ? '0.4' : '1';
+  syncLayout();
+  scheduleMattingPreview();
+});
+$('matThreshInput').addEventListener('input', (e) => {
+  state.matting.threshold = Number(e.target.value);
+  $('matThreshVal').textContent = String(state.matting.threshold);
+  syncLayout();
+  scheduleMattingPreview();
+});
+$('matGammaInput').addEventListener('input', (e) => {
+  state.matting.gamma = Number(e.target.value);
+  $('matGammaVal').textContent = state.matting.gamma.toFixed(2);
+  scheduleMattingPreview();
+});
+$('matUnifySwitch').addEventListener('click', () => {
+  state.matting.unifyInk = !state.matting.unifyInk;
+  $('matUnifySwitch').setAttribute('aria-checked', String(state.matting.unifyInk));
+  scheduleMattingPreview();
+});
+$('matInkSwatches').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-ink]');
+  if (!btn) return;
+  state.matting.inkHex = btn.dataset.ink;
+  state.matting.unifyInk = true;
+  $('matUnifySwitch').setAttribute('aria-checked', 'true');
+  $('matInkSwatches').querySelectorAll('.swatch-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+  scheduleMattingPreview();
+});
+$('matTrimSwitch').addEventListener('click', () => {
+  state.matting.autoTrim = !state.matting.autoTrim;
+  $('matTrimSwitch').setAttribute('aria-checked', String(state.matting.autoTrim));
+  scheduleMattingPreview();
+});
+$('matPadSeg').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-pad]');
+  if (!btn) return;
+  state.matting.pad = Number(btn.dataset.pad);
+  $('matPadSeg').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+  syncLayout();
+  scheduleMattingPreview();
+});
+
+// Blade 3 Controls
+$('frameRatioGrid').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-ratio]');
+  if (!btn) return;
+  state.framing.ratio = btn.dataset.ratio;
+  $('frameRatioGrid').querySelectorAll('.ratio-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+  syncLayout();
+  scheduleFramePreview();
+});
+$('frameBgSeg').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-fbg]');
+  if (!btn || btn.disabled) return;
+  state.framing.bgType = btn.dataset.fbg;
+  if (state.framing.bgType === 'iphone') state.framing.ratio = 'dy';
+  $('frameBgSeg').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+  syncFramingControlsUI();
+  syncLayout();
+  scheduleFramePreview();
+});
+$('framePaletteRow').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-pal]');
+  if (!btn) return;
+  state.framing.shaderPalette = btn.dataset.pal;
+  $('framePaletteRow').querySelectorAll('.swatch-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+  scheduleFramePreview();
+});
+$('frameRadiusInput').addEventListener('input', (e) => {
+  state.framing.radius = Number(e.target.value);
+  $('frameRadiusVal').textContent = `${state.framing.radius}px`;
+  scheduleFramePreview();
+});
+$('frameShadowInput').addEventListener('input', (e) => {
+  state.framing.shadow = Number(e.target.value) / 100;
+  $('frameShadowVal').textContent = `${e.target.value}%`;
+  scheduleFramePreview();
+});
+$('frameFmtSeg').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-ffmt]');
+  if (!btn) return;
+  state.framing.exportFmt = btn.dataset.ffmt;
+  $('frameFmtSeg').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+  syncLayout();
+});
+
+// Batch Queue Controls
+batchRecipesEl.addEventListener('click', (e) => {
+  const card = e.target.closest('[data-rid]');
+  if (!card || state.batch.running) return;
+  state.batch.recipeId = card.dataset.rid;
+  state.batch.items.forEach((it) => { it.status = 'pending'; });
+  renderBatchUI();
+});
+batchListEl.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-dl]');
+  if (!btn) return;
+  const it = state.batch.items[Number(btn.dataset.dl)];
+  if (!it?.outUrl) return;
+  const base = it.name.replace(/\.[^.]+$/, '');
+  triggerDownload(it.outUrl, `${base}-${state.batch.recipeId}.${it.outExt}`);
+});
+
+syncFramingControlsUI();
+syncLayout();
+
+const api = {
+  state,
+  setBlade,
+  loadSampleImage,
+  acceptFile,
+  acceptFiles,
+  clearFile,
+  runCompress,
+  setPopover,
+  setCompare,
+  setCompareZoom,
+  setCompareSplit,
+  runMattingFull,
+  handoffMattingToCompress,
+  renderFrameFull,
+  runBatchRecipe,
+  getMetrics: () => ({ ...state.lastPerf }),
+  setTheme: (t) => { document.documentElement.dataset.theme = t; },
+  setReduced: (r) => { state.reduced = !!r; },
+};
+
+window.__toolbox = api;
+window.__compressor = api;
+</script>
+</body>
+</html>

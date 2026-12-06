@@ -1,0 +1,233 @@
+{
+  "stage": {
+    "how": "整屏只用暖米色纸底和近白卡两层，不靠分割线分区：标题和加号一行，下面是卡片列表，底部压一条悬浮胶囊。三个页签共用同一个画面，只换标题和筛选结果。列表渲染是整体重建，没有进出场动画。",
+    "params": {
+      "纸底": "#F1EADD（rgb 241,234,221）",
+      "白卡": "#FFFEFA",
+      "主字": "#333B30",
+      "次字": "#6E7563",
+      "强调": "#5E6E4F",
+      "画布": "max-width 700px，min-height 540px，padding 34px 40px 110px；宽度 ≤600px 时 padding 28px 22px 104px",
+      "画布外框": "圆角 36px，边框 1px rgba(51,59,48,.12)，阴影 0 18px 48px rgba(51,59,48,.07)。这组外框只是笔记页用来框出画面，SwiftUI 原实现里没有",
+      "标题": "34px，字重 700，letter-spacing -0.02em，SF Pro Rounded 优先",
+      "加号按钮": "50×50px 圆形，底色白卡，按下 scale(.95)，150ms ease",
+      "列表": "卡片间距 16px",
+      "筛选": "想做的=未完成；这个月=未完成且本月；已完成=已完成"
+    },
+    "code": "<div id=\"stage\">\n  <div class=\"stage-header\"><div class=\"stage-title\">10月</div><button class=\"add-btn\">+</button></div>\n  <div class=\"wish-list\">…卡片…</div>\n  <nav id=\"nav\">…页签…</nav>\n</div>\n<style>\n:root{--paper:#F1EADD;--card:#FFFEFA;--ink:#333B30;--secondary:#6E7563;--accent:#5E6E4F}\n#stage{position:relative;max-width:700px;min-height:540px;padding:34px 40px 110px;background:var(--paper);color:var(--ink)}\n@media (max-width:600px){#stage{padding:28px 22px 104px}}\n.stage-header{display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;margin-bottom:18px}\n.stage-title{font-size:34px;font-weight:700;letter-spacing:-.02em}\n.add-btn{width:50px;height:50px;border-radius:50%;border:0;background:var(--card);font-size:24px;font-weight:500;transition:transform .15s ease}\n.add-btn:active{transform:scale(.95)}\n.wish-list{display:flex;flex-direction:column;gap:16px}\n</style>\n<script>\nconst visible=wishes.filter(w=>tab==='all'?!w.completed:tab==='month'?!w.completed&&w.isThisMonth:w.completed);\n</script>",
+    "fit": "个人清单、习惯记录这类条目少、气氛轻的原生风工具界面",
+    "avoid": "信息密集的工作台或长列表：120px 高的卡片一屏放不下几条；需要明确层级和分隔的数据页面",
+    "replace": "色板只属于这个标本，不要升级成全局色板；「10月」在页面里写死，真实产品按当前月份生成（SwiftUI 版就是这样）",
+    "frames": [
+      "replica-stage-month.jpg",
+      "replica-stage-all.jpg",
+      "replica-stage-done.jpg"
+    ],
+    "credit": "原创笔记，无外部原版，未复刻。页面依据同目录的 SwiftUI 实现 assets/WishlistView.swift；3D 图标是 Microsoft Fluent Emoji（MIT，见 assets/FLUENT_EMOJI_LICENSE.txt）。",
+    "status": "可参考",
+    "aliases": [
+      "纸底白卡",
+      "原生风清单界面",
+      "warm paper UI"
+    ],
+    "states": [
+      "三个页签共用画面"
+    ],
+    "a11y": {
+      "减弱动效": "列表整体重建，无动画",
+      "键盘": "未逐项核对"
+    }
+  },
+  "card": {
+    "how": "卡片分三段：纯白圆底托住 3D 图标，中间标题加下一步，右边一个空心圆。图标底座比卡片更白，再加很轻的阴影，靠这一点把图标托起来。点卡片主体进编辑，点圆圈切换完成；完成后标题加删除线并变淡，圆圈填苔绿。",
+    "params": {
+      "卡片": "padding 24px，min-height 120px，圆角 32px，底色 #FFFEFA，三段间距 20px",
+      "图标底座": "58×58px 圆形，#FFFFFF，阴影 0 4px 8px rgba(51,59,48,.06)",
+      "图标": "46×46px，object-fit:contain",
+      "标题": "20px，字重 600，#333B30",
+      "下一步": "15px，#6E7563；标题和下一步间距 8px（SwiftUI 版是 10pt）",
+      "勾选点击区": "48×48px",
+      "勾选圈": "29×29px，描边 1.8px #6E7563。在 Chrome 2 倍模拟下计算值被取整为 1px，要得到粗一点的线需实测",
+      "完成态": "圈填 #5E6E4F，勾白色；标题 line-through，颜色变 #6E7563",
+      "圈的过渡": "background、border-color 160ms ease"
+    },
+    "code": "<div class=\"wish-card\">\n  <button class=\"wish-main\">\n    <span class=\"icon-badge\"><img src=\"assets/camping.png\" alt=\"\"></span>\n    <span class=\"wish-copy\"><span class=\"wish-title\">一个人去露营</span><span class=\"wish-step\">找一个喜欢的营地</span></span>\n  </button>\n  <button class=\"check-btn\"><span class=\"check-ring\"></span></button>\n</div>\n<style>\n.wish-card{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px;min-height:120px;background:#FFFEFA;border-radius:32px}\n.wish-main{display:flex;align-items:center;gap:20px;flex:1;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}\n.icon-badge{width:58px;height:58px;border-radius:50%;background:#fff;box-shadow:0 4px 8px rgba(51,59,48,.06);display:flex;align-items:center;justify-content:center;flex-shrink:0}\n.icon-badge img{width:46px;height:46px;object-fit:contain}\n.wish-copy{display:flex;flex-direction:column;gap:8px}\n.wish-title{font-size:20px;font-weight:600;color:#333B30}\n.wish-step{font-size:15px;color:#6E7563}\n.check-btn{width:48px;height:48px;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}\n.check-ring{width:29px;height:29px;border-radius:50%;border:1.8px solid #6E7563;display:flex;align-items:center;justify-content:center;transition:background .16s ease,border-color .16s ease}\n.wish-card.is-done .wish-title{text-decoration:line-through;color:#6E7563}\n.wish-card.is-done .check-ring{background:#5E6E4F;border-color:#5E6E4F;color:#fff}\n</style>",
+    "fit": "每条只有一个标题、一句下一步和一个完成动作的条目",
+    "avoid": "条目有多个操作或多个字段；没有成套 3D 图标时，单色图标放进这个底座会显得空",
+    "replace": "图标换成自己的成套素材；CSS 的 border-radius 是普通圆角，SwiftUI 版用 .continuous 连续圆角，要一样的曲线需另做。页面把每张卡都写成 id=\"card\"，有多张时 id 重复，自己用请改成 class",
+    "frames": [
+      "replica-card-default.jpg",
+      "replica-card-done.jpg"
+    ],
+    "credit": "原创笔记，无外部原版，未复刻。页面依据同目录的 SwiftUI 实现 assets/WishlistView.swift；3D 图标是 Microsoft Fluent Emoji（MIT，见 assets/FLUENT_EMOJI_LICENSE.txt）。"
+  },
+  "nav": {
+    "how": "三个等宽页签放进一条白胶囊，悬浮在底部居中。选中态不用高亮色块，而是透出一块纸底色，图标和文字换成苔绿，文字加粗。切换时只有底色和文字颜色过渡，色块不滑动：旧页签淡出，新页签淡入。",
+    "params": {
+      "胶囊": "背景 rgba(255,254,250,.97)，圆角 999px，padding 8px，页签间距 8px，整体 284×74px",
+      "阴影": "0 5px 14px rgba(51,59,48,.06)",
+      "定位": "position:absolute，底部 18px，水平居中",
+      "页签": "84×58px，圆角 23px，图标 21px，图标和文字间距 5px（SwiftUI 版是 6pt）",
+      "文字": "12px；未选中字重 400，选中 600（字重切换没有过渡）",
+      "选中": "背景 rgba(241,234,221,.75)，颜色 #5E6E4F；未选中颜色 #6E7563",
+      "过渡": "background、color 180ms ease-out"
+    },
+    "code": "<nav id=\"nav\">\n  <button class=\"nav-tab\" data-tab=\"all\"><svg width=\"21\" height=\"21\">…</svg><span>想做的</span></button>\n  <button class=\"nav-tab is-active\" data-tab=\"month\"><svg width=\"21\" height=\"21\">…</svg><span>这个月</span></button>\n  <button class=\"nav-tab\" data-tab=\"done\"><svg width=\"21\" height=\"21\">…</svg><span>已完成</span></button>\n</nav>\n<style>\n#nav{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:inline-flex;gap:8px;padding:8px;background:rgba(255,254,250,.97);border-radius:999px;box-shadow:0 5px 14px rgba(51,59,48,.06)}\n.nav-tab{width:84px;height:58px;border:0;border-radius:23px;background:transparent;color:#6E7563;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;transition:background .18s ease-out,color .18s ease-out}\n.nav-tab.is-active{background:rgba(241,234,221,.75);color:#5E6E4F}\n.nav-tab span{font-size:12px;font-weight:400}\n.nav-tab.is-active span{font-weight:600}\n</style>\n<script>\ndocument.querySelectorAll('.nav-tab').forEach(b=>b.addEventListener('click',()=>{\n  document.querySelectorAll('.nav-tab').forEach(x=>x.classList.toggle('is-active',x===b));\n}));\n</script>",
+    "fit": "三个左右同级视图的切换，放在内容下方且不必一直占满宽度",
+    "avoid": "页签超过四个，或文案长短差别大：84px 的固定宽度放不下；想要色块滑动的手感时，这里没有这个效果",
+    "replace": "选中底色要跟纸底同色才有透出来的感觉，换背景时一起换；SwiftUI 版遵守减少动态效果（reduceMotion），网页版没有写，自己用时要加",
+    "frames": [
+      "replica-nav-month.jpg",
+      "replica-nav-switching.jpg"
+    ],
+    "credit": "原创笔记，无外部原版，未复刻。页面依据同目录的 SwiftUI 实现 assets/WishlistView.swift；3D 图标是 Microsoft Fluent Emoji（MIT，见 assets/FLUENT_EMOJI_LICENSE.txt）。"
+  },
+  "sheet": {
+    "how": "编辑弹层用和主画面一样的纸底，输入框和选中的图标才用白卡色，所以白色只出现在可以操作的地方。新建和编辑共用一个弹层，只换标题、主按钮文字和删除按钮。标题为空时主按钮禁用。弹层从底部滑起约 240ms，退场取 0.78 倍时长；顶部把手可下拉关闭。",
+    "params": {
+      "弹层": "宽 min(100%,520px)，底色 #F1EADD，圆角 28px，padding 18px 26px 28px，阴影 0 24px 60px rgba(0,0,0,.18)",
+      "遮罩": "rgba(51,59,48,.28)，内边距 20px，z-index 20，点遮罩关闭",
+      "把手": "38×5px，rgba(51,59,48,.18)，下边距 12px",
+      "输入框": "padding 16px，圆角 16px，底色 #FFFEFA，无边框，16px 字",
+      "字段": "标签 14px #6E7563，标签下边距 8px，字段下边距 20px",
+      "图标选择": "62×62px，圆角 18px，间距 14px，图标 43×43px",
+      "选中图标": "底色 #FFFEFA，边框 1.5px rgba(94,110,79,.4)（Chrome 2 倍模拟下计算值为 1px）",
+      "按钮": "文字色 #5E6E4F，主按钮字重 600，禁用 opacity .4；删除 #B43C32",
+      "新建与编辑": "新建：标题「添加愿望」、主按钮「添加」、不显示删除；编辑：标题「编辑愿望」、主按钮「保存」、显示删除"
+    },
+    "code": "<div class=\"modal-backdrop is-open\">\n  <div id=\"sheet\">\n    <div class=\"grabber\"></div>\n    <div class=\"sheet-bar\"><button>取消</button><h3>添加愿望</h3><button class=\"primary\" disabled>添加</button></div>\n    <div class=\"field\"><label>愿望</label><input placeholder=\"比如，去海边看一次日出\"></div>\n    <div class=\"icon-picker\"><button class=\"icon-choice is-selected\"><img src=\"assets/camping.png\" alt=\"\"></button></div>\n  </div>\n</div>\n<style>\n.modal-backdrop{position:fixed;inset:0;background:rgba(51,59,48,.28);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}\n.modal-backdrop.is-open{display:flex}\n#sheet{width:min(100%,520px);background:#F1EADD;border-radius:28px;padding:18px 26px 28px;box-shadow:0 24px 60px rgba(0,0,0,.18)}\n.grabber{width:38px;height:5px;border-radius:99px;background:rgba(51,59,48,.18);margin:0 auto 12px}\n.sheet-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}\n.sheet-bar button{background:none;border:0;color:#5E6E4F;font-size:16px;padding:4px 0}\n.sheet-bar .primary{font-weight:600}\n.sheet-bar button:disabled{opacity:.4}\n.field{margin-bottom:20px}\n.field label{display:block;font-size:14px;color:#6E7563;margin-bottom:8px}\n.field input{width:100%;box-sizing:border-box;padding:16px;border-radius:16px;border:0;background:#FFFEFA;font-size:16px;outline:none}\n.icon-picker{display:flex;gap:14px;margin-bottom:22px}\n.icon-choice{width:62px;height:62px;border-radius:18px;border:1.5px solid transparent;background:transparent;display:flex;align-items:center;justify-content:center}\n.icon-choice.is-selected{background:#FFFEFA;border-color:rgba(94,110,79,.4)}\n.icon-choice img{width:43px;height:43px;object-fit:contain}\n</style>",
+    "fit": "字段很少的新建或编辑表单，想和主画面保持同一气氛",
+    "avoid": "字段多、需要滚动或分步向导的长表单：纸底轻弹层不适合放超过四五个输入项",
+    "replace": "通过 open(mode, data) 传入标题、说明、图标选项和自定义标签，色板随页面 --dp-* 变量或 paper 属性切换",
+    "frames": [
+      "replica-sheet-edit.jpg",
+      "replica-sheet-add.jpg"
+    ],
+    "credit": "原创笔记，无外部原版，未复刻。页面依据同目录的 SwiftUI 实现 assets/WishlistView.swift；3D 图标是 Microsoft Fluent Emoji（MIT，见 assets/FLUENT_EMOJI_LICENSE.txt）。",
+    "status": "可参考",
+    "aliases": [
+      "纸底弹层",
+      "编辑弹层",
+      "表单弹层",
+      "modal sheet",
+      "新建编辑共用"
+    ],
+    "states": [
+      "新建",
+      "编辑",
+      "标题为空时主按钮禁用"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时取消底部滑入位移，仅保留柔和透明度淡入淡出",
+      "键盘": "打开时自动聚焦标题框，支持回车提交、方向键切图标、Escape 关闭，关闭后恢复焦点至触发按钮",
+      "焦点": "关闭态给弹层加 inert，舞台宿主页打开时同步给背景列表加 inert 防止焦点漏到底层"
+    },
+    "stage": {
+      "page": "stage/sheet.html",
+      "name": "轻表单弹层",
+      "blurb": "弹层延续主画面纸底，仅可交互输入区落在浅白卡片面；240ms 底部滑起。",
+      "pitch": "新建和编辑共用一个轻量表单弹层：底色延续主画面，只有要填写的地方是白卡。标题没填时不能提交。",
+      "contrast": {
+        "naive": "点新建弹出一个纯白硬框弹窗，和温暖的主画面完全割裂；输入项靠一条条灰色边框硬隔开，关闭只能找右上角小叉。",
+        "better": "弹层延续主画面纸底，只把能输入和选中的控件放进纯白卡片面，一眼分清可填区域；顶部把手支持下拉阻尼和快速轻甩关闭。"
+      },
+      "tryIt": "点新建或编辑打开弹层，清空标题看主按钮自动置灰；也可以拖住顶部把手往下滑关闭。",
+      "formula": "仅可交互区落白卡 · 240ms 滑起、0.78 倍速退场 · 把手速度投影关闭",
+      "principles": "Shadow DOM 内提供暖米纸、素灰纸与纯净面三组浅深双色纸底令牌，仅输入框、选中图标与开关滑块落于卡片面；进场走 240ms cubic-bezier(0.32, 0.72, 0, 1) 抽屉曲线、退场 0.78 倍时长收起，顶部把手支持 pointer capture 下拉阻尼与速度投影关闭，图标默认内置零依赖 SVG 并允许外部替换。",
+      "scenarios": [
+        "个人愿望清单、习惯打卡与轻量笔记：新建和编辑只有两三个字段，想保留与主画面一致的纸面气质",
+        "移动端或窄侧栏里的快捷编辑面板：需要遮罩点击、Escape 与把手下拉手势顺手收起"
+      ],
+      "verbs": [
+        "输入",
+        "转场"
+      ],
+      "height": 520,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-paper-sheet",
+        "file": "component/dp-paper-sheet.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-paper-sheet.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-paper-sheet.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-paper-sheet.js';",
+        "usage": "<dp-paper-sheet id=\"sheet\"{{attrs}}></dp-paper-sheet>\n<script>\n  const sheet = document.querySelector('#sheet');\n  sheet.open('create');\n  sheet.addEventListener('dp-save', (e) => console.log(e.detail.mode, e.detail.data));\n  sheet.addEventListener('dp-close', (e) => console.log('closed:', e.detail.reason));\n</script>",
+        "attrMap": {
+          "paper": "paper",
+          "theme": "theme",
+          "--sh-dur": "duration",
+          "--sh-scrim": "scrim",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "paper",
+          "label": "纸底色调",
+          "type": "select",
+          "value": "warm",
+          "options": [
+            { "value": "warm", "label": "暖米纸" },
+            { "value": "cool", "label": "素灰纸" },
+            { "value": "pure", "label": "纯净面" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "--sh-dur",
+          "label": "进场时长",
+          "type": "range",
+          "min": 120,
+          "max": 600,
+          "step": 10,
+          "value": 240,
+          "unit": "ms"
+        },
+        {
+          "name": "--sh-scrim",
+          "label": "遮罩浓度",
+          "type": "range",
+          "min": 0,
+          "max": 0.5,
+          "step": 0.01,
+          "value": 0.28
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-paper-sheet.js",
+        "stage/sheet.html"
+      ]
+    }
+  },
+  "empty": {
+    "how": "没有内容时不放插图页，而是把卡片上用的同一枚 3D 图标放大到 86px，下面一句话说清楚状态，再给一个文字按钮。文案跟当前页签走；已完成页签不显示动作按钮。",
+    "params": {
+      "容器": "padding 68px 0（SwiftUI 版垂直 90pt），居中，间距 16px（SwiftUI 版 18pt）",
+      "图标": "86×86px，无底座",
+      "说明": "17px，字重 500",
+      "动作": "16px，字重 500，#5E6E4F，无背景",
+      "文案": "这个月：还没有本月计划；想做的：还没有愿望；已完成：还没有已完成的愿望"
+    },
+    "code": "<div id=\"empty\">\n  <img src=\"assets/camping.png\" alt=\"\">\n  <div class=\"empty-title\">还没有本月计划</div>\n  <button>添加愿望</button>\n</div>\n<style>\n#empty{padding:68px 0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}\n#empty img{width:86px;height:86px;object-fit:contain}\n#empty .empty-title{font-size:17px;font-weight:500}\n#empty button{background:none;border:0;color:#5E6E4F;font-size:16px;font-weight:500;cursor:pointer}\n</style>\n<script>\nemptyText.textContent=tab==='done'?'还没有已完成的愿望':tab==='month'?'还没有本月计划':'还没有愿望';\nemptyAction.style.display=tab==='done'?'none':'inline-block';\n</script>",
+    "fit": "每个视图的空状态原因不同，但下一步很明确",
+    "avoid": "首次使用要讲解产品的情况：这里只有一句话",
+    "replace": "图标和文案换成自己的；SwiftUI 版在「这个月」为空、但别处还有未完成愿望时，按钮会变成「从想做的事里挑一件」并跳到想做的页签，网页版没有这个分支，值得照 SwiftUI 版补上",
+    "frames": [
+      "replica-empty-month.jpg"
+    ],
+    "credit": "原创笔记，无外部原版，未复刻。页面依据同目录的 SwiftUI 实现 assets/WishlistView.swift；3D 图标是 Microsoft Fluent Emoji（MIT，见 assets/FLUENT_EMOJI_LICENSE.txt）。"
+  }
+}

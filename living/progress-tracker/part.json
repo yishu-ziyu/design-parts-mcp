@@ -1,0 +1,109 @@
+{
+  "checklist": {
+    "how": "面向新手引导与项目初始化的轻进度清单：每勾选一项，圆钮内对勾按路径自绘完成、文案划出删除线，顶部进度条同步拉长；全部完成时进度条自动切为绿色成功态，亦支持开启自动逐项演示。",
+    "params": {
+      "对勾自绘": "stroke-dashoffset 20→0（260ms，40ms 错峰）",
+      "进度条": "320ms width 平滑过渡，100% 转成功绿",
+      "自动演示": "auto-play 每 1500ms 勾选下一项，点击任意项即停"
+    },
+    "fit": "3～7 步有明确完成态的新手引导或前置准备清单",
+    "avoid": "几十项的日常待办大列表（改用勾选任务项或任务板）",
+    "status": "可参考",
+    "aliases": [
+      "进度清单",
+      "引导清单",
+      "progress tracker",
+      "checklist",
+      "新手清单"
+    ],
+    "states": [
+      "进行中进度态",
+      "单项勾选自绘态",
+      "100% 全绿完成态",
+      "自动轮播演示态"
+    ],
+    "a11y": {
+      "键盘": "每项均为原生 button + role=checkbox，支持 Tab 与空格/回车切换",
+      "读屏": "进度条标 role=progressbar 与 aria-valuenow，百分比区绑定 aria-live=polite",
+      "减弱动效": "关闭进度条与路径自绘过渡"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/progress-tracker.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-progress-tracker.js、stage/checklist.html",
+    "stage": {
+      "page": "stage/checklist.html",
+      "name": "自绘勾选进度清单",
+      "problem": "反馈与手势",
+      "blurb": "顶部进度条平滑推进，勾选时 SVG 对勾沿路径自绘并伴随删除线，支持点击切换与自动演示。",
+      "pitch": "面向新手引导与项目初始化的轻进度清单：每勾选一项，圆钮内对勾按路径自绘完成、文案划出删除线，顶部进度条同步拉长；全部完成时进度条自动切为绿色成功态，亦支持开启自动逐项演示。",
+      "contrast": {
+        "naive": "静态清单既看不清整体还差多少步，勾完也没有正向反馈，用户很难产生继续做完的动力。",
+        "better": "顶部「已完成 / 总数 · 百分比」+ 平滑进度条 + SVG stroke-dashoffset 自绘对勾，全部完成后自动转绿。"
+      },
+      "tryIt": "逐条点击下方任务体验对勾自绘与进度条推进，全部勾满看进度条转绿；或在右侧打开「自动播放」观察逐项自动完成。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* SVG 对勾路径自绘：stroke-dashoffset 从 20 收至 0 */\n.chk-path { stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset 260ms cubic-bezier(0.22, 1, 0.36, 1) 40ms; }\n.row[aria-checked=\"true\"] .chk-path { stroke-dashoffset: 0; }",
+      "principles": "让每完成一小步都有清晰的视觉收束：勾选描边与进度条同步推进，能显著提高新手引导的完成率。",
+      "scenarios": [
+        "新用户首日配置清单与账号完善任务卡",
+        "发布前自检步骤表与自动化任务进度卡"
+      ],
+      "verbs": [
+        "按压",
+        "选择"
+      ],
+      "height": 310,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-progress-tracker",
+        "file": "component/dp-progress-tracker.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-progress-tracker.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-progress-tracker.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-progress-tracker.js';",
+        "usage": "<dp-progress-tracker{{attrs}} title=\"快速开始清单\"></dp-progress-tracker>",
+        "attrMap": {
+          "autoPlay": "auto-play",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "autoPlay",
+          "label": "自动逐项演示",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

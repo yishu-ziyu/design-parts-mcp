@@ -1,0 +1,117 @@
+{
+  "breakdown": {
+    "how": "面向运行账单与费用调优的阶梯瀑布卡：每一行的色条从前几步累计结束的位置起跑，一路向右铺满总开销，最长的那一段就是最烧钱的环节；支持在「费用 $」与「Token k」之间切换口径，点击任意行可在底栏核对输入/输出 Token 与占比。",
+    "params": {
+      "阶梯累加": "色条首尾相接从 0% 累加至 100%，一眼比较各步贡献",
+      "双口径": "费用（$）与 Token（in + out）一键切换并自动刷新最贵步骤",
+      "明细底栏": "点击步骤行显示精确输入/输出 Token 与耗时占比"
+    },
+    "fit": "4～10 步组成的单次 Agent 运行费用与 Token 阶梯拆解",
+    "avoid": "关注并发起止时序与延迟重叠（改用 trace-waterfall）",
+    "status": "可参考",
+    "aliases": [
+      "成本瀑布",
+      "费用拆解",
+      "cost waterfall",
+      "Token 开销",
+      "最贵步骤"
+    ],
+    "states": [
+      "费用瀑布态",
+      "Token 瀑布态",
+      "点击步骤明细态"
+    ],
+    "a11y": {
+      "键盘": "口径切换按钮与每行步骤均为原生 button，键盘可达",
+      "读屏": "三项汇总读数等宽清晰，口径按钮同步 aria-pressed",
+      "减弱动效": "关闭瀑布条位宽过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/cost-waterfall）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-cost-waterfall.js、stage/breakdown.html",
+    "stage": {
+      "page": "stage/breakdown.html",
+      "name": "成本与 Token 瀑布",
+      "problem": "AI 交互",
+      "blurb": "顶部三指标汇总总费用、总 Token 与最贵步骤，下方阶梯瀑布条依次叠加至 100%，一键在费用与 Token 口径间切换。",
+      "pitch": "面向运行账单与费用调优的阶梯瀑布卡：每一行的色条从前几步累计结束的位置起跑，一路向右铺满总开销，最长的那一段就是最烧钱的环节；支持在「费用 $」与「Token k」之间切换口径，点击任意行可在底栏核对输入/输出 Token 与占比。",
+      "contrast": {
+        "naive": "只给一张账单总价 $0.48，看不出 60% 的钱其实都花在了某一次不该用大模型做全文总结的步骤上。",
+        "better": "阶梯累加瀑布把每步对总账的贡献直白摊开，顶部自动提炼「最高开销步骤」，费用与 Token 口径一键互切。"
+      },
+      "tryIt": "点右上「费用 / Token」切换统计口径，观察顶部最高开销步骤与阶梯瀑布条比例变化；点击任意步骤行查看底栏入/出 Token 明细。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 阶梯累计偏移：当前步起始 leftPct = 前序累计 / 总额，宽度 widthPct = 当前值 / 总额 */\nconst leftPct = (acc / denom) * 100;\nconst widthPct = (val / denom) * 100; acc += val;",
+      "principles": "把「单步费用」和「占总账多少」用阶梯位置合二为一，省去人工加减就能立刻锁定最该降本的一步。",
+      "scenarios": [
+        "AI 任务执行完毕后的费用账单卡片与单次运行成本复盘",
+        "排查为何某次提示词调用费用突然飙升的开发者工具面板"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 410,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-cost-waterfall",
+        "file": "component/dp-cost-waterfall.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-cost-waterfall.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-cost-waterfall.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-cost-waterfall.js';",
+        "usage": "<dp-cost-waterfall{{attrs}} title=\"2026 模型价格调研报告\" mode=\"cost\"></dp-cost-waterfall>",
+        "attrMap": {
+          "mode": "mode",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "统计口径",
+          "type": "select",
+          "value": "cost",
+          "options": [
+            {
+              "value": "cost",
+              "label": "按费用 $"
+            },
+            {
+              "value": "tokens",
+              "label": "按 Token"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

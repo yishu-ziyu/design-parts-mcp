@@ -1,0 +1,135 @@
+{
+  "slider": {
+    "how": "没有圆形拖柄的精密刻度滑块：悬停掠过带出柔和涟漪，按住横向拖动时依据平滑后的实时手速给经过的每根细条灌入能量，每帧按指数衰减，在手指身后拉出一道自然回落的波浪尾迹；静止后自动停止动画循环零耗电。",
+    "params": {
+      "能量灌入": "push = (1 - Math.exp(-speed / 820)) * (wake / 60)",
+      "衰减系数": "每帧 energy[i] *= Math.exp(-dt * 6.0)，低于 0.002 停帧",
+      "放大上限": "scaleY(1 + energy[i] * 1.75)，最高接近 2.8 倍",
+      "默认刻度": "36 根（宽 2.5px、间距 4.5px、基础高 22px）"
+    },
+    "fit": "音量调节、亮度/曝光参数条、AI 温度或创造力滑块",
+    "avoid": "需要输入精确到小数点后两位数字的财务参数（请配数字输入框）",
+    "status": "可参考",
+    "aliases": [
+      "尾波滑块",
+      "尾波刻度滑块",
+      "wake slider",
+      "无柄滑块",
+      "波浪滑块",
+      "音频刻度条",
+      "range slider"
+    ],
+    "states": [
+      "静止刻度",
+      "悬停轻涟漪",
+      "拖动拉出尾波",
+      "键盘步进微波",
+      "回落归静"
+    ],
+    "a11y": {
+      "键盘": "Tab 聚焦后支持方向键步进 2、Shift 加方向键步进 10、Home/End 到两端",
+      "读屏": "原生 role=slider，同步 aria-valuemin / aria-valuemax / aria-valuenow",
+      "减弱动效": "响应系统 prefers-reduced-motion 与 reduced-motion，直接改亮起刻度不做波形放大"
+    },
+    "credit": "机制灵感参考 bencho.dev（https://bencho.dev/blocks/wake-slider），零依赖 Web Component 源码、悬停微澜与三套主题配色为本机重写自研。",
+    "code": "component/dp-wake-slider.js、stage/slider.html",
+    "stage": {
+      "page": "stage/slider.html",
+      "name": "尾波刻度滑块",
+      "problem": "基础控件",
+      "blurb": "没有笨重圆柄，手指快速扫过刻度条时在身后拉出一道真实衰减的波浪。",
+      "pitch": "把普通的横线滑块变成有物理惯性的刻度乐器：滑得越快，经过的细条弹得越高，停下后按指数自然回落，松手后自动停帧不空耗性能。",
+      "contrast": {
+        "naive": "浏览器原生滑块只有一根细灰线和死板圆点，拖快拖慢完全没有速度反馈，视觉也和精致界面格格不入。",
+        "better": "去掉圆柄直接按住整排刻度横向扫动，每根刻度独立存能量并随时间衰减，滑速直接转化为身后起伏的波纹与轻脆刻度声。"
+      },
+      "tryIt": "先用鼠标轻轻掠过刻度感受微澜，再按住快速左右扫动拉出波浪；把右侧「尾波强度」推到 95 或切换「电光蓝 / 暖橘红」再扫一遍。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 每根刻度条各自保存瞬时能量：拖得越快灌能越高，每帧统一指数衰减自然形成尾波 */\nconst push = (1 - Math.exp(-speed / 820)) * (wake / 60);\nfor (let i = lo; i <= hi; i++) energy[i] = Math.max(energy[i], push);\n\nenergy[i] *= Math.exp(-dt * 6.0);\nbar.style.transform = `scaleY(${(1 + energy[i] * 1.75).toFixed(3)})`;",
+      "principles": "使用 Float32Array 存储每根细条的瞬时能量，拖动时用一阶低通平滑指针速度避免单帧抖动造假甩速，再经饱和指数曲线注入经过区间；每帧直接更新 DOM transform 绕开重排，能量归零即取消 requestAnimationFrame。",
+      "scenarios": [
+        "音频/播放器音量条、调参面板里的强度/速度/温度控制",
+        "创意工具与 AI 参数栏里高频微调的连续数值控件"
+      ],
+      "verbs": [
+        "拖动",
+        "滑动"
+      ],
+      "height": 220,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-wake-slider",
+        "file": "component/dp-wake-slider.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-wake-slider.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-wake-slider.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-wake-slider.js';",
+        "usage": "<dp-wake-slider id=\"slider\" value=\"50\"{{attrs}}></dp-wake-slider>\n\n<script>\n  document.getElementById('slider').addEventListener('dp-input', (e) => {\n    console.log('当前值:', e.detail.value);\n  });\n</script>",
+        "attrMap": {
+          "tone": "tone",
+          "theme": "theme",
+          "wake": "wake",
+          "bars": "bars",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "tone",
+          "label": "配色",
+          "type": "select",
+          "value": "ink",
+          "options": [
+            { "value": "ink", "label": "墨黑" },
+            { "value": "cobalt", "label": "电光蓝" },
+            { "value": "ember", "label": "暖橘红" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "wake",
+          "label": "尾波强度",
+          "type": "range",
+          "min": 15,
+          "max": 100,
+          "step": 1,
+          "value": 68
+        },
+        {
+          "name": "bars",
+          "label": "刻度数量",
+          "type": "range",
+          "min": 18,
+          "max": 54,
+          "step": 2,
+          "value": 36
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-wake-slider.js",
+        "stage/slider.html"
+      ]
+    }
+  }
+}

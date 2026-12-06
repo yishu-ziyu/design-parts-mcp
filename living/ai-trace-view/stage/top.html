@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>当前步骤行 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  .card {
+    width: min(380px, calc(100vw - 40px));
+    padding: 20px;
+    display: grid;
+    gap: 16px;
+  }
+  .ask {
+    justify-self: end;
+    max-width: 84%;
+    padding: 8px 12px;
+    border-radius: 16px 16px 4px 16px;
+    background: var(--wash);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .slot-row {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  dp-step-ticker {
+    width: 100%;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-step-ticker.js"></script>
+</head>
+<body>
+  <article class="card stage-card" aria-label="AI 当前步骤状态行">
+    <div class="ask">今天有什么需要我跟进的？</div>
+    <div class="slot-row">
+      <dp-step-ticker id="ticker" variant="inline" tone="neutral" loop>
+        <script type="application/json">
+          {
+            "workingLabel": "正在处理…",
+            "doneAt": 10000,
+            "loopEnd": 13000,
+            "summary": "搜索了 2 处，读了 3 份资料",
+            "sources": ["chat", "notes", "mail"],
+            "steps": [
+              { "at": 550, "verb": "搜索", "chip": { "icon": "chat", "label": "群聊" }, "tail": "里昨天以来的消息" },
+              { "at": 2900, "verb": "读取", "chip": { "icon": "notes", "label": "会议纪要" }, "tail": "里今天的通话记录" },
+              { "at": 4000, "verb": "搜索", "chip": { "icon": "mail", "label": "邮箱" }, "tail": "里的未读邮件" },
+              { "at": 5100, "verb": "读取", "chip": { "icon": "code", "label": "代码库" }, "tail": "里的合并请求" },
+              { "at": 7000, "verb": "读取", "chip": { "icon": "issue", "label": "工单" }, "tail": "里的待办工单" }
+            ]
+          }
+        </script>
+      </dp-step-ticker>
+    </div>
+  </article>
+<script type="module">
+  await customElements.whenDefined("dp-step-ticker");
+  const el = document.getElementById("ticker");
+
+  stage.on("variant", (v) => el.setAttribute("variant", v));
+  stage.on("tone", (v) => el.setAttribute("tone", v));
+  stage.on("swapDelay", (v) => el.setAttribute("swap-delay", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => el.setAttribute("theme", theme));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

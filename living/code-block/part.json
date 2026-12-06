@@ -1,0 +1,115 @@
+{
+  "snippet": {
+    "how": "面向文档、开发工具与 AI 回答的代码展示块：外层浅底托盘承托文件名与复制按钮，内层白卡展示代码，内置零依赖轻量语法着色器（JS/TS/JSON/Bash/Python），长行横向滚动时行号自动吸顶不动，并支持按行号范围高亮关键行。",
+    "params": {
+      "内置着色": "JS / TS / JSON / Bash / Python 零依赖词法着彩",
+      "高亮语法": "highlight=\"3-5,8\" 支持单行与区间",
+      "复制回执": "1600ms 绿色已复制态"
+    },
+    "fit": "需要展示、高亮关键行并一键复制的程序代码或命令片段",
+    "avoid": "需要用户在线编辑代码的场景（改用代码编辑器）",
+    "status": "可参考",
+    "aliases": [
+      "代码块",
+      "语法高亮",
+      "code block",
+      "代码复制",
+      "行号高亮"
+    ],
+    "states": [
+      "带行号与高亮行态",
+      "无行号简洁态",
+      "长行横滚 / 自动换行态",
+      "复制成功绿色回执态"
+    ],
+    "a11y": {
+      "键盘": "复制按钮可 Tab 聚焦回车触发，代码滚动区键盘可滚",
+      "读屏": "复制按钮带明确 aria-label",
+      "减弱动效": "关闭复制按钮按压缩放"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/code-block.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-code-block.js、stage/snippet.html",
+    "stage": {
+      "page": "stage/snippet.html",
+      "name": "轻着色代码块",
+      "problem": "视觉与工具",
+      "blurb": "带文件名与语言顶栏、左侧吸顶行号、重点行强调、内置零依赖语法着色与一键复制变勾。",
+      "pitch": "面向文档、开发工具与 AI 回答的代码展示块：外层浅底托盘承托文件名与复制按钮，内层白卡展示代码，内置零依赖轻量语法着色器（JS/TS/JSON/Bash/Python），长行横向滚动时行号自动吸顶不动，并支持按行号范围高亮关键行。",
+      "contrast": {
+        "naive": "普通 pre 代码块无语法着色、无复制反馈，要么引入几十 KB 的第三方高亮库，要么长行滚动时把行号一起滚出画面。",
+        "better": "零依赖轻量正则着色 + 吸顶行号列 + 复制按钮原地切换绿色「已复制」状态，深浅两套词法配色均保证高对比。"
+      },
+      "tryIt": "点右上「复制」看按钮原地变为绿色已复制；在右侧开关「显示行号」或「自动换行」，观察行号吸顶与高亮行标记。",
+      "sounds": [
+        "toggle-on"
+      ],
+      "formula": "/* 行号列 sticky 吸顶，横向滚动代码时行号纹丝不动 */\n.ln { position: sticky; left: 0; background: var(--cbk-bg); }\n.line.hl { background: var(--cbk-accent-soft); box-shadow: inset 2.5px 0 0 var(--cbk-accent); }",
+      "principles": "代码块首要目标是「一眼扫清哪几行是重点、一键干净复制原文」；用极轻的内置着色替代重量级语法包，零依赖也能保持专业可读性。",
+      "scenarios": [
+        "API 文档、技术教程与 AI 编程助手中的代码片段展示",
+        "配置示例与重点改动行高亮说明"
+      ],
+      "verbs": [
+        "按压",
+        "滑动"
+      ],
+      "height": 330,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-code-block",
+        "file": "component/dp-code-block.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-code-block.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-code-block.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-code-block.js';",
+        "usage": "<dp-code-block{{attrs}} filename=\"agent.config.ts\" language=\"ts\" highlight=\"4-6\"></dp-code-block>",
+        "attrMap": {
+          "lineNumbers": "line-numbers",
+          "wrap": "wrap",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "lineNumbers",
+          "label": "显示行号",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "wrap",
+          "label": "自动换行",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

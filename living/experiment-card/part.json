@@ -1,0 +1,123 @@
+{
+  "ab": {
+    "how": "面向文案测试、提示词对照与定价实验的决策卡片：左上迷你柱图与下方 A/B/C 变体行双向联动，切换「转化率 / 人均收入 / 跳出率」时条长、相对基准涨幅与红绿极性实时重算，点击任一变体直接锁为胜出方案并可随时撤销。",
+    "params": {
+      "指标联动": "切指标自动重算领先变体、相对基准百分比与绿红极性",
+      "微图联动": "悬停下方变体行同步高亮左上角 3 柱微图",
+      "拍板与反悔": "单击任一变体锁定胜出态，底栏提供一键撤销"
+    },
+    "fit": "2～5 个变体在同一套评估指标下的对比与拍板选胜",
+    "avoid": "超过 5 个变体（改用表格）或需看多天曲线走势（改用 trend-chart）",
+    "status": "可参考",
+    "aliases": [
+      "AB测试",
+      "实验卡",
+      "experiment card",
+      "变体对比",
+      "选定胜出"
+    ],
+    "states": [
+      "运行对比态",
+      "变体悬停微图联动态",
+      "反向指标（跳出率）态",
+      "已选定胜出方案态"
+    ],
+    "a11y": {
+      "键盘": "指标切换、每个变体行与撤销按钮均为原生 button 键盘可达",
+      "读屏": "指标按钮同步 aria-pressed，胜出状态在头部与底栏明文提示",
+      "减弱动效": "关闭进度条与微柱过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/experiment-card）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-experiment-card.js、stage/ab.html",
+    "stage": {
+      "page": "stage/ab.html",
+      "name": "A/B 实验对比卡",
+      "problem": "视觉与工具",
+      "blurb": "多变体同指标对比，切换评估维度自动翻转极性并联动左上微柱图，点击任一变体直接选定胜出并支持撤销。",
+      "pitch": "面向文案测试、提示词对照与定价实验的决策卡片：左上迷你柱图与下方 A/B/C 变体行双向联动，切换「转化率 / 人均收入 / 跳出率」时条长、相对基准涨幅与红绿极性实时重算，点击任一变体直接锁为胜出方案并可随时撤销。",
+      "contrast": {
+        "naive": "实验结果藏在多列大表格里，需要自己心算哪个变体领先百分之多少，拍板上线还得跳去另一处操作。",
+        "better": "把「看结果」和「拍板选胜出」合一：清晰标出基准组、领先幅度与反极性指标（跳出率越低越好），一键选定带撤销。"
+      },
+      "tryIt": "切换「转化率 / 人均收入 / 跳出率」观察领先方案与绿红极性自动变化；悬停变体行看左上微柱联动，点击某行选定胜出方案再点「撤销选定」。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 按当前评估指标是否 lowerBetter 自动计算胜出领先者与绿红极性 */\nconst isGood = metric.lowerBetter ? diffPct < 0 : diffPct > 0;",
+      "principles": "实验卡不仅要展示数字，还要服务最终决策：明确标注哪个变体是基准、哪个领先、点击即可拍板且允许随时撤销。",
+      "scenarios": [
+        "注册按钮文案、落地页首屏、提示词版本与定价方案 A/B 对比",
+        "实验列表中直接读结论并一键推全的决策卡片"
+      ],
+      "verbs": [
+        "选择",
+        "悬停"
+      ],
+      "height": 350,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-experiment-card",
+        "file": "component/dp-experiment-card.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-experiment-card.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-experiment-card.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-experiment-card.js';",
+        "usage": "<dp-experiment-card{{attrs}} title=\"注册按钮文案测试\" progress=\"第 9 / 14 天\"></dp-experiment-card>",
+        "attrMap": {
+          "metric": "metric",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "metric",
+          "label": "评估指标",
+          "type": "select",
+          "value": "conv",
+          "options": [
+            {
+              "value": "conv",
+              "label": "转化率"
+            },
+            {
+              "value": "rev",
+              "label": "人均收入"
+            },
+            {
+              "value": "bounce",
+              "label": "跳出率（越低越好）"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

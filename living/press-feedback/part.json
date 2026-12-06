@@ -1,0 +1,148 @@
+{
+  "buttons": {
+    "how": "原生 button 加一个类：按下时 scale 缩到 0.97，100ms 强 ease-out；纯 CSS，不改按钮原有的键盘和禁用行为。",
+    "params": {
+      "缩放": "--pf-scale 默认 .97",
+      "时长": "--pf-duration 默认 100ms",
+      "曲线": "cubic-bezier(0.23, 1, 0.32, 1)",
+      "最小高度": "44px",
+      "焦点环": "2px，偏移 4px"
+    },
+    "fit": "需要保留原生按钮行为的轻微按压反馈",
+    "avoid": "非 button 元素；需要按住才触发的长按交互",
+    "status": "已验收",
+    "aliases": [
+      "按压反馈",
+      "press feedback",
+      "tap feedback",
+      "active scale",
+      "按钮缩放"
+    ],
+    "states": [
+      "默认",
+      "悬停（仅精确指针）",
+      "按下",
+      "键盘焦点",
+      "禁用"
+    ],
+    "a11y": {
+      "减弱动效": "只在 prefers-reduced-motion: no-preference 时缩放；也可加 reduced-motion 关闭",
+      "键盘": "键盘焦点（:focus-visible）时不缩放，保留原生按键与表单提交",
+      "禁用": "disabled 时不缩放、半透明且阻止触发"
+    },
+    "credit": "本机自有：从 skill-samples/base.css 提炼，曲线来自 skill-samples/review.html，MIT。本地分发候选，未做真机认证。",
+    "code": "press-feedback.css、example.html",
+    "stage": {
+      "page": "stage/buttons.html",
+      "name": "按压反馈",
+      "blurb": "按下轻缩 3%，100ms 强减速回弹，让点击像实体按键一样干脆。",
+      "pitch": "按钮按下时轻轻缩一下再弹回，像按实体按键。键盘操作、禁用状态和表单提交都照常工作。",
+      "contrast": {
+        "naive": "普通按钮只在悬停时变一下底色，点击下去没有物理回馈，快速连续点选时常怀疑到底有没有点中。",
+        "better": "按下 100ms 强减速轻缩 3% 再回弹，键盘焦点与减弱动效下自动静默，同时保留原生按钮的表单提交与禁用行为。"
+      },
+      "tryIt": "先连点几次主按钮感受 100ms 干脆回弹，再把右侧「缩放」拉到 0.92 或切到「描边 / 主题强调」对比不同层级的手感。",
+      "formula": "/* 非键盘焦点且未开减弱动效时，:active 以 100ms 强 ease-out 轻缩至 0.97 */\nbutton:enabled:not(:focus-visible) {\n  transition: transform var(--pf-duration, 100ms) cubic-bezier(0.23, 1, 0.32, 1);\n}\nbutton:enabled:not(:focus-visible):active {\n  transform: scale(var(--pf-scale, 0.97));\n}",
+      "principles": "Shadow DOM 内保留原生 <button> 并开启 delegatesFocus 与表单关联；仅在非键盘焦点且未开启减弱动效时，对 :active 做 100ms 强 ease-out 缩放（0.97），避免键盘高频操作产生延迟感。",
+      "scenarios": [
+        "文章收藏、消息点赞、复制分享：一天点几十次、又需要即时确认的轻量按钮",
+        "表单提交与确认弹窗里的主次按钮，通过实心、浅底、描边三档区分层级"
+      ],
+      "verbs": [
+        "按压"
+      ],
+      "height": 340,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-press-button",
+        "file": "component/dp-press-button.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-press-button.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-press-button.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-press-button.js';",
+        "usage": "<dp-press-button{{attrs}}>收藏</dp-press-button>\n\n<!-- 次级操作按钮 -->\n<dp-press-button variant=\"soft\" size=\"md\">分享</dp-press-button>",
+        "attrMap": {
+          "variant": "variant",
+          "tone": "tone",
+          "size": "size",
+          "theme": "theme",
+          "--pf-scale": "scale",
+          "--pf-duration": "duration",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "样式",
+          "type": "select",
+          "value": "solid",
+          "options": [
+            { "value": "solid", "label": "实心" },
+            { "value": "soft", "label": "浅底" },
+            { "value": "outline", "label": "描边" }
+          ]
+        },
+        {
+          "name": "tone",
+          "label": "配色",
+          "type": "select",
+          "value": "ink",
+          "options": [
+            { "value": "ink", "label": "墨黑" },
+            { "value": "accent", "label": "主题强调" },
+            { "value": "danger", "label": "警示红" }
+          ]
+        },
+        {
+          "name": "size",
+          "label": "尺寸",
+          "type": "select",
+          "value": "md",
+          "options": [
+            { "value": "sm", "label": "小 (36px)" },
+            { "value": "md", "label": "中 (44px)" },
+            { "value": "lg", "label": "大 (50px)" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "--pf-scale",
+          "label": "缩放",
+          "type": "range",
+          "min": 0.85,
+          "max": 1,
+          "step": 0.005,
+          "value": 0.97
+        },
+        {
+          "name": "--pf-duration",
+          "label": "时长",
+          "type": "range",
+          "min": 0,
+          "max": 400,
+          "step": 10,
+          "value": 100,
+          "unit": "ms"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-press-button.js",
+        "stage/buttons.html"
+      ]
+    }
+  }
+}

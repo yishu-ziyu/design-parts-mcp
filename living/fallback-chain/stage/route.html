@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模型降级回退链 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-fallback-chain.js"></script>
+</head>
+<body>
+<dp-fallback-chain id="fc" title="客服工单摘要生成" route="gateway/auto"></dp-fallback-chain>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-fallback-chain");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("fc");
+  el.attempts = [
+    { model: "Claude Opus 5.5", provider: "AWS Bedrock", status: "failed", reason: "429 限流", latency: "320ms", ms: 320 },
+    { model: "GPT-5.5", provider: "Azure OpenAI", status: "failed", reason: "网关超时", latency: "1,800ms", ms: 1800 },
+    { model: "Gemini 3 Pro", provider: "Google Vertex", status: "answered", reason: "成功", latency: "680ms", ms: 680, cost: "$0.008" },
+    { model: "Grok 4", provider: "xAI 备用区", status: "skipped", reason: "未触发", latency: "—", ms: 0 },
+  ];
+  el.addEventListener("dp-replay-done", () => sfx("toggle-on"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => { await el.replay(); });
+</script>
+</body>
+</html>

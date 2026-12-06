@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拉弓确认发送 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  dp-slingshot {
+    width: min(344px, calc(100vw - 40px));
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-slingshot.js"></script>
+</head>
+<body>
+  <dp-slingshot
+    id="sling"
+    scene="studio"
+    charge="72"
+    fire="0.22"
+    stretch="0.24"
+  ></dp-slingshot>
+
+<script type="module">
+  await customElements.whenDefined("dp-slingshot");
+  const sling = document.getElementById("sling");
+
+  stage.on("scene", (v) => sling.setAttribute("scene", v));
+  stage.on("charge", (v) => sling.setAttribute("charge", String(v)));
+  stage.on("fire", (v) => sling.setAttribute("fire", String(v)));
+  stage.on("stretch", (v) => sling.setAttribute("stretch", String(v)));
+  stage.on("reduced", (v) => sling.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => sling.setAttribute("theme", theme));
+  stage.onReplay(() => sling.replay());
+</script>
+</body>
+</html>

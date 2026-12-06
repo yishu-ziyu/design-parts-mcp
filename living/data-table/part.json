@@ -1,0 +1,122 @@
+{
+  "grid": {
+    "how": "把轻数据库做到电子表格一样的顺手体验：单击或拖动框选多格，双击或按 Enter/F2 原地编辑（标签列展开下拉选项、数字自动千分位等宽），支持列头点击排序、全选/半选复选框、⌘C 复制制表符文本与 ⌘Z/⌘⇧Z 撤销重做。",
+    "params": {
+      "历史栈": "最多保留 100 步撤销/重做",
+      "快捷键": "方向键 / Shift 扩选 / Enter 编辑 / ⌘C 复制 / ⌘Z 撤销",
+      "窄屏处理": "卡片内横向滚动，不挤压列宽"
+    },
+    "fit": "几行到几百行以内、需要频繁原地微调、排序或区域复制的轻量数据表",
+    "avoid": "数万行海量日志（需虚拟滚动与服务端分页）或单条记录有几十个复杂字段（改用详情表单）",
+    "status": "可参考",
+    "aliases": [
+      "数据表格",
+      "电子表格",
+      "data table",
+      "grid",
+      "原地编辑表格",
+      "可排序表格"
+    ],
+    "states": [
+      "单元格选中态",
+      "矩形区域框选态",
+      "文本与标签原地编辑态",
+      "列升降序排列态",
+      "全选/半选行勾选态",
+      "只读模式"
+    ],
+    "a11y": {
+      "键盘": "role=grid 支持方向键、Tab、Shift 范围选择、Enter/F2 编辑、Delete 清空与 ⌘Z 撤销",
+      "读屏": "列头按钮与每行复选框均带中文 aria-label，全选框同步 indeterminate 半选态",
+      "减弱动效": "关闭排序箭头旋转过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/data-table）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-data-table.js、stage/grid.html",
+    "stage": {
+      "page": "stage/grid.html",
+      "name": "类表格数据网格",
+      "problem": "基础控件",
+      "blurb": "支持单元格与矩形区域框选、双击原地编辑与彩色标签选择、列排序、TSV 复制及百步撤销重做。",
+      "pitch": "把轻数据库做到电子表格一样的顺手体验：单击或拖动框选多格，双击或按 Enter/F2 原地编辑（标签列展开下拉选项、数字自动千分位等宽），支持列头点击排序、全选/半选复选框、⌘C 复制制表符文本与 ⌘Z/⌘⇧Z 撤销重做。",
+      "contrast": {
+        "naive": "普通后台表格改一个字段就得弹整张编辑抽屉，既不能框选复制多格，改错也没法一键撤销。",
+        "better": "键盘方向键 + Shift 框选 + 双击就地编辑 + 100 步历史撤销栈，窄屏在卡片内横向滚动不挤扁列宽。"
+      },
+      "tryIt": "拖动框选多个单元格，双击任意格子修改内容（双击「分类」列可切换彩色标签），点右上撤销/重做按钮，或点列头排序、点底栏新增一行。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 矩形区域框选与制表符格式（兼容 Excel / Sheets）导出 */\nfor (let r = r0; r <= r1; r++)\n  lines.push(cols.slice(c0, c1 + 1).map(col => rows[r][col.key]).join(\"\\t\"));",
+      "principles": "百行以内的工具清单、预算表和供应商名录最适合「就地表格编辑」；保留撤销栈让用户放心直接改字，而不必加繁琐的保存确认弹窗。",
+      "scenarios": [
+        "团队工具清单、供应商台账、预算明细与配置表原地编辑",
+        "需要与 Excel / 飞书表格之间复制粘贴的小型数据表"
+      ],
+      "verbs": [
+        "选择",
+        "输入"
+      ],
+      "height": 410,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-data-table",
+        "file": "component/dp-data-table.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-data-table.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-data-table.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-data-table.js';",
+        "usage": "<dp-data-table{{attrs}} title=\"研发工具台账\"></dp-data-table>",
+        "attrMap": {
+          "editable": "editable",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "editable",
+          "label": "允许编辑",
+          "type": "select",
+          "value": "true",
+          "options": [
+            {
+              "value": "true",
+              "label": "可原地编辑"
+            },
+            {
+              "value": "false",
+              "label": "只读（仅选复制）"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

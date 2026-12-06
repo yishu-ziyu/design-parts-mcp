@@ -1,0 +1,120 @@
+{
+  "panes": {
+    "how": "桌面工作台常用的双窗格分隔控件：拖拽中间手柄实时平滑调比例，拖到最小宽一半以下自动吸附折叠，双击分隔条复原默认比例，并支持水平/竖直双方向与完整键盘无障碍操作。",
+    "params": {
+      "比例范围": "默认 22% – 75%（拖过 11% 自动折叠至 0%）",
+      "键盘步进": "方向键 4% / 次，Home/End 到极值，Enter 折叠",
+      "方向": "horizontal（左右） / vertical（上下）"
+    },
+    "fit": "并排或上下分布、需要用户自由分配视野比例的两块工作区",
+    "avoid": "固定卡片网格或纯展示型两栏布局",
+    "status": "可参考",
+    "aliases": [
+      "分栏",
+      "可调面板",
+      "resizable",
+      "split pane",
+      "拖拽分栏",
+      "分隔条"
+    ],
+    "states": [
+      "默认双栏态（38% / 62%）",
+      "拖拽中实时调整态",
+      "单侧吸附折叠态（0% / 100%）",
+      "竖直上下分栏态"
+    ],
+    "a11y": {
+      "键盘": "role=separator 可 Tab 聚焦，方向键调节比例，Enter 折叠展开，Home/End 跳极值",
+      "读屏": "同步 aria-orientation 与 aria-valuenow/min/max",
+      "减弱动效": "关闭折叠平滑过渡"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/resizable.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-resizable.js、stage/panes.html",
+    "stage": {
+      "page": "stage/panes.html",
+      "name": "可拖拽分栏面板",
+      "problem": "基础控件",
+      "blurb": "水平或竖直自由拖拽分栏，实时显示百分比、拖过半自动折叠贴边，支持双击复原与方向键微调。",
+      "pitch": "桌面工作台常用的双窗格分隔控件：拖拽中间手柄实时平滑调比例，拖到最小宽一半以下自动吸附折叠，双击分隔条复原默认比例，并支持水平/竖直双方向与完整键盘无障碍操作。",
+      "contrast": {
+        "naive": "手写鼠标事件常丢焦点、拖过头把侧栏挤乱，且缺少最小宽度保护和键盘调节入口。",
+        "better": "采用 Pointer Capture 防止拖拽脱手，内置最小/最大百分比夹紧与折叠吸附，键盘方向键按 4% 步进、回车一键折叠。"
+      },
+      "tryIt": "左右拖动中间分隔把手感受实时比例变化，往最左拖到底看自动折叠，双击把手复原；或切右侧「排布方向」体验上下分栏。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 拖至最小阈值一半以下自动折叠，否则钳制在 [min, max] */\nif (rawPct < min * 0.5) setSplit(0);\nelse setSplit(clamp(rawPct, min, max));",
+      "principles": "把分隔条做成标准 role=\"separator\" 可聚焦控件，并允许双击回默认比例，让用户既能微调空间又不用担心拖歪后调不回来。",
+      "scenarios": [
+        "代码编辑器与实时预览双栏、侧栏目录与正文区",
+        "上下分栏的画布与终端日志输出区"
+      ],
+      "verbs": [
+        "拖动",
+        "滑动"
+      ],
+      "height": 310,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-resizable",
+        "file": "component/dp-resizable.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-resizable.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-resizable.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-resizable.js';",
+        "usage": "<dp-resizable{{attrs}} split=\"38\" pane-a-title=\"目录导航\" pane-b-title=\"文档画布\"></dp-resizable>",
+        "attrMap": {
+          "orientation": "orientation",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "orientation",
+          "label": "排布方向",
+          "type": "select",
+          "value": "horizontal",
+          "options": [
+            {
+              "value": "horizontal",
+              "label": "左右分栏"
+            },
+            {
+              "value": "vertical",
+              "label": "上下分栏"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

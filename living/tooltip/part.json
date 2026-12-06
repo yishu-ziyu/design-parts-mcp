@@ -1,0 +1,122 @@
+{
+  "hint": {
+    "how": "面向密集图标工具栏的克制文字提示：首次悬停先等待 320ms 过滤无意扫过；一旦打开，320ms 窗口内滑向相邻按钮零延时无缝接力，键盘聚焦立即显现并支持 Esc 随时收起。",
+    "params": {
+      "首次延时": "默认 320ms（可配 0～500ms）",
+      "相邻跳过窗口": "320ms 内零延时切换",
+      "键盘聚焦": "0ms 立即显现，Esc 隐藏"
+    },
+    "fit": "纯图标按钮或紧凑控件的名称与快捷键提示",
+    "avoid": "含链接、多行摘要或操作按钮的内容（改用 hover-card）",
+    "status": "可参考",
+    "aliases": [
+      "轻提示",
+      "工具提示",
+      "tooltip",
+      "快捷键提示",
+      "图标提示"
+    ],
+    "states": [
+      "静默隐藏态",
+      "首次延时等待态",
+      "气泡显现态",
+      "相邻零延时切换态"
+    ],
+    "a11y": {
+      "键盘": "Tab 聚焦工具按钮立即显示对应提示，Esc 立即关闭",
+      "读屏": "role=tooltip 配合 aria-hidden 与按钮 aria-label",
+      "减弱动效": "关闭气泡淡入与横向位移过渡"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/tooltip.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-tooltip.js、stage/hint.html",
+    "stage": {
+      "page": "stage/hint.html",
+      "name": "联动轻提示",
+      "problem": "基础控件",
+      "blurb": "首个图标悬停短暂等待再显现，滑向相邻图标零延时瞬间切换，内置等宽快捷键胶囊。",
+      "pitch": "面向密集图标工具栏的克制文字提示：首次悬停先等待 320ms 过滤无意扫过；一旦打开，320ms 窗口内滑向相邻按钮零延时无缝接力，键盘聚焦立即显现并支持 Esc 随时收起。",
+      "contrast": {
+        "naive": "每个图标各自独立延时弹出，横扫一排工具栏要么满屏乱闪，要么每换一个图标都要干等半秒。",
+        "better": "同组共享 skip-delay 窗口：首个克制等待、相邻瞬间跟随，高对比深色胶囊自带等宽快捷键并自动防裁切。"
+      },
+      "tryIt": "把鼠标停在任一图标上等气泡浮出，随后左右滑过其余图标，感受气泡零延时连续切换；也可用 Tab 键逐个聚焦查看。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 相邻按钮共享 320ms 跳过延时窗口 */\nconst skipWindow = Date.now() - lastClosedAt < 320 || activeIdx !== -1;\nconst waitMs = instant || skipWindow ? 0 : delay;",
+      "principles": "轻提示只放 2～6 个字的纯名称和快捷键，绝不放可点击链接或长段说明；需要交互内容时改用悬浮卡 hover-card。",
+      "scenarios": [
+        "编辑器顶栏、画布工具条与紧凑图标按钮的名称和快捷键提示",
+        "被截断短标签的补充说明"
+      ],
+      "verbs": [
+        "悬停",
+        "按压"
+      ],
+      "height": 240,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-tooltip",
+        "file": "component/dp-tooltip.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-tooltip.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-tooltip.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-tooltip.js';",
+        "usage": "<dp-tooltip{{attrs}} delay=\"320\"></dp-tooltip>",
+        "attrMap": {
+          "delay": "delay",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "delay",
+          "label": "首次延时",
+          "type": "select",
+          "value": "320",
+          "options": [
+            {
+              "value": "0",
+              "label": "立即 0ms"
+            },
+            {
+              "value": "320",
+              "label": "适中 320ms"
+            },
+            {
+              "value": "500",
+              "label": "稳重 500ms"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

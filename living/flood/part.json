@@ -1,0 +1,209 @@
+{
+  "card": {
+    "how": "文件卡本身就是进度条。卡内铺一层绝对定位的灌色，和底部细条写同一个百分比，每帧同时更新。灌色在内容之下，文字始终可读。",
+    "params": {
+      "卡片": "白底，圆角 18px，overflow:hidden，宽 min(680px, 92%)，阴影 0 12px 40px -22px rgba(20,20,30,.22)",
+      "灌色": "linear-gradient(90deg,#eef1ff,#e4e8ff 78%,#dcd6ff)，右缘阴影 8px 0 18px rgba(108,92,246,.14)，上传中 min-width 16px",
+      "细条": "高 5px，左右留 22px，底色 #ececee，填充 linear-gradient(90deg,#8b7cf8,#6456f0)",
+      "数字": "tabular-nums，避免百分比跳动时宽度抖动",
+      "宽度更新": "用 requestAnimationFrame 逐帧写 width，不加 CSS 过渡，避免和进度事件打架"
+    },
+    "code": "<article class=\"file is-run\" data-state=\"uploading\">\n  <div class=\"flood\"></div>\n  <div class=\"body\">…图标、文件名、状态、按钮…</div>\n  <div class=\"track\"><i class=\"bar\"></i></div>\n</article>\n<style>\n.file{position:relative;background:#fff;border-radius:18px;overflow:hidden}\n.flood{position:absolute;inset:0 auto 0 0;width:0;z-index:0;pointer-events:none;\n  background:linear-gradient(90deg,#eef1ff,#e4e8ff 78%,#dcd6ff);\n  box-shadow:8px 0 18px rgba(108,92,246,.14);transition:opacity 280ms ease}\n.file.is-run .flood{min-width:16px}\n.body,.track{position:relative;z-index:1}\n.track{height:5px;margin:0 22px 18px;border-radius:99px;background:#ececee;overflow:hidden}\n.bar{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8b7cf8,#6456f0)}\n</style>\n<script>\nfunction setFill(card,p){const w=(p*100).toFixed(3)+'%';\n  card.querySelector('.flood').style.width=w;card.querySelector('.bar').style.width=w}\n</script>",
+    "fit": "单个或少量文件，进度是这一行的主角",
+    "avoid": "几十个文件的紧凑列表：整行灌色会连成一片；不知道总量的上传：应该用不确定进度",
+    "replace": "紫色系换成产品主色的极浅色；文件图标和文案换成自己的",
+    "frames": [
+      "frame-uploading.jpg",
+      "frame-paused.jpg",
+      "frame-done.jpg"
+    ],
+    "credit": "机制来自 @itschatto 的 Create UI File Upload：https://x.com/itschatto/status/2096962716036472894",
+    "status": "复刻",
+    "aliases": [
+      "卡片即进度",
+      "卡片即进度条",
+      "upload progress",
+      "文件行灌色",
+      "progress fill"
+    ],
+    "states": [
+      "0%（仍留 16px）",
+      "上传中",
+      "完成"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时取消灌色淡出、文字换场与收尾延迟，直接呈现当前状态",
+      "键盘": "暂停/继续与重传按钮可 Tab 聚焦，舞台支持空格快捷切换暂停与继续",
+      "读屏": "底部细条设 progressbar 角色并实时同步 aria-valuenow，状态文字配 aria-live=\"polite\"，暂停按钮随状态更新 aria-label"
+    },
+    "stage": {
+      "page": "stage/card.html",
+      "name": "整卡上传进度",
+      "blurb": "整卡灌色与底部细条逐帧同步推进；暂停时灌色退去，完成后收尾退场。",
+      "pitch": "上传大文件时，整张卡片的底色就是进度条：传到哪、是否暂停、是否完成，一眼就能看出，也不用另占位置放进度条。",
+      "contrast": {
+        "naive": "文件列表里塞一根细长进度条，暂停只换一个按钮图标，远远扫一眼根本分不清哪些在传、哪些卡住了。",
+        "better": "把整张卡片做成进度容器，底色灌水和底部细条逐帧同步；暂停时灌色 280ms 淡出，色彩退场本身就是最直观的暂停信号。"
+      },
+      "tryIt": "等进度跑到 65% 自动暂停，看灌色退去、细条转灰；也可随时点暂停或按空格手动切状态。",
+      "formula": "灌色与底条同帧写宽度 · 暂停 280ms 退色 · 100% 细条右收 420ms",
+      "principles": "背景灌色层与底部细条同步接收 setProgress(0..100) 或内置 rAF 帧写入，宽度不加 CSS 过渡以免与高频事件冲突；暂停时灌色 280ms 淡出、细条转深灰，完成前细条右收 420ms 再退场并派发 dp-complete。",
+      "scenarios": [
+        "大文件导出、视频转码或数据包上传：单卡主角展示进度，随时暂停或重来",
+        "多任务队列里的安静进度卡：切到极简底条或墨灰配色，信息清楚但不吵闹"
+      ],
+      "verbs": [
+        "加载",
+        "按压"
+      ],
+      "height": 220,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-progress-card",
+        "file": "component/dp-progress-card.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-progress-card.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-progress-card.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-progress-card.js';",
+        "usage": "<dp-progress-card id=\"up\" filename=\"季度预算.xlsx\" total-size=\"2.3\"{{attrs}}></dp-progress-card>\n<script type=\"module\">\n  const card = document.querySelector('#up');\n  card.setProgress(42);\n  card.addEventListener('dp-pause', () => console.log('已暂停'));\n  card.addEventListener('dp-complete', () => console.log('上传完成'));\n</script>",
+        "attrMap": {
+          "tone": "tone",
+          "variant": "variant",
+          "theme": "theme",
+          "total": "duration",
+          "--fl-fade": "fade-duration",
+          "--fl-bar-h": "bar-height",
+          "autoPause": "auto-pause",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "tone",
+          "label": "配色",
+          "type": "select",
+          "value": "accent",
+          "options": [
+            { "value": "accent", "label": "主题强调" },
+            { "value": "indigo", "label": "靛蓝" },
+            { "value": "ink", "label": "墨灰" }
+          ]
+        },
+        {
+          "name": "variant",
+          "label": "样式",
+          "type": "select",
+          "value": "flood",
+          "options": [
+            { "value": "flood", "label": "整卡淹没" },
+            { "value": "bar", "label": "极简底条" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "total",
+          "label": "上传总时长",
+          "type": "range",
+          "min": 3,
+          "max": 20,
+          "step": 0.5,
+          "value": 9.5,
+          "unit": "s"
+        },
+        {
+          "name": "--fl-fade",
+          "label": "灌色退场",
+          "type": "range",
+          "min": 0,
+          "max": 800,
+          "step": 10,
+          "value": 280,
+          "unit": "ms"
+        },
+        {
+          "name": "--fl-bar-h",
+          "label": "细条高度",
+          "type": "range",
+          "min": 2,
+          "max": 10,
+          "step": 1,
+          "value": 5,
+          "unit": "px"
+        },
+        {
+          "name": "autoPause",
+          "label": "65% 处自动暂停",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-progress-card.js",
+        "stage/card.html"
+      ]
+    }
+  },
+  "pause": {
+    "how": "暂停时不改卡片结构：灌色淡出，细条变深，状态词替换。颜色的退场本身就在说明进度停了。",
+    "params": {
+      "灌色": "opacity 1→0，280ms ease，同时取消 min-width",
+      "细条": "填充改为 #3a3a40，长度保持不动",
+      "状态词": "先 180ms 淡出，再换成 Paused，文字变灰 #9b9ba3",
+      "按钮": "暂停图标换成播放图标，aria-label 同步改"
+    },
+    "code": "<style>\n.file[data-state=\"paused\"] .flood{opacity:0;min-width:0}\n.file[data-state=\"paused\"] .bar{background:#3a3a40}\n.file[data-state=\"paused\"] .status{color:#9b9ba3}\n.verb{transition:opacity 180ms ease}.verb.is-swap{opacity:0}\n</style>\n<script>\nfunction morph(el,to){el.classList.add('is-swap');\n  setTimeout(()=>{el.textContent=to;el.classList.remove('is-swap')},180)}\n</script>",
+    "fit": "用户能暂停、继续的长任务",
+    "avoid": "不能真正暂停的上传：不要给假的暂停按钮",
+    "replace": "状态文案和深色值跟随产品",
+    "frames": [
+      "frame-uploading.jpg",
+      "frame-paused.jpg"
+    ],
+    "credit": "机制来自 @itschatto 的 Create UI File Upload：https://x.com/itschatto/status/2096962716036472894",
+    "status": "复刻",
+    "aliases": [
+      "暂停态",
+      "paused",
+      "pause resume"
+    ],
+    "states": [
+      "上传中",
+      "已暂停"
+    ],
+    "a11y": {
+      "读屏": "按钮 aria-label 同步改（params 记录）",
+      "减弱动效": "页面有 prefers-reduced-motion 处理，本锚点未逐项核对"
+    }
+  },
+  "actions": {
+    "how": "完成后不跳新页面：细条收走，卡片外长出浅灰托盘，后续操作从卡片下方展开。",
+    "params": {
+      "收尾": "到 100% 后细条缩到 18% 宽并靠右，420ms 后进入完成态",
+      "托盘": "背景 #f2f2f4，圆角 28px，background 和 padding 320ms ease",
+      "按钮展开": "grid-template-rows 0fr→1fr，360ms cubic-bezier(.22,1,.36,1)，opacity 280ms",
+      "按钮": "高 48px，圆角 14px，两列间距 10px，次按钮 #ececee，主按钮深色",
+      "状态": "绿勾 + Completed，暂停和关闭换成垃圾桶"
+    },
+    "code": "<div class=\"stack\"><article class=\"file\">…</article>\n  <div class=\"actions\"><div class=\"row\"><button>Change</button><button>Download</button></div></div>\n</div>\n<style>\n.stack{border-radius:28px;transition:background 320ms ease,padding 320ms ease}\n.stack.is-done{background:#f2f2f4}\n.actions{display:grid;grid-template-rows:0fr;opacity:0;padding:0 10px;overflow:hidden;\n  transition:grid-template-rows 360ms cubic-bezier(.22,1,.36,1),opacity 280ms ease,padding 280ms ease}\n.stack.is-done .actions{grid-template-rows:1fr;opacity:1;padding:10px 10px 0}\n.actions .row{min-height:0;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:10px}\n.actions button{height:48px;border:0;border-radius:14px;font-weight:600}\n</style>",
+    "fit": "完成后有明确下一步的上传",
+    "avoid": "批量上传的每一行：按钮会把列表撑得很高",
+    "replace": "按钮文案换成真实的下一步",
+    "frames": [
+      "frame-done.jpg"
+    ],
+    "credit": "机制来自 @itschatto 的 Create UI File Upload：https://x.com/itschatto/status/2096962716036472894"
+  }
+}

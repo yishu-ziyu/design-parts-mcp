@@ -1,0 +1,101 @@
+{
+  "route": {
+    "how": "面向多云模型网关与高可用容灾排障的降级回退链：左侧标出统一网关入口，中间按 1～4 主备顺位竖排各模型供应商卡片，前序失败节点标红显示原因（如 429 限流 / 连接超时），成功接管节点亮绿连向右侧「已返回响应」，未触发的末位模型保持安静灰显；支持点「重放降级链」逐步演练接管过程。",
+    "params": {
+      "顺位四态": "等待顺位 / ✕ 失败断开（红）/ ✓ 响应成功（绿）/ 已跳过（灰）",
+      "逐步重放": "点击「重放降级链」按 380ms 节奏逐步演练主备切换",
+      "总耗时": "顶栏实时汇总已尝试节点的累计耗时与接管模型"
+    },
+    "fit": "2～5 个按固定优先级串行回退的模型或供应商故障切换展示",
+    "avoid": "同时发给多个模型并行竞速并挑最好答案（改用 judge-bracket）",
+    "status": "可参考",
+    "aliases": [
+      "降级回退链",
+      "主备切换",
+      "fallback chain",
+      "模型容灾",
+      "多云回退"
+    ],
+    "states": [
+      "降级成功接管态",
+      "逐步重放演练态",
+      "窄屏竖排自适应态"
+    ],
+    "a11y": {
+      "键盘": "重放按钮原生键盘可达",
+      "读屏": "底栏状态总结绑定 aria-live=polite 实时汇报接管结果",
+      "减弱动效": "缩短演练停顿至 60ms 并关闭卡片过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/fallback-chain）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-fallback-chain.js、stage/route.html",
+    "stage": {
+      "page": "stage/route.html",
+      "name": "模型降级回退链",
+      "problem": "AI 交互",
+      "blurb": "直观呈现单次请求按主备顺位依次尝试不同模型供应商：失败节点标红写明错误码，成功节点亮绿接管并跳过余下顺位。",
+      "pitch": "面向多云模型网关与高可用容灾排障的降级回退链：左侧标出统一网关入口，中间按 1～4 主备顺位竖排各模型供应商卡片，前序失败节点标红显示原因（如 429 限流 / 连接超时），成功接管节点亮绿连向右侧「已返回响应」，未触发的末位模型保持安静灰显；支持点「重放降级链」逐步演练接管过程。",
+      "contrast": {
+        "naive": "线上偶发延迟升高到 4 秒，用户只看到最终成功了，却不知道其实是第 1 顺位限流、第 2 顺位超时后才降级到第 3 顺位救场。",
+        "better": "一图摊开 4 个顺位的失败原因、单路耗时与最终接管模型，点「重放降级链」像慢镜头一样复现整次容灾切换。"
+      },
+      "tryIt": "点右上「重放降级链」观察请求从第 1 顺位 429 限流 → 第 2 顺位超时 → 第 3 顺位成功接管并亮绿返回的完整过程。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 按 step 索引逐步揭晓各顺位状态：失败标红断开，成功接管亮绿并跳过后续备选 */\nvis = attempts.map((a, i) => (i < step ? a : { ...a, status: \"waiting\" }));",
+      "principles": "高可用系统最怕静默降级没人知道；把主备切换画成清晰的三栏流向，容灾是否按预期生效一眼就能验明。",
+      "scenarios": [
+        "LLM 网关、OpenRouter 类多供应商代理与故障复盘页的降级轨迹展示",
+        "实时监控模型限流与跨区域容灾切换的运维状态卡"
+      ],
+      "verbs": [
+        "按压",
+        "转场"
+      ],
+      "height": 390,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-fallback-chain",
+        "file": "component/dp-fallback-chain.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-fallback-chain.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-fallback-chain.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-fallback-chain.js';",
+        "usage": "<dp-fallback-chain{{attrs}} title=\"客服工单摘要生成\" route=\"gateway/auto\"></dp-fallback-chain>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "timeline": {
+    "how": "面向多 Agent 团队协同运转的实时总控泳道：左侧列明各角色、所用模型与当前状态标签，右侧横向时间轴用不同语义色标出进行中（蓝）、已完成（灰）、失败（红）与待确认（琥珀）任务块；点击待确认块或直接在底栏即可批准执行，免去逐个点进子会话。",
+    "params": {
+      "时间窗口": "支持在「近 30 分钟」与「近 2 小时」刻度间切换",
+      "四态任务块": "运行中蓝 / 待确认琥珀 / 失败红 / 已完成灰",
+      "原地放行": "选定待确认任务块后可直接在底栏批准执行或拒绝"
+    },
+    "fit": "3～6 位长期角色型 Agent 并行执行、互相交接且含待审批节点的实时总控",
+    "avoid": "规划未来一天内的定时排期避开限流（改用 rate-limit-planner）",
+    "status": "可参考",
+    "aliases": [
+      "并行泳道",
+      "实时时间轴",
+      "agent lanes",
+      "泳道审批",
+      "多代理控制台"
+    ],
+    "states": [
+      "含待确认阻塞态",
+      "批准放行清零态",
+      "拒绝标红态",
+      "切换时间刻度态"
+    ],
+    "a11y": {
+      "键盘": "时间窗口按钮、泳道内所有任务块及底栏批准/拒绝按钮全部原生可达",
+      "读屏": "底栏审批区绑定 aria-live=polite 播报当前选中任务与处理结果",
+      "减弱动效": "关闭任务块悬停微抬过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/agent-lanes）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-agent-lanes.js、stage/timeline.html",
+    "stage": {
+      "page": "stage/timeline.html",
+      "name": "实时并行泳道轴",
+      "problem": "AI 交互",
+      "blurb": "每位 Agent 独占一条横向时间泳道并向「现在」推进：一眼扫清谁在跑、谁空闲、谁交接给下游，并在待确认块上就地批准或拒绝。",
+      "pitch": "面向多 Agent 团队协同运转的实时总控泳道：左侧列明各角色、所用模型与当前状态标签，右侧横向时间轴用不同语义色标出进行中（蓝）、已完成（灰）、失败（红）与待确认（琥珀）任务块；点击待确认块或直接在底栏即可批准执行，免去逐个点进子会话。",
+      "contrast": {
+        "naive": "多代理各跑各的没有统一时间参照，既看不出谁刚把工作交接给谁，也容易漏掉某个挂起待审批的运维代理。",
+        "better": "一屏横向泳道统一对齐到「现在」，并把待确认审批条直接挂在画布底部，点一下就能放行被卡住的泳道。"
+      },
+      "tryIt": "点底栏「批准执行」或「拒绝」直接处理运维泳道的待确认项，观察顶部待确认计数归零；点击不同泳道任务块切换下方说明，点右上切换时间窗口。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 任务块按起始百分比与宽度百分比落在统一时间轴，批准后原地更新泳道状态与顶栏计数 */\nb.style.left = `${t.start}%`; b.style.width = `${t.width}%`;",
+      "principles": "多 Agent 总控室的第一要务是「1 秒定位被阻塞的那一条泳道并就地放行」，把观察与决策合在同一屏。",
+      "scenarios": [
+        "调研→写作→审校→运维等多角色 Agent 协作控制台",
+        "监控过去 30 分钟～2 小时并行任务状态与交接关系的运营视图"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 390,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-agent-lanes",
+        "file": "component/dp-agent-lanes.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-agent-lanes.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-agent-lanes.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-agent-lanes.js';",
+        "usage": "<dp-agent-lanes{{attrs}}></dp-agent-lanes>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

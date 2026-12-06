@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>成本与 Token 瀑布 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-cost-waterfall.js"></script>
+</head>
+<body>
+<dp-cost-waterfall id="cw" title="2026 模型价格调研报告" mode="cost"></dp-cost-waterfall>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-cost-waterfall");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("cw");
+  el.steps = [
+    { id: "s1", name: "拆解调研大纲", model: "Opus 5.5", dur: "2.1s", inK: 3.4, outK: 0.9, cost: 0.048, color: "#2558e8" },
+    { id: "s2", name: "抓取并抽取 8 份定价页", model: "Gemini Flash", dur: "4.8s", inK: 42.0, outK: 4.6, cost: 0.032, color: "#0ea5e9" },
+    { id: "s3", name: "跨厂商数据交叉核验", model: "Sonnet 5.5", dur: "6.4s", inK: 26.5, outK: 3.2, cost: 0.118, color: "#7c3aed" },
+    { id: "s4", name: "撰写完整对比正文", model: "Opus 5.5", dur: "9.2s", inK: 18.2, outK: 6.8, cost: 0.236, color: "#d97706" },
+    { id: "s5", name: "终稿格式与数字复核", model: "Sonnet 5.5", dur: "2.6s", inK: 9.1, outK: 1.4, cost: 0.041, color: "#15803d" },
+  ];
+  el.addEventListener("dp-mode-change", () => sfx("tick"));
+  stage.on("mode", (v) => el.setAttribute("mode", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.setAttribute("mode", "tokens"); await wait(750);
+    el.setAttribute("mode", "cost");
+  });
+</script>
+</body>
+</html>

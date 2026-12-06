@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>后台运行状态胶囊 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-running-now.js"></script>
+</head>
+<body>
+<dp-running-now id="rn" workspace="产品空间 / 后台任务" open="true"></dp-running-now>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-running-now");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("rn");
+  const sample = () => [
+    { id: "r1", title: "数据入库管线", step: "正在生成文本向量分块", done: 2, total: 4, state: "running" },
+    { id: "r2", title: "退款工单审核", step: "待批准向合作方退回 ¥1,680", done: 2, total: 3, state: "needs-you" },
+    { id: "r3", title: "每周进度摘要", step: "正在整理各分组本周交付", done: 1, total: 5, state: "running" },
+    { id: "r4", title: "依赖安全升级", step: "运行 212 项回归用例", done: 1, total: 4, state: "paused" },
+    { id: "r5", title: "客户线索补全", step: "已拉取 420 条企业公开资料", done: 3, total: 6, state: "running" },
+  ];
+  el.tasks = sample();
+  el.addEventListener("dp-task-control", () => sfx("tick"));
+  stage.on("open", (v) => el.setAttribute("open", v === "true" ? "true" : "false"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.tasks = sample();
+    await wait(500);
+    el.togglePause("r1");
+    await wait(650);
+    el.openTask("r2");
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+{
+  "c-motion": {
+    "how": "每枚图标是 30px 按钮，放在白色托盘里；选中项变深色，一条粉色短线靠弹簧滑到它正下方。",
+    "params": {
+      "行高": "46px",
+      "托盘高": "30px",
+      "按钮宽": "30px",
+      "按钮间距": "4px",
+      "图标": "18px",
+      "短线": "14×2px",
+      "选中色": "#1a1a1a",
+      "未选色": "#9a9aa2",
+      "强调色": "#ffb1ee",
+      "弹簧（估计）": "stiffness 420 damping 38"
+    },
+    "code": ".opt{width:30px;height:30px;color:#9a9aa2;transition:color .15s ease-out}\n.opt[data-active]{color:#1a1a1a}\n.ul{position:absolute;left:0;bottom:3px;width:14px;height:2px;border-radius:999px;background:#ffb1ee}",
+    "fit": "选项 2 到 4 个、差别能画出来的设置项",
+    "avoid": "选项多或含义抽象时，改用文字",
+    "replace": "图标路径、强调色",
+    "frames": [
+      "open.jpg"
+    ],
+    "credit": "机制来自 @shivraj_roy10：https://x.com/shivraj_roy10/status/2091847990424047634"
+  },
+  "c-palette": {
+    "how": "没选中的选项收起时 max-width 为 0 并轻微模糊；点箭头后全部展开，标题淡出，箭头变成粉框确认钮。",
+    "params": {
+      "展开时长": "460ms",
+      "缓动": "cubic-bezier(.34,1.35,.64,1)",
+      "淡入": "280ms",
+      "模糊": "1.5px"
+    },
+    "code": ".pal-opt{max-width:120px;padding:6px;transition:max-width .46s cubic-bezier(.34,1.35,.64,1),padding .46s cubic-bezier(.34,1.35,.64,1),opacity .28s,filter .28s}\n.pal-opt[data-hidden]{max-width:0;padding-inline:0;opacity:0;filter:blur(1.5px)}",
+    "fit": "行内空间够放全部选项的单选",
+    "avoid": "选项文字很长或超过 5 个",
+    "replace": "选项名",
+    "frames": [
+      "palette.jpg"
+    ],
+    "credit": "机制来自 @shivraj_roy10：https://x.com/shivraj_roy10/status/2091847990424047634"
+  },
+  "c-color": {
+    "how": "30px 高的窗口藏着两排色块，点箭头整列弹簧上移一排，选中色块显示白色对勾。",
+    "params": {
+      "窗口": "106×30px",
+      "色块": "20px",
+      "间距": "10px",
+      "弹簧（估计）": "stiffness 380 damping 24"
+    },
+    "code": ".sws{width:106px;height:30px;overflow:hidden}\n.crow{height:30px;display:flex;gap:10px;padding:0 4px 0 10px}",
+    "fit": "预设色多但想保持行高不变",
+    "avoid": "需要同时比较全部颜色",
+    "replace": "色值",
+    "frames": [
+      "color.jpg"
+    ],
+    "credit": "机制来自 @shivraj_roy10：https://x.com/shivraj_roy10/status/2091847990424047634"
+  },
+  "c-size": {
+    "how": "整条就是滑块，填充表示数值。按下才显示刻度和手柄；拖过两端按过界距离开方拉长整条，松手弹回。",
+    "params": {
+      "范围": "20–40px",
+      "刻度": "每 10%",
+      "过拉上限（估计）": "14px",
+      "手柄": "4×24px"
+    },
+    "code": "const over=f>1?e.clientX-r.right:f<0?r.left-e.clientX:0;\nconst stretch=over?Math.min(14,Math.sqrt(over)*1.6):0;",
+    "fit": "紧凑面板里的连续数值",
+    "avoid": "需要精确输入的数值，至少另配键盘或输入框",
+    "replace": "范围和单位",
+    "frames": [
+      "drag.jpg"
+    ],
+    "credit": "机制来自 @shivraj_roy10：https://x.com/shivraj_roy10/status/2091847990424047634"
+  },
+  "scroll": {
+    "how": "用两段遮罩渐变做顶底渐隐，进度在两端 10% 内拉满，到头的一侧不渐隐。",
+    "params": {
+      "渐隐高度": "可视高度 20%",
+      "触发区": "滚动进度 10%"
+    },
+    "code": "const m=sc.scrollHeight-sc.clientHeight,p=m>0?sc.scrollTop/m:0,H=sc.clientHeight*.2;\nsc.style.setProperty('--mt',Math.min(1,p/.1)*H+'px');\nsc.style.setProperty('--mb',Math.min(1,(1-p)/.1)*H+'px');",
+    "fit": "固定高度的滚动列表",
+    "avoid": "内容本身需要到边的列表",
+    "replace": "渐隐比例",
+    "frames": [
+      "color.jpg"
+    ],
+    "credit": "机制来自 @shivraj_roy10：https://x.com/shivraj_roy10/status/2091847990424047634"
+  },
+  "slot": {
+    "how": "色块放大成圆盘，内圈 6 片和外圈 12 片花瓣从中心错峰散开并去模糊，弧形滑杆在 450ms 后滑入，旋钮角度与 1 减明度成线性。",
+    "params": {
+      "圆盘": "280×scale",
+      "弧半径": "170",
+      "花瓣延迟": "0.06–0.455s",
+      "花瓣时长": "550ms",
+      "入场模糊": "12px"
+    },
+    "code": "@keyframes petal-in{0%{transform:translate(var(--fx),var(--fy)) scale(1.5);opacity:0;filter:blur(12px)}100%{transform:none;opacity:1;filter:blur(0)}}",
+    "fit": "颜色是主角的工具",
+    "avoid": "表单里的普通颜色字段",
+    "replace": "调色板",
+    "frames": [
+      "open.jpg"
+    ],
+    "credit": "机制来自 @shivraj_roy10：https://x.com/shivraj_roy10/status/2091847990424047634",
+    "a11y": {
+      "键盘": "色块回车展开并聚焦中心花瓣，弧形明度旋钮支持 role=slider 与方向键/Home/End 微调，Esc 收起并归还焦点",
+      "减弱动效": "响应系统 prefers-reduced-motion 与 reduced-motion 属性，去位移与缩放模糊，改为 140ms 淡入淡出",
+      "指针捕获": "弧形滑杆与旋钮采用 setPointerCapture 捕获，拖出圆盘外仍持续跟手并记住当前色相"
+    },
+    "aliases": ["开花取色"],
+    "states": [
+      "收起（单色块与色值输入）",
+      "展开（两圈 19 片花瓣与弧形明度滑杆）",
+      "拖动弧形明度旋钮"
+    ],
+    "stage": {
+      "page": "stage/slot.html",
+      "name": "色块展开取色",
+      "blurb": "色块放大为圆盘，两圈花瓣从中心错峰散开并去模糊，右侧弧形滑杆拖调明度。",
+      "pitch": "一个小色块里既能挑预设颜色，又能调明暗。平时只占一个色块的位置，点开才展开选色盘。",
+      "principles": "点击色块后容器以刚度 420、阻尼 38 的弹簧滑向正中，底盘从色块真实比例 0.1786 扩至 1，19 片花瓣按 0.06s 至 0.455s 错峰从中心去模糊散开；右侧 ±26° 弧形滑杆延迟 280ms 显露，用 setPointerCapture 将指针极角线性映射为明度，退场使用 150-200ms 强 ease-out 利落收束。",
+      "scenarios": [
+        "笔记标签、日历分类与画板画笔：平时只占一个色点，展开即提供整盘精选色与明度微调",
+        "轻量设计工具属性栏：支持植物与工作室两套色盘切换，也能通过 JS 传入自定义色表"
+      ],
+      "verbs": [
+        "选择",
+        "拖动"
+      ],
+      "height": 420,
+      "supportsDark": true,
+      "tryIt": "点击任意花瓣即时换色，拖右侧弧形滑杆微调明暗；点卡顶色块可完整收起再重新绽开，右侧可切换植物与工作室两套色盘。",
+      "contrast": {
+        "naive": "普通颜色选择器要不塞进拥挤的方格色块表，要不弹出沉重的 HSL 拾色器弹窗，既占空间又打断当前编辑。",
+        "better": "平时只占一枚 30px 色点，展开后以刚度 420 弹簧居中放大，19 片花瓣错峰去模糊绽开，并把明度做成贴合圆弧的直觉旋杆。"
+      },
+      "sounds": ["pop-open", "select", "pop-close"],
+      "formula": "// 花瓣极坐标错峰散开 + 弧形明度线性映射\nangle = clamp(atan2(dy, dx), -26°, +26°);\nlightness = 1 - (angle + 26°) / 52°;",
+      "component": {
+        "tag": "dp-petal-picker",
+        "file": "component/dp-petal-picker.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-petal-picker.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-petal-picker.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-petal-picker.js';",
+        "usage": "<dp-petal-picker value=\"#DF9142\"{{attrs}}></dp-petal-picker>\n<script>\n  document.querySelector('dp-petal-picker')\n    .addEventListener('dp-color-change', (e) => console.log(e.detail.value));\n</script>",
+        "attrMap": {
+          "palette": "palette",
+          "theme": "theme",
+          "size": "size",
+          "--dur-petal": "petal-duration",
+          "bouncy": "bouncy",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "palette",
+          "label": "色盘",
+          "type": "select",
+          "value": "botanical",
+          "options": [
+            { "value": "botanical", "label": "植物色盘" },
+            { "value": "studio", "label": "工作室色盘" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "size",
+          "label": "尺寸",
+          "type": "range",
+          "min": 20,
+          "max": 40,
+          "step": 1,
+          "value": 30,
+          "unit": "px"
+        },
+        {
+          "name": "--dur-petal",
+          "label": "花瓣时长",
+          "type": "range",
+          "min": 250,
+          "max": 1200,
+          "step": 10,
+          "value": 550,
+          "unit": "ms"
+        },
+        {
+          "name": "bouncy",
+          "label": "强弹",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-petal-picker.js",
+        "stage/slot.html"
+      ]
+    }
+  }
+}

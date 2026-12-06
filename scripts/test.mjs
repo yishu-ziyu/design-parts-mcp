@@ -1,5 +1,5 @@
 // test.mjs — 真实验收：spawn 真实 server 子进程，走 stdio JSON-RPC。
-// 两种数据路径各跑一遍：默认快照（library/）+ DESIGN_NOTES_PATH 指向本地真源。
+// 两种数据路径各跑一遍：独立仓库模式（DESIGN_NOTES_PATH=none）+ 本机联合模式（挂接本地 Design note）。
 // 输出断言计数（N/N passed），任何失败以非零码退出。
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -147,23 +147,19 @@ async function runSuite(envLabel, env) {
       t.assert(typeof byName[tool]?.description === "string" && byName[tool].description.length > 30, `${tool} description 非空`, byName[tool]?.description);
     }
 
-    // 3. search_parts("镜头") 命中 bento
-    const s = await c.callTool("search_parts", { query: "镜头" });
-    t.assert(!s.isError && s.text.includes("bento") && s.text.includes("镜头"), "search_parts(镜头) 命中 bento", s.text.slice(0, 120));
-    const sj = c.json(s.text);
-    t.assert(sj.results?.some((r) => r.note === "bento" && (r.type === "invention" || r.type === "part")), "search_parts(镜头) 结果含 bento 条目", JSON.stringify(sj.results?.slice(0, 2)));
+    const isUnified = Boolean(env.DESIGN_NOTES_PATH && !["none", "off"].includes(env.DESIGN_NOTES_PATH));
 
-    // 回归：多词和长句曾因要求所有词同时命中而返回 0 条
-    const multi = c.json((await c.callTool("search_parts", { query: "镜头 xyzzy" })).text);
-    t.assert(multi.results?.some((r) => r.note === "bento") && multi.unmatched?.includes("xyzzy"), "search_parts(多词) 命中任一词并报告未命中的词", JSON.stringify(multi.unmatched));
-    const sentence = c.json((await c.callTool("search_parts", { query: "给首页做一个镜头巡游的动效，要有弹性" })).text);
-    t.assert(sentence.results?.[0]?.note === "bento", "search_parts(长句) 把 bento 排在第一", JSON.stringify(sentence.results?.slice(0, 2)));
-    t.assert(sentence.results.length <= 8, "search_parts(长句) 默认最多返回 8 条", sentence.results.length);
+    // 3. 基础组件检索（两种模式均命中仓库自带 living/ 组件）
+    const sw = await c.callTool("search_parts", { query: "滑块" });
+    const swj = c.json(sw.text);
+    t.assert(!sw.isError && swj.results?.some((r) => r.note === "wake-slider"), "search_parts(滑块) 命中 wake-slider", sw.text.slice(0, 120));
+    const swMulti = c.json((await c.callTool("search_parts", { query: "滑块 xyzzy" })).text);
+    t.assert(swMulti.results?.some((r) => r.note === "wake-slider") && swMulti.unmatched?.includes("xyzzy"), "search_parts(多词) 命中任一词并报告未命中的词", JSON.stringify(swMulti.unmatched));
 
     // 4. search_parts("") 返回全量发明表
     const s0 = await c.callTool("search_parts", { query: "" });
     const s0j = c.json(s0.text);
-    t.assert(s0j.results?.length >= 10 && s0j.results.every((r) => r.type === "invention"), "search_parts(空) 返回全量发明表(≥10)", s0j.results?.length);
+    t.assert(s0j.results?.length >= 100 && s0j.results.every((r) => r.type === "invention"), "search_parts(空) 返回全量发明表(≥100)", s0j.results?.length);
 
     // 5. get_part("spine#dot") 光点机制参数
     const p = await c.callTool("get_part", { id: "spine#dot" });
@@ -173,22 +169,37 @@ async function runSuite(envLabel, env) {
     t.assert(Array.isArray(pj.params) && pj.params.length > 0, "get_part(spine#dot) 返回关键参数", JSON.stringify(pj.params));
     t.assert(path.isAbsolute(pj.indexHtmlPath ?? "") && pj.indexHtmlPath.endsWith(path.join("spine", "index.html")), "get_part 返回 index.html 绝对路径", pj.indexHtmlPath);
 
-    // 6. get_source("bento") 含 x.com 来源
-    const g = await c.callTool("get_source", { name: "bento" });
+    // 6. get_source("tool-approval") 含 GitHub 来源 URL
+    const g = await c.callTool("get_source", { name: "tool-approval" });
     const gj = c.json(g.text);
-    t.assert(typeof gj.readme === "string" && gj.readme.includes("x.com/RomaTesla"), "get_source(bento) README 含 x.com 来源", (gj.sourceUrl ?? "").slice(0, 80));
-    t.assert((gj.sourceUrl ?? "").startsWith("https://"), "get_source(bento) 提取来源 URL", gj.sourceUrl);
+    t.assert(typeof gj.readme === "string" && gj.readme.includes("vercel/ai-elements"), "get_source(tool-approval) 返回完整 README", (gj.sourceUrl ?? "").slice(0, 80));
+    t.assert((gj.sourceUrl ?? "").startsWith("https://"), "get_source(tool-approval) 提取来源 URL", gj.sourceUrl);
 
     // 7. 错误处理：未知笔记返回 isError
     const bad = await c.callTool("get_source", { name: "no-such-note" });
     t.assert(bad.isError && bad.text.includes("找不到笔记"), "get_source(未知笔记) 返回 isError", bad.text.slice(0, 80));
 
-    // 8. bare 笔记名 get_part("bento")
-    const bp = await c.callTool("get_part", { id: "bento" });
-    const bpj = c.json(bp.text);
-    t.assert(Array.isArray(bpj.detachables) && bpj.detachables.length === 4, "get_part(bento) 列出 4 个可拆锚点", bpj.detachables?.length);
-    // 用户报告：只写在 part.json 的锚点，按笔记名查不到（2026-11-05）
-    if (env.DESIGN_NOTES_PATH) {
+    // 8. bare 笔记名 get_part("flood") + 独立组件检索（两种模式都生效）
+    const fp = c.json((await c.callTool("get_part", { id: "flood" })).text);
+    t.assert(fp.anchors?.some((a) => a.anchor === "#card"), "get_part(flood) 列出 part.json 的锚点", fp.anchors?.length);
+    const pf = c.json((await c.callTool("get_part", { id: "press-feedback#buttons" })).text);
+    t.assert(
+      Boolean(pf.componentPath) && fs.existsSync(pf.componentPath) && pf.ready === true && pf.problemGroup === "基础控件",
+      "get_part(press-feedback#buttons) 返回存在的 componentPath、ready=true 与组件分类",
+      JSON.stringify({ path: pf.componentPath, ready: pf.ready, group: pf.problemGroup })
+    );
+
+    if (isUnified) {
+      // 历史研究笔记（存于本机 Design note/living/）在联合模式下自动合并可查
+      const s = await c.callTool("search_parts", { query: "镜头" });
+      t.assert(!s.isError && s.text.includes("bento") && s.text.includes("镜头"), "search_parts(镜头) 命中本机历史笔记 bento", s.text.slice(0, 120));
+      const sentence = c.json((await c.callTool("search_parts", { query: "给首页做一个镜头巡游的动效，要有弹性" })).text);
+      t.assert(sentence.results?.[0]?.note === "bento", "search_parts(长句) 把 bento 排在第一", JSON.stringify(sentence.results?.slice(0, 2)));
+      t.assert(sentence.results.length <= 8, "search_parts(长句) 默认最多返回 8 条", sentence.results.length);
+      const gb = c.json((await c.callTool("get_source", { name: "bento" })).text);
+      t.assert(typeof gb.readme === "string" && gb.readme.includes("x.com/RomaTesla"), "get_source(bento) README 含 x.com 来源", (gb.sourceUrl ?? "").slice(0, 80));
+      const bpj = c.json((await c.callTool("get_part", { id: "bento" })).text);
+      t.assert(Array.isArray(bpj.detachables) && bpj.detachables.length === 4, "get_part(bento) 列出 4 个可拆锚点", bpj.detachables?.length);
       // 用户决定不进库的页面不能被搜到（2026-11-05）
       const hid = c.json((await c.callTool("search_parts", { query: "全息 等高线" })).text);
       t.assert(!hid.results.some((r) => r.note === "holographic-instrument"), "未登记的页面不进搜索结果", hid.results.length);
@@ -208,8 +219,6 @@ async function runSuite(envLabel, env) {
       // 用户报告：同一个锚点在结果里出现两次（2026-11-05）
       const keys = dr.results.map((r) => `${r.note}#${r.anchor ?? ""}`);
       t.assert(new Set(keys).size === keys.length, "搜索结果里同一个锚点只出现一次", keys.length);
-      const fp = c.json((await c.callTool("get_part", { id: "flood" })).text);
-      t.assert(fp.anchors?.some((a) => a.anchor === "#card"), "get_part(flood) 列出 part.json 的锚点", fp.anchors?.length);
       // 参考站目录：零件检索后面附上相关外部网站，「待确认」的不附（2026-12-03）
       const tr = c.json((await c.callTool("search_parts", { query: "转场" })).text);
       t.assert(
@@ -226,8 +235,8 @@ async function runSuite(envLabel, env) {
       const html = fs.readFileSync(tmpOut, "utf8");
       fs.rmSync(tmpOut);
       t.assert(
-        built.onWall >= 3 && built.notOnWall > 400 && built.sites > 50 && html.includes("window.PARTS = ") && !html.includes("/*__DATA__*/"),
-        "build 生成网站：只把拆好舞台页的零件上墙，数据已内联",
+        built.onWall === 122 && built.readyCount >= 121 && built.sites > 50 && html.includes("window.PARTS = ") && !html.includes("/*__DATA__*/"),
+        "build 生成网站：122 个上墙组件数据已内联",
         JSON.stringify(built)
       );
       // 防止前端脚本出现语法错误导致页面空白（真实回归防护）
@@ -238,7 +247,7 @@ async function runSuite(envLabel, env) {
         try { new Function(code); } catch (err) { jsSyntaxOk = false; jsSyntaxErr = err.message; break; }
       }
       t.assert(jsSyntaxOk, "生成的 Studio 页面内联脚本全部通过 JS 语法解析", jsSyntaxErr);
-      // 全量专业化校验：全部上墙零件含变体下拉、深色支持、产品文案与可交付源码，且至少 34 个已封装独立组件
+      // 全量专业化校验：全部上墙零件含变体下拉、深色支持、产品文案与可交付源码，且至少 121 个已封装独立组件
       const dataMatch = html.match(/window\.PARTS = (\{[\s\S]*?\});\n<\/script>/);
       const galleryData = dataMatch ? JSON.parse(dataMatch[1]) : null;
       const missingMeta = (galleryData?.parts ?? []).filter(
@@ -255,15 +264,9 @@ async function runSuite(envLabel, env) {
         (x) => x?.component?.tag && x?.component?.install && x?.component?.usage
       ).length;
       t.assert(
-        galleryData?.parts?.length >= 34 && readyCompCount >= 34 && missingMeta.length === 0,
-        "全部上墙零件含变体下拉、深色支持、产品文案与源码，且 ≥34 个含完整独立组件元数据",
+        galleryData?.parts?.length === 122 && readyCompCount >= 121 && missingMeta.length === 0,
+        "全部 122 个上墙零件含变体下拉、深色支持、产品文案与源码，且 ≥121 个含完整独立组件元数据",
         JSON.stringify({ total: galleryData?.parts?.length, readyCompCount, missing: missingMeta.map((x) => x.id) })
-      );
-      const pf = c.json((await c.callTool("get_part", { id: "press-feedback#buttons" })).text);
-      t.assert(
-        Boolean(pf.componentPath) && fs.existsSync(pf.componentPath) && pf.ready === true && pf.problemGroup === "基础控件",
-        "get_part(press-feedback#buttons) 返回存在的 componentPath、ready=true 与组件分类",
-        JSON.stringify({ path: pf.componentPath, ready: pf.ready, group: pf.problemGroup })
       );
       const { PROBLEM_GROUPS } = await import("../server/library.js");
       const { parsePartProvenance } = await import("../server/gallery.js");
@@ -506,6 +509,9 @@ async function runSuite(envLabel, env) {
         JSON.stringify(stShow.results?.slice(0, 2).map((r) => r.id))
       );
       // serve.js 实测：白名单挂载 200、音频 Range 206、目录越界 403、未知挂载 404
+      if (!fs.existsSync(path.join(REPO_ROOT, "living", "index.html"))) {
+        buildGallery(resolveRoot(env.DESIGN_NOTES_PATH));
+      }
       const { startServer } = await import("../server/serve.js");
       const srv = await startServer(env.DESIGN_NOTES_PATH, 0);
       try {
@@ -627,20 +633,34 @@ async function runSuite(envLabel, env) {
         await new Promise((r) => srv.close(r));
       }
     } else {
-      const sr = c.json((await c.callTool("search_parts", { query: "镜头" })).text);
-      t.assert(Array.isArray(sr.references) && sr.references.length === 0, "快照里没有参考站目录时 references 为空", sr.references?.length);
+      // 独立仓库模式（无本机 Design note）：全部 122 个组件、旗舰样板、16 个 Web Audio 音效与公开文章均可直接运行，私人素材平滑为空
+      const sr = c.json((await c.callTool("search_parts", { query: "滑块" })).text);
+      t.assert(Array.isArray(sr.references) && sr.references.length === 0, "独立仓库模式无参考站目录时 references 为空", sr.references?.length);
+      const readyList = c.json((await c.callTool("search_parts", { query: "", readyOnly: true })).text);
+      t.assert(readyList.results?.length >= 121, "独立仓库模式直接返回全部 ≥121 个独立封装组件", readyList.results?.length);
+      const { buildGallery } = await import("../server/gallery.js");
       const { collectStudioAssets } = await import("../server/studio-assets.js");
       const { resolveRoot } = await import("../server/library.js");
-      const snapStudio = collectStudioAssets(resolveRoot(path.join(REPO_ROOT, "library")));
+      const standaloneRoot = resolveRoot(false);
+      const tmpOut = path.join(os.tmpdir(), `design-parts-standalone-${process.pid}.html`);
+      const built = buildGallery(standaloneRoot, { out: tmpOut });
+      fs.rmSync(tmpOut);
+      t.assert(built.onWall === 122 && built.readyCount >= 121, "独立仓库模式 buildGallery 直接构建全部 122 个上墙组件", JSON.stringify(built));
+      const snapStudio = collectStudioAssets(standaloneRoot);
       t.assert(
-        Array.isArray(snapStudio.works) && snapStudio.works.length === 0 && Array.isArray(snapStudio.audio) && snapStudio.audio.length === 0,
-        "快照模式下缺少同级目录时 Studio 资产平滑降级为空数组",
-        JSON.stringify({ works: snapStudio.works?.length, audio: snapStudio.audio?.length })
+        snapStudio.works?.length === 1 &&
+        snapStudio.works[0]?.id === "showcase:ai-reading-workbench" &&
+        snapStudio.uiSounds?.items?.length === 16 &&
+        snapStudio.essays?.length === 2 &&
+        snapStudio.audio?.length === 0 &&
+        snapStudio.tokens?.length === 0,
+        "独立仓库模式保留旗舰样板、16 个程序化音效与 2 篇公开文章，其余私人素材平滑为空",
+        JSON.stringify({ works: snapStudio.works?.length, sfx: snapStudio.uiSounds?.items?.length, essays: snapStudio.essays?.length, audio: snapStudio.audio?.length, tokens: snapStudio.tokens?.length })
       );
       const snapSearch = c.json((await c.callTool("search_studio", { query: "暖纸" })).text);
       t.assert(
         snapSearch.total === 0 && Array.isArray(snapSearch.results) && snapSearch.results.length === 0,
-        "快照模式下 search_studio 平滑返回空结果不报错",
+        "独立仓库模式下查本地私人令牌平滑返回空结果不报错",
         JSON.stringify(snapSearch.counts)
       );
     }
@@ -653,8 +673,10 @@ async function runSuite(envLabel, env) {
 }
 
 const results = [];
-results.push(await runSuite("snapshot(默认 library/)", {}));
-results.push(await runSuite("source(DESIGN_NOTES_PATH)", { DESIGN_NOTES_PATH: SOURCE_NOTES }));
+results.push(await runSuite("standalone(独立仓库)", { DESIGN_NOTES_PATH: "none" }));
+if (fs.existsSync(path.join(SOURCE_NOTES, "living", "INDEX.md"))) {
+  results.push(await runSuite("unified(仓库 + 本机 Design note)", { DESIGN_NOTES_PATH: SOURCE_NOTES }));
+}
 
 let totalPass = 0;
 let total = 0;

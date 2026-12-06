@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>提示词版本分叉轨 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-prompt-history.js"></script>
+</head>
+<body>
+<dp-prompt-history id="ph" topic="新品着陆页"></dp-prompt-history>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-prompt-history");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("ph");
+  const basePrompts = () => [
+    { id: "p1", text: "生成首屏三栏对比布局，强调零依赖与即插即用", artifact: "首屏草图 v1", cost: 0.04 },
+    { id: "p2", text: "把主标题压缩到 12 字以内，去掉多余副标卡片", artifact: "精简首屏 v2", cost: 0.03 },
+    { id: "p3", text: "补充深色模式配色令牌并检查移动端 366px 边距", artifact: "双主题版 v3", cost: 0.05 },
+  ];
+  el.prompts = basePrompts();
+  el.addEventListener("dp-fork", () => sfx("toggle-on"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.prompts = basePrompts();
+    await wait(550);
+    el.forkAt(1, "改为单栏大图叙事布局，突出真实交互演示");
+  });
+</script>
+</body>
+</html>

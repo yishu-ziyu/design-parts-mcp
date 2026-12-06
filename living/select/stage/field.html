@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>带副文案单选框 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-select.js"></script>
+</head>
+<body>
+<dp-select id="sel" open label="发布环境" value="staging" hint="切换后将同步更新部署目标"></dp-select>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-select");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("sel");
+  el.options = [
+    { value: "dev", label: "本地开发", description: "仅本机可见，关闭缓存与鉴权", color: "#10b981" },
+    { value: "staging", label: "预发验证", description: "与线上同构，用于发版前走查", color: "#2558e8" },
+    { value: "prod", label: "生产环境", description: "面向全部真实用户，需审批放行", color: "#f59e0b" },
+    { value: "archive", label: "归档只读（暂不可选）", description: "已停止写入的历史镜像", color: "#9ca3af", disabled: true },
+  ];
+  el.addEventListener("dp-change", () => sfx("toggle-on"));
+  stage.on("size", (v) => el.setAttribute("size", v));
+  stage.on("open", (v) => el.toggleAttribute("open", v === "true"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.setAttribute("open", "");
+    await wait(450);
+    el.value = "prod";
+    await wait(650);
+    el.value = "staging";
+  });
+</script>
+</body>
+</html>

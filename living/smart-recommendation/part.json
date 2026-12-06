@@ -1,0 +1,102 @@
+{
+  "card": {
+    "how": "面向配置推荐与自动化方案选择的诚实建议卡：不把高把握和低把握的建议混为一谈，用三格阶梯信号条配文字标明把握强弱；用户可展开「备选方案」菜单查看各方案把握度并切换，点击采纳原地切换绿色已采纳态并保留「撤销」。",
+    "params": {
+      "把握分档": "0 暂无把握 / 1 弱把握（琥珀）/ 2 中等把握（蓝）/ 3 强把握（绿）",
+      "备选弹层": "每项带推荐徽章与迷你三格信号条",
+      "可逆采纳": "采纳后显示绿色已采纳状态并提供一键撤销"
+    },
+    "fit": "1 条主推荐配 1～3 条备选、且需要诚实标明把握程度的决策建议",
+    "avoid": "必须强制暂停流程等待用户回答的阻塞提问（改用 decision-card）",
+    "status": "可参考",
+    "aliases": [
+      "智能建议卡",
+      "置信度推荐",
+      "smart recommendation",
+      "备选方案",
+      "把握度信号"
+    ],
+    "states": [
+      "主推荐展开态",
+      "折叠摘要态",
+      "备选菜单展开与切换态",
+      "已采纳可撤销态"
+    ],
+    "a11y": {
+      "键盘": "折叠标题、备选按钮、菜单项与采纳/撤销按钮均键盘可达",
+      "读屏": "菜单项标 role=menuitemradio 与 aria-checked，采纳结果设 role=status",
+      "减弱动效": "关闭折叠与按钮过渡"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/smart-recommendation.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-smart-recommendation.js、stage/card.html",
+    "stage": {
+      "page": "stage/card.html",
+      "name": "带置信度建议卡",
+      "problem": "AI 交互",
+      "blurb": "折叠白卡交代推荐理由，底托盘用三格信号条直白标出把握度（弱/中/强），支持打开备选方案菜单切换并一键采纳与撤销。",
+      "pitch": "面向配置推荐与自动化方案选择的诚实建议卡：不把高把握和低把握的建议混为一谈，用三格阶梯信号条配文字标明把握强弱；用户可展开「备选方案」菜单查看各方案把握度并切换，点击采纳原地切换绿色已采纳态并保留「撤销」。",
+      "contrast": {
+        "naive": "给出一条 AI 建议既不说明把握有多大，也不展示还有什么备选，用户要么盲目点确定要么完全不敢用。",
+        "better": "三格颜色分档的把握度信号（琥珀/蓝/绿）+ 备选方案弹层带推荐标签 + 采纳后原地撤销，轻而不独断。"
+      },
+      "tryIt": "点「备选方案」切换不同选项观察左下三格信号把握度颜色与理由联动，再点「采纳…」与「撤销」，也可点击顶栏折叠理由说明。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 三档信号按把握度自动映射色阶：1=琥珀弱把握 / 2=蓝色中把握 / 3=绿色强把握 */\n.bars[data-lv=\"1\"] i[data-on] { background: var(--sr-warn); }\n.bars[data-lv=\"3\"] i[data-on] { background: var(--sr-ok); }",
+      "principles": "如实交代推荐的把握强弱并把备选留在触手可及的位置，是让专业用户信任 AI 建议的关键。",
+      "scenarios": [
+        "同步策略、模型参数、告警阈值或索引配置的智能推荐卡",
+        "表单或设置面板顶部附带理由与备选方案的快捷建议"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 310,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-smart-recommendation",
+        "file": "component/dp-smart-recommendation.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-smart-recommendation.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-smart-recommendation.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-smart-recommendation.js';",
+        "usage": "<dp-smart-recommendation{{attrs}} title=\"同步策略建议\"></dp-smart-recommendation>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

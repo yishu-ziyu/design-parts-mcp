@@ -1,0 +1,102 @@
+{
+  "morph": {
+    "how": "面向状态按钮与不定长说明面板的柔焦尺寸过渡盒：当内容在 1 行、2 行与多行之间切换时，旧文本加 10px 模糊并淡出，新文本同步锐化显现，容器高度按 420ms 减速曲线顺滑伸缩；离场副本标 aria-hidden 与 inert，快速连点依然干净无残影。",
+    "params": {
+      "过渡时长": "默认 420ms cubic-bezier(0.22, 1, 0.36, 1)",
+      "模糊半径": "离场与入场两端 10px 柔焦（可配 blur 属性）",
+      "无障碍": "离场层立即设 aria-hidden=true 与 inert，避免读屏重复播报"
+    },
+    "fit": "2～5 段不同长度内容在同一卡片框内的原地柔焦切换",
+    "avoid": "整页路由跳转或每秒刷新十次以上的高频实时读数",
+    "status": "可参考",
+    "aliases": [
+      "模糊过渡",
+      "自适应高度盒",
+      "blur crossfade",
+      "柔焦切换",
+      "高度过渡"
+    ],
+    "states": [
+      "短文案态",
+      "多行长文案伸展态",
+      "发布按钮三态切换态",
+      "减弱动效直接切换态"
+    ],
+    "a11y": {
+      "键盘": "圆点指示器、下一条与发布按钮均原生可达",
+      "读屏": "内容盒与按钮绑定 aria-live=polite，旧副本设 aria-hidden 与 inert",
+      "减弱动效": "关闭柔焦动画与高度过渡，立刻清晰替换"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/motion/blur-crossfade）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-blur-crossfade.js、stage/morph.html",
+    "stage": {
+      "page": "stage/morph.html",
+      "name": "模糊过渡自适应盒",
+      "problem": "视觉与工具",
+      "blurb": "内容切换时旧内容柔焦淡出微放大、新内容自 98% 锐化落位，同时外框高度平滑过渡至新尺寸，绝不硬跳。",
+      "pitch": "面向状态按钮与不定长说明面板的柔焦尺寸过渡盒：当内容在 1 行、2 行与多行之间切换时，旧文本加 10px 模糊并淡出，新文本同步锐化显现，容器高度按 420ms 减速曲线顺滑伸缩；离场副本标 aria-hidden 与 inert，快速连点依然干净无残影。",
+      "contrast": {
+        "naive": "不同长度的提示或步骤面板切换时，高度瞬间猛跳一下把页面下方全部内容往下顶或往上拽，视觉生硬割裂。",
+        "better": "柔焦淡入淡出 + 实测新旧高度平滑过渡，同时把顶部按钮的「立即发布 → 发布中… → ✓ 已发布」原地过渡演出来。"
+      },
+      "tryIt": "连续点右下「下一条 →」或底部圆点在长短不一的三条公告间切换，紧盯灰底外框平滑伸高与收矮；再点右上「立即发布」体验原地状态切换。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 锁住旧高度→叠入新层测目标高度→下一帧平滑过渡至新高度，离场旧层设 inert */\nbox.style.height = prevH + \"px\";\nrequestAnimationFrame(() => (box.style.height = nextLayer.offsetHeight + \"px\"));",
+      "principles": "把「内容替换」和「容器高度变化」放在同一条时间曲线里走完，眼睛才不会在切页瞬间丢掉焦点。",
+      "scenarios": [
+        "引导步骤卡、发布公告盒与不同长度的动态说明面板",
+        "提交按钮的「保存 → 保存中… → 已保存」原地柔和切换"
+      ],
+      "verbs": [
+        "按压",
+        "转场"
+      ],
+      "height": 330,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-blur-crossfade",
+        "file": "component/dp-blur-crossfade.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-blur-crossfade.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-blur-crossfade.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-blur-crossfade.js';",
+        "usage": "<dp-blur-crossfade{{attrs}} title=\"版本 2.4 发布\" subtitle=\"3 项变更 · 待发布\"></dp-blur-crossfade>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

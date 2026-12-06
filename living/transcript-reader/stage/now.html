@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回到当前位置 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  dp-transcript-follow {
+    width: min(384px, calc(100vw - 40px));
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-transcript-follow.js"></script>
+</head>
+<body>
+  <dp-transcript-follow
+    id="reader"
+    heading="周末烘焙课 · 第 12 期"
+    pill-label="回到当前位置"
+    pill-position="bottom-center"
+    follow="78"
+    rate="2"
+  ></dp-transcript-follow>
+<script type="module">
+  await customElements.whenDefined("dp-transcript-follow");
+  const reader = document.getElementById("reader");
+
+  reader.items = [
+    { type: "heading", text: "从一袋面粉说起" },
+    { time: "18:02", text: "我第一次做面包，是照着面粉袋背面的配方做的，烤出来像一块砖，切都切不动。" },
+    { time: "18:10", text: "后来才知道，配方里写的时间只是参考。厨房温度差五度，发酵能差出一个小时。" },
+    { time: "18:19", text: "所以我现在基本不看表，看面团：体积涨到一倍半左右，表面有一点鼓起来的气泡。" },
+    { time: "18:28", text: "还可以用手指戳一下。坑慢慢回弹一半就差不多了；完全不回弹，说明已经发过头。" },
+    { type: "heading", text: "水和盐" },
+    { time: "18:38", text: "很多人怕面团粘手，就一直往里加面粉，结果含水量越来越低，组织变得很干。" },
+    { time: "18:47", text: "其实粘手是正常的。揉上十分钟，面筋起来了，它自己就不粘了，要给它一点时间。" },
+    { time: "18:56", text: "盐我一般在第二次搅拌时再放，太早放会抑制酵母，前期发得很慢。" },
+    { time: "19:04", text: "这个顺序不是铁律。但对新手来说，先把变量减少，比记住一堆规则更有用。" },
+    { type: "heading", text: "烤箱比你想的更重要" },
+    { time: "19:13", text: "家用烤箱的温度经常不准，旋钮标着两百度，里面可能只有一百八。" },
+    { time: "19:20", text: "买一个十几块钱的烤箱温度计，比换任何一款面粉都管用。" },
+    { time: "19:27", text: "预热也要够久，至少二十分钟，让内壁也热透，而不只是空气热了。" },
+    { time: "19:35", text: "出炉以后别急着切。等它凉到手心的温度，里面的水汽才会稳定下来。" },
+    { time: "19:44", text: "我觉得做面包最难的，其实是忍住最后这半个小时。" },
+  ];
+
+  let demo = 0;
+  let scripting = false;
+  const stopDemo = () => { demo++; };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  reader.addEventListener("dp-follow-change", () => {
+    if (!scripting) stopDemo();
+  });
+  reader.addEventListener("dp-line-select", () => {
+    stopDemo();
+  });
+
+  stage.on("pill-position", (v) => reader.setAttribute("pill-position", v));
+  stage.on("follow", (v) => reader.setAttribute("follow", v));
+  stage.on("rate", (v) => reader.setAttribute("rate", v));
+  stage.on("reduced", (v) => reader.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => reader.setAttribute("theme", theme));
+
+  async function play() {
+    const my = ++demo;
+    scripting = true;
+    reader.replay();
+    scripting = false;
+
+    await wait(4800);
+    if (my !== demo) return;
+    scripting = true;
+    reader.detach();
+    reader.scrollByOffset(240);
+    scripting = false;
+
+    await wait(2600);
+    if (my !== demo) return;
+    reader.flashPillPress(120);
+    await wait(120);
+    if (my !== demo) return;
+    scripting = true;
+    reader.jumpToCurrent();
+    scripting = false;
+  }
+
+  stage.onReplay(play);
+  play();
+</script>
+</body>
+</html>

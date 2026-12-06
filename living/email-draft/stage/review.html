@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>邮件草稿审校卡 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-email-draft.js"></script>
+</head>
+<body>
+<dp-email-draft id="ed"></dp-email-draft>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-email-draft");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("ed");
+  el.draft = {
+    reference: "SUB-1182",
+    account: "北风物流有限公司",
+    amount: "¥64,800",
+    status: "5 天后续期",
+    agent: "续约跟进助手",
+    attachment: "年度续约报价单.pdf",
+    linkLabel: "查看报价明细",
+    contacts: [
+      { name: "赵明远", email: "mingyuan@northwind.cn" },
+      { name: "李婉晴", email: "wanqing@northwind.cn" },
+      { name: "财务对接组", email: "billing@northwind.cn" },
+    ],
+    tones: [
+      { id: "friendly", label: "友好", template: "{name} 你好，提前提醒贵司的成长版订阅将于 12 月 11 日续期（年费 ¥64,800）。如需增减席位或改按月结算，可直接打开下方链接确认：" },
+      { id: "short", label: "简短", template: "{name} 你好，成长版订阅将于 12 月 11 日续期（¥64,800/年）。如需调整席位请见：" },
+      { id: "formal", label: "正式", template: "尊敬的 {name}：贵司成长版年度服务将于 12 月 11 日到期自动续约，本周期金额为人民币 64,800 元。如对席位或账单方式有变更需求，请审阅附件报价：" },
+    ],
+  };
+  el.addEventListener("dp-send", () => sfx("toggle-on"));
+  el.addEventListener("dp-discard", () => sfx("tick"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.undo();
+    await wait(450);
+    el.pickTone("short");
+    await wait(600);
+    el.pickTone("friendly");
+  });
+</script>
+</body>
+</html>

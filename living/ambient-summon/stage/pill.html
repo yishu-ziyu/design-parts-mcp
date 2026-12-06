@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>待命与贴边唤起 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-ambient-summon.js"></script>
+</head>
+<body>
+  <dp-ambient-summon
+    id="pill"
+    state="suggesting"
+    dock="right"
+    status-text="随时待命"
+    last-result="已整理本页 4 项重点"
+    suggestion="检测到长表格，需要整理成摘要吗？"
+    shortcut="⌘K"
+  ></dp-ambient-summon>
+
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-ambient-summon");
+
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+
+  const pill = document.getElementById("pill");
+  pill.actions = [
+    { id: "summarize", label: "提炼当前页要点", hint: "保留原表数字与结论", shortcut: "1" },
+    { id: "compare", label: "横向对比异常行", hint: "标出超出阈值的条目", shortcut: "2" },
+    { id: "draft", label: "起草跟进回复", hint: "基于已读内容生成简短草稿", shortcut: "3" },
+  ];
+
+  pill.addEventListener("dp-summon-open", () => sfx("toggle-on"));
+  pill.addEventListener("dp-summon-close", () => sfx("tick"));
+  pill.addEventListener("dp-summon-action", () => sfx("toggle-on"));
+  pill.addEventListener("dp-summon-dismiss", () => sfx("tick"));
+
+  let token = 0;
+  async function replay() {
+    const my = ++token;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    pill.setAttribute("state", "docked");
+    await wait(520);
+    if (my !== token) return;
+    pill.setAttribute("state", "suggesting");
+    await wait(780);
+    if (my !== token) return;
+    pill.openPanel();
+    await wait(1200);
+    if (my !== token) return;
+    pill.setAttribute("state", "suggesting");
+  }
+
+  stage.on("dock", (v) => pill.setAttribute("dock", v));
+  stage.on("state", (v) => pill.setAttribute("state", v));
+  stage.on("reduced", (v) => pill.toggleAttribute("reduced-motion", v === "true"));
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.onTheme((theme) => pill.setAttribute("theme", theme));
+  stage.onReplay(replay);
+</script>
+</body>
+</html>

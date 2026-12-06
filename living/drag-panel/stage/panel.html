@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拖动面板 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  :root {
+    --map-bg: #efeee9;
+    --map-block: #e6e4dc;
+    --map-bldg: #dddad0;
+    --map-bldg-hi: #e9e7e0;
+    --map-park: #d7e6d6;
+    --map-tree: #c1d8c1;
+    --map-road-case: #dedcd3;
+    --map-road: #fcfbf8;
+    --map-road-sub: #f6f5f0;
+    --map-label: rgba(65, 64, 58, .56);
+    --map-route-case: rgba(255, 255, 255, .92);
+    --map-route: #226646;
+    --map-pill-bg: rgba(255, 255, 255, .92);
+    --map-pill-line: rgba(23, 24, 26, .08);
+    --chip-bg: rgba(23, 24, 26, .052);
+    --open-bg: rgba(34, 102, 70, .11);
+    --open-ink: #1e593d;
+  }
+  :root[data-theme="dark"] {
+    --map-bg: #131519;
+    --map-block: #191c22;
+    --map-bldg: #20242c;
+    --map-bldg-hi: #262b35;
+    --map-park: #15251d;
+    --map-tree: #1c3327;
+    --map-road-case: #0d0f13;
+    --map-road: #262b35;
+    --map-road-sub: #1e222b;
+    --map-label: rgba(210, 214, 222, .38);
+    --map-route-case: rgba(19, 21, 25, .86);
+    --map-route: #4fc48a;
+    --map-pill-bg: rgba(28, 29, 34, .92);
+    --map-pill-line: rgba(255, 255, 255, .12);
+    --chip-bg: rgba(255, 255, 255, .08);
+    --open-bg: rgba(79, 196, 138, .16);
+    --open-ink: #72d0a1;
+  }
+
+  dp-drag-panel {
+    width: min(338px, calc(100vw - 36px));
+    height: 452px;
+    --dp-height: 344px;
+    --dp-backdrop: var(--map-bg);
+  }
+
+  /* 简洁矢量地图底图：无外链图片，浅深色自适应 */
+  .map-scene {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    user-select: none;
+  }
+  .map-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .map-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 14px 14px 0;
+  }
+  .loc-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: var(--map-pill-bg);
+    box-shadow: 0 0 0 1px var(--map-pill-line), 0 4px 12px rgba(0, 0, 0, .06);
+    backdrop-filter: blur(8px);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .loc-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--map-route);
+    box-shadow: 0 0 0 3px var(--open-bg);
+  }
+  .phase-pill {
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: var(--map-pill-bg);
+    box-shadow: 0 0 0 1px var(--map-pill-line);
+    backdrop-filter: blur(8px);
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: color 140ms ease, background-color 140ms ease;
+  }
+  .phase-pill.active {
+    color: var(--open-ink);
+    background: var(--map-pill-bg);
+  }
+
+  .map-pin {
+    position: absolute;
+    left: 62%;
+    top: 39%;
+    transform: translate(-50%, -100%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+  }
+  .pin-tag {
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--surface);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .20);
+  }
+  .pin-stem {
+    width: 2px;
+    height: 7px;
+    background: var(--ink);
+  }
+  .pin-base {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2.5px solid var(--ink);
+  }
+
+  .user-me {
+    position: absolute;
+    left: 26%;
+    top: 56%;
+    transform: translate(-50%, -50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #2f7df6;
+    border: 2.5px solid #ffffff;
+    box-shadow: 0 0 0 6px rgba(47, 125, 246, .18);
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* 抽屉头部（收起态直接可见，信息密度清晰） */
+  .sheet-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .sheet-title-wrap { min-width: 0; }
+  .sheet-title {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 600;
+    letter-spacing: -.02em;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .sheet-sub {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .open-badge {
+    flex: none;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--open-bg);
+    color: var(--open-ink);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .sheet-body {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .fact-row {
+    display: grid;
+    grid-template-columns: 1.28fr 0.84fr 1fr;
+    gap: 6px;
+    margin: 6px 0 14px;
+  }
+  .fact-chip {
+    min-width: 0;
+    padding: 8px 8px;
+    border-radius: 10px;
+    background: var(--chip-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .fact-chip span {
+    font-size: 10.5px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .fact-chip b {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sheet-note {
+    margin: 0 0 14px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .sheet-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn {
+    flex: 1;
+    border: 0;
+    border-radius: 10px;
+    height: 36px;
+    padding: 0 14px;
+    background: var(--ink);
+    color: var(--surface);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 550;
+    cursor: pointer;
+    transition: opacity 140ms var(--ease-out), transform 100ms var(--ease-out);
+  }
+  .btn.ghost {
+    flex: 0 0 auto;
+    background: var(--chip-bg);
+    color: var(--ink);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover { opacity: 0.88; }
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-drag-panel.js"></script>
+</head>
+<body>
+  <dp-drag-panel
+    id="panel"
+    variant="sheet"
+    collapsed-height="112"
+    radius="22"
+    handle-label="拖动或点击切换地点详情；上箭头展开，下箭头收起"
+  >
+    <div class="map-scene">
+      <svg class="map-svg" viewBox="0 0 340 452" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="340" height="452" fill="var(--map-bg)"/>
+
+        <!-- 静安公园与林荫绿地 -->
+        <path d="M132 10 L248 6 C252 38, 250 76, 246 101 L130 105 C126 70, 128 36, 132 10 Z" fill="var(--map-park)"/>
+        <path d="M266 134 C290 130, 316 132, 336 136 L336 224 L268 225 C264 195, 264 162, 266 134 Z" fill="var(--map-park)"/>
+        <!-- 树冠肌理 -->
+        <g fill="var(--map-tree)" opacity=".72">
+          <circle cx="156" cy="44" r="15"/><circle cx="174" cy="38" r="11"/><circle cx="164" cy="60" r="10"/>
+          <circle cx="216" cy="54" r="14"/><circle cx="230" cy="66" r="10"/><circle cx="204" cy="70" r="9"/>
+          <circle cx="294" cy="164" r="13"/><circle cx="312" cy="176" r="11"/><circle cx="288" cy="186" r="9"/>
+        </g>
+
+        <!-- 真实多形态街区与建筑体块（带轻偏移底座阴影） -->
+        <g fill="var(--map-bldg)">
+          <path d="M18 30 h44 v26 h-24 v26 h-20 z"/>
+          <rect x="70" y="34" width="34" height="52" rx="4"/>
+          <rect x="266" y="28" width="54" height="32" rx="4"/>
+          <rect x="272" y="68" width="48" height="28" rx="4"/>
+          <path d="M22 128 h34 v60 h-16 v-38 h-18 z"/>
+          <rect x="66" y="132" width="38" height="36" rx="4"/>
+          <rect x="66" y="176" width="38" height="40" rx="4"/>
+          <path d="M132 126 h56 v32 h-34 v22 h-22 z"/>
+          <rect x="196" y="128" width="46" height="58" rx="5"/>
+          <rect x="134" y="186" width="48" height="28" rx="4"/>
+          <rect x="22" y="250" width="46" height="62" rx="5"/>
+          <rect x="76" y="252" width="30" height="56" rx="4"/>
+          <rect x="134" y="246" width="66" height="46" rx="5"/>
+          <rect x="210" y="244" width="106" height="44" rx="5"/>
+        </g>
+        <g fill="var(--map-bldg-hi)" transform="translate(-1.5 -1.5)">
+          <path d="M18 30 h44 v26 h-24 v26 h-20 z"/>
+          <rect x="70" y="34" width="34" height="52" rx="4"/>
+          <rect x="266" y="28" width="54" height="32" rx="4"/>
+          <rect x="272" y="68" width="48" height="28" rx="4"/>
+          <path d="M22 128 h34 v60 h-16 v-38 h-18 z"/>
+          <rect x="66" y="132" width="38" height="36" rx="4"/>
+          <rect x="66" y="176" width="38" height="40" rx="4"/>
+          <path d="M132 126 h56 v32 h-34 v22 h-22 z"/>
+          <rect x="196" y="128" width="46" height="58" rx="5"/>
+          <rect x="134" y="186" width="48" height="28" rx="4"/>
+          <rect x="22" y="250" width="46" height="62" rx="5"/>
+          <rect x="76" y="252" width="30" height="56" rx="4"/>
+          <rect x="134" y="246" width="66" height="46" rx="5"/>
+          <rect x="210" y="244" width="106" height="44" rx="5"/>
+        </g>
+
+        <!-- 道路外描边（casing） -->
+        <g fill="none" stroke="var(--map-road-case)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-10 113 C90 112, 220 110, 350 107" stroke-width="15"/>
+          <path d="M-10 233 C110 231, 230 229, 350 227" stroke-width="12"/>
+          <path d="M119 -10 C118 110, 116 230, 114 360" stroke-width="15"/>
+          <path d="M254 -10 C255 110, 257 230, 259 360" stroke-width="11"/>
+        </g>
+
+        <!-- 次干道与弄堂支路 -->
+        <g fill="none" stroke="var(--map-road-sub)" stroke-linecap="round">
+          <path d="M62 113 L61 232" stroke-width="5.5"/>
+          <path d="M190 111 L191 229" stroke-width="5.5"/>
+          <path d="M118 171 L190 170" stroke-width="4.5"/>
+          <path d="M150 58 C176 52, 204 54, 228 62" stroke-width="3" stroke-dasharray="3 4" opacity=".75"/>
+        </g>
+
+        <!-- 主干道内芯 -->
+        <g fill="none" stroke="var(--map-road)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-10 113 C90 112, 220 110, 350 107" stroke-width="12.5"/>
+          <path d="M-10 233 C110 231, 230 229, 350 227" stroke-width="9.5"/>
+          <path d="M119 -10 C118 110, 116 230, 114 360" stroke-width="12.5"/>
+          <path d="M254 -10 C255 110, 257 230, 259 360" stroke-width="8.5"/>
+        </g>
+
+        <!-- 细腻制图街道与公园注记 -->
+        <g fill="var(--map-label)" font-size="8.5" font-weight="500" font-family="Inter, -apple-system, 'PingFang SC', sans-serif" letter-spacing="0.06em">
+          <text x="150" y="116">愚 园 路</text>
+          <text x="158" y="235.5">南 京 西 路</text>
+          <text x="186" y="84" text-anchor="middle" opacity=".82">静安公园</text>
+          <text x="115" y="180" transform="rotate(-90 115 180)" text-anchor="middle">常 德 路</text>
+        </g>
+
+        <!-- 步行路线：双层描边（白光晕外廓 + 森林绿虚线内芯） -->
+        <path d="M88 253 C106 246, 115 232, 116 214 L117 148 C118 126, 134 113, 158 112 L211 110 L211 176"
+              fill="none" stroke="var(--map-route-case)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M88 253 C106 246, 115 232, 116 214 L117 148 C118 126, 134 113, 158 112 L211 110 L211 176"
+              fill="none" stroke="var(--map-route)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 7.5"/>
+      </svg>
+
+      <div class="map-top">
+        <span class="loc-pill"><i class="loc-dot" aria-hidden="true"></i>静安区 · 步行 6 分钟</span>
+        <span class="phase-pill" id="phasePill">上拖或轻甩展开</span>
+      </div>
+
+      <div class="map-pin">
+        <span class="pin-tag">愚园路 1088 号</span>
+        <span class="pin-stem"></span>
+        <span class="pin-base"></span>
+      </div>
+      <div class="user-me" title="当前位置"></div>
+    </div>
+
+    <div slot="title" class="sheet-head">
+      <div class="sheet-title-wrap">
+        <h2 class="sheet-title">愚园路 1088 号 · 咖啡工坊</h2>
+        <p class="sheet-sub"><span>距你 480 米</span><span>·</span><span id="subHint">轻甩展开看详情</span></p>
+      </div>
+      <span class="open-badge">营业中</span>
+    </div>
+
+    <div slot="sheet" class="sheet-body">
+      <div class="fact-row">
+        <div class="fact-chip"><span>营业时间</span><b>09:00–22:00</b></div>
+        <div class="fact-chip"><span>步行到达</span><b>6 分钟</b></div>
+        <div class="fact-chip"><span>座位设施</span><b>窗边有插座</b></div>
+      </div>
+      <p class="sheet-note">地铁 2 号线静安寺站 1 号口出站直行 400 米即达；回弹途中随时可以再抓住把手折返，不会强行播完动画。</p>
+      <div class="sheet-actions">
+        <button class="btn" type="button" id="navBtn">开始步行导航</button>
+        <button class="btn ghost" type="button" data-dp-close>收起</button>
+      </div>
+    </div>
+  </dp-drag-panel>
+
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-drag-panel");
+  const kit = createSoundKit({ volume: 0.36 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+
+  const panel = document.getElementById("panel");
+  const phasePill = document.getElementById("phasePill");
+  const subHint = document.getElementById("subHint");
+  const navBtn = document.getElementById("navBtn");
+
+  const LABELS = {
+    collapsed: "上拖或轻甩展开",
+    expanded: "下拉或松手甩回",
+    dragging: "松手按速度停靠",
+    settling: "回弹中可再抓住",
+  };
+
+  let lastState = "collapsed";
+  panel.addEventListener("dp-detent-change", (e) => {
+    const s = e.detail.state;
+    phasePill.textContent = LABELS[s] ?? LABELS.collapsed;
+    phasePill.classList.toggle("active", s === "dragging" || s === "settling");
+    if (subHint) {
+      subHint.textContent = e.detail.expanded ? "下拉或点收起返回地图" : "轻甩展开看详情";
+    }
+    if ((s === "expanded" || s === "collapsed") && s !== lastState) {
+      sfx("thud");
+    }
+    lastState = s;
+  });
+
+  navBtn.addEventListener("click", () => {
+    sfx("tap");
+    const prev = navBtn.textContent;
+    navBtn.textContent = "已规划步行路线 · 480 米";
+    setTimeout(() => (navBtn.textContent = prev), 1800);
+  });
+
+  stage.on("variant", (v) => panel.setAttribute("variant", v));
+  stage.on("collapsedHeight", (v) => panel.setAttribute("collapsed-height", String(v)));
+  stage.on("--dp-radius", (v) => panel.setAttribute("radius", String(v)));
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.on("reduced", (v) => panel.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => panel.setAttribute("theme", theme));
+  stage.onReplay(() => panel.replay());
+</script>
+</body>
+</html>

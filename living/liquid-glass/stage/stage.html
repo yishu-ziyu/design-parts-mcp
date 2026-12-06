@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>折射玻璃 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  dp-liquid-glass {
+    width: min(380px, calc(100vw - 40px));
+    height: 320px;
+  }
+
+  .page {
+    position: absolute;
+    inset: 0;
+    padding: 24px;
+    background:
+      linear-gradient(90deg, rgba(23, 24, 26, 0.06) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(rgba(23, 24, 26, 0.06) 1px, transparent 1px) 0 0 / 24px 24px,
+      #ffffff;
+    color: var(--ink);
+  }
+  :root[data-theme="dark"] .page {
+    background:
+      linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 24px 24px,
+      #1c1d21;
+  }
+
+  .eyebrow {
+    font-family: "Geist Mono", ui-monospace, monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    line-height: 24px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .eyebrow i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #2b59c3;
+  }
+  :root[data-theme="dark"] .eyebrow i {
+    background: #6f9bff;
+  }
+
+  .title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 32px;
+    color: var(--ink);
+  }
+
+  .stripes {
+    margin: 14px 0 0;
+    height: 112px;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    box-shadow: inset 0 0 0 1px rgba(23, 24, 26, 0.06);
+  }
+  .stripes span {
+    flex: 1;
+  }
+  .s-a { background: #2558e8; }
+  .s-b { background: #5a84f2; }
+  .s-c { background: #9db7f8; }
+  .s-d { background: #eab168; }
+  .s-e { background: #d6713c; }
+  .s-f { background: #17181a; }
+  .s-w { background: #f8f8f6; }
+
+  :root[data-theme="dark"] .s-w { background: #58647e; }
+  :root[data-theme="dark"] .s-f { background: #e8e8e4; }
+
+  .ticks {
+    margin: 14px 0 0;
+    height: 10px;
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(23, 24, 26, 0.22) 0 1px,
+      transparent 1px 12px
+    );
+    opacity: .65;
+  }
+  :root[data-theme="dark"] .ticks {
+    background: repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.24) 0 1px,
+      transparent 1px 12px
+    );
+  }
+
+  .body {
+    margin: 14px 0 0;
+    font-size: 12px;
+    line-height: 20px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .body em {
+    font-style: normal;
+    color: #2558e8;
+    font-weight: 560;
+  }
+  :root[data-theme="dark"] .body em {
+    color: #7ea6ff;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-liquid-glass.js"></script>
+</head>
+<body>
+  <dp-liquid-glass
+    id="glass"
+    shape="lens"
+    depth="36"
+    size="104"
+    splay="10"
+    curve="2"
+    chroma="0.04"
+    glint="42"
+  >
+    <div class="page">
+      <div class="eyebrow"><i aria-hidden="true"></i>OPTICS · 03</div>
+      <h2 class="title">屈光测试卡</h2>
+      <div class="stripes" aria-hidden="true">
+        <span class="s-a"></span><span class="s-w"></span>
+        <span class="s-b"></span><span class="s-w"></span>
+        <span class="s-c"></span><span class="s-w"></span>
+        <span class="s-d"></span><span class="s-w"></span>
+        <span class="s-e"></span><span class="s-w"></span>
+        <span class="s-f"></span>
+      </div>
+      <div class="ticks" aria-hidden="true"></div>
+      <p class="body mono"><span>IOR <em>1.52</em></span><span>380–700nm</span></p>
+    </div>
+  </dp-liquid-glass>
+
+<script type="module">
+  await customElements.whenDefined("dp-liquid-glass");
+  const glass = document.getElementById("glass");
+
+  stage.on("shape", (v) => glass.setAttribute("shape", v));
+  stage.on("depth", (v) => glass.setAttribute("depth", String(v)));
+  stage.on("size", (v) => glass.setAttribute("size", String(v)));
+  stage.on("curve", (v) => glass.setAttribute("curve", String(v)));
+  stage.on("chroma", (v) => glass.setAttribute("chroma", String(v)));
+  stage.on("reduced", (v) => glass.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => {
+    glass.setAttribute("theme", theme);
+    glass.syncScene();
+  });
+  stage.onReplay(() => glass.replay());
+
+  document.fonts.ready.then(() => {
+    glass.syncScene();
+    glass.replay();
+  });
+</script>
+</body>
+</html>

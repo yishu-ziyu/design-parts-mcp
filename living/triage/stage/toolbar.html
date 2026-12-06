@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>批量操作条 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-bulk-toolbar.js"></script>
+<style>
+  :root {
+    --row-bg: #ffffff;
+    --row-border: rgba(23, 24, 26, .08);
+    --row-read-bg: rgba(23, 24, 26, .03);
+    --row-sel-bg: #17181a;
+    --row-sel-ink: #ffffff;
+    --row-sel-sub: rgba(255, 255, 255, .72);
+    --row-sel-muted: rgba(255, 255, 255, .55);
+    --cb-bg: #ffffff;
+    --cb-border: rgba(23, 24, 26, .18);
+    --cb-border-hover: rgba(23, 24, 26, .34);
+    --cb-checked: #868fa0;
+    --kbd-bg: #ffffff;
+    --kbd-border: rgba(23, 24, 26, .10);
+    --kbd-shadow: rgba(23, 24, 26, .08);
+  }
+  :root[data-theme="dark"] {
+    --row-bg: #232429;
+    --row-border: rgba(255, 255, 255, .09);
+    --row-read-bg: rgba(255, 255, 255, .03);
+    --row-sel-bg: #f2f2f0;
+    --row-sel-ink: #17181a;
+    --row-sel-sub: rgba(23, 24, 26, .72);
+    --row-sel-muted: rgba(23, 24, 26, .56);
+    --cb-bg: #282a30;
+    --cb-border: rgba(255, 255, 255, .24);
+    --cb-border-hover: rgba(255, 255, 255, .42);
+    --cb-checked: #6e7b91;
+    --kbd-bg: #25262b;
+    --kbd-border: rgba(255, 255, 255, .14);
+    --kbd-shadow: rgba(0, 0, 0, .4);
+  }
+
+  .card { width: min(384px, calc(100vw - 40px)); padding: 16px 12px 12px; user-select: none; -webkit-user-select: none; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 8px 10px 14px; }
+  .head h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.015em; }
+  .head .left { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .bar-slot { min-height: 40px; padding: 0 14px; margin-bottom: 6px; display: flex; align-items: center; }
+  .bar-slot.is-floating { justify-content: flex-start; min-height: 44px; }
+  dp-bulk-toolbar svg { width: 18px; height: 18px; display: block; }
+
+  .cb {
+    appearance: none; -webkit-appearance: none; margin: 0; flex: none; position: relative; cursor: pointer;
+    width: 18px; height: 18px; border-radius: 5px; background: var(--cb-bg);
+    box-shadow: 0 0 0 1px var(--cb-border), 0 1px 2px rgba(0, 0, 0, .06);
+    transition: background-color 120ms var(--ease-out), box-shadow 120ms var(--ease-out), scale 120ms var(--ease-out);
+  }
+  .cb:hover { box-shadow: 0 0 0 1px var(--cb-border-hover), 0 1px 2px rgba(0, 0, 0, .06); }
+  .cb:active { scale: .92; }
+  .cb:checked { background: var(--cb-checked); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 0 0 1px var(--cb-checked); }
+  .cb::after { content: ""; position: absolute; left: 50%; top: 50%; opacity: 0; }
+  .cb:checked::after {
+    opacity: 1; width: 5px; height: 9px; border: solid #fff; border-width: 0 1.75px 1.75px 0; border-radius: 0 0 1.5px 0;
+    transform: translate(-50%, -62%) rotate(45deg); animation: tb-mark 160ms var(--ease-out);
+  }
+  @keyframes tb-mark { from { opacity: 0; scale: .5; } }
+
+  #rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .row {
+    height: 40px; padding: 0 14px; border-radius: 999px; cursor: pointer;
+    display: grid; grid-template-columns: 18px 56px minmax(0, 1fr) auto; column-gap: 12px; align-items: center;
+    background: var(--row-bg); box-shadow: inset 0 0 0 1px var(--row-border);
+    font-size: 13px; white-space: nowrap;
+    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+  }
+  .row:hover { background: var(--wash); }
+  .row.read { background: var(--row-read-bg); box-shadow: none; color: var(--muted); }
+  .row.read:hover { background: var(--wash); }
+  .from { font-weight: 550; overflow: hidden; text-overflow: ellipsis; }
+  .read .from { font-weight: 400; }
+  .subj { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+  .read .subj { color: var(--muted); }
+  .when {
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; color: var(--muted);
+    font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 6px;
+  }
+  .star { width: 12px; height: 12px; display: none; color: var(--ink); }
+  .starred .star { display: block; }
+  .row.sel { background: var(--row-sel-bg); color: var(--row-sel-ink); box-shadow: none; }
+  .row.sel .subj { color: var(--row-sel-sub); }
+  .row.sel .when, .row.sel .star { color: var(--row-sel-muted); }
+  .row.sel .cb:not(:checked) { background: transparent; box-shadow: 0 0 0 1px var(--row-sel-muted); }
+  .row.focused { box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .row.sel.focused { box-shadow: inset 0 0 0 1.5px var(--row-sel-sub); }
+
+  .keys { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 12px 14px 0; font-size: 12px; color: var(--muted); }
+  .keys span { display: inline-flex; align-items: center; gap: 4px; }
+  kbd {
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; line-height: 1; color: var(--ink-2);
+    min-width: 20px; height: 20px; padding: 0 4px; border-radius: 6px; display: inline-grid; place-items: center;
+    background: var(--kbd-bg); box-shadow: 0 0 0 1px var(--kbd-border), 0 1px 0 var(--kbd-shadow);
+  }
+
+  :root[data-reduced] *, :root[data-reduced] *::after { animation: none !important; transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+  <article class="card stage-card" id="toolbar-demo">
+    <header class="head"><h1>收件箱</h1><span class="left" id="left">5 封待处理</span></header>
+    <div class="bar-slot" id="barSlot">
+      <dp-bulk-toolbar id="tb" selected="0" total="5" variant="inline" size="md">
+        <button type="button" data-action="read" aria-label="标为已读">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="M2.75 7.5 9 3.25l6.25 4.25v6.25a1.5 1.5 0 0 1-1.5 1.5h-9.5a1.5 1.5 0 0 1-1.5-1.5Z" fill="currentColor" opacity=".28"/>
+            <path d="M2.75 7.5 9 3.25l6.25 4.25v6.25a1.5 1.5 0 0 1-1.5 1.5h-9.5a1.5 1.5 0 0 1-1.5-1.5ZM2.75 7.5 9 11.25l6.25-3.75" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button type="button" data-action="star" aria-label="加星标">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+            <path d="m9 2.5 1.95 4.1 4.45.55-3.27 3.1.83 4.45L9 12.55 5.04 14.7l.83-4.45L2.6 7.15l4.45-.55Z" fill="currentColor" opacity=".28"/>
+            <path d="m9 2.5 1.95 4.1 4.45.55-3.27 3.1.83 4.45L9 12.55 5.04 14.7l.83-4.45L2.6 7.15l4.45-.55Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button type="button" data-action="later" aria-label="明早提醒">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+            <circle cx="9" cy="9" r="6.25" fill="currentColor" opacity=".28"/>
+            <circle cx="9" cy="9" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M9 5.75V9l2.25 1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </dp-bulk-toolbar>
+    </div>
+    <ul id="rows"></ul>
+    <div class="keys" aria-hidden="true">
+      <span><kbd>j</kbd><kbd>k</kbd>移动</span><span><kbd>x</kbd>勾选</span><span><kbd>esc</kbd>清空</span>
+    </div>
+  </article>
+
+<script type="module">
+  await customElements.whenDefined("dp-bulk-toolbar");
+  const DATA = [
+    ["林夏", "第四季度排期初稿", "09:41"],
+    ["周叙", "设计评审纪要和待办", "08:15"],
+    ["财务部", "十月报销已经到账", "昨天"],
+    ["陈默", "周末徒步的照片", "周一"],
+    ["物业服务", "快递已放到前台", "周一"],
+  ];
+  const STAR_SVG = '<svg class="star" viewBox="0 0 18 18" aria-label="已加星"><path d="m9 2.5 1.95 4.1 4.45.55-3.27 3.1.83 4.45L9 12.55 5.04 14.7l.83-4.45L2.6 7.15l4.45-.55Z" fill="currentColor"/></svg>';
+
+  const rowsEl = document.getElementById("rows");
+  const leftEl = document.getElementById("left");
+  const tb = document.getElementById("tb");
+  const barSlot = document.getElementById("barSlot");
+
+  const rows = () => [...rowsEl.querySelectorAll(".row")];
+  const items = () => [...rowsEl.querySelectorAll(".item")];
+
+  let focusIdx = -1;
+  function setFocus(i, quiet) {
+    focusIdx = i < 0 ? -1 : Math.min(i, rows().length - 1);
+    rows().forEach((r, idx) => r.classList.toggle("focused", !quiet && idx === focusIdx));
+  }
+
+  function refresh() {
+    const list = items();
+    const n = list.filter((i) => i.checked).length;
+    rows().forEach((r, i) => r.classList.toggle("sel", list[i].checked));
+    tb.setAttribute("total", String(list.length));
+    tb.setAttribute("selected", String(n));
+    const unread = rows().filter((r) => !r.classList.contains("read")).length;
+    leftEl.textContent = unread ? `${unread} 封待处理` : "都处理完了";
+  }
+
+  function render() {
+    rowsEl.innerHTML = DATA.map(([from, subj, when], i) =>
+      `<li class="row" data-i="${i}"><input type="checkbox" class="cb item" aria-label="选择 ${from}：${subj}">` +
+      `<span class="from">${from}</span><span class="subj">${subj}</span>` +
+      `<span class="when">${STAR_SVG}<span class="t">${when}</span></span></li>`
+    ).join("");
+    focusIdx = -1;
+    refresh();
+  }
+
+  function toggleItem(i) {
+    const it = items()[i];
+    if (it) {
+      it.checked = !it.checked;
+      refresh();
+    }
+  }
+  function clearSelection() {
+    items().forEach((i) => (i.checked = false));
+    refresh();
+  }
+
+  tb.addEventListener("dp-toggle-all", (e) => {
+    stopDemo();
+    const on = Boolean(e.detail?.checked);
+    items().forEach((i) => (i.checked = on));
+    refresh();
+  });
+
+  tb.addEventListener("dp-action", (e) => {
+    stopDemo();
+    const act = e.detail?.action;
+    const picked = rows().filter((r, i) => items()[i].checked);
+    picked.forEach((r) => {
+      if (act === "read") r.classList.add("read");
+      if (act === "star") r.classList.toggle("starred");
+      if (act === "later") {
+        r.querySelector(".t").textContent = "明早";
+        r.classList.add("read");
+      }
+    });
+    clearSelection();
+    setFocus(-1);
+  });
+
+  rowsEl.addEventListener("change", () => { stopDemo(); refresh(); });
+  rowsEl.addEventListener("click", (e) => {
+    const row = e.target.closest(".row");
+    if (!row || e.target.closest(".cb")) return;
+    stopDemo();
+    setFocus(+row.dataset.i, true);
+    toggleItem(+row.dataset.i);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === "j") setFocus(focusIdx + 1);
+    else if (k === "k") setFocus(Math.max(0, focusIdx - 1));
+    else if (k === "x") {
+      if (focusIdx < 0) setFocus(0);
+      else { setFocus(focusIdx); toggleItem(focusIdx); }
+    } else if (e.key === "Escape") {
+      clearSelection();
+      setFocus(-1);
+    } else return;
+    stopDemo();
+    e.preventDefault();
+  });
+
+  let demoTimers = [];
+  function stopDemo() { demoTimers.forEach(clearTimeout); demoTimers = []; }
+  function play() {
+    stopDemo();
+    render();
+    demoTimers.push(setTimeout(() => toggleItem(1), 500));
+    demoTimers.push(setTimeout(() => toggleItem(3), 1100));
+  }
+
+  stage.on("variant", (v) => {
+    tb.setAttribute("variant", v);
+    barSlot.classList.toggle("is-floating", v === "floating");
+  });
+  stage.on("size", (v) => tb.setAttribute("size", v));
+  stage.on("reduced", (v) => {
+    const on = v === "true";
+    document.documentElement.toggleAttribute("data-reduced", on);
+    tb.toggleAttribute("reduced-motion", on);
+  });
+  stage.onTheme((theme) => tb.setAttribute("theme", theme));
+  stage.onReplay(play);
+  play();
+</script>
+</body>
+</html>

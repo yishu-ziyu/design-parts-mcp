@@ -1,0 +1,132 @@
+{
+  "range": {
+    "how": "面向数据分析、报表与账单筛选的完整时间范围控件：左侧提供常用区间预设，右侧双月历支持先点起点再悬停预览终点，底部可一键开启上一周期或去年同期对比并在日历上画出淡蓝对比带。",
+    "params": {
+      "双月宽屏": "最大 636px（左侧预设 128px + 双月）",
+      "窄屏断点": "≤580px 预设转横向滚动条并切单月",
+      "对比模式": "关闭 / 上一周期 / 去年同期"
+    },
+    "fit": "需要选起止区间、常用预设或周期对比的报表与列表筛选",
+    "avoid": "只需选单个日期的场景（改用 date-picker）",
+    "status": "可参考",
+    "aliases": [
+      "日期范围",
+      "时间区间",
+      "date range picker",
+      "双月历",
+      "同比对比",
+      "周期选择"
+    ],
+    "states": [
+      "预设选中态",
+      "点击起点悬停预览态",
+      "上一周期淡蓝对比态",
+      "去年同期对比态",
+      "窄屏单月折叠态"
+    ],
+    "a11y": {
+      "键盘": "全部预设、翻月、日期格与对比按钮均支持 Tab 聚焦与回车确认",
+      "读屏": "触发按钮同步 aria-expanded，弹窗标 role=dialog",
+      "减弱动效": "关闭面板展开与状态过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/date-range-picker）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-date-range-picker.js、stage/range.html",
+    "stage": {
+      "page": "stage/range.html",
+      "name": "日期范围选择器",
+      "problem": "基础控件",
+      "blurb": "左侧快捷预设 + 右侧双月历悬停实时预览区间，支持「上一周期 / 去年同期」对比色带与窄屏自适应单月。",
+      "pitch": "面向数据分析、报表与账单筛选的完整时间范围控件：左侧提供常用区间预设，右侧双月历支持先点起点再悬停预览终点，底部可一键开启上一周期或去年同期对比并在日历上画出淡蓝对比带。",
+      "contrast": {
+        "naive": "把两个独立日期框拼在一起让用户分别选起止日，既看不清跨度多少天，也没有近 7/30 天预设和同比周期对照。",
+        "better": "深色起止端 + 浅灰区间带 + 淡蓝对比周期带一眼分清；窄屏自动将左侧预设折叠为横向芯片并切单月，手机零溢出。"
+      },
+      "tryIt": "点左侧「近 7 天 / 近 30 天 / 本月」快捷切换；或在日历点一个起点再移动鼠标看实时区间预览；点底栏「上一周期」观察淡蓝对比带。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 对比区间计算：上一周期自动按所选天数前推，去年同期年份减 1 */\nconst len = Math.round((end - start) / 86400000) + 1;\nconst prev = [addDays(start, -len), addDays(start, -1)];",
+      "principles": "选范围的本质是「先用预设覆盖 80% 需求，再让自定义点选可见可预览」，并用确认按钮防止误点立刻触发重型报表查询。",
+      "scenarios": [
+        "数据看板、营收分析与监控报表的周期切换与环比/同比对比",
+        "账单、日志和订单列表的起止时间过滤"
+      ],
+      "verbs": [
+        "选择",
+        "悬停"
+      ],
+      "height": 470,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-date-range-picker",
+        "file": "component/dp-date-range-picker.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-date-range-picker.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-date-range-picker.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-date-range-picker.js';",
+        "usage": "<dp-date-range-picker{{attrs}} start=\"2026-11-18\" end=\"2026-12-06\"></dp-date-range-picker>",
+        "attrMap": {
+          "compare": "compare",
+          "open": "open",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "compare",
+          "label": "周期对比",
+          "type": "select",
+          "value": "previous",
+          "options": [
+            {
+              "value": "off",
+              "label": "关闭"
+            },
+            {
+              "value": "previous",
+              "label": "上一周期"
+            },
+            {
+              "value": "year",
+              "label": "去年同期"
+            }
+          ]
+        },
+        {
+          "name": "open",
+          "label": "保持展开",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>回答逐词淡入 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  dp-stream-text {
+    width: min(392px, calc(100vw - 40px));
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-stream-text.js"></script>
+</head>
+<body>
+  <dp-stream-text id="stream" layout="card" working-label="正在整理答案">
+    <script type="application/json">
+      {
+        "summary": "搜索了 2 处，读了 3 份资料",
+        "sources": ["chat", "notes", "mail"],
+        "steps": [
+          { "kind": "search", "verb": "搜索", "source": { "icon": "chat", "label": "群聊" }, "tail": "里昨天以来的消息" },
+          { "kind": "read", "verb": "读取", "source": { "icon": "notes", "label": "会议纪要" }, "tail": "里今天的通话记录" },
+          { "kind": "search", "verb": "搜索", "source": { "icon": "mail", "label": "邮箱" }, "tail": "里的未读邮件" },
+          { "kind": "read", "verb": "读取", "source": { "icon": "code", "label": "代码库" }, "tail": "里的合并请求" }
+        ],
+        "blocks": [
+          { "type": "heading", "text": "会议" },
+          {
+            "type": "item",
+            "parts": [
+              "启动会：范围已定，月底开票。",
+              { "type": "chip", "icon": "notes", "label": "纪要" }
+            ]
+          },
+          { "type": "heading", "text": "群聊" },
+          {
+            "type": "item",
+            "parts": [
+              "两个客服工单都不用回复。",
+              { "type": "chip", "icon": "chat", "label": "群聊" }
+            ]
+          },
+          {
+            "type": "item",
+            "parts": [
+              { "type": "code", "text": "fix: 上传重试" },
+              " 已上测试环境。",
+              { "type": "chip", "icon": "code", "label": "提交" }
+            ]
+          },
+          { "type": "heading", "text": "邮件" },
+          {
+            "type": "item",
+            "parts": [
+              "林晓等合同回签：",
+              { "type": "link", "text": "lin@example.com", "href": "#" },
+              "。"
+            ]
+          }
+        ]
+      }
+    </script>
+  </dp-stream-text>
+<script type="module">
+  await customElements.whenDefined("dp-stream-text");
+  const el = document.getElementById("stream");
+
+  stage.on("layout", (v) => el.setAttribute("layout", v));
+  stage.on("streamDur", (v) => el.setAttribute("stream-duration", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => el.setAttribute("theme", theme));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

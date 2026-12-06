@@ -1,0 +1,126 @@
+{
+  "strip": {
+    "how": "紧贴 AI 回答底部的下一步追问与消息操作条：上方以可点胶囊给出 2–4 条顺手追问，下方提供复制（1.4 秒已复制回执）、重试、赞与踩；点「踩」原地展开轻量原因标签条，不弹模态窗打断阅读。",
+    "params": {
+      "排布模式": "wrap（自动换行）/ scroll（单行横向滚动）",
+      "复制回执": "点击后图标与文字切换为「已复制」，1400ms 后自动复原",
+      "原地负反馈": "点「踩」后 160ms 位移 -3px 展开 4 枚原因标签，点击即显示已记录回执"
+    },
+    "fit": "AI 对话回答底部、智能问答卡片收尾的继续追问与轻反馈工具条",
+    "avoid": "需要填写长篇工单或上传截图的客服报错表单",
+    "status": "可参考",
+    "aliases": [
+      "追问建议",
+      "下一步建议",
+      "消息反馈",
+      "赞踩",
+      "prompt suggestions",
+      "feedback bar",
+      "message actions"
+    ],
+    "states": [
+      "默认追问 + 操作条",
+      "复制成功 1.4s 回执态",
+      "点赞回执态（up）",
+      "点踩原地展开原因标签态（down）",
+      "单行横向滚动胶囊态（scroll）"
+    ],
+    "a11y": {
+      "键盘": "追问胶囊、复制/重试/赞踩与原因标签均可 Tab 到达并由回车或空格触发",
+      "读屏": "赞/踩与原因标签同步 aria-pressed，反馈回执带 role=status 与 aria-live=polite",
+      "减弱动效": "支持 prefers-reduced-motion 与 reduced-motion 属性，关闭展开位移与箭头滑动"
+    },
+    "credit": "开源移植自 ibelick/prompt-kit（https://github.com/ibelick/prompt-kit，components/prompt-kit/prompt-suggestion.tsx & feedback-bar.tsx，MIT）与 kvnkld/aicss（https://github.com/kvnkld/aicss，packages/react/src/message-actions/MessageActions.tsx，MIT），已零依赖重写为原生 Web Component。",
+    "code": "component/dp-prompt-suggestions.js、stage/strip.html",
+    "stage": {
+      "page": "stage/strip.html",
+      "name": "追问建议与消息反馈条",
+      "problem": "AI 交互",
+      "blurb": "AI 答完紧跟一行顺手追问与复制/重试/赞踩，点踩原地展开原因标签不弹窗。",
+      "pitch": "回答写完后不要让对话冷场：在消息底部接上 3 个点一下就能继续问的胶囊，下方配齐复制、重试与赞踩；用户点踩时原地展开轻量原因标签，既收集到信号又不弹框打断阅读。",
+      "contrast": {
+        "naive": "普通做法只在回答下塞一排孤零零的小图标，点踩后弹出厚重意见表单，大多数人直接关掉。",
+        "better": "把「继续问什么」和「这条答得怎么样」收在一条低噪音栏里，点踩原地选一个原因标签即可结束，零打断。"
+      },
+      "tryIt": "点上方任一追问胶囊观察派发交互，点「复制」看 1.4 秒对勾回执，再点「踩」展开原因标签并选一项。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 点踩原地展开原因标签，再次点击收起，零弹窗阻断 */\nsetVote(nextVote) {\n  const target = this._vote() === nextVote ? 'none' : nextVote;\n  if (target !== 'down') this._selectedReason = '';\n  this.setAttribute('vote', target);\n}",
+      "principles": "遵循「把输出当起点、好接受更好忽略」：追问胶囊默认中性底色仅在悬停时带强调色与轻右移箭头，负反馈用单次点击的标签替掉多字段表单。",
+      "scenarios": [
+        "对话式 AI 助手每轮回答底部的后续提问推荐与赞踩工具栏",
+        "知识库问答卡片底部的复制、重试与质量轻反馈区"
+      ],
+      "verbs": [
+        "悬停",
+        "按压"
+      ],
+      "height": 290,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-prompt-suggestions",
+        "file": "component/dp-prompt-suggestions.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-prompt-suggestions.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-prompt-suggestions.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-prompt-suggestions.js';",
+        "usage": "<dp-prompt-suggestions id=\"strip\"{{attrs}} meta=\"用时 2.4s\"></dp-prompt-suggestions>\n\n<script>\n  const el = document.getElementById('strip');\n  el.suggestions = ['改成三行摘要', '补异常重试代码'];\n  el.addEventListener('dp-suggest', (e) => console.log(e.detail));\n  el.addEventListener('dp-feedback', (e) => console.log(e.detail));\n</script>",
+        "attrMap": {
+          "layout": "layout",
+          "vote": "vote",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "layout",
+          "label": "胶囊排布",
+          "type": "select",
+          "value": "wrap",
+          "options": [
+            { "value": "wrap", "label": "自动换行" },
+            { "value": "scroll", "label": "单行横滚" }
+          ]
+        },
+        {
+          "name": "vote",
+          "label": "反馈状态",
+          "type": "select",
+          "value": "none",
+          "options": [
+            { "value": "none", "label": "未评价" },
+            { "value": "up", "label": "已点赞" },
+            { "value": "down", "label": "已点踩（展开原因）" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-prompt-suggestions.js",
+        "stage/strip.html"
+      ]
+    }
+  }
+}

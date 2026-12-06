@@ -1,0 +1,129 @@
+{
+  "preview": {
+    "how": "面向链接、负责人或关联实体的轻量悬停预览卡：设置开启延时避免鼠标扫过列表时到处闪烁，离开触发词移入卡片时有缓冲关闭延时，让用户从容阅读或复制信息，触控屏不误弹。",
+    "params": {
+      "开启延时": "默认 320ms（可配 0～600ms）",
+      "关闭缓冲": "260ms 移入保持",
+      "进场动画": "190ms translateY(-4px→0) scale(0.98→1)"
+    },
+    "fit": "点击会跳转详情页的词条，想提前让用户悬停预览 2～3 行核心摘要",
+    "avoid": "只有几个字的纯图标说明（改用 tooltip）或需要复杂表单操作的场景",
+    "status": "可参考",
+    "aliases": [
+      "悬浮卡",
+      "悬停预览",
+      "hover card",
+      "名片预览",
+      "popover preview"
+    ],
+    "states": [
+      "收起默认态",
+      "停留延时等待态",
+      "卡片展开保持态",
+      "键盘聚焦展开态"
+    ],
+    "a11y": {
+      "键盘": "Tab 聚焦词条延时展开，Esc 立即关闭并将焦点留回词条",
+      "读屏": "触发按钮同步 aria-expanded，卡片标 role=dialog",
+      "减弱动效": "关闭卡片浮现位移与缩放"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/hover-card.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-hover-card.js、stage/preview.html",
+    "stage": {
+      "page": "stage/preview.html",
+      "name": "延时预览悬浮卡",
+      "problem": "基础控件",
+      "blurb": "指针停留后才展开摘要预览，滑过不乱闪；移入卡片期间保持打开，支持键盘聚焦与 Esc 收起。",
+      "pitch": "面向链接、负责人或关联实体的轻量悬停预览卡：设置开启延时避免鼠标扫过列表时到处闪烁，离开触发词移入卡片时有缓冲关闭延时，让用户从容阅读或复制信息，触控屏不误弹。",
+      "contrast": {
+        "naive": "普通悬停浮层一碰就闪、鼠标刚想移进去复制文字就瞬间消失，滑过长列表时满屏闪动极度干扰视线。",
+        "better": "开启延时（防扫过误触）+ 关闭缓冲（移入卡片续命）+ 触控隔离 + 键盘焦点与 Esc 完整可达。"
+      },
+      "tryIt": "先关掉右侧「保持展开」，快速划过蓝色词条看它不会乱闪；再停住约 320ms 等预览卡浮现，将鼠标移入卡片内观察保持打开。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 开启防误触延时 + 移入卡片清除关闭定时器 */\nconst scheduleOpen = () => timer = setTimeout(() => setOpen(true), openDelay);\nconst keepOpen = () => clearTimeout(timer);\nconst scheduleClose = () => timer = setTimeout(() => setOpen(false), closeDelay);",
+      "principles": "好的悬浮预览靠「克制出现、耐心停留」建立信任：短暂开启延迟过滤无意扫过，关闭缓冲让用户可以从容阅读卡片内容。",
+      "scenarios": [
+        "正文或表格中人名、项目代号、文档引用的就地摘要预览",
+        "不跳转页面即可核对对象状态与关键指标的场景"
+      ],
+      "verbs": [
+        "悬停",
+        "按压"
+      ],
+      "height": 330,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-hover-card",
+        "file": "component/dp-hover-card.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-hover-card.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-hover-card.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-hover-card.js';",
+        "usage": "<dp-hover-card{{attrs}} trigger-label=\"@发布引擎\"></dp-hover-card>",
+        "attrMap": {
+          "open": "open",
+          "openDelay": "open-delay",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "open",
+          "label": "保持展开预览",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "openDelay",
+          "label": "开启延时",
+          "type": "select",
+          "value": "320",
+          "options": [
+            {
+              "value": "150",
+              "label": "快 150ms"
+            },
+            {
+              "value": "320",
+              "label": "适中 320ms"
+            },
+            {
+              "value": "600",
+              "label": "稳重 600ms"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

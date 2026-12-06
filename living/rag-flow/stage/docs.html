@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>引用与来源互亮 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  dp-citation-glow { width: min(368px, calc(100vw - 40px)); }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-citation-glow.js"></script>
+</head>
+<body>
+  <dp-citation-glow
+    id="docs"
+    question="怎么在不停机的情况下轮换 API 密钥？"
+    palette="multi"
+    layout="card"
+  ></dp-citation-glow>
+<script type="module">
+  await customElements.whenDefined("dp-citation-glow");
+  const el = document.getElementById("docs");
+  el.sources = [
+    { id: 1, title: "security/api-keys.md", score: 0.92 },
+    { id: 2, title: "guides/key-rotation.md", score: 0.87 },
+    { id: 3, title: "reference/auth-tokens.md", score: 0.79 },
+  ];
+  el.answer = "先创建第二把密钥，和旧密钥并行部署 [1]；再把流量切过去，观察鉴权失败 [2]。旧密钥 24 小时没有请求后再吊销 [3]。";
+
+  stage.on("palette", (v) => el.setAttribute("palette", v));
+  stage.on("layout", (v) => el.setAttribute("layout", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => el.setAttribute("theme", theme));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

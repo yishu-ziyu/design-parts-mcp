@@ -1,0 +1,102 @@
+{
+  "odometer": {
+    "how": "面向数据指标、余额与实时计数的里程表滚数器：把每一位数字按右侧个位对齐拆成独立的 0–9–0 纵列并加柔和上下渐隐遮罩，数值增减时按方向顺滑滚动且支持 9→0 无缝进位，千分位逗号与前后缀固定不动防整行抖动。",
+    "params": {
+      "滚轮结构": "每位独立 0–9–0 共 11 格纵列 + 上下 15% 渐变遮罩",
+      "缓动曲线": "四次方减速 1 - (1 - t)^4，默认时长 820ms",
+      "读屏友好": "滚轮层标 aria-hidden=true，sr-only 绑定 aria-live=polite 播报完整数字"
+    },
+    "fit": "金额、调用总量、活跃人数等离散更新的核心数字展示",
+    "avoid": "高频每秒跳动数十次的毫秒计时器（滚动来不及停稳）",
+    "status": "可参考",
+    "aliases": [
+      "滚动数字",
+      "里程表数字",
+      "number ticker",
+      "数字翻滚",
+      "等宽计数"
+    ],
+    "states": [
+      "初始从零滚入态",
+      "增大向上滚动态",
+      "减小向下滚动态",
+      "减弱动效直接落位态"
+    ],
+    "a11y": {
+      "键盘": "演示加减与归零按钮原生可达",
+      "读屏": "隐藏 0-9 滚轮防读屏念出一串数字，由 sr-only 准确播报格式化结果",
+      "减弱动效": "跳过滚轮插值直接定格至目标数字"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，motion/number-ticker.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-number-ticker.js、stage/odometer.html",
+    "stage": {
+      "page": "stage/odometer.html",
+      "name": "逐位滚动数字",
+      "problem": "视觉与工具",
+      "blurb": "里程表式独立纵列数字滚轮：数值变大向上滚、变小向下滚，货币符号与千分位逗号稳立不动，读屏器直读完整数值。",
+      "pitch": "面向数据指标、余额与实时计数的里程表滚数器：把每一位数字按右侧个位对齐拆成独立的 0–9–0 纵列并加柔和上下渐隐遮罩，数值增减时按方向顺滑滚动且支持 9→0 无缝进位，千分位逗号与前后缀固定不动防整行抖动。",
+      "contrast": {
+        "naive": "数值变化要么瞬间硬闪跳变让人没注意改了多少，要么每帧用 JS 改纯文本导致数字宽度忽宽忽窄整行晃动。",
+        "better": "等宽数字 + 右对齐独立 0-9-0 滚轮 + 增上减下方向感 + 独立 sr-only 读屏文本，变化幅度一眼感知且零抖动。"
+      },
+      "tryIt": "点下方「−1,250」「+2,480」观察增大向上滚、减小向下滚与跨位进位，点「归零重滚」看从零滚入目标值。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 11 格 0..9..0 纵列实现 9→0 无缝进位，四次方减速曲线平缓收尾 */\nconst ease = (t) => 1 - Math.pow(1 - t, 4);\nstack.style.transform = `translateY(${(-mod10(pos) / 11) * 100}%)`;",
+      "principles": "把静态符号（¥、,）和会动的数字列分开排版，视觉既沉稳又保留清晰的增减方向信号。",
+      "scenarios": [
+        "运营看板核心指标、营收总额、实时调用量与账户余额读数",
+        "需要强调数据增长或回落方向感的统计数字卡片"
+      ],
+      "verbs": [
+        "按压",
+        "转场"
+      ],
+      "height": 290,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-number-ticker",
+        "file": "component/dp-number-ticker.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-number-ticker.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-number-ticker.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-number-ticker.js';",
+        "usage": "<dp-number-ticker{{attrs}} label=\"本月累计处理量\" prefix=\"¥\" value=\"48240\"></dp-number-ticker>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

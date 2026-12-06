@@ -1,0 +1,103 @@
+{
+  "schedule": {
+    "how": "帮团队避开 API 429 限流报错的日维度排期工具：实时汇总全天 24 小时并发 Token 速率（TPM）曲线，超出红虚线限额的波峰立即填上醒目红色斜线；用户可直接拖拽下方任一任务色条或按 ‹ / › 按钮按小时挪动，或点右上「自动打散」立刻错峰拉低峰值。",
+    "params": {
+      "超限警示": "总负载超过红色虚线限额时以 45° 红斜线填充溢出峰顶",
+      "双操作方式": "支持直接水平拖拽色条，也支持键盘 ‹/› 逐小时微调",
+      "自动错峰": "点「自动打散」按任务数均匀拉开起跑时间降低峰值"
+    },
+    "fit": "针对单一模型/密钥限额的 3～10 个每日定时 Agent 任务错峰排班",
+    "avoid": "毫秒级实时流量监控看板（改用 metering-chart）",
+    "status": "可参考",
+    "aliases": [
+      "限流排期器",
+      "速率规划",
+      "rate limit planner",
+      "错峰打散",
+      "429 避峰"
+    ],
+    "states": [
+      "重叠超限红斜线态",
+      "拖动挪移实时重算态",
+      "自动打散绿色安全态",
+      "新增定时任务态"
+    ],
+    "a11y": {
+      "键盘": "自动打散、每行 ‹/› 按小时微调与新增任务按钮均原生可达，不强依赖鼠标拖拽",
+      "读屏": "底栏峰值时刻与右上安全状态胶囊同步更新",
+      "减弱动效": "关闭任务条位移过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/rate-limit-planner）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-rate-limit-planner.js、stage/schedule.html",
+    "stage": {
+      "page": "stage/schedule.html",
+      "name": "速率限制排期器",
+      "problem": "AI 交互",
+      "blurb": "上方日负载曲线标出红虚线限额与斜线超限区，下方逐行拖动或左右微调任务时段，点「自动打散」一键错峰降到限额之下。",
+      "pitch": "帮团队避开 API 429 限流报错的日维度排期工具：实时汇总全天 24 小时并发 Token 速率（TPM）曲线，超出红虚线限额的波峰立即填上醒目红色斜线；用户可直接拖拽下方任一任务色条或按 ‹ / › 按钮按小时挪动，或点右上「自动打散」立刻错峰拉低峰值。",
+      "contrast": {
+        "naive": "定时批处理 Agent 都写在各自 cron 配置里，撞在同一小时一起发请求反复报 429 限流，查半天都找不到重叠点。",
+        "better": "把一天的定时任务与合并峰值画在同一张图上，拖一条任务红斜线超限区立刻消退，也能一键自动错峰。"
+      },
+      "tryIt": "初始刻意安排了午间任务重叠导致红色斜线超限：试拖动色条、点每行右侧 ‹ / › 挪动时间，或直接点右上「自动打散」看峰值瞬间降到绿色安全区；还可点左下「+ 新增一条定时任务」。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 按 24 小时累加各重叠任务速率，超出 limit 的区域用 SVG 45° 红色斜线填充警示 */\nconst over = peak > this._limit;\noverD = loads.map((v, h) => `L ${xOf(h)},${Math.min(limY, yOf(v))}`);",
+      "principles": "把抽象的「每分钟 Token 上限」变成看得见的超限红区，错峰排期从算数题变成顺手一拖。",
+      "scenarios": [
+        "定时 Agent 批处理、夜间知识库索引与每日简报任务的限流错峰排期",
+        "定位为何某时段频繁触发 429 限流并即时演练调整方案的运维页"
+      ],
+      "verbs": [
+        "拖动",
+        "按压",
+        "选择"
+      ],
+      "height": 450,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-rate-limit-planner",
+        "file": "component/dp-rate-limit-planner.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-rate-limit-planner.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-rate-limit-planner.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-rate-limit-planner.js';",
+        "usage": "<dp-rate-limit-planner{{attrs}} limit=\"120\"></dp-rate-limit-planner>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

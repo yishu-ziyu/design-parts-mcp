@@ -1,0 +1,240 @@
+{
+  "pipeline": {
+    "how": "五个阶段同一种行结构：左边图标和竖线，右边标题、说明和阶段专属内容。未运行时已占好位置，运行时原位替换，所以版面不跳。活动阶段图标填阶段色，圆点沿竖线向下走。",
+    "params": {
+      "卡片宽": "500px",
+      "图标": "28px 圆角 8px",
+      "阶段间距": "19px",
+      "圆点": "11px",
+      "Query/Embed/Retrieve/Assemble/Generate 播放时长": "1400/1800/2200/1600/5400ms",
+      "阶段色": "#ee6f2d #8250f0 #4479f2 #2fb673 #e9395f"
+    },
+    "code": ".active .ic{background:var(--c);color:#fff}\n.active .dot{display:block;animation:travel var(--dur,1200ms) linear both}\n@keyframes travel{from{top:19px;opacity:1}85%{opacity:1}to{top:calc(100% + 2px);opacity:0}}",
+    "fit": "多步后台任务要让人看懂正在哪一步",
+    "avoid": "步骤只有一两步或耗时不足一秒时，直接给结果",
+    "replace": "阶段名、颜色、每阶段内容和时长",
+    "frames": [
+      "idle.jpg",
+      "done.jpg"
+    ],
+    "credit": "机制来自 @jeetnirnejak：https://x.com/jeetnirnejak/status/2095507715556831429",
+    "status": "复刻",
+    "aliases": [
+      "多步任务阶段",
+      "pipeline",
+      "agent steps",
+      "先占位版面不跳"
+    ],
+    "states": [
+      "未运行（已占位）",
+      "运行中（阶段色+圆点下行）",
+      "完成"
+    ],
+    "a11y": {
+      "减弱动效": "页面有 prefers-reduced-motion 处理，本锚点未逐项核对",
+      "键盘": "未逐项核对"
+    }
+  },
+  "docs": {
+    "how": "来源行和正文序号共用 data-n 和同一个色相。正文流到序号时来源行打一次光晕；悬停任一端，两端都加 lit 类显示持续光晕。",
+    "params": {
+      "序号": "17px",
+      "光晕一次": "900ms，放大到 2.2 倍",
+      "悬停光晕": "透明度 .24，放大 1.72 倍",
+      "分数条": "66×4px"
+    },
+    "code": ".pinged::after{animation:ping .9s cubic-bezier(.2,.7,.3,1) backwards}\n.lit::after{opacity:.24;scale:1.72;transition:opacity .15s,scale .2s cubic-bezier(.2,.8,.3,1.2)}\n@keyframes ping{0%{opacity:.5;scale:1}35%{opacity:.34;scale:1.9}100%{opacity:0;scale:2.2}}",
+    "fit": "回答带引用，要快速核对来源",
+    "avoid": "引用超过七八条时颜色分不清，改用编号加滚动定位",
+    "replace": "颜色和触发方式",
+    "frames": [
+      "hover-link.jpg",
+      "streaming-citation.jpg"
+    ],
+    "credit": "机制来自 @jeetnirnejak：https://x.com/jeetnirnejak/status/2095507715556831429",
+    "status": "复刻",
+    "aliases": [
+      "引用互亮",
+      "citation highlight",
+      "出处对应",
+      "来源光晕"
+    ],
+    "states": [
+      "正文流到序号时光晕一次",
+      "悬停任一端持续光晕"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时直接呈现正文与引用，不播放缩放与流式延迟",
+      "键盘": "正文序号与来源行均可 Tab 聚焦并双向点亮，按回车或空格触发 dp-citation-select 事件",
+      "色觉": "支持多色与单强调色模式，均保留数字编号区分，超过七八条来源建议改用编号加滚动定位"
+    },
+    "stage": {
+      "page": "stage/docs.html",
+      "name": "引用与来源互亮",
+      "blurb": "流到引用序号时来源脉冲一次；悬停或聚焦任一端，两端同色点亮。",
+      "pitch": "把 AI 回答里的行内编号和下方资料列表绑成一对，一眼对上每句话的出处。",
+      "contrast": {
+        "naive": "正文里的 [1][2] 和底部参考列表各自长各自的样子，核对一句出处得低头默记编号再去列表里逐行找。",
+        "better": "正文流到序号时下方对应来源立刻脉冲提示；鼠标悬停或键盘 Tab 聚焦任一端，两端的同色光环同时亮起。"
+      },
+      "tryIt": "先点重播看正文流到序号时下方来源脉冲一次，再把鼠标移到任意编号或来源行上看两端同时点亮。",
+      "formula": "同编号共用同色光环 · 到达 900ms 脉冲一次 · 悬停与聚焦双向点亮",
+      "principles": "正文按词淡入，遇到 [1][2] 标记时插入可聚焦的编号按钮并向对应来源行派发单次 900ms 光晕脉冲；任一端触发 pointerover 或 focusin 时两端同步切入 1.72 倍持续光环，点击向外抛出 dp-citation-select 事件。",
+      "scenarios": [
+        "AI 问答与知识库搜索：读者边看结论边核验依据文档，不用来回找编号",
+        "研究摘要与客服辅助面板：紧凑模式省掉进度条，直接嵌进侧栏"
+      ],
+      "verbs": [
+        "悬停",
+        "加载"
+      ],
+      "height": 400,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-citation-glow",
+        "file": "component/dp-citation-glow.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-citation-glow.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-citation-glow.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-citation-glow.js';",
+        "usage": "<dp-citation-glow id=\"cite\" question=\"怎么轮换 API 密钥？\"{{attrs}}></dp-citation-glow>\n<script type=\"module\">\n  const el = document.querySelector('#cite');\n  el.sources = [\n    { id: 1, title: 'security/api-keys.md', score: 0.92 },\n    { id: 2, title: 'guides/key-rotation.md', score: 0.87 }\n  ];\n  el.answer = '先创建第二把密钥并并行部署 [1]，确认无误后再切换流量 [2]。';\n</script>",
+        "attrMap": {
+          "palette": "palette",
+          "layout": "layout",
+          "theme": "theme",
+          "--ping-dur": "ping-duration",
+          "--ping-scale": "ping-scale",
+          "--lit-scale": "lit-scale",
+          "--lit-opacity": "lit-opacity",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "palette",
+          "label": "配色",
+          "type": "select",
+          "value": "multi",
+          "options": [
+            { "value": "multi", "label": "多色区分" },
+            { "value": "mono", "label": "单强调色" },
+            { "value": "warm", "label": "暖色系" }
+          ]
+        },
+        {
+          "name": "layout",
+          "label": "版式",
+          "type": "select",
+          "value": "card",
+          "options": [
+            { "value": "card", "label": "完整卡片" },
+            { "value": "compact", "label": "紧凑来源" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "--ping-dur",
+          "label": "光晕时长",
+          "type": "range",
+          "min": 300,
+          "max": 2000,
+          "step": 50,
+          "value": 900,
+          "unit": "ms"
+        },
+        {
+          "name": "--ping-scale",
+          "label": "光晕放大",
+          "type": "range",
+          "min": 1.2,
+          "max": 3.5,
+          "step": 0.05,
+          "value": 2.2
+        },
+        {
+          "name": "--lit-scale",
+          "label": "悬停放大",
+          "type": "range",
+          "min": 1,
+          "max": 2.6,
+          "step": 0.02,
+          "value": 1.72
+        },
+        {
+          "name": "--lit-opacity",
+          "label": "悬停透明度",
+          "type": "range",
+          "min": 0,
+          "max": 0.6,
+          "step": 0.01,
+          "value": 0.24
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-citation-glow.js",
+        "stage/docs.html"
+      ]
+    }
+  },
+  "answer": {
+    "how": "正文按词插入，每个词先是浅灰，下两帧去掉 new 类，靠颜色过渡淡入到正文色；块状光标始终排在末尾。",
+    "params": {
+      "行高": "21px",
+      "预留高度": "81px",
+      "淡入": "320ms",
+      "光标": "5×12px，1s 闪烁"
+    },
+    "code": "#answer .w{transition:color .32s}\n#answer .w.new{color:#cfcfd3}\n#caret{display:inline-block;width:5px;height:12px;background:#111;margin-left:3px;animation:blink 1s steps(2,jump-none) infinite}",
+    "fit": "流式输出文字",
+    "avoid": "结果很短时淡入会拖慢阅读",
+    "replace": "拆词方式和颜色",
+    "frames": [
+      "streaming-citation.jpg"
+    ],
+    "credit": "机制来自 @jeetnirnejak：https://x.com/jeetnirnejak/status/2095507715556831429",
+    "status": "复刻",
+    "aliases": [
+      "流式输出",
+      "streaming text",
+      "逐词淡入",
+      "打字光标"
+    ],
+    "states": [
+      "生成中（光标在末尾）",
+      "完成"
+    ],
+    "a11y": {
+      "减弱动效": "页面有 prefers-reduced-motion 处理，本锚点未逐项核对",
+      "读屏": "逐词插入需配 aria-live 节流，未逐项核对"
+    }
+  },
+  "clock": {
+    "how": "胶囊显示累计耗时，随播放插值增长。显示值和真实时间无关，只是把 945 ms 铺开到约 12 秒的演示里。",
+    "params": {
+      "累计": "0、42、53、55、945 ms",
+      "高": "22px",
+      "字体": "Geist Mono 11px"
+    },
+    "code": "const tick=()=>{const k=Math.min(1,(performance.now()-t0)/st.dur);clock.textContent=Math.round(from+st.ms*k)+' ms';if(k<1&&!reduce)requestAnimationFrame(tick)}",
+    "fit": "演示或教学页",
+    "avoid": "真实产品里要显示真实耗时",
+    "replace": "改成真实计时",
+    "frames": [
+      "done.jpg"
+    ],
+    "credit": "机制来自 @jeetnirnejak：https://x.com/jeetnirnejak/status/2095507715556831429"
+  }
+}

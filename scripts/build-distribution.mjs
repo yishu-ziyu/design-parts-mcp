@@ -4,9 +4,13 @@ import { createHash } from "node:crypto";
 
 const repo = path.resolve(import.meta.dirname, "..");
 const output = path.join(repo, "distribution");
-const sources = process.env.DESIGN_NOTES_PATH
-  ? path.join(path.resolve(process.env.DESIGN_NOTES_PATH), "living")
-  : path.join(output, "parts");
+const envPath = process.env.DESIGN_NOTES_PATH?.trim();
+const sources =
+  envPath && !["none", "off"].includes(envPath.toLowerCase())
+    ? path.join(path.resolve(envPath), "living")
+    : fs.existsSync(path.join(repo, "living"))
+      ? path.join(repo, "living")
+      : path.join(output, "parts");
 const generated = new Map();
 const digest = value => createHash("sha256").update(value).digest("hex");
 const write = (relative, content) => {

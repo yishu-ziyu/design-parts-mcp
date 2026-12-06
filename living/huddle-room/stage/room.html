@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>即时连麦卡 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    place-items: center;
+    padding: 28px 18px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-huddle-room.js"></script>
+</head>
+<body>
+  <dp-huddle-room
+    id="room"
+    layout="card"
+    accent="cobalt"
+    room-title="语音讨论"
+    name-a="林夏"
+    name-b="周叙"
+    name-me="你"
+    avatar-a="../assets/avatar-linxia.jpg"
+    avatar-b="../assets/avatar-zhouxu.jpg"
+    avatar-me="../assets/avatar-me.jpg"
+  ></dp-huddle-room>
+
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-huddle-room");
+
+  const kit = createSoundKit({ volume: 0.42 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+
+  const room = document.getElementById("room");
+
+  room.addEventListener("dp-join", (e) => sfx(e.detail.joined ? "toggle-on" : "toggle-off"));
+  room.addEventListener("dp-mute", () => sfx("tap"));
+  room.addEventListener("dp-react", () => sfx("success"));
+
+  stage.on("layout", (v) => room.setAttribute("layout", v));
+  stage.on("accent", (v) => room.setAttribute("accent", v));
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.on("reduced", (v) => room.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => room.setAttribute("theme", theme));
+  stage.onReplay(() => room.replay());
+</script>
+</body>
+</html>

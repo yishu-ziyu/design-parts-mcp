@@ -1,0 +1,148 @@
+{
+  "field": {
+    "how": "兼顾快敲与点选的时间输入控件：内置自然时间解析器，能听懂无冒号四位数、12/24 小时制、中文上午/下午与全角数字；输错自动退回上一个有效值，展开列表则带顺滑跟随高亮。",
+    "params": {
+      "解析格式": "9 / 930 / 9:30 pm / 21.30 / 下午3:30",
+      "步进间隔": "默认 30 分钟（可设 15 / 60）",
+      "值格式": "标准 24 小时制 HH:mm"
+    },
+    "fit": "需要精确到分钟且兼顾键盘快敲与下拉选时的单时刻字段",
+    "avoid": "倒计时或持续时长（如 15 分钟、2 小时，改用数值步进框）",
+    "status": "可参考",
+    "aliases": [
+      "时间选择",
+      "时刻",
+      "time picker",
+      "自然时间输入",
+      "12小时制",
+      "24小时制"
+    ],
+    "states": [
+      "列表展开态",
+      "自然输入解析成功态",
+      "超范围或非法回退态",
+      "12/24 小时制切换态"
+    ],
+    "a11y": {
+      "键盘": "输入框支持直接打字 + ↑↓ 遍历时段 + Enter 确认 + Esc 取消恢复",
+      "读屏": "role=combobox + listbox，解析提示经 aria-live=polite 播报",
+      "减弱动效": "关闭列表展开与高亮条过渡"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/time-picker.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-time-picker.js、stage/field.html",
+    "stage": {
+      "page": "stage/field.html",
+      "name": "智能时刻选择器",
+      "problem": "基础控件",
+      "blurb": "可直接键入 930、9:30 pm、下午3:30 自动解析，也支持展开步进列表顺滑点选。",
+      "pitch": "兼顾快敲与点选的时间输入控件：内置自然时间解析器，能听懂无冒号四位数、12/24 小时制、中文上午/下午与全角数字；输错自动退回上一个有效值，展开列表则带顺滑跟随高亮。",
+      "contrast": {
+        "naive": "常见时间选择器把小时和分钟拆成两列滚轮，键盘党必须反复鼠标点选，输入 930 或 下午3点 直接报错清空。",
+        "better": "自然解析 + 步进列表二合一：敲完回车立即规范格式化并校验 min/max 边界，列表自动滚到当前选中时刻。"
+      },
+      "tryIt": "在输入框直接键入「930」「下午3:30」或「21.15」按回车看智能解析；也可直接从下方步进列表点选，或在右侧切 12/24 小时制。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 支持 930 / 9:30 pm / 21.30 / 下午3:30 与全角数字 */\nconst s = raw.normalize(\"NFKC\").trim().toLowerCase();\n// 自动拆出上下午标记并归一化为午夜起分钟数 (0..1439)",
+      "principles": "对高频输入的时刻字段，键盘直接敲永远比点滚轮快；宽容解析常见书写习惯并在失焦时兜底回退，能大幅降低输入挫败感。",
+      "scenarios": [
+        "日程提醒、定时任务触发时刻与会议排期输入",
+        "营业时段、静默免打扰起止时刻配置"
+      ],
+      "verbs": [
+        "输入",
+        "选择"
+      ],
+      "height": 360,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-time-picker",
+        "file": "component/dp-time-picker.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-time-picker.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-time-picker.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-time-picker.js';",
+        "usage": "<dp-time-picker{{attrs}} label=\"每日推送时刻\" value=\"09:30\" min=\"08:00\" max=\"22:00\"></dp-time-picker>",
+        "attrMap": {
+          "hourCycle": "hour-cycle",
+          "step": "step",
+          "open": "open",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "hourCycle",
+          "label": "时制",
+          "type": "select",
+          "value": "24",
+          "options": [
+            {
+              "value": "24",
+              "label": "24 小时制"
+            },
+            {
+              "value": "12",
+              "label": "12 小时制"
+            }
+          ]
+        },
+        {
+          "name": "step",
+          "label": "列表步长",
+          "type": "select",
+          "value": "30",
+          "options": [
+            {
+              "value": "15",
+              "label": "每 15 分钟"
+            },
+            {
+              "value": "30",
+              "label": "每 30 分钟"
+            },
+            {
+              "value": "60",
+              "label": "每 60 分钟"
+            }
+          ]
+        },
+        {
+          "name": "open",
+          "label": "保持展开",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

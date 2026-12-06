@@ -1,0 +1,133 @@
+{
+  "tags": {
+    "how": "面向收件人、关键词与分类标签的多值输入框：输入后按回车或逗号立刻转为胶囊，整段粘贴逗号/换行文本自动一次拆成多条，输入重复值时高亮闪烁已有胶囊，退格第一下仅标红预选、第二下才删除。",
+    "params": {
+      "胶囊入场": "180ms cubic-bezier(0.22, 1, 0.36, 1) scale(0.92→1)",
+      "重复闪烁": "650ms 强调色脉冲",
+      "分隔符": "Enter / Tab / 逗号 / 分号 / 换行"
+    },
+    "fit": "需要用户自由键入或批量粘贴多个独立短词的表单项",
+    "avoid": "只能从固定候选列表挑选的场景（改用 combobox）",
+    "status": "可参考",
+    "aliases": [
+      "标签输入",
+      "多值输入",
+      "tag input",
+      "chips",
+      "关键词输入",
+      "邮箱标签"
+    ],
+    "states": [
+      "默认输入态",
+      "重复闪烁提示",
+      "末项预删高亮（armed）",
+      "校验报错态",
+      "达上限禁用态"
+    ],
+    "a11y": {
+      "键盘": "方向键在胶囊与输入框间切换，退格/Delete 删除，Esc 清空草稿",
+      "读屏": "报错与上限消息经 role=status / aria-live=polite 播报",
+      "减弱动效": "关闭胶囊入场与闪烁动画"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/tag-input.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-tag-input.js、stage/tags.html",
+    "stage": {
+      "page": "stage/tags.html",
+      "name": "多标签输入框",
+      "problem": "基础控件",
+      "blurb": "单框承载多枚胶囊标签，支持粘贴批量拆分、重复项原地闪灯提示与两步退格防误删。",
+      "pitch": "面向收件人、关键词与分类标签的多值输入框：输入后按回车或逗号立刻转为胶囊，整段粘贴逗号/换行文本自动一次拆成多条，输入重复值时高亮闪烁已有胶囊，退格第一下仅标红预选、第二下才删除。",
+      "contrast": {
+        "naive": "普通多值框用退格键一碰就误删整条标签，输入重复值静默忽略让人疑惑，粘贴一整串逗号文本也拆不开。",
+        "better": "两步退格防误删 + 重复项闪烁定位 + 粘贴按分隔符批量入框，不合格文本留在输入框中并原地提示原因。"
+      },
+      "tryIt": "输入任意词按回车添加，试试重复输入已有标签观察闪烁提醒；空输入框连按两次 Backspace 体验预选与删除，或粘贴「前端, 动效, 无障碍」。",
+      "sounds": [
+        "tick",
+        "toggle-on",
+        "thud"
+      ],
+      "formula": "/* 空框按 Backspace：第一下预选末枚胶囊，第二下才移除 */\nif (e.key === \"Backspace\" && !val && tags.length) {\n  if (armed) remove(tags.at(-1));\n  else armed = true;\n}",
+      "principles": "破坏性删除必须有缓冲确认，但又不该弹窗打断打字流；两步退格与重复闪烁让用户在键盘不离手的情况下看清发生了什么。",
+      "scenarios": [
+        "邮件收件人、协作者邀请与权限标签录入",
+        "内容发布页的关键词、主题标签与筛选词输入"
+      ],
+      "verbs": [
+        "输入",
+        "选择"
+      ],
+      "height": 260,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-tag-input",
+        "file": "component/dp-tag-input.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-tag-input.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-tag-input.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-tag-input.js';",
+        "usage": "<dp-tag-input{{attrs}} label=\"关联主题标签\" placeholder=\"输入标签后回车…\"></dp-tag-input>",
+        "attrMap": {
+          "avatar": "avatar",
+          "max": "max",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "avatar",
+          "label": "首字圆标",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "max",
+          "label": "数量上限",
+          "type": "select",
+          "value": "6",
+          "options": [
+            {
+              "value": "6",
+              "label": "最多 6 项"
+            },
+            {
+              "value": "4",
+              "label": "最多 4 项"
+            },
+            {
+              "value": "",
+              "label": "不限"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

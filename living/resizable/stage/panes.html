@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>可拖拽分栏面板 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-resizable.js"></script>
+</head>
+<body>
+<dp-resizable id="rs" split="38" pane-a-title="目录导航" pane-a-desc="向左拖到底自动贴边折叠" pane-b-title="主编辑画布" pane-b-desc="剩余视野自动平滑填充，双击分隔条恢复默认比例"></dp-resizable>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-resizable");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("rs");
+  let lastFold = false;
+  el.addEventListener("dp-resize", (e) => {
+    if (e.detail.collapsed !== lastFold) {
+      lastFold = e.detail.collapsed;
+      sfx("toggle-on");
+    }
+  });
+  stage.on("orientation", (v) => el.setAttribute("orientation", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.setAttribute("split", "62");
+    await wait(550);
+    el.setAttribute("split", "0");
+    await wait(650);
+    el.setAttribute("split", "38");
+  });
+</script>
+</body>
+</html>

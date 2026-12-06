@@ -1,0 +1,103 @@
+{
+  "browser": {
+    "how": "面向多代理运行复盘的文件式浏览器：顶部支持返回上级、图标/列表双视图切换与名称筛选；左侧网格展示各个代理文件夹及其状态色点，右侧预览栏在根目录展示整次运行汇总，选中代理可一键进入目录查看每一次调用的输入参数与返回摘要。",
+    "params": {
+      "双视图": "图标网格视图 / 紧凑列表视图一键切换",
+      "逐层浏览": "单击看预览、双击或点按钮进入目录、顶栏返回上级",
+      "实时筛选": "右上搜索框按当前层级名称即时过滤"
+    },
+    "fit": "含 3～8 个子代理、各自产生若干工具调用的运行记录逐层查阅",
+    "avoid": "按精确时间起止排查并发延迟瓶颈（改用 trace-waterfall）",
+    "status": "可参考",
+    "aliases": [
+      "调用浏览器",
+      "访达视图",
+      "agent finder",
+      "快速预览",
+      "代理文件夹"
+    ],
+    "states": [
+      "根目录运行总览态",
+      "选中代理目录预览态",
+      "进入目录查看调用入参态",
+      "列表视图筛选态"
+    ],
+    "a11y": {
+      "键盘": "返回、视图切换、筛选框、目录/文档项与打开按钮均原生可达",
+      "读屏": "右侧预览区绑定 aria-live=polite 播报选中项详情",
+      "减弱动效": "关闭选中底色过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/agent-finder）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-agent-finder.js、stage/browser.html",
+    "stage": {
+      "page": "stage/browser.html",
+      "name": "Finder 式调用浏览器",
+      "problem": "AI 交互",
+      "blurb": "把多 Agent 运行做成像访达窗口一样可浏览的文件夹：目录代表子代理、文档代表调用记录，点选看右侧快速预览，双击进目录查入参与返回。",
+      "pitch": "面向多代理运行复盘的文件式浏览器：顶部支持返回上级、图标/列表双视图切换与名称筛选；左侧网格展示各个代理文件夹及其状态色点，右侧预览栏在根目录展示整次运行汇总，选中代理可一键进入目录查看每一次调用的输入参数与返回摘要。",
+      "contrast": {
+        "naive": "多 Agent 执行完后吐出几百行嵌套 JSON 日志，想翻某一个子代理到底调用了什么接口得满屏 Ctrl+F。",
+        "better": "沿用人人熟悉的目录+文件隐喻组织运行轨迹：点选看摘要、双击进目录、右侧原地快速预览入参与返回。"
+      },
+      "tryIt": "点选左侧任一代理目录在右侧看汇总，双击目录（或点右侧蓝色「打开文件夹」）进入查看调用记录并点不同记录看入参/返回；也可切「图标/列表」视图。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 根目录呈现代理文件夹，进入后切换为该代理的调用记录列表，右侧随选中项实时切换预览 */\nconst rawItems = curFolder ? curFolder.calls : run.folders;",
+      "principles": "不需要强迫用户学一套新术语才能查 Agent 日志；把代理当文件夹、把调用当文档，上手零成本。",
+      "scenarios": [
+        "多代理复杂任务跑完后的逐层复盘与调用参数抽查",
+        "带图标/列表视图切换与右侧预览栏的 Agent 轨迹浏览器"
+      ],
+      "verbs": [
+        "选择",
+        "输入",
+        "按压"
+      ],
+      "height": 410,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-agent-finder",
+        "file": "component/dp-agent-finder.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-agent-finder.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-agent-finder.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-agent-finder.js';",
+        "usage": "<dp-agent-finder{{attrs}}></dp-agent-finder>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上下文用量仪 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    place-items: center;
+    padding: 28px 18px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-context-meter.js"></script>
+</head>
+<body>
+  <dp-context-meter id="meter" mode="bar" palette="color" stroke="off" limit="200" title="上下文窗口" compact-label="压缩对话" restore-label="撤销压缩"></dp-context-meter>
+
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-context-meter");
+
+  const kit = createSoundKit({ volume: 0.45 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+
+  const meter = document.getElementById("meter");
+  meter.segments = [
+    { key: "chat", label: "对话", k: 96.4 },
+    { key: "files", label: "文件", k: 46.8 },
+    { key: "tools", label: "工具", k: 15.6 },
+    { key: "system", label: "系统", k: 9.2 },
+    { key: "memory", label: "记忆", k: 7.6 },
+  ];
+  meter.compactedSegments = [
+    { key: "chat", label: "对话", k: 34.2 },
+    { key: "files", label: "文件", k: 38.4 },
+    { key: "tools", label: "工具", k: 11.2 },
+    { key: "system", label: "系统", k: 7.8 },
+    { key: "memory", label: "记忆", k: 5.8 },
+  ];
+
+  meter.addEventListener("dp-compact", (e) => {
+    if (e.detail.compacted) {
+      // 声音敲击点与条形波谷对齐
+      setTimeout(() => sfx("thud"), 190);
+    } else {
+      sfx("toggle-on");
+    }
+  });
+
+  meter.addEventListener("dp-hover", (e) => {
+    if (e.detail.key) sfx("tick");
+  });
+
+  let demoToken = 0;
+  async function replay() {
+    const my = ++demoToken;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    meter.highlight(null);
+    meter.setCompacted(false);
+    await wait(320);
+    if (my !== demoToken) return;
+    meter.highlight("chat");
+    await wait(620);
+    if (my !== demoToken) return;
+    meter.highlight(null);
+    meter.setCompacted(true);
+    await wait(1350);
+    if (my !== demoToken) return;
+    meter.setCompacted(false);
+  }
+
+  stage.on("mode", (v) => meter.setAttribute("mode", v));
+  stage.on("palette", (v) => meter.setAttribute("palette", v));
+  stage.on("stroke", (v) => meter.setAttribute("stroke", v));
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.on("reduced", (v) => meter.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => meter.setAttribute("theme", theme));
+  stage.onReplay(replay);
+</script>
+</body>
+</html>

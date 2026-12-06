@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多能力对话输入框 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-chat-composer.js"></script>
+</head>
+<body>
+<dp-chat-composer id="cc" placeholder="描述要交给助手处理的任务，按回车发送…"></dp-chat-composer>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-chat-composer");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("cc");
+  el.folders = ["未绑定目录", "前端工作区", "季度发布文档", "设计规范库"];
+  el.models = ["自动选择", "Claude Opus", "Claude Sonnet", "GPT-5"];
+  el.apps = [
+    { id: "mail", label: "邮件", on: true },
+    { id: "im", label: "群消息", on: true },
+    { id: "repo", label: "仓库", on: false },
+  ];
+  el.addEventListener("dp-submit", () => sfx("toggle-on"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.value = "汇总本周 3 个发布分支的待合并改动";
+    await wait(550);
+    el.submit();
+  });
+</script>
+</body>
+</html>

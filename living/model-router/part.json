@@ -1,0 +1,123 @@
+{
+  "gateway": {
+    "how": "面向生产环境 AI 网关的流量分配策略台：顶部展示当前线上环境与按权重加权算出的每千 Token 综合单价，中间 SVG 贝塞尔分流线用线条粗细编码各模型所分担的流量比例；切换策略后在「草稿预览」态实时对比价格和占比，满意后再点右下「发布新策略」递增线上版本号。",
+    "params": {
+      "三档策略": "省成本 / 均衡 / 高质量实时重算综合单价与各线路百分比",
+      "线宽编码": "SVG 贝塞尔曲线按分流占比从 1.2px 伸缩至 7.2px",
+      "草稿发布": "修改未发布时解锁「发布新策略」，发布后版本号 +1"
+    },
+    "fit": "2～5 个候选模型按预设策略做加权流量分发与发布前成本测算",
+    "avoid": "查看历史按日消耗账单（改用 model-usage）",
+    "status": "可参考",
+    "aliases": [
+      "模型路由",
+      "网关分流",
+      "model router",
+      "综合单价",
+      "策略发布"
+    ],
+    "states": [
+      "线上均衡态",
+      "切换省成本预览草稿态",
+      "切换高质量预览草稿态",
+      "发布新版本生效态"
+    ],
+    "a11y": {
+      "键盘": "三档策略按钮与发布策略键均原生可达并同步 aria-pressed",
+      "读屏": "底栏版本号与发布状态绑定 aria-live=polite",
+      "减弱动效": "关闭按钮过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/model-router）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-model-router.js、stage/gateway.html",
+    "stage": {
+      "page": "stage/gateway.html",
+      "name": "模型网关流量路由",
+      "problem": "AI 交互",
+      "blurb": "一键切换「省成本 / 均衡 / 高质量」路由策略，实时改变 SVG 分流曲线粗细、各模型占比表与综合单价，确认后发布新版本策略。",
+      "pitch": "面向生产环境 AI 网关的流量分配策略台：顶部展示当前线上环境与按权重加权算出的每千 Token 综合单价，中间 SVG 贝塞尔分流线用线条粗细编码各模型所分担的流量比例；切换策略后在「草稿预览」态实时对比价格和占比，满意后再点右下「发布新策略」递增线上版本号。",
+      "contrast": {
+        "naive": "修改模型网关权重得手改 JSON 配置文件，改完既不知道综合成本会涨跌多少，也不敢直接上线。",
+        "better": "把策略切换做成即时可见的流量线条粗细 + 综合单价演算，区分「预览草稿」与「线上生效」，确认后再点发布。"
+      },
+      "tryIt": "依次点击「省成本」「均衡」「高质量」观察每千 Token 综合单价与四条彩线粗细实时变化，再点右下「发布新策略」看线上策略版本号递增。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 按策略权重加权计算每千 Token 综合单价，并按 share 编码贝塞尔流线宽度 */\nblended = models.reduce((sum, m, i) => sum + (m.cost * weights[i]) / 100, 0);\nstrokeWidth = 1.2 + (share / 100) * 6;",
+      "principles": "发布前先让管理员看见「切到高质量每千 Token 会贵几倍」，把生产改动风险提前暴露在预览态。",
+      "scenarios": [
+        "AI 网关后台的流量分流策略配置与成本测算面板",
+        "向团队演示省成本/均衡/高质量三档路由性价比的控制台"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 440,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-model-router",
+        "file": "component/dp-model-router.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-model-router.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-model-router.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-model-router.js';",
+        "usage": "<dp-model-router{{attrs}} env=\"chat-prod\" strategy=\"balanced\"></dp-model-router>",
+        "attrMap": {
+          "strategy": "strategy",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "strategy",
+          "label": "路由策略",
+          "type": "select",
+          "value": "balanced",
+          "options": [
+            {
+              "value": "cost",
+              "label": "省成本"
+            },
+            {
+              "value": "balanced",
+              "label": "均衡"
+            },
+            {
+              "value": "quality",
+              "label": "高质量"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

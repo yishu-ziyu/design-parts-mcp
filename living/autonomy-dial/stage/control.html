@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自主权限分档器 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-autonomy-dial.js"></script>
+</head>
+<body>
+<dp-autonomy-dial id="ad" agent-name="研发发布助手" level="risky"></dp-autonomy-dial>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-autonomy-dial");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("ad");
+  el.actions = [
+    { id: "a1", label: "读取仓库代码与日志", risk: "safe" },
+    { id: "a2", label: "运行本地静态检查与测试", risk: "safe" },
+    { id: "a3", label: "修改本地组件与配置文件", risk: "risky" },
+    { id: "a4", label: "向外部协作者发送汇总邮件", risk: "risky" },
+    { id: "a5", label: "强推生产分支或清空数据库", risk: "destructive", locked: true },
+  ];
+  el.addEventListener("dp-level-change", () => sfx("tick"));
+  stage.on("level", (v) => el.setAttribute("level", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.setAttribute("level", "ask"); await wait(650);
+    el.setAttribute("level", "auto"); await wait(750);
+    el.setAttribute("level", "risky");
+  });
+</script>
+</body>
+</html>

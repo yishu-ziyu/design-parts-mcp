@@ -1,0 +1,103 @@
+{
+  "queue": {
+    "how": "面向多步后台 Agent 的待决请求聚合条：外层浅托盘顶栏实时播报剩余待决数量，已决策事项立即显示绿色回执并在短暂停留后收起，后方折叠条目自动展开接力，全部清空时切为绿色已清空态并支持复位重演。",
+    "params": {
+      "退场停顿": "650ms（减弱动效下 120ms）展示绿勾回执后收起",
+      "自动接力": "一条离场后自动展开第一条折叠事项",
+      "顶栏状态": "待决 >0 为琥珀警示图标，归零切为绿色对勾"
+    },
+    "fit": "2～5 条简单二选一、不需要看长篇代码 Diff 的 Agent 待确认事项",
+    "avoid": "单条附带复杂参数和风险说明的工具调用审批（改用 tool-approval）",
+    "status": "可参考",
+    "aliases": [
+      "待决收件箱",
+      "决策队列",
+      "decision inbox",
+      "人工拍板",
+      "待确认列表"
+    ],
+    "states": [
+      "多条待决与折叠态",
+      "绿勾回执离场态",
+      "自动展开下一项态",
+      "全部清空重置态"
+    ],
+    "a11y": {
+      "键盘": "折叠标题、主次操作与重置按钮均为原生 button，键盘顺序可达",
+      "读屏": "顶栏绑定 aria-live=polite，决策回执设 role=status",
+      "减弱动效": "关闭离场缩放位移并缩短退场停顿至 120ms"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/decision-inbox.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-decision-inbox.js、stage/queue.html",
+    "stage": {
+      "page": "stage/queue.html",
+      "name": "待决事项收件箱",
+      "problem": "AI 交互",
+      "blurb": "把多条需要人工拍板的 Agent 请求收进一张轻托盘：当前项展开二选一，选定后绿勾退场并自动顶开下一条折叠项。",
+      "pitch": "面向多步后台 Agent 的待决请求聚合条：外层浅托盘顶栏实时播报剩余待决数量，已决策事项立即显示绿色回执并在短暂停留后收起，后方折叠条目自动展开接力，全部清空时切为绿色已清空态并支持复位重演。",
+      "contrast": {
+        "naive": "Agent 每遇到一个分支就弹出模态对话框打断整屏操作，多条待确认事项同时堆叠时很难看清还剩几件。",
+        "better": "内联收件箱一次只展开前两项、其余折叠成单行标题；拍板后原地亮出绿勾回执再自动折叠并顶开下一项。"
+      },
+      "tryIt": "点击任意一条的确认或备选按钮，观察绿勾回执、收起离场以及下方折叠项自动顶开；处理完后可点右上「重置演示」。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 拍板后停留 650ms 让用户看清已选项，再退场并自动展开下一条折叠项 */\ntarget.answered = choiceLabel;\nsetTimeout(() => { target.gone = true; if (nextFolded) nextFolded.open = true; }, delay);",
+      "principles": "人工介入不该用弹窗打断整条工作流；收进固定高度的轻托盘，一次只聚焦当下要选的那一题，选完立刻衔接下一题。",
+      "scenarios": [
+        "后台执行的多步 Agent 同时遇到 2～5 个需要拍板的分支请求",
+        "工作台侧栏或聊天窗上方的轻量待确认事项集合"
+      ],
+      "verbs": [
+        "按压",
+        "选择",
+        "转场"
+      ],
+      "height": 360,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-decision-inbox",
+        "file": "component/dp-decision-inbox.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-decision-inbox.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-decision-inbox.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-decision-inbox.js';",
+        "usage": "<dp-decision-inbox{{attrs}}></dp-decision-inbox>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

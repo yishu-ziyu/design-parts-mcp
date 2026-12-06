@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>调用栈火焰图 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-agent-flame-graph.js"></script>
+</head>
+<body>
+<dp-agent-flame-graph id="afg" metric="time"></dp-agent-flame-graph>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-agent-flame-graph");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("afg");
+  el.flameData = {
+    id: "root", name: "主控编排 · 发布 v2.4", time: 93, tokens: 136, cost: 2.50, color: "#64748b", soft: "rgba(100,116,139,0.12)",
+    children: [
+      {
+        id: "p", name: "规划代理", time: 18, tokens: 24, cost: 0.42, color: "#2558e8", soft: "rgba(37,88,232,0.12)",
+        children: [
+          { id: "p1", name: "sonnet · 拆解清单", time: 12, tokens: 16, cost: 0.30, color: "#2558e8", soft: "rgba(37,88,232,0.18)" },
+          { id: "p2", name: "linear.list_issues", time: 6, tokens: 8, cost: 0.12, color: "#0ea5e9", soft: "rgba(14,165,233,0.14)" },
+        ],
+      },
+      {
+        id: "r", name: "调研代理", time: 31, tokens: 48, cost: 0.78, color: "#7c3aed", soft: "rgba(124,58,237,0.12)",
+        children: [
+          { id: "r1", name: "github.search_code", time: 9, tokens: 14, cost: 0.16, color: "#7c3aed", soft: "rgba(124,58,237,0.16)" },
+          { id: "r2", name: "opus · 归纳根因", time: 22, tokens: 34, cost: 0.62, color: "#9333ea", soft: "rgba(147,51,234,0.18)" },
+        ],
+      },
+      {
+        id: "c", name: "编码代理", time: 44, tokens: 64, cost: 1.30, color: "#0d9488", soft: "rgba(13,148,136,0.12)",
+        children: [
+          { id: "c1", name: "sonnet · 编写补丁", time: 24, tokens: 38, cost: 0.86, color: "#0d9488", soft: "rgba(13,148,136,0.18)" },
+          { id: "c2", name: "shell.run · 单测报错", time: 8, tokens: 9, cost: 0.14, error: true },
+          { id: "c3", name: "sonnet · 修复回归", time: 12, tokens: 17, cost: 0.30, color: "#0d9488", soft: "rgba(13,148,136,0.18)" },
+        ],
+      },
+    ],
+  };
+  el.addEventListener("dp-zoom", () => sfx("tick"));
+  stage.on("metric", (v) => el.setAttribute("metric", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.zoomTo("c"); await wait(800);
+    el.resetZoom();
+  });
+</script>
+</body>
+</html>

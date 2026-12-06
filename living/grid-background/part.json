@@ -1,0 +1,129 @@
+{
+  "drift": {
+    "how": "面向产品首屏、空状态与功能卡片底衬的极轻网格背景：网格层向四边多留出一个单元格，每周期平移整格实现零接缝循环；外层静止椭圆遮罩让线条向边缘温柔消融，支持切换斜向/上下左右五种漂移方向与重播中心圆形显影。",
+    "params": {
+      "漂移方向": "diagonal（斜向）/ up / down / left / right 五向可选",
+      "无缝循环": "外扩 1 格 + 整格 translate3d，无跳帧、纯合成层渲染",
+      "中心显影": "利用 @property --gb-r 在 1.4s 内由中心向四角径向揭开"
+    },
+    "fit": "需要克制科技感底衬且不遮挡文字可读性的卡片或首屏容器",
+    "avoid": "高密度表格或表单正文底层（细线会干扰扫读）",
+    "status": "可参考",
+    "aliases": [
+      "网格背景",
+      "漂移网格",
+      "grid background",
+      "柔边遮罩",
+      "首屏底纹"
+    ],
+    "states": [
+      "斜向慢漂态",
+      "切换上下左右方向态",
+      "中心圆扩张显影态",
+      "减弱动效静止网格态"
+    ],
+    "a11y": {
+      "键盘": "背景网格层标 aria-hidden=true 与 pointer-events: none，不干扰内容聚焦",
+      "读屏": "仅朗读插槽内真实文案内容",
+      "减弱动效": "立刻停止漂移并跳过显影遮罩，保留干净静态网格"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，motion/grid-background.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-grid-background.js、stage/drift.html",
+    "stage": {
+      "page": "stage/drift.html",
+      "name": "漂移柔边网格背景",
+      "problem": "视觉与工具",
+      "blurb": "精细线网格按整格无缝循环慢漂，四周经椭圆径向遮罩自然淡出，首次入眼由中心圆扩张显影。",
+      "pitch": "面向产品首屏、空状态与功能卡片底衬的极轻网格背景：网格层向四边多留出一个单元格，每周期平移整格实现零接缝循环；外层静止椭圆遮罩让线条向边缘温柔消融，支持切换斜向/上下左右五种漂移方向与重播中心圆形显影。",
+      "contrast": {
+        "naive": "把生硬的实线方格铺满整张卡到边缘突然一刀切，或者做背景动画时每轮重置瞬间出现明显跳帧。",
+        "better": "四边多留 1 格 + 整格 translate3d 无缝循环 + 椭圆径向柔边淡出 + 中心圆扩张显影，减弱动效自动保持静止。"
+      },
+      "tryIt": "在右侧参数栏切换「漂移方向」（斜向 / 向上 / 向右）或切换浅/深外观，点「重播」再看一次中心圆扩张显影。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 四边外扩 1 个单元格并平移整格，实现绝对零接缝无限循环 */\n.lines { inset: calc(var(--gb-size) * -1); animation: gb-drift var(--gb-speed) linear infinite; }\n@keyframes gb-drift { to { transform: translate3d(var(--gb-dx), var(--gb-dy), 0); } }",
+      "principles": "背景动效应当衬托内容而不是抢风头：极低对比细线 + 边缘径向消融，让文字与按钮始终保持高可读性。",
+      "scenarios": [
+        "官网首屏 Hero 区域、空状态卡片与技术文档封面底衬",
+        "需要微妙空间纵深感的轻量无图背景容器"
+      ],
+      "verbs": [
+        "转场"
+      ],
+      "height": 310,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-grid-background",
+        "file": "component/dp-grid-background.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-grid-background.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-grid-background.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-grid-background.js';",
+        "usage": "<dp-grid-background{{attrs}} direction=\"diagonal\" size=\"36\" speed=\"3.2\"></dp-grid-background>",
+        "attrMap": {
+          "direction": "direction",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "direction",
+          "label": "漂移方向",
+          "type": "select",
+          "value": "diagonal",
+          "options": [
+            {
+              "value": "diagonal",
+              "label": "斜向"
+            },
+            {
+              "value": "up",
+              "label": "向上"
+            },
+            {
+              "value": "right",
+              "label": "向右"
+            },
+            {
+              "value": "down",
+              "label": "向下"
+            },
+            {
+              "value": "left",
+              "label": "向左"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

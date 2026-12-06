@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>深度研究双栏联动 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-deep-research-progress.js"></script>
+</head>
+<body>
+<dp-deep-research-progress id="drp" model="Claude Opus 5.5"></dp-deep-research-progress>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-deep-research-progress");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("drp");
+  const initData = () => ({
+    elapsed: 74,
+    sources: [
+      { id: "s1", mark: "S", color: "#635bff", title: "AI 产品按量计费指南", domain: "stripe.com", read: true },
+      { id: "s2", mark: "G", color: "#24292f", title: "高级请求额度定价说明", domain: "github.blog", read: true },
+      { id: "s3", mark: "F", color: "#0ea5e9", title: "协作软件 AI 积分方案", domain: "figma.com", read: true },
+      { id: "s4", mark: "V", color: "#171717", title: "按用量积分计费迁移复盘", domain: "vercel.com", read: true },
+      { id: "s5", mark: "A", color: "#0284c7", title: "企业按结果付费定价案例", domain: "salesforce.com", read: false },
+    ],
+    sections: [
+      { id: "sec1", title: "主流计费形态对比", state: "writing", words: 580, sourceIds: ["s1", "s2", "s3"] },
+      { id: "sec2", title: "头部平台定价基准", state: "waiting", words: 0, sourceIds: ["s2", "s4"] },
+      { id: "sec3", title: "按结果收费的适用边界", state: "waiting", words: 0, sourceIds: ["s1", "s5"] },
+      { id: "sec4", title: "毛利测算与落地建议", state: "waiting", words: 0, sourceIds: ["s3", "s4", "s5"] },
+    ],
+  });
+  el.researchData = initData();
+  el.addEventListener("dp-advance", () => sfx("toggle-on"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.researchData = initData();
+    await wait(550);
+    el.advance();
+    await wait(650);
+    el.advance();
+  });
+</script>
+</body>
+</html>

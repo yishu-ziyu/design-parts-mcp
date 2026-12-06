@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多 Agent 任务树 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-agent-tree.js"></script>
+</head>
+<body>
+  <dp-agent-tree id="tree" title="发布前检查 · 主协调与 5 个子节点" density="comfortable"></dp-agent-tree>
+
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-agent-tree");
+
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+
+  const tree = document.getElementById("tree");
+  const SAMPLE_TREE = [
+    {
+      id: "root",
+      name: "主协调器",
+      role: "拆分并汇总 3 条并行线路",
+      status: "running",
+      duration: "14.2s",
+      detail: "正在等待回归验证完成后生成发布摘要。",
+      children: [
+        {
+          id: "a1",
+          name: "接口契约扫描",
+          role: "只读分析",
+          status: "done",
+          duration: "3.1s",
+          detail: "已完成 18 个路由字段比对，无破坏性变更。",
+        },
+        {
+          id: "a2",
+          name: "并行测试组",
+          role: "2 个执行节点",
+          status: "running",
+          duration: "8.7s",
+          detail: "正在运行端到端链路与弱网重试用例。",
+          children: [
+            {
+              id: "a2-1",
+              name: "桌面端主流程",
+              role: "Chromium",
+              status: "done",
+              duration: "4.6s",
+              detail: "12 条端到端场景全部通过。",
+            },
+            {
+              id: "a2-2",
+              name: "移动端弱网重连",
+              role: "366px 视口",
+              status: "failed",
+              duration: "4.1s",
+              detail: "断网重连后第 2 次请求超时，等待重试或人工介入。",
+            },
+          ],
+        },
+        {
+          id: "a3",
+          name: "变更日志整理",
+          role: "等待上游",
+          status: "waiting",
+          duration: "—",
+          detail: "等待并行测试组返回最终结果后汇总。",
+        },
+      ],
+    },
+  ];
+
+  tree.nodes = SAMPLE_TREE;
+  tree.selectNode("a2-2");
+
+  tree.addEventListener("dp-select", () => sfx("tick"));
+
+  let token = 0;
+  async function replay() {
+    const my = ++token;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    tree.expandAll();
+    tree.selectNode("root");
+    await wait(450);
+    if (my !== token) return;
+    tree.selectNode("a2");
+    await wait(550);
+    if (my !== token) return;
+    tree.toggleNode("a2");
+    await wait(700);
+    if (my !== token) return;
+    tree.toggleNode("a2");
+    tree.selectNode("a2-2");
+  }
+
+  stage.on("density", (v) => tree.setAttribute("density", v));
+  stage.on("reduced", (v) => tree.toggleAttribute("reduced-motion", v === "true"));
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.onTheme((theme) => tree.setAttribute("theme", theme));
+  stage.onReplay(replay);
+</script>
+</body>
+</html>

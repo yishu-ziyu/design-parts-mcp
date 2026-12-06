@@ -1,0 +1,371 @@
+{
+  "hero": {
+    "how": "标语用高光学尺寸的衬线字，收紧字距；一个词铺浅色底，下方的划线从左向右画入。",
+    "params": {
+      "字号": "88px，行高 90px",
+      "字距": "−0.033em",
+      "opsz": "72",
+      "第二行颜色": "#b4b1a8",
+      "底色": "#281d19",
+      "划线": "2.4px，#e8704a，1s，延迟 .25s"
+    },
+    "code": "#hero em::after{content:\"\";position:absolute;left:5px;right:5px;bottom:0;height:2.4px;background:var(--pen);transform-origin:left;animation:ink 1s cubic-bezier(.2,.7,.2,1) .25s both}\n@keyframes ink{from{transform:scaleX(0)}}",
+    "fit": "落地页要用一句话演示产品动作",
+    "avoid": "标语要折多行或换语言时：划线位置要重算",
+    "replace": "被划线的词和笔色",
+    "frames": [
+      "landing.jpg"
+    ],
+    "credit": "作者 @nutlope，https://x.com/nutlope/status/2108754717912244472"
+  },
+  "go": {
+    "how": "输入框有三态：空时按钮是灰的，有内容变亮，提交后文字换成 Reading 加域名，按钮下方走一条进度线，读完进入阅读页。",
+    "params": {
+      "尺寸": "511×53px，圆角 14px",
+      "按钮": "84×41px，圆角 9px",
+      "底色": "#1c1b17",
+      "读取色": "按钮 #585752",
+      "进度线": "80px 宽，2px，1.2s"
+    },
+    "code": "go.onsubmit=e=>{e.preventDefault();const host=new URL(url.value).host;go.classList.add('busy');url.value='Reading '+host;url.readOnly=true;setTimeout(openReader,1200)};",
+    "fit": "单一入口的工具，用输入框本身表达加载",
+    "avoid": "读取可能超过几秒时：要有真实进度和失败状态，这里的 1.2 秒是假的",
+    "replace": "读取逻辑和文案",
+    "frames": [
+      "landing.jpg"
+    ],
+    "credit": "作者 @nutlope，https://x.com/nutlope/status/2108754717912244472",
+    "status": "复刻",
+    "aliases": [
+      "输入框三态",
+      "输入框加载态",
+      "submit loading",
+      "inline progress"
+    ],
+    "states": [
+      "空（按钮灰）",
+      "有内容（按钮亮）",
+      "读取中（Reading + 进度线）",
+      "完成进入阅读页"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时跳过进度线动画与过渡，保留三态文案与只读锁定",
+      "键盘": "delegatesFocus 直接聚焦内部 <input>，支持回车提交、Tab 切至提交按钮与清晰焦点环",
+      "真实进度": "演示中的 1.2 秒时长用于验证手感，正式接入时按真实请求完成调用 setLoading(false)"
+    },
+    "stage": {
+      "page": "stage/go.html",
+      "name": "输入框提交状态",
+      "blurb": "空态按钮静音，输入后点亮，提交原地切换读取文案并在按钮下沿推进进度线。",
+      "pitch": "用户提交链接后，等待状态直接显示在输入框里，不用跳到新页面，也不用弹出整页的加载遮罩。",
+      "contrast": {
+        "naive": "输入框空白时按钮依然亮着，点了才弹红字报错；提交后要么整页变灰转圈，要么按钮卡死毫无进展反馈。",
+        "better": "空态按钮静音防误点，有输入立刻点亮；提交后原地锁只读并换成读取提示，在按钮下沿用 2px 进度线交代处理中。"
+      },
+      "tryIt": "在输入框里打几个字看按钮点亮，按回车或点提交看原地读取文案与按钮下沿进度线。",
+      "formula": "空态静音 / 有字点亮 · 提交锁只读 · 按钮下沿 2px scaleX 进度线",
+      "principles": "Shadow DOM 封装原生 <form> 与 <input> 并开启 delegatesFocus；通过 ready 与 loading 状态切换按钮对比度与只读锁，加载态用 GPU scaleX 沿 1200ms cubic-bezier(0.2, 0.7, 0.2, 1) 在按钮下沿推进 2px 进度线，对外暴露 setLoading() 与 dp-submit / dp-input 事件。",
+      "scenarios": [
+        "文章导入、网页抓取与 PDF 解析：只有一个链接入口，需要把抓取等待自然消化在输入框原地",
+        "AI 搜索栏与快捷指令框：胶囊或卡片两种形态，按提交即刻反馈已开始处理"
+      ],
+      "verbs": [
+        "输入",
+        "加载"
+      ],
+      "height": 320,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-action-input",
+        "file": "component/dp-action-input.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-action-input.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-action-input.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-action-input.js';",
+        "usage": "<dp-action-input id=\"go\" placeholder=\"粘贴文章链接\" submit-label=\"读取\"{{attrs}}></dp-action-input>\n<script>\n  const el = document.querySelector('#go');\n  el.addEventListener('dp-submit', (e) => {\n    el.setLoading(true, '正在读取 ' + e.detail.value);\n    setTimeout(() => el.clear(), 1200);\n  });\n</script>",
+        "attrMap": {
+          "variant": "variant",
+          "size": "size",
+          "theme": "theme",
+          "--go-dur": "duration",
+          "--go-line": "line-width",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "形态",
+          "type": "select",
+          "value": "card",
+          "options": [
+            { "value": "card", "label": "卡片框" },
+            { "value": "pill", "label": "胶囊输入框" }
+          ]
+        },
+        {
+          "name": "size",
+          "label": "尺寸",
+          "type": "select",
+          "value": "md",
+          "options": [
+            { "value": "md", "label": "标准 (52px)" },
+            { "value": "lg", "label": "宽松 (58px)" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "--go-dur",
+          "label": "读取时长",
+          "type": "range",
+          "min": 300,
+          "max": 3000,
+          "step": 50,
+          "value": 1200,
+          "unit": "ms"
+        },
+        {
+          "name": "--go-line",
+          "label": "进度线宽",
+          "type": "range",
+          "min": 24,
+          "max": 84,
+          "step": 1,
+          "value": 80,
+          "unit": "px"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-action-input.js",
+        "stage/go.html"
+      ]
+    }
+  },
+  "tb": {
+    "how": "松开鼠标时读取真实选区，工具条放在选区上方，箭头对准选区中心。Explain、Define 直接提问，Ask 换成贴着选区的输入框。",
+    "params": {
+      "高度": "34px，圆角 11px",
+      "底色": "#e9e6df",
+      "偏移": "选区上方 46px",
+      "阴影": "0 8px 24px rgba(0,0,0,.34)"
+    },
+    "code": "function showTb(r){const b=r.getBoundingClientRect();const left=Math.max(12,b.left+b.width/2-156);tb.style.display='flex';tb.style.left=left+scrollX+'px';tb.style.top=b.top+scrollY-46+'px';tb.style.setProperty('--ax',b.left+b.width/2-left-5+'px')}",
+    "fit": "以选中文字为起点的阅读、批注工具",
+    "avoid": "移动端：系统选区菜单会和它抢位置，要另外设计",
+    "replace": "按钮集合",
+    "frames": [
+      "select.jpg"
+    ],
+    "credit": "作者 @nutlope，https://x.com/nutlope/status/2108754717912244472"
+  },
+  "margin": {
+    "how": "回答卡片和选中的行同高，放在正文右侧，用一条线和圆点连回原文。第一句高亮作为结论，再逐词流出其余内容。新回答出现时旧卡片收成一行。",
+    "params": {
+      "卡片": "287px 宽，左边线 1.6px",
+      "引线": "46px，距正文 58px",
+      "正文": "11.9px / 19.5px",
+      "流式": "结论 34ms 一词，其余 26ms 一词"
+    },
+    "code": ".card::before{content:\"\";position:absolute;left:-46px;top:14px;width:46px;height:1px;background:var(--pen)}\n.ans mark{background:color-mix(in srgb,var(--pen) 28%,transparent);box-decoration-break:clone}",
+    "fit": "回答必须和原文对照阅读的场景，比如读论文、合同、长文",
+    "avoid": "视口窄于约 1000px：页边放不下，要改成抽屉",
+    "replace": "回答内容；这里是写死的两段文字，没有接模型",
+    "frames": [
+      "explain.jpg"
+    ],
+    "credit": "作者 @nutlope，https://x.com/nutlope/status/2108754717912244472",
+    "status": "复刻",
+    "aliases": [
+      "页边回答",
+      "margin answer",
+      "旁注卡",
+      "原文对照"
+    ],
+    "states": [
+      "新回答流出",
+      "旧回答收成一行"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时直接呈现完整高亮结论与正文，取消流式延迟与进场缩放",
+      "键盘": "原文高亮句支持 Tab 聚焦与回车/空格触发回答，回答卡支持关闭按钮与 aria-live 播报",
+      "窄屏": "窄屏或侧栏可切换为 layout=\"stacked\" 紧凑上下版式，避免页边挤压"
+    },
+    "stage": {
+      "page": "stage/margin.html",
+      "name": "页边 AI 解释",
+      "blurb": "回答卡与选中行同高并以引线连回原文，结论先高亮流出，再逐词补全其余说明。",
+      "pitch": "让 AI 解释直接落在被提问的那一行旁边，读者视线横向扫一眼就能对照原文，不丢阅读位置。",
+      "contrast": {
+        "naive": "选中一句话提问后跳到右侧聊天大窗，回答和原文隔着半个屏幕，看两眼就忘了刚才读到哪一行。",
+        "better": "回答卡与被选句首行平齐并用细引线连回原文，第一句结论直接铺底色先出，再逐词补全细节；切到新句时旧卡自动折成一行。"
+      },
+      "tryIt": "点击正文里任意一句高亮文本，看页边回答卡对齐该行并连出引线；点旧卡标题可重新展开。",
+      "formula": "回答卡与原句同行对齐 · 结论 34ms 高亮先出 · 旧卡自动折成单行",
+      "principles": "左右分栏模式下先离线测量完整回答高度并对齐选中句首行坐标，触底时向上让位且动态偏移 --ly 保持引线指向原句；旧卡片自动折成单行，流式输出分结论（34ms）与正文（26ms）两段节奏，支持紧凑上下版式与 dp-highlight-select 事件。",
+      "scenarios": [
+        "长文精读、论文批注与合同审阅：左右分栏对照原文查术语或问段落逻辑，视线不离当前行",
+        "窄屏阅读器与侧边辅助面板：切换紧凑上下版式，解释紧贴选区下方展开"
+      ],
+      "verbs": [
+        "选择",
+        "加载"
+      ],
+      "height": 460,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-margin-answer",
+        "file": "component/dp-margin-answer.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-margin-answer.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-margin-answer.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-margin-answer.js';",
+        "usage": "<dp-margin-answer id=\"ma\" heading=\"为什么读着读着就丢了\" active-id=\"1\"{{attrs}}></dp-margin-answer>\n<script type=\"module\">\n  const el = document.querySelector('#ma');\n  el.paragraphs = [[\n    { id: '1', paragraph: 1, text: '我们以为是注意力不够，其实是上下文断了。', lead: '问题不在专注力，而在阅读被打断。', rest: '让解释落在原句旁边，就不必跳走再找回。' }\n  ]];\n  el.addEventListener('dp-highlight-select', (e) => console.log(e.detail.id));\n</script>",
+        "attrMap": {
+          "tone": "tone",
+          "layout": "layout",
+          "theme": "theme",
+          "leadMs": "lead-ms",
+          "restMs": "rest-ms",
+          "--mk": "mark-opacity",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "tone",
+          "label": "标注色",
+          "type": "select",
+          "value": "amber",
+          "options": [
+            { "value": "amber", "label": "暖黄标注" },
+            { "value": "mint", "label": "松绿标注" },
+            { "value": "blue", "label": "晴蓝标注" }
+          ]
+        },
+        {
+          "name": "layout",
+          "label": "版式",
+          "type": "select",
+          "value": "split",
+          "options": [
+            { "value": "split", "label": "左右分栏" },
+            { "value": "stacked", "label": "紧凑上下" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "leadMs",
+          "label": "结论速度",
+          "type": "range",
+          "min": 10,
+          "max": 120,
+          "step": 2,
+          "value": 34,
+          "unit": "ms"
+        },
+        {
+          "name": "restMs",
+          "label": "正文速度",
+          "type": "range",
+          "min": 8,
+          "max": 100,
+          "step": 2,
+          "value": 26,
+          "unit": "ms"
+        },
+        {
+          "name": "--mk",
+          "label": "高亮浓度",
+          "type": "range",
+          "min": 10,
+          "max": 50,
+          "step": 1,
+          "value": 28,
+          "unit": "%"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-margin-answer.js",
+        "stage/margin.html"
+      ]
+    }
+  },
+  "ruler": {
+    "how": "左侧竖条每一行画一条刻度，长短不一，像全文的缩略图；有框标出当前视口，圆点标出回答的位置。",
+    "params": {
+      "宽": "17px",
+      "刻度": "1px 高，间距 3.05px，透明度 .42",
+      "距正文": "83px",
+      "标题刻度": "每 17 条一条，颜色更亮"
+    },
+    "code": "#ruler i{display:block;height:1px;background:var(--tick);margin-bottom:2.05px;opacity:.42}",
+    "fit": "长文阅读需要知道位置，也想看到批注分布",
+    "avoid": "短文：刻度没有信息量。这里的刻度是随机生成的，真实实现要从段落长度算",
+    "replace": "刻度数据来源",
+    "frames": [
+      "select.jpg",
+      "explain.jpg"
+    ],
+    "credit": "作者 @nutlope，https://x.com/nutlope/status/2108754717912244472"
+  },
+  "aa": {
+    "how": "设置面板分 Look、Text、Answers。主题切换的是整组颜色变量，笔色和荧光色按明暗主题各有一套值，所以换主题后仍然看得清。",
+    "params": {
+      "面板": "285px，圆角 10px",
+      "主题": "Auto、Paper #f7f3ea、Sepia #f1e6d3、Snow #fff、Night #131210、Ink #10131b",
+      "正文": "16.8px，行距 1.667（Airy）",
+      "行距档": "1.42、1.53、1.667"
+    },
+    "code": "function setTheme(t){theme=t;root.dataset.theme=t==='auto'?(dark()?'night':'paper'):t;paintLook()}\n/* 笔色每项两个值：[名称, 深色主题, 浅色主题] */",
+    "fit": "阅读类产品要给用户调字体和主题",
+    "avoid": "Answers 标签在录屏里没有打开，这里只放了一句说明，不要照抄",
+    "replace": "主题色值和笔色名称",
+    "frames": [
+      "look.jpg"
+    ],
+    "credit": "作者 @nutlope，https://x.com/nutlope/status/2108754717912244472"
+  },
+  "nb": {
+    "how": "问答和高亮按时间汇总进右侧栏，开栏时正文左移让位，顶部徽章显示条数。",
+    "params": {
+      "宽": "356px",
+      "过渡": "translateX，.32s cubic-bezier(.2,.7,.2,1)",
+      "正文左移": "从 261px 到 18px",
+      "条目": "12.4px / 18.4px，圆角 8px"
+    },
+    "code": "body.nb{--left:18px}\nbody.nb #nb{transform:none}\n#page{margin-left:var(--left);transition:margin .32s cubic-bezier(.2,.7,.2,1)}",
+    "fit": "批注需要回看和导出的阅读工具",
+    "avoid": "条目需要跨设备保存时：这里只存在内存里，刷新就没了",
+    "replace": "条目结构和保存方式",
+    "frames": [
+      "notebook.jpg"
+    ],
+    "credit": "作者 @nutlope，https://x.com/nutlope/status/2108754717912244472"
+  }
+}

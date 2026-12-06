@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>整卡上传进度 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  dp-progress-card { width: min(380px, calc(100vw - 40px)); }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-progress-card.js"></script>
+</head>
+<body>
+  <dp-progress-card
+    id="card"
+    filename="季度预算.xlsx"
+    total-size="2.3"
+    tone="accent"
+    variant="flood"
+    duration="9.5"
+    autoplay
+    auto-pause
+  ></dp-progress-card>
+
+<script type="module">
+  await customElements.whenDefined("dp-progress-card");
+  const card = document.getElementById("card");
+
+  /* 空格键快捷暂停或继续（焦点不在按钮上时） */
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== " ") return;
+    const active = document.activeElement;
+    if (active && (active.tagName === "BUTTON" || active.shadowRoot?.activeElement?.tagName === "BUTTON")) return;
+    e.preventDefault();
+    if (card.status === "uploading") card.pause();
+    else if (card.status === "paused") card.resume();
+  });
+
+  stage.on("tone", (v) => card.setAttribute("tone", v));
+  stage.on("variant", (v) => card.setAttribute("variant", v));
+  stage.on("total", (v) => card.setAttribute("duration", v));
+  stage.on("autoPause", (v) => card.toggleAttribute("auto-pause", v !== "false"));
+  stage.on("reduced", (v) => card.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => card.setAttribute("theme", theme));
+  stage.onReplay(() => card.replay());
+</script>
+</body>
+</html>

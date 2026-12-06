@@ -1,0 +1,102 @@
+{
+  "rail": {
+    "how": "面向多轮探索式写作与生成的非破坏性历史轨：每一步同时标明提示词、关联产物标签与单步费用，点击任一历史节点即可就地编辑并从该处派生新分支，被替代的旧分支安静灰显在轨尾，一键切换不丢任何尝试。",
+    "params": {
+      "纵轨布局": "18px 节点导轨 + 产出物胶囊 + 单步费用读数",
+      "原地编辑": "Enter 确认分叉 / Esc 取消",
+      "分支切回": "非当前分支以 0.58 透明度列在底部，一键切回"
+    },
+    "fit": "3～8 轮需要回溯改写并对比不同分支结果的探索式 AI 会话",
+    "avoid": "一次性单轮问答或不需要对比多版本的客服对话",
+    "status": "可参考",
+    "aliases": [
+      "提示词历史",
+      "对话分叉",
+      "prompt history",
+      "版本轨",
+      "会话分支"
+    ],
+    "states": [
+      "单主干轨道态",
+      "行内分叉编辑态",
+      "多分支并行切换态"
+    ],
+    "a11y": {
+      "键盘": "每条提示词与切回按钮均为原生 button，编辑框支持 Enter/Esc",
+      "读屏": "顶栏实时汇报条数、分支数与累计费用",
+      "减弱动效": "关闭行底色与按钮过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/prompt-history）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-prompt-history.js、stage/rail.html",
+    "stage": {
+      "page": "stage/rail.html",
+      "name": "提示词版本分叉轨",
+      "problem": "AI 交互",
+      "blurb": "按时间纵轨串联本轮历次提示词、产出物与费用；点任意一条原地改写即分出新分支，旧分支灰显保留随时切回。",
+      "pitch": "面向多轮探索式写作与生成的非破坏性历史轨：每一步同时标明提示词、关联产物标签与单步费用，点击任一历史节点即可就地编辑并从该处派生新分支，被替代的旧分支安静灰显在轨尾，一键切换不丢任何尝试。",
+      "contrast": {
+        "naive": "线性聊天记录只能不断往后追加纠错，上下文越来越脏，想回到两步前换一种写法只能手动复制重开新会话。",
+        "better": "把会话做成轻量分叉轨道：改写任意历史提示词立即建新分支并统计当前分支累计费用，旧路径随时可切回对比。"
+      },
+      "tryIt": "点击任意一条提示词或其右侧「分叉编辑」，改写几个字点「分叉」，观察顶部新分支计数增长与底部灰显旧分支切回按钮。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 从第 idx 步保留前缀，派生独立新分支并保留旧分支可供一键切回 */\nconst prefix = structuredClone(cur.items.slice(0, idx));\nconst nextBranch = { id: `v${branches.length + 1}`, items: [...prefix, forkedItem] };",
+      "principles": "好的 AI 创作过程天然是树状试错而非单行道；让回到过去改一句提示词像点开一行文本一样轻，而且不覆盖原有成果。",
+      "scenarios": [
+        "设计稿生成、长文改写、代码方案对比等多轮提示词调优",
+        "需要展示单轮费用、产物快照并支持回退分叉的会话侧栏"
+      ],
+      "verbs": [
+        "选择",
+        "输入",
+        "按压"
+      ],
+      "height": 360,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-prompt-history",
+        "file": "component/dp-prompt-history.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-prompt-history.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-prompt-history.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-prompt-history.js';",
+        "usage": "<dp-prompt-history{{attrs}} topic=\"新品着陆页\"></dp-prompt-history>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

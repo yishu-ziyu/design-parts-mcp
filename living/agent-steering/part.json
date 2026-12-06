@@ -1,0 +1,102 @@
+{
+  "steer": {
+    "how": "解决长任务「一停前功尽弃、不停越跑越偏」痛点的实时纠偏卡：上半部展示已完成、正在跑与待执行步骤列表，下半部提供纠偏输入框，回车将新指令排到当前步之后，⌘+回车或点「立即插队」立刻接管当前步骤。",
+    "params": {
+      "两种力度": "Enter 排入下一步 / ⌘+Enter 立即打断接管",
+      "视觉区分": "人工插入步骤带强调色箭头圆点与左色边标记",
+      "进度推进": "右上「推进一步」模拟主执行器按新队列顺次推进"
+    },
+    "fit": "持续 30 秒以上、包含清晰子步骤且允许中途微调方向的 Agent 执行流",
+    "avoid": "一两秒内立即返回结果的单次短问答",
+    "status": "可参考",
+    "aliases": [
+      "运行中纠偏",
+      "中途插话",
+      "agent steering",
+      "任务插队",
+      "实时转向"
+    ],
+    "states": [
+      "多步执行进行态",
+      "排入下一步态",
+      "立即插队接管态",
+      "全部步骤完成态"
+    ],
+    "a11y": {
+      "键盘": "输入框支持 Enter 与 ⌘/Ctrl+Enter 双快捷提交，按钮全部原生可达",
+      "读屏": "步骤容器设 aria-live=polite 播报插队与推进状态",
+      "减弱动效": "关闭进行中蓝点脉冲光环"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/agent-steering）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-agent-steering.js、stage/steer.html",
+    "stage": {
+      "page": "stage/steer.html",
+      "name": "运行中纠偏队列",
+      "problem": "AI 交互",
+      "blurb": "Agent 执行多步任务期间不用强停重来：直接输入补充要求，选「排下一步」或「立即插队」动态改写后续路线。",
+      "pitch": "解决长任务「一停前功尽弃、不停越跑越偏」痛点的实时纠偏卡：上半部展示已完成、正在跑与待执行步骤列表，下半部提供纠偏输入框，回车将新指令排到当前步之后，⌘+回车或点「立即插队」立刻接管当前步骤。",
+      "contrast": {
+        "naive": "发现 Agent 方向略偏只能点「停止」，清空刚跑完的前几步重新写一长段提示词从头开始。",
+        "better": "区分「排下一步（温柔补充）」和「立即插队（紧急接管）」两种插入位置，保留已完成进度并高亮标出人工插入的纠偏步。"
+      },
+      "tryIt": "在下方输入一句补充要求（如「先跳过图片压测」），分别试「排下一步」与「立即插队」观察步骤列表实时插入位置，再点右上「推进一步」。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 排下一步插在 activeIdx + 1；立即插队插在 activeIdx 并把原运行步降回待执行 */\nconst insertAt = mode === \"now\" ? activeIdx : activeIdx + 1;\nif (mode === \"now\" && activeIdx !== -1) steps[activeIdx].state = \"todo\";",
+      "principles": "把中断改成「换道」而不是「急刹」：给用户两种力度的方向盘，既不浪费已有推理成果，又能即时修正跑偏步骤。",
+      "scenarios": [
+        "代码重构、深度调研与自动化流水线执行中的实时插话纠偏",
+        "需要对比「等这步跑完再做」与「现在立刻改做」的 Agent 运行面板"
+      ],
+      "verbs": [
+        "输入",
+        "按压"
+      ],
+      "height": 360,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-agent-steering",
+        "file": "component/dp-agent-steering.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-agent-steering.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-agent-steering.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-agent-steering.js';",
+        "usage": "<dp-agent-steering{{attrs}} title=\"整理版本发布说明\" model=\"Opus 5.5\"></dp-agent-steering>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

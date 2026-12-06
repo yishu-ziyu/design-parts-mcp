@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>勾选任务项 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  .card { width: min(360px, calc(100vw - 40px)); padding: 18px 8px 10px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 12px 10px; }
+  .head h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.015em; }
+  .head span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .bar { height: 2px; margin: 0 12px 8px; border-radius: 2px; background: var(--wash); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 2px; background: var(--ink); transform-origin: 0 50%; transform: scaleX(0); transition: transform 320ms var(--ease-out); }
+  #list { display: grid; gap: 0; }
+  :root[data-reduced] .bar i { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-check-item.js"></script>
+</head>
+<body>
+  <article class="card stage-card">
+    <header class="head"><h1>今天</h1><span id="sum" aria-live="polite"></span></header>
+    <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+    <div id="list" role="group" aria-label="今天的任务">
+      <dp-check-item value="ticket">订周三去杭州的高铁票<span slot="meta">今天 18:00 前</span></dp-check-item>
+      <dp-check-item value="notes">把访谈录音整理成三条结论<span slot="meta">研究 · 约 40 分钟</span></dp-check-item>
+      <dp-check-item value="reply">回复林夏对排期初稿的两处疑问，确认后把新版本同步到项目频道<span slot="meta">工作</span></dp-check-item>
+      <dp-check-item value="call">给妈妈回电话<span slot="meta">晚饭后</span></dp-check-item>
+      <dp-check-item value="domain">续费个人域名<span slot="meta">明天到期</span></dp-check-item>
+    </div>
+  </article>
+
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-check-item");
+
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) addEventListener(t, () => (armed = true), { capture: true, once: true });
+  const sfx = (id) => armed && kit.play(id);
+
+  const items = [...document.querySelectorAll("dp-check-item")];
+  const sum = document.getElementById("sum");
+  const fill = document.getElementById("fill");
+
+  function refresh() {
+    const done = items.filter((i) => i.checked).length;
+    sum.textContent = done === items.length ? "全部完成" : `${done} / ${items.length} 已完成`;
+    fill.style.transform = `scaleX(${done / items.length})`;
+    return done;
+  }
+
+  document.getElementById("list").addEventListener("dp-change", (e) => {
+    stopDemo();
+    const done = refresh();
+    if (!e.detail.checked) sfx("toggle-off");
+    else sfx(done === items.length ? "success" : "toggle-on");
+  });
+
+  let timers = [];
+  const stopDemo = () => { timers.forEach(clearTimeout); timers = []; };
+  function play() {
+    stopDemo();
+    items.forEach((it, i) => (it.checked = i < 2));
+    refresh();
+    timers.push(setTimeout(() => { items[2].checked = true; refresh(); }, 800));
+  }
+
+  const setAll = (name, v) => items.forEach((it) => it.setAttribute(name, v));
+  stage.on("variant", (v) => setAll("variant", v));
+  stage.on("tone", (v) => {
+    setAll("tone", v);
+    fill.style.background = v === "accent" ? "var(--accent)" : "var(--ink)";
+  });
+  stage.on("size", (v) => setAll("size", v));
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.on("reduced", (v) => {
+    const on = v === "true";
+    document.documentElement.toggleAttribute("data-reduced", on);
+    items.forEach((it) => it.toggleAttribute("reduced-motion", on));
+  });
+  stage.onTheme((theme) => setAll("theme", theme));
+  stage.onReplay(play);
+  play();
+</script>
+</body>
+</html>

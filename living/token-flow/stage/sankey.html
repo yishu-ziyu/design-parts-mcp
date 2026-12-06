@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Token 桑基流向图 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-token-flow.js"></script>
+</head>
+<body>
+<dp-token-flow id="tf" title="退款咨询全链路分析" mode="tokens"></dp-token-flow>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-token-flow");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("tf");
+  el.flowData = {
+    title: "退款咨询全链路分析",
+    sources: [
+      { id: "s1", label: "提示前缀", k: 54, cost: 0.24, color: "#7c3aed" },
+      { id: "s2", label: "检索回填", k: 186, cost: 0.88, color: "#2558e8" },
+      { id: "s3", label: "历史轮次", k: 96, cost: 0.41, color: "#0ea5e9" },
+      { id: "s4", label: "附件摘要", k: 45, cost: 0.19, color: "#0d9488" },
+    ],
+    models: [
+      { id: "m1", label: "Claude Sonnet 5.5", k: 194, cost: 1.16, color: "#ea580c" },
+      { id: "m2", label: "GPT-5.5", k: 102, cost: 0.51, color: "#d97706" },
+      { id: "m3", label: "Gemini 3 Flash", k: 85, cost: 0.05, color: "#15803d" },
+    ],
+    outcomes: [
+      { id: "o1", label: "成功交付回答", k: 312, cost: 1.38, color: "#15803d", waste: false },
+      { id: "o2", label: "超时与限流重试", k: 48, cost: 0.25, color: "#d97706", waste: true },
+      { id: "o3", label: "用户中途取消", k: 21, cost: 0.09, color: "#dc2626", waste: true },
+    ],
+    links: [
+      ["s1", "m1"], ["s1", "m2"], ["s2", "m1"], ["s2", "m3"], ["s3", "m2"], ["s4", "m1"], ["s4", "m3"],
+      ["m1", "o1"], ["m1", "o2"], ["m2", "o1"], ["m2", "o2"], ["m2", "o3"], ["m3", "o1"],
+    ],
+  };
+  el.addEventListener("dp-select-node", () => sfx("tick"));
+  stage.on("mode", (v) => el.setAttribute("mode", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.shadowRoot.querySelectorAll(".node")[8]?.click(); await wait(800);
+    el.setAttribute("mode", "cost"); await wait(800);
+    el.setAttribute("mode", "tokens");
+  });
+</script>
+</body>
+</html>

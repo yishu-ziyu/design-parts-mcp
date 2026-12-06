@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 协同评论串 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-comment-thread.js"></script>
+</head>
+<body>
+<dp-comment-thread id="ct" title="定价页首屏审校"></dp-comment-thread>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-comment-thread");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("ct");
+  el.currentUser = { name: "产品经理" };
+  el.assistant = { name: "写作助手", assistant: true };
+  el.messages = [
+    { id: "m1", author: { name: "产品经理" }, time: "4 分钟前", text: "/edit 把年付折扣写明具体省下金额，顺便检查移动端换行" },
+    {
+      id: "m2", author: { name: "写作助手", assistant: true }, time: "3 分钟前",
+      text: "已按要求改写首屏折扣说明，并收紧了窄屏卡片内边距。",
+      status: "已更新 3 处文案与样式",
+      details: [
+        "将「享八折优惠」改为「年付立省 ¥1,920」",
+        "副标题控制在 18 字内，366px 视口不折成三行",
+        "核对深色模式下价格数字对比度达 7.4:1",
+      ],
+    },
+  ];
+  el.onReply = async (txt) => {
+    await wait(520);
+    return {
+      text: `收到，已按「${txt.slice(0, 18)}」补充调整。`,
+      status: "已完成本轮修订",
+      details: ["保留原有语义令牌", "同步更新移动端预览快照"],
+    };
+  };
+  el.addEventListener("dp-reply", () => sfx("toggle-on"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.toggleDetails("m2");
+    await wait(900);
+    el.toggleDetails("m2");
+  });
+</script>
+</body>
+</html>

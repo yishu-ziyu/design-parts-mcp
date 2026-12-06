@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>检索重排与截断线 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-rerank-list.js"></script>
+</head>
+<body>
+<dp-rerank-list id="rr" query="如何在不停服的情况下轮换 API 密钥？" mode="rerank" topk="3"></dp-rerank-list>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-rerank-list");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("rr");
+  el.chunks = [
+    { id: "k1", title: "密钥文档 › 创建新密钥", snippet: "在设置页新建密钥并复制，密钥仅展示一次。", vector: 0.88, rerank: 0.46 },
+    { id: "k2", title: "密钥文档 › 平滑轮换步骤", snippet: "先签发新密钥并灰度发布，确认流量切完再吊销旧密钥。", vector: 0.84, rerank: 0.96 },
+    { id: "k3", title: "版本日志 v2.14", snippet: "新旧密钥现已支持 24 小时并行生效窗口，零中断过渡。", vector: 0.79, rerank: 0.91 },
+    { id: "k4", title: "故障复盘 › 412 告警", snippet: "因提前吊销旧密钥导致线上出现 9 分钟 401 报错。", vector: 0.72, rerank: 0.85 },
+    { id: "k5", title: "安全总览 › 存储加密", snippet: "所有密钥均经单向哈希与静态加密存放。", vector: 0.76, rerank: 0.34 },
+  ];
+  el.addEventListener("dp-mode-change", () => sfx("tick"));
+  stage.on("mode", (v) => el.setAttribute("mode", v));
+  stage.on("topk", (v) => el.setAttribute("topk", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.setAttribute("mode", "vector"); await wait(750);
+    el.setAttribute("mode", "rerank");
+  });
+</script>
+</body>
+</html>

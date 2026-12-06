@@ -1,8 +1,9 @@
-// serve.js — 本机静态服务：只在 127.0.0.1 监听，提供 Design note 目录及只读白名单创作资产。
+// serve.js — 本机静态服务：只在 127.0.0.1 监听，优先提供仓库 living/ 组件与网页，按需回退到本机 Design note 历史笔记及只读创作资产。
 // 支持 HTTP Range（206 Partial Content），确保音频与视频可顺畅拖动进度。
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { resolveRoot } from "./library.js";
 import { resolveStudioMounts } from "./studio-assets.js";
 
 export const DEFAULT_PORT = 4180;
@@ -15,7 +16,17 @@ const TYPES = {
   ".md": "text/plain; charset=utf-8", ".pdf": "application/pdf", ".glb": "model/gltf-binary",
 };
 
-function resolveFilePath(rel, base, mounts) {
+function safeResolveUnder(root, subPath) {
+  const segments = subPath.split("/").filter(Boolean);
+  if (segments.some((s) => s === ".." || s.startsWith(".") || s === "node_modules")) {
+    return { status: 403 };
+  }
+  const target = path.resolve(root, subPath);
+  if (target !== root && !target.startsWith(root + path.sep)) return { status: 403 };
+  return { status: 200, file: target };
+}
+
+function resolveFilePath(rel, base, notesRoot, extraLivingDir, mounts) {
   if (rel.startsWith("/studio-assets/")) {
     const rest = rel.slice("/studio-assets/".length);
     const slash = rest.indexOf("/");
@@ -24,22 +35,35 @@ function resolveFilePath(rel, base, mounts) {
     const subPath = rest.slice(slash + 1);
     const mountRoot = mounts[mountKey];
     if (!mountRoot) return { status: 404 };
-    const segments = subPath.split("/").filter(Boolean);
-    if (segments.some((s) => s === ".." || s.startsWith(".") || s === "node_modules")) {
-      return { status: 403 };
-    }
-    const target = path.resolve(mountRoot, subPath);
-    if (target !== mountRoot && !target.startsWith(mountRoot + path.sep)) return { status: 403 };
-    return { status: 200, file: target };
+    return safeResolveUnder(mountRoot, subPath);
   }
-  const target = path.resolve(base, "." + rel);
-  if (target !== base && !target.startsWith(base + path.sep)) return { status: 403 };
-  return { status: 200, file: target };
+  const primary = path.resolve(base, "." + rel);
+  if (primary !== base && !primary.startsWith(base + path.sep)) return { status: 403 };
+  if (fs.existsSync(primary)) return { status: 200, file: primary };
+
+  if (extraLivingDir && rel.startsWith("/living/")) {
+    const subPath = rel.slice("/living/".length);
+    const hit = safeResolveUnder(extraLivingDir, subPath);
+    if (hit.status !== 200) return hit;
+    if (fs.existsSync(hit.file)) return hit;
+  }
+  if (notesRoot) {
+    const secondary = path.resolve(notesRoot, "." + rel);
+    if (secondary !== notesRoot && !secondary.startsWith(notesRoot + path.sep)) return { status: 403 };
+    if (fs.existsSync(secondary)) return { status: 200, file: secondary };
+  }
+  return { status: 200, file: primary };
 }
 
-export function startServer(root, port = DEFAULT_PORT) {
-  const base = path.resolve(root);
-  const { mounts } = resolveStudioMounts(base);
+export function startServer(resolvedOrRoot, port = DEFAULT_PORT) {
+  const resolved =
+    typeof resolvedOrRoot === "object" && resolvedOrRoot?.root
+      ? resolvedOrRoot
+      : resolveRoot(resolvedOrRoot);
+  const base = path.resolve(resolved.root);
+  const notesRoot = resolved.notesRoot ? path.resolve(resolved.notesRoot) : null;
+  const extraLivingDir = resolved.extraLivingDir ? path.resolve(resolved.extraLivingDir) : null;
+  const { mounts } = resolveStudioMounts(notesRoot, resolved.livingDir);
   const server = http.createServer((req, res) => {
     let rel;
     try {
@@ -52,12 +76,12 @@ export function startServer(root, port = DEFAULT_PORT) {
       res.writeHead(302, { Location: "/living/index.html" }).end();
       return;
     }
-    const resolved = resolveFilePath(rel, base, mounts);
-    if (resolved.status !== 200) {
-      res.writeHead(resolved.status).end();
+    const hit = resolveFilePath(rel, base, notesRoot, extraLivingDir, mounts);
+    if (hit.status !== 200) {
+      res.writeHead(hit.status).end();
       return;
     }
-    let file = resolved.file;
+    let file = hit.file;
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
     if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("找不到这个文件");

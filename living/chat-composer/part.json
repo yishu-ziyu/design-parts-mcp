@@ -1,0 +1,103 @@
+{
+  "box": {
+    "how": "面向桌面端与网页端 Agent 的复合输入框：上层白卡容纳多行指令、权限模式切换、模型下拉、语音输入与圆形发送键；下层浅底托盘固定当前绑定目录与外部工具连接器开关，有文字时发送键亮起主色。",
+    "params": {
+      "双层结构": "上层输入白卡 + 下层 1px 分隔浅底上下文托盘",
+      "快捷键": "Enter 发送 / Shift+Enter 换行",
+      "权限模式": "运行前先问 / 自动执行安全项 循环切换"
+    },
+    "fit": "带权限策略、模型选择与工作区上下文的多能力 AI 对话入口",
+    "avoid": "只需纯文本单行搜索的简单检索框",
+    "status": "可参考",
+    "aliases": [
+      "对话输入框",
+      "聊天输入框",
+      "chat composer",
+      "AI 输入框",
+      "指令发送框"
+    ],
+    "states": [
+      "空输入静默态",
+      "输入就绪主色发送态",
+      "语音点亮态",
+      "发送后上下文回执态"
+    ],
+    "a11y": {
+      "键盘": "输入框、模式按钮、模型下拉、工具开关与发送键全部键盘可达",
+      "读屏": "语音与工具按钮同步 aria-pressed，回执栏绑定 aria-live=polite",
+      "减弱动效": "关闭按钮过渡动画"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/chat-composer）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-chat-composer.js、stage/box.html",
+    "stage": {
+      "page": "stage/box.html",
+      "name": "多能力对话输入框",
+      "problem": "AI 交互",
+      "blurb": "双层轻托盘把对话输入、审批模式、模型切换、语音按钮与底部目录/外部连接器收在一处，发送即出回执。",
+      "pitch": "面向桌面端与网页端 Agent 的复合输入框：上层白卡容纳多行指令、权限模式切换、模型下拉、语音输入与圆形发送键；下层浅底托盘固定当前绑定目录与外部工具连接器开关，有文字时发送键亮起主色。",
+      "contrast": {
+        "naive": "把模型选择、权限开关、目录绑定和工具开关塞进四个独立弹窗，发一条指令前要到处翻菜单。",
+        "better": "上卡聚焦写作、下托盘常驻执行上下文（目录与外部连接器），回车即发且底部回执立即确认附带的上下文。"
+      },
+      "tryIt": "点底部切换绑定目录和外部工具开关，切换审批模式和模型，输入一句指令按回车或点蓝色上箭头查看发送回执。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 有内容时圆形发送键点亮为主色，支持回车提交、Shift+回车换行 */\nthis._sendBtn.classList.toggle(\"ready\", this._ta.value.trim().length > 0);",
+      "principles": "把「要说什么」和「在什么边界下说」分成上下相邻两层，既不干扰打字视线，又让用户发送前一眼确认目录与权限。",
+      "scenarios": [
+        "桌面 AI 编程工具、知识助手与通用 Agent 对话页底部入口",
+        "需要同屏显示权限策略、目录上下文和外部工具连接状态的输入框"
+      ],
+      "verbs": [
+        "输入",
+        "选择",
+        "按压"
+      ],
+      "height": 260,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-chat-composer",
+        "file": "component/dp-chat-composer.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-chat-composer.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-chat-composer.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-chat-composer.js';",
+        "usage": "<dp-chat-composer{{attrs}} placeholder=\"描述要交给助手处理的任务…\"></dp-chat-composer>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

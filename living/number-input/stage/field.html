@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>带单位步进数值框 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-number-input.js"></script>
+</head>
+<body>
+<dp-number-input id="ni" label="单次输出上限" value="4096" min="256" max="32768" step="256" large-step="2048" unit="tokens" hint="长按 −/+ 可连发，PageUp/Down 每次跳 2,048"></dp-number-input>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-number-input");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("ni");
+  el.addEventListener("dp-change", () => sfx("tick"));
+  stage.on("size", (v) => el.setAttribute("size", v));
+  stage.on("disabled", (v) => el.toggleAttribute("disabled", v === "true"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.value = 8192;
+    await wait(550);
+    el.value = 4096;
+  });
+</script>
+</body>
+</html>

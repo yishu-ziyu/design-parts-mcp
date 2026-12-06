@@ -1,0 +1,101 @@
+{
+  "verify": {
+    "how": "面向合同解析、票据识别与结构化信息抽取的人工校对卡：点击右侧任意抽取字段，左侧原文对应片段立即高亮对齐，无需通篇肉眼翻找；点击「标错」不仅标记该字段，还会把错误值与修正建议自动记入底部的失败样例列表，持续改进后续抽取。",
+    "params": {
+      "双向定位": "点击右侧字段行，左侧对应引文块以强调色底边与柔光点亮",
+      "反馈入库": "点击「标错」即时生成「错误值 → 建议值」反例行",
+      "窄屏自适应": "≤540px 自动从左右双栏切为上下堆叠"
+    },
+    "fit": "3～8 个结构化抽取字段与一段原文的并排溯源核对和纠错记录",
+    "avoid": "上百页长 PDF 全文批注（需分页文档阅读器）",
+    "status": "可参考",
+    "aliases": [
+      "抽取核对",
+      "原文溯源",
+      "extraction review",
+      "字段校对",
+      "失败样例"
+    ],
+    "states": [
+      "字段联动溯源态",
+      "字段标为准确态",
+      "字段标错并记入样例态"
+    ],
+    "a11y": {
+      "键盘": "每个字段的准确与标错按钮均为原生 button，键盘可达",
+      "读屏": "每个字段标明字段名、类型、抽取结果与当前核对状态",
+      "减弱动效": "关闭高亮与边框过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/extraction-review）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-extraction-review.js、stage/verify.html",
+    "stage": {
+      "page": "stage/verify.html",
+      "name": "原文溯源抽取核对",
+      "problem": "AI 交互",
+      "blurb": "左栏原始文档与右栏抽取字段点选双向溯源高亮，一键标「准确 / 标错」，标错自动写入底部失败样例库。",
+      "pitch": "面向合同解析、票据识别与结构化信息抽取的人工校对卡：点击右侧任意抽取字段，左侧原文对应片段立即高亮对齐，无需通篇肉眼翻找；点击「标错」不仅标记该字段，还会把错误值与修正建议自动记入底部的失败样例列表，持续改进后续抽取。",
+      "contrast": {
+        "naive": "只展示一堆冷冰冰的 JSON 键值对，审核人必须自己去原文档里一段段找出处，挑出的错也留不下来。",
+        "better": "原文段落与结构化字段共享 activeKey 双向聚焦 + 单键判定准确/标错 + 失败样例自动入表。"
+      },
+      "tryIt": "点击右侧不同抽取字段观察左侧对应原文高亮切换；点「准确」或「标错」，看底部失败样例区自动追加修正记录。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 点选右侧字段同步点亮左侧对应 seg.field 片段，标错即写入失败样例库 */\nif (verdict === \"bad\") this._cases.unshift({ key, wrong: f.value, expected: f.suggestion, note: \"刚记入\" });",
+      "principles": "人机核对效率取决于「眼睛来回找出处」的距离；让字段和原句直接绑定高亮，并把每一次纠错都留成可复用的反例。",
+      "scenarios": [
+        "发票、合同、简历与客服工单的 AI 结构化抽取人工复核",
+        "模型抽取质量评测与失败反例收集工具"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 460,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-extraction-review",
+        "file": "component/dp-extraction-review.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-extraction-review.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-extraction-review.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-extraction-review.js';",
+        "usage": "<dp-extraction-review{{attrs}}></dp-extraction-review>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

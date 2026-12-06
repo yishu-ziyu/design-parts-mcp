@@ -1,0 +1,141 @@
+{
+  "swap": {
+    "how": "Source / Preview 是同一份 Markdown 的两种视图，叠在同一扇窗口里：未选中层 absolute inset-0 opacity-0 压在下面，切换时瞬间替换，不做淡入；过渡只作用在分段滑块上，白滑块 200ms cubic-bezier(0, 0, .2, 1) 滑到另一侧。显示框高度按宽度的 64.5% 裁切，窗口下沿被裁掉，底边一条 1px 渐变线，表示内容比第一屏更深。",
+    "params": {
+      "分段控件": "145 × 26，内边距 3px，底色 #0000000f，圆角 999px",
+      "文字": "12px Medium，选中 #0a0a0a，未选中 #858585",
+      "滑块": "白底，阴影 0 1px 3px rgb(0 0 0 / .1), 0 1px 2px -1px rgb(0 0 0 / .1)",
+      "滑块过渡": "200ms cubic-bezier(0, 0, .2, 1)，只作用在滑块",
+      "叠层": "未选中层 absolute inset-0 opacity-0；图片无淡入",
+      "原图": "hero-source-light / hero-preview-light，2212 × 1746",
+      "裁切": "padding-bottom: 64.5%；1495 视口下窗宽 872px（48rem + 两侧 13 间距）",
+      "底边线": "1px linear-gradient，两端透明，中间 --rule-strong #00000026"
+    },
+    "code": ".seg{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;border-radius:999px;background:#0000000f;padding:3px;font-size:12px;line-height:16px}\n.knob{position:absolute;inset-block:3px;left:3px;right:calc(50% + 3px);border-radius:999px;background:#fdfcfb;box-shadow:0 1px 3px rgb(0 0 0/.1),0 1px 2px -1px rgb(0 0 0/.1);transition:left .2s cubic-bezier(0,0,.2,1),right .2s cubic-bezier(0,0,.2,1)}\n#stage[data-view=\"preview\"] .knob{left:calc(50% + 3px);right:3px}\n.crop{position:relative;height:0;padding-bottom:64.5%}\n.pane{position:absolute;inset:0;opacity:0;pointer-events:none}\n#stage[data-view=\"source\"] .pane.source,#stage[data-view=\"preview\"] .pane.preview{position:relative;opacity:1;pointer-events:auto}",
+    "fit": "产品落地页需要用编辑器界面作为第一屏；同一份内容的两种视图（源码与渲染、编辑与预览）放在一扇窗口里切换",
+    "avoid": "两种视图不是同一份内容（比如浅色与深色主题）；不要并排两张产品图；不要给图层加淡入",
+    "replace": "窗口截图或窗口内容、分段文案",
+    "frames": [
+      "source-hero.png",
+      "source-preview.png"
+    ],
+    "status": "可参考",
+    "aliases": [
+      "源码预览",
+      "源码预览切换",
+      "Source / Preview",
+      "分段滑块",
+      "叠层切换",
+      "同窗双视图"
+    ],
+    "states": [
+      "源码",
+      "预览"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时去掉滑块位移、淡入与按压缩放",
+      "键盘": "分段按钮采用 role=tablist，支持左右方向键与 Home/End 切换并同步焦点"
+    },
+    "credit": "来源 cogito.md 第一屏，2026-09-14 从计算样式测量；原页用原站导出的两张 PNG。舞台页换成自绘的 HTML 窗口和中文笔记，不含原站品牌和截图。",
+    "stage": {
+      "page": "stage/swap.html",
+      "name": "源码与预览切换",
+      "blurb": "源码与预览叠在同一扇窗里，图层瞬间替换，仅滑块走 200ms。",
+      "pitch": "源码和渲染效果在同一个窗口里来回切换，不用左右并排挤占版面，切换时窗口高度不变。",
+      "contrast": {
+        "naive": "把源码和预览左右并排塞进同一屏，两边文字都被挤成窄条；或者切换视图时整块淡入淡出，丢失一一对应的位置感。",
+        "better": "双视图绝对定位叠在同一扇裁切窗内，内容 0ms 瞬切保持行位稳定，只让顶部滑块沿 200ms 轻滑；底边柔化渐隐配合发丝线暗示还有下文。"
+      },
+      "tryIt": "点击顶部「源码 / 预览」切换或用左右方向键操作，感受窗口不动、内容原地瞬间替换的手感。",
+      "formula": "双视图同窗叠层 0ms 瞬切 · 滑块 200ms 位移 · 底部柔化裁切配 1px 发丝线",
+      "principles": "通过 slot=\"source\" 与 slot=\"preview\" 将双视图绝对定位叠在同一个裁切框内，默认 0ms 瞬切保持结构对齐感，仅对分段滑块应用 200ms ease-out 位移；容器宽不足 330px 时自动收起侧栏保证正文阅读宽度。",
+      "scenarios": [
+        "Markdown 笔记、代码文档与邮件编辑器：在写作源码与最终排版间一键核对",
+        "开发工具与产品官网首屏：用单扇窗口对比原始输入与渲染成品，底部发丝线暗示更多内容"
+      ],
+      "verbs": [
+        "选择",
+        "转场"
+      ],
+      "height": 360,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-source-preview",
+        "file": "component/dp-source-preview.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-source-preview.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-source-preview.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-source-preview.js';",
+        "usage": "<dp-source-preview mode=\"source\" window-title=\"笔记.md\"{{attrs}}>\n  <div slot=\"source\"># 标题\\n正文内容</div>\n  <div slot=\"preview\"><h3>标题</h3><p>正文内容</p></div>\n</dp-source-preview>",
+        "attrMap": {
+          "chrome": "chrome",
+          "theme": "theme",
+          "--cg-dur": "duration",
+          "--cg-fade": "fade",
+          "--cg-crop": "crop",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "chrome",
+          "label": "边框样式",
+          "type": "select",
+          "value": "window",
+          "options": [
+            { "value": "window", "label": "窗口顶栏" },
+            { "value": "clean", "label": "无窗极简" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "--cg-dur",
+          "label": "滑块时长",
+          "type": "range",
+          "min": 0,
+          "max": 600,
+          "step": 10,
+          "value": 200,
+          "unit": "ms"
+        },
+        {
+          "name": "--cg-fade",
+          "label": "图层淡入",
+          "type": "range",
+          "min": 0,
+          "max": 400,
+          "step": 10,
+          "value": 0,
+          "unit": "ms"
+        },
+        {
+          "name": "--cg-crop",
+          "label": "裁切比例",
+          "type": "range",
+          "min": 45,
+          "max": 90,
+          "step": 0.5,
+          "value": 70,
+          "unit": "%"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-source-preview.js",
+        "stage/swap.html"
+      ]
+    }
+  }
+}

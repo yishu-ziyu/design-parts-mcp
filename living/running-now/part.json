@@ -1,0 +1,109 @@
+{
+  "pill": {
+    "how": "面向全局应用顶栏的常驻后台 Agent 状态指示器：不打扰主工作区，只用一枚安静胶囊亮出运行数与待确认数；点击展开浮层即可按固定顺序查看每项进度环与当前步骤，直接暂停、继续或处理待确认任务，且行位绝不因状态变化乱跳。",
+    "params": {
+      "固定行序": "切换暂停/完成状态不重排列表，杜绝误触",
+      "进度圆环": "按 done/total 比例绘制环形进度条，完成切为主题蓝",
+      "实时同步": "暂停/继续/处理即时刷新顶栏胶囊计数"
+    },
+    "fit": "常驻应用顶栏/侧栏的 2～6 条后台运行任务轻量监控与快速启停",
+    "avoid": "查看完整历史日志、筛选或排查失败堆栈（改用 agent-inbox）",
+    "status": "可参考",
+    "aliases": [
+      "后台状态胶囊",
+      "运行中指示器",
+      "running now",
+      "顶栏任务浮层",
+      "进度环暂停"
+    ],
+    "states": [
+      "展开任务浮层态",
+      "收起顶栏胶囊态",
+      "单项暂停/恢复切换态",
+      "待确认处理完结态"
+    ],
+    "a11y": {
+      "键盘": "顶栏展开胶囊与每行暂停/继续/处理按钮均原生可达",
+      "读屏": "胶囊同步 aria-expanded，图标按钮带中文 aria-label",
+      "减弱动效": "关闭按钮与行底色过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/running-now）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-running-now.js、stage/pill.html",
+    "stage": {
+      "page": "stage/pill.html",
+      "name": "后台运行状态胶囊",
+      "problem": "AI 交互",
+      "blurb": "嵌在顶栏或侧栏的轻量实时胶囊，汇报「几项运行中 · 几项待处理」，点开浮层固定行序展示进度环、暂停/继续与待确认直达。",
+      "pitch": "面向全局应用顶栏的常驻后台 Agent 状态指示器：不打扰主工作区，只用一枚安静胶囊亮出运行数与待确认数；点击展开浮层即可按固定顺序查看每项进度环与当前步骤，直接暂停、继续或处理待确认任务，且行位绝不因状态变化乱跳。",
+      "contrast": {
+        "naive": "用户切到别的页面后就不知道后台 Agent 还在不在跑、有没有卡住，非要切回专门的任务管理页才能查。",
+        "better": "顶栏常驻一枚低打扰胶囊 + 原地浮层就地暂停/继续/处理，固定行序防误点，处理后顶栏数字同步清零。"
+      },
+      "tryIt": "点顶栏胶囊收起/展开浮层；在列表里点暂停/继续按钮或点「处理」按钮，观察顶栏「运行中 / 待处理」数字与左侧进度环实时更新。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* SVG stroke-dashoffset 映射 done/total 完成比，任务数组保持原顺序绝不重排 */\nstrokeDashoffset = circumference * (1 - done / total);",
+      "principles": "后台执行器要有全局可见的轻入口；保持列表行顺序稳定不动，用户连点暂停或处理时才不会点错下一行。",
+      "scenarios": [
+        "SaaS 顶栏、工作台标题栏或侧栏常驻的后台 Agent 状态入口",
+        "需要随时从任意页面暂停、继续或直达待确认后台任务的全局浮层"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 420,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-running-now",
+        "file": "component/dp-running-now.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-running-now.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-running-now.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-running-now.js';",
+        "usage": "<dp-running-now{{attrs}} workspace=\"产品空间 / 后台任务\"></dp-running-now>",
+        "attrMap": {
+          "open": "open",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "open",
+          "label": "展开任务浮层",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

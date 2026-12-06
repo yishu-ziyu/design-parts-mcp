@@ -1,0 +1,130 @@
+{
+  "wizard": {
+    "how": "面向新手引导、创建工作区与多步配置的分步表单卡：顶部四段细条标明进度并允许点选已完步骤回跳，切步按前进/返回方向轻滑入场，字段留空点击继续会原地轻抖报错，末步核对清单每行都带「修改」直达，提交后切为绿色完成态。",
+    "params": {
+      "切步滑入": "220ms translateX(±12px→0) cubic-bezier(0.22, 1, 0.36, 1)",
+      "校验轻抖": "340ms 水平轻抖 + 红边聚焦",
+      "窄屏断点": "≤400px 顶部折为「第 X / 4 步」"
+    },
+    "fit": "包含 3～5 个前后关联阶段、且最终需要汇总核对再提交的配置向导",
+    "avoid": "只有两三个简单字段（单页表单更快）或彼此无关的自由切换设置（改用标签页）",
+    "status": "可参考",
+    "aliases": [
+      "分步表单",
+      "引导向导",
+      "stepper form",
+      "wizard",
+      "多步骤表单",
+      "onboarding"
+    ],
+    "states": [
+      "步骤填写态",
+      "校验报错轻抖态",
+      "方案卡片单选态",
+      "终步汇总核对态",
+      "绿色打钩完成态"
+    ],
+    "a11y": {
+      "键盘": "全部输入框、已完成步骤按钮、方案单选卡与操作按钮均支持键盘可达",
+      "读屏": "步骤条使用有序列表并标 aria-current=step，方案卡用 role=radiogroup",
+      "减弱动效": "关闭切步滑动、进度条与成功打钩弹跳"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/stepper-form）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-stepper-form.js、stage/wizard.html",
+    "stage": {
+      "page": "stage/wizard.html",
+      "name": "多步骤引导表单",
+      "problem": "基础控件",
+      "blurb": "顶部进度细条逐段填满并打钩，步骤按方向滑入、含行内校验抖动、确认页直跳修改与完成成功态。",
+      "pitch": "面向新手引导、创建工作区与多步配置的分步表单卡：顶部四段细条标明进度并允许点选已完步骤回跳，切步按前进/返回方向轻滑入场，字段留空点击继续会原地轻抖报错，末步核对清单每行都带「修改」直达，提交后切为绿色完成态。",
+      "contrast": {
+        "naive": "把创建工作区、选规模、挑套餐十几项一次性铺满整页表单，或切步时没有校验反馈、回退修改还清空之前填好的内容。",
+        "better": "共享表单状态回退不丢数据 + 行内校验轻抖定位 + 确认页逐行「修改」回跳 + 窄屏顶部自动折成紧凑「第 X / 4 步」。"
+      },
+      "tryIt": "尝试把空间名清空点「继续」观察行内报错与轻抖；填好后逐步走到第 4 步确认页，点任意行的「修改」跳回对应步骤，最后点「完成创建」看成功态。",
+      "sounds": [
+        "tick",
+        "toggle-on",
+        "thud"
+      ],
+      "formula": "/* 按前进/后退方向决定步骤滑入方向，已完步骤直接可点回跳 */\nthis._dir = nextStep >= this._step ? \"fwd\" : \"back\";\n// @keyframes sf-fwd: translateX(12px) → 0; sf-back: translateX(-12px) → 0",
+      "principles": "分步引导的价值是把一次沉重决策拆成 3～4 个轻松小步，同时在最后一步提供总览与单行修改入口，让用户提交前心里有底。",
+      "scenarios": [
+        "新用户创建工作区、初始化项目与团队引导向导",
+        "多条件依赖的套餐开通、核对与下单流程"
+      ],
+      "verbs": [
+        "输入",
+        "转场"
+      ],
+      "height": 410,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-stepper-form",
+        "file": "component/dp-stepper-form.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-stepper-form.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-stepper-form.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-stepper-form.js';",
+        "usage": "<dp-stepper-form{{attrs}}></dp-stepper-form>",
+        "attrMap": {
+          "step": "step",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "step",
+          "label": "直跳步骤",
+          "type": "select",
+          "value": "0",
+          "options": [
+            {
+              "value": "0",
+              "label": "1. 空间信息"
+            },
+            {
+              "value": "1",
+              "label": "2. 协作规模"
+            },
+            {
+              "value": "2",
+              "label": "3. 选择方案"
+            },
+            {
+              "value": "3",
+              "label": "4. 汇总核对"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

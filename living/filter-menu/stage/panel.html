@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分组筛选与胶囊条 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-filter-menu.js"></script>
+</head>
+<body>
+<dp-filter-menu id="fm" title="任务筛选"></dp-filter-menu>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-filter-menu");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("fm");
+  el.groups = [
+    { id: "status", label: "当前状态", chipPrefix: "状态：", options: [{ id: "running", label: "进行中" }, { id: "review", label: "待确认" }, { id: "done", label: "已完成" }] },
+    { id: "priority", label: "优先级", chipPrefix: "优先级：", options: [{ id: "p0", label: "紧急" }, { id: "p1", label: "高" }, { id: "p2", label: "常规" }] },
+    { id: "channel", label: "触发来源", chipPrefix: "来源：", options: [{ id: "manual", label: "手动发起" }, { id: "cron", label: "定时调度" }, { id: "hook", label: "事件回调" }] },
+  ];
+  el.value = { status: ["running", "review"], priority: ["p0"] };
+  el.addEventListener("dp-change", () => sfx("tick"));
+  stage.on("hints", (v) => el.setAttribute("hints", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.value = {};
+    await wait(450);
+    el.value = { status: ["running"] };
+    await wait(450);
+    el.value = { status: ["running", "review"], priority: ["p0"] };
+  });
+</script>
+</body>
+</html>

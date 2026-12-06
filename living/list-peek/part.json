@@ -1,0 +1,158 @@
+{
+  "pal": {
+    "how": "定高面板的高度不是整数行：算到第 10 行之后再多留约 17px，下一行只露上半截，不用滚动条也知道下面还有。",
+    "params": {
+      "面板": "575×429，圆角 14.5",
+      "输入区": "高 55px",
+      "列表区": "高 374px",
+      "行距": "35px（行高 32.5 + 间距 2.5）",
+      "上内边距": "7.5px",
+      "实测露出": "16.5px"
+    },
+    "code": "#pal{width:575px;height:429px;border-radius:14.5px;background:#fff;box-shadow:0 0 0 .5px #00000024,0 16px 44px #00000038;overflow:hidden}\n#inp{display:block;width:100%;height:55px;border:0;outline:0;padding:3px 18px 0;font:400 17.5px/24px Inter;border-bottom:1px solid #efeff2}\n#view{height:374px;overflow-y:auto;scrollbar-width:none;padding:7.5px 8px 8px}\n.it{display:flex;align-items:center;height:32.5px;margin-bottom:2.5px;padding-left:9.5px;border-radius:6.5px}\n.it.sel{background:#e9e9ee}",
+    "fit": "命令面板、下拉菜单等定高列表",
+    "avoid": "行高不固定时算不准，半截行可能落在别的位置",
+    "replace": "行高、行数；公式是 上内边距 + 行数 × 行距 + 想露出的高度",
+    "frames": [
+      "replica-peek.jpg"
+    ],
+    "credit": "@ZaynHao，https://x.com/ZaynHao/status/2114557290724683976"
+  },
+  "view": {
+    "how": "方向键移动时，不是等选中项碰到边才滚，而是让它的下一项也完整进入视野并留 7.5px，提前露出后面还有东西。向上同理，到首尾时不再多滚。",
+    "params": {
+      "边距": "7.5px",
+      "滚动": "瞬时，不做动画",
+      "实测": "按 10 次向下后 scrollTop 59，下一项离底 8px"
+    },
+    "code": "const PITCH=35,PAD=7.5,H=32.5;\nfunction reveal(){const top=PAD+sel*PITCH,bot=top+H;\n const nextBot=sel<count-1?bot+PITCH:bot,prevTop=sel>0?top-PITCH:0,vh=view.clientHeight;\n if(nextBot+PAD>view.scrollTop+vh)view.scrollTop=nextBot+PAD-vh;\n else if(prevTop-PAD<view.scrollTop)view.scrollTop=Math.max(0,prevTop-PAD)}",
+    "fit": "支持方向键选择的列表",
+    "avoid": "虚拟列表要先让库算出行位置",
+    "replace": "PITCH、PAD、H 换成你的行高",
+    "frames": [
+      "replica-edge.jpg"
+    ],
+    "credit": "@ZaynHao，https://x.com/ZaynHao/status/2114557290724683976",
+    "status": "复刻",
+    "aliases": [
+      "露出下一项",
+      "方向键露出下一项",
+      "keyboard navigation",
+      "scroll into view",
+      "peek"
+    ],
+    "states": [
+      "移动中",
+      "到首尾不多滚"
+    ],
+    "a11y": {
+      "键盘": "列表自身支持 role=listbox、aria-activedescendant 与方向键、j/k、Home/End、回车操作，也可由外部输入框驱动",
+      "减弱动效": "默认滚动瞬时无位移；开启系统减弱动效或 reduced-motion 时关闭平滑滚动与确认闪烁"
+    },
+    "stage": {
+      "page": "stage/view.html",
+      "name": "方向键预滚列表",
+      "blurb": "方向键往下翻时提前露出下一项，永远不用撞到底边盲按。",
+      "pitch": "在命令面板、下拉菜单或标签列表里连续按方向键时，下一项总会在到达底边前完整露出来，底边再多露半行暗示下方还有内容，翻到首尾也不会多余晃动。",
+      "contrast": {
+        "naive": "普通列表等光标撞到最底边才滚动一行，每往下按一次都是盲选，不知道下面还有几项，也不清楚接下来会跳到哪条。",
+        "better": "按方向键时始终把选中项的「下一项」完整带入视野，底边固定多留半行作线索；默认瞬时响应高频连按，到达首尾立即停止不多滚。"
+      },
+      "tryIt": "直接点底栏的 ↓ 键帽或用键盘方向键连按几次，看下一项如何在撞底前提前滚入；点右上角切到「普通」就能对比撞边盲按的手感差距。",
+      "sounds": [
+        "tick",
+        "tap"
+      ],
+      "formula": "/* 1. 面板高度固定多留半行（peek），不靠滚动条也看得出下方还有内容 */\nheight = pad + rows * pitch + peek;\n\n/* 2. 选中第 sel 项时，用「相邻下一项」的边缘触发提前滚动，首尾立刻收边 */\nconst nextBot = sel < count - 1 ? bot + pitch : bot;\nconst prevTop = sel > 0 ? top - pitch : 0;\nif (nextBot + pad > scrollTop + vh) scrollTop = nextBot + pad - vh;\nelse if (prevTop - pad < scrollTop) scrollTop = Math.max(0, prevTop - pad);",
+      "principles": "按「上边距 + N 倍行距 + 露出高度」锁定视窗，使下一行始终露半截；方向键驱动时以选中项相邻下一项底部加呼吸边距作为滚动边界，默认瞬时定位响应高频连按，抵达首尾行立即收边界不多滚。",
+      "scenarios": [
+        "命令面板（⌘K）与快捷跳转弹层：高频连按方向键翻找文件夹或命令时提前看清下一项",
+        "搜索联想与标签选择器：紧凑密度可在小高度内多展示一行，同时保持半截露出提示"
+      ],
+      "verbs": [
+        "选择"
+      ],
+      "height": 420,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-peek-list",
+        "file": "component/dp-peek-list.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-peek-list.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-peek-list.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-peek-list.js';",
+        "usage": "<dp-peek-list id=\"list\" rows=\"6\"{{attrs}}></dp-peek-list>\n<script type=\"module\">\n  const list = document.querySelector('#list');\n  list.items = [\n    { id: 'inbox', label: '收件箱', badge: 12 },\n    { id: 'star', label: '星标邮件' }\n  ];\n  list.addEventListener('dp-activate', (e) => console.log(e.detail.item));\n</script>",
+        "attrMap": {
+          "density": "density",
+          "theme": "theme",
+          "pad": "pad",
+          "peek": "peek",
+          "smooth": "smooth",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "density",
+          "label": "行高密度",
+          "type": "select",
+          "value": "comfortable",
+          "options": [
+            { "value": "comfortable", "label": "舒展" },
+            { "value": "compact", "label": "紧凑" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "pad",
+          "label": "呼吸边距",
+          "type": "range",
+          "min": 0,
+          "max": 24,
+          "step": 0.5,
+          "value": 7.5,
+          "unit": "px"
+        },
+        {
+          "name": "peek",
+          "label": "露底半行",
+          "type": "range",
+          "min": 0,
+          "max": 32,
+          "step": 1,
+          "value": 17,
+          "unit": "px"
+        },
+        {
+          "name": "smooth",
+          "label": "平滑滚动",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-peek-list.js",
+        "stage/view.html"
+      ]
+    }
+  }
+}

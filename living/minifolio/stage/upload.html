@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>上传重试 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-upload-row.js"></script>
+<style>
+  .card { width: min(364px, calc(100vw - 40px)); padding: 16px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px 12px; }
+  .head h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.015em; color: var(--ink); }
+  .head span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .list { display: grid; gap: 8px; }
+  .list.is-row { gap: 4px; }
+  .list.is-row dp-upload-row + dp-upload-row {
+    border-top: 1px solid var(--hair);
+    padding-top: 4px;
+  }
+</style>
+</head>
+<body>
+  <article class="card stage-card" id="upload">
+    <header class="head"><h1>附件</h1><span>2 个文件</span></header>
+    <div class="list" id="list">
+      <dp-upload-row
+        id="f1"
+        status="failed"
+        filename="季度汇报.pdf"
+        meta="3 MB"
+        kind="doc"
+        variant="card"
+        duration="900"
+      ></dp-upload-row>
+      <dp-upload-row
+        id="f2"
+        status="done"
+        filename="封面草图.png"
+        meta="1.2 MB"
+        kind="image"
+        variant="card"
+      ></dp-upload-row>
+    </div>
+  </article>
+
+<script type="module">
+  await customElements.whenDefined("dp-upload-row");
+  const list = document.getElementById("list");
+  const f1 = document.getElementById("f1");
+  const f2 = document.getElementById("f2");
+  const rows = [f1, f2];
+
+  stage.on("variant", (v) => {
+    rows.forEach((r) => r.setAttribute("variant", v));
+    list.classList.toggle("is-row", v === "row");
+  });
+  stage.on("duration", (v) => {
+    const ms = parseFloat(v);
+    f1.setAttribute("duration", String(Number.isFinite(ms) && ms >= 0 ? ms : 900));
+  });
+  stage.on("reduced", (v) => {
+    const on = v === "true";
+    rows.forEach((r) => r.toggleAttribute("reduced-motion", on));
+  });
+  stage.onTheme((theme) => {
+    rows.forEach((r) => r.setAttribute("theme", theme));
+  });
+  stage.onReplay(() => f1.replay());
+</script>
+</body>
+</html>

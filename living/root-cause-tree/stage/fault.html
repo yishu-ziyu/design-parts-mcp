@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>故障根因假设树 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-root-cause-tree.js"></script>
+</head>
+<body>
+<dp-root-cause-tree id="rct"></dp-root-cause-tree>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-root-cause-tree");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("rct");
+  el.treeData = {
+    root: { id: "root", title: "结账集成测试失败", file: "checkout.test.ts", badge: "4 / 12 失败", evidence: "4 条含折扣券的订单金额断言偏差，共提出 5 条候选假设待逐一排查。" },
+    checkOrder: ["h2", "h3", "h1", "h4", "h5"],
+    level1: [
+      { id: "h1", title: "优惠券字段未生效", file: "coupon.ts", isCause: true, evidence: "回放请求体发现折扣值被上游按分误作元传入，且购物车汇总丢弃了该字段。" },
+      { id: "h2", title: "支付网关返回异常", file: "gateway.log", isCause: false, evidence: "核对近 30 分钟日志，全部 12 次沙箱扣款均返回 200 OK，已排除。" },
+      { id: "h3", title: "测试价格夹具过期", file: "prices.json", isCause: false, evidence: "比对夹具哈希与远端一致，价格表未发生变更，已排除。" },
+    ],
+    level2: [
+      { id: "h4", title: "折扣按金额而非比例传参", file: "coupon.ts", isCause: true, evidence: "接口升级后 discount 参数改收百分比，旧代码仍传固定金额。" },
+      { id: "h5", title: "购物车汇总丢弃负值项", file: "total.ts", isCause: true, evidence: "lineTotal 过滤器误把负数折扣行当作无效行裁掉，与上条共同触发偏差。" },
+    ],
+  };
+  el.addEventListener("dp-check-step", () => sfx("tick"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    for (let i = 0; i < 5; i++) { el.stepCheck(); await wait(420); }
+  });
+</script>
+</body>
+</html>

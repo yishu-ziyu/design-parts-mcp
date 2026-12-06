@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>归档后列表补位 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-collapsible-item.js"></script>
+<style>
+  :root {
+    --row-bg: #ffffff;
+    --row-border: rgba(23, 24, 26, .08);
+    --arch-bg: #ffffff;
+    --arch-hover: #f7f7f6;
+    --arch-shadow: 0 0 0 .5px rgba(23, 24, 26, .14), 0 1px 2px rgba(23, 24, 26, .08);
+    --kbd-bg: #ffffff;
+    --kbd-border: rgba(23, 24, 26, .10);
+    --kbd-shadow: rgba(23, 24, 26, .08);
+  }
+  :root[data-theme="dark"] {
+    --row-bg: #232429;
+    --row-border: rgba(255, 255, 255, .09);
+    --arch-bg: #2c2e35;
+    --arch-hover: #353740;
+    --arch-shadow: 0 0 0 .5px rgba(255, 255, 255, .16), 0 1px 3px rgba(0, 0, 0, .42);
+    --kbd-bg: #25262b;
+    --kbd-border: rgba(255, 255, 255, .14);
+    --kbd-shadow: rgba(0, 0, 0, .40);
+  }
+
+  .card { width: min(380px, calc(100vw - 40px)); padding: 16px 12px 12px; user-select: none; -webkit-user-select: none; }
+  .head { display: flex; align-items: center; justify-content: space-between; height: 32px; padding: 0 8px 0 14px; margin-bottom: 8px; }
+  .head h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.015em; display: flex; align-items: center; gap: 8px; }
+  .badge {
+    min-width: 24px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--wash);
+    font-family: "Geist Mono", ui-monospace, monospace; font-weight: 500; font-size: 12px; line-height: 20px;
+    color: var(--ink-2); text-align: center; font-variant-numeric: tabular-nums; display: inline-block; overflow: hidden;
+  }
+  .badge span { display: block; }
+  .badge.tick span { animation: ac-tick 220ms var(--ease-out); }
+  @keyframes ac-tick {
+    from { transform: translateY(-7px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .restore {
+    height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
+    font-size: 12px; color: var(--muted);
+    transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out), opacity 200ms var(--ease-out), transform 120ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .restore:hover { background: var(--wash); color: var(--ink); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-reduced]) .restore:active { transform: scale(0.97); }
+  }
+  .restore[disabled] { opacity: 0; pointer-events: none; }
+
+  #rows { position: relative; overflow-x: clip; }
+  dp-collapsible-item.entering {
+    animation: ac-in 280ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 35ms);
+  }
+  @keyframes ac-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .row {
+    height: 40px; padding: 0 6px 0 16px; border-radius: 999px; cursor: default;
+    display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; column-gap: 12px; align-items: center;
+    background: var(--row-bg); box-shadow: inset 0 0 0 1px var(--row-border);
+    font-size: 13px; white-space: nowrap;
+    transition: background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover { background: var(--wash); }
+  }
+  dp-collapsible-item.focused .row { box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .from { font-weight: 550; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+  .subj { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+
+  .tail { position: relative; width: 64px; height: 32px; display: grid; align-items: center; justify-items: end; }
+  .when {
+    grid-area: 1 / 1; padding-right: 10px; font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px;
+    color: var(--muted); font-variant-numeric: tabular-nums; transition: opacity 120ms var(--ease-out);
+  }
+  .arch {
+    grid-area: 1 / 1; height: 32px; padding: 0 10px; border: 0; border-radius: 999px; cursor: pointer;
+    display: flex; align-items: center; gap: 4px; background: var(--arch-bg); color: var(--ink);
+    box-shadow: var(--arch-shadow); font-size: 12px; opacity: 0; transform: scale(0.95);
+    transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out), background-color 120ms var(--ease-out);
+  }
+  .arch svg { width: 14px; height: 14px; display: block; }
+  @media (hover: hover) and (pointer: fine) {
+    .arch:hover { background: var(--arch-hover); }
+    .row:hover .arch { opacity: 1; transform: scale(1); }
+    .row:hover .when { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-reduced]) .arch:active { transform: scale(0.94); }
+  }
+  dp-collapsible-item.focused .arch,
+  .arch:focus-visible { opacity: 1; transform: scale(1); }
+  dp-collapsible-item.focused .when,
+  .row:has(.arch:focus-visible) .when { opacity: 0; }
+  @media (hover: none) {
+    .arch { opacity: 1; transform: scale(1); }
+    .when { opacity: 0; }
+  }
+
+  .empty {
+    height: 0; overflow: hidden; display: grid; place-items: center; font-size: 13px; color: var(--muted); opacity: 0;
+    transition: height 280ms var(--ease-out), opacity 200ms var(--ease-out);
+  }
+  .empty.show { height: 88px; opacity: 1; }
+
+  .keys { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 12px 14px 0; font-size: 12px; color: var(--muted); }
+  .keys span { display: inline-flex; align-items: center; gap: 4px; }
+  kbd {
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; line-height: 1; color: var(--ink-2);
+    min-width: 20px; height: 20px; padding: 0 4px; border-radius: 6px; display: inline-grid; place-items: center;
+    background: var(--kbd-bg); box-shadow: 0 0 0 1px var(--kbd-border), 0 1px 0 var(--kbd-shadow);
+  }
+
+  :root[data-reduced] *, :root[data-reduced] *::after { animation: none !important; transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+  <article class="card stage-card" id="archive-demo">
+    <header class="head">
+      <h1>收件箱 <span class="badge" id="badge" aria-live="polite"><span>5</span></span></h1>
+      <button class="restore" id="restore" type="button" disabled>全部恢复</button>
+    </header>
+    <div id="rows" role="list"></div>
+    <div class="empty" id="empty">收件箱清空了</div>
+    <div class="keys" aria-hidden="true">
+      <span><kbd>j</kbd><kbd>k</kbd>移动</span><span><kbd>e</kbd>归档</span>
+    </div>
+  </article>
+
+<script type="module">
+  await customElements.whenDefined("dp-collapsible-item");
+  const DATA = [
+    ["林夏", "第四季度排期初稿", "09:41"],
+    ["周叙", "设计评审纪要和待办", "08:15"],
+    ["财务部", "十月报销已经到账", "昨天"],
+    ["陈默", "周末徒步的照片", "周一"],
+    ["物业服务", "快递已放到前台", "周一"],
+  ];
+  const ICON = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 3.5h13V7h-13ZM3.5 7v6.5A1.5 1.5 0 0 0 5 15h8a1.5 1.5 0 0 0 1.5-1.5V7M7.5 10h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+
+  const rowsEl = document.getElementById("rows");
+  const badge = document.getElementById("badge");
+  const restoreBtn = document.getElementById("restore");
+  const emptyEl = document.getElementById("empty");
+
+  let curDir = "right";
+  let curTheme = window.stage.theme || "light";
+  let curReduced = false;
+  let focusIdx = -1;
+
+  const items = () => [...rowsEl.querySelectorAll("dp-collapsible-item")];
+  const live = () => items().filter((el) => !el.collapsed);
+
+  function applySettings(el) {
+    el.setAttribute("direction", curDir);
+    el.setAttribute("theme", curTheme);
+    el.toggleAttribute("reduced-motion", curReduced);
+  }
+
+  function render(animate) {
+    rowsEl.innerHTML = DATA.map(([from, subj, when], i) =>
+      `<dp-collapsible-item role="listitem" style="--i:${i}"${animate ? ' class="entering"' : ""}>` +
+      `<div class="row"><span class="from">${from}</span><span class="subj">${subj}</span>` +
+      `<span class="tail"><span class="when">${when}</span>` +
+      `<button class="arch" type="button" aria-label="归档：${subj}">${ICON}归档</button></span></div>` +
+      `</dp-collapsible-item>`
+    ).join("");
+    items().forEach((el) => {
+      applySettings(el);
+      if (animate) el.addEventListener("animationend", () => el.classList.remove("entering"), { once: true });
+    });
+    focusIdx = -1;
+    sync(false);
+  }
+
+  function sync(tick) {
+    const n = live().length;
+    badge.firstElementChild.textContent = String(n);
+    if (tick) {
+      badge.classList.remove("tick");
+      void badge.offsetWidth;
+      badge.classList.add("tick");
+    }
+    restoreBtn.disabled = n === DATA.length;
+    emptyEl.classList.toggle("show", n === 0);
+  }
+
+  function setFocus(i) {
+    const list = live();
+    focusIdx = list.length ? Math.max(-1, Math.min(i, list.length - 1)) : -1;
+    list.forEach((el, idx) => el.classList.toggle("focused", idx === focusIdx));
+  }
+
+  rowsEl.addEventListener("dp-collapsing", (e) => {
+    const item = e.target;
+    if (!(item instanceof HTMLElement)) return;
+    if (document.activeElement && item.contains(document.activeElement)) {
+      const all = items();
+      const idx = all.indexOf(item);
+      const next =
+        all.slice(idx + 1).find((el) => !el.collapsed) ||
+        all.slice(0, idx).reverse().find((el) => !el.collapsed);
+      next?.querySelector(".arch")?.focus({ preventScroll: true });
+    }
+    item.classList.remove("focused");
+    queueMicrotask(() => {
+      sync(true);
+      if (focusIdx >= 0) setFocus(Math.min(focusIdx, live().length - 1));
+    });
+  });
+
+  rowsEl.addEventListener("dp-collapsed", (e) => {
+    const item = e.target;
+    if (item && item.parentElement === rowsEl) item.remove();
+    sync(false);
+  });
+
+  rowsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".arch");
+    if (!btn) return;
+    stopDemo();
+    btn.closest("dp-collapsible-item")?.collapse();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === "j") setFocus(focusIdx + 1);
+    else if (k === "k") setFocus(Math.max(0, focusIdx - 1));
+    else if (k === "e") {
+      if (focusIdx < 0) { setFocus(0); return; }
+      const item = live()[focusIdx];
+      if (item) item.collapse();
+    } else if (e.key === "Escape") setFocus(-1);
+    else return;
+    stopDemo();
+    e.preventDefault();
+  });
+
+  restoreBtn.addEventListener("click", () => { stopDemo(); render(true); });
+
+  let demoTimers = [];
+  function stopDemo() { demoTimers.forEach(clearTimeout); demoTimers = []; }
+  function play() {
+    stopDemo();
+    render(false);
+    demoTimers.push(setTimeout(() => items()[1]?.collapse(), 700));
+  }
+
+  stage.on("direction", (v) => {
+    curDir = v === "left" ? "left" : "right";
+    items().forEach((el) => el.setAttribute("direction", curDir));
+  });
+  stage.on("reduced", (v) => {
+    curReduced = v === "true";
+    document.documentElement.toggleAttribute("data-reduced", curReduced);
+    items().forEach((el) => el.toggleAttribute("reduced-motion", curReduced));
+  });
+  stage.onTheme((theme) => {
+    curTheme = theme;
+    items().forEach((el) => el.setAttribute("theme", theme));
+  });
+  stage.onReplay(play);
+  play();
+</script>
+</body>
+</html>

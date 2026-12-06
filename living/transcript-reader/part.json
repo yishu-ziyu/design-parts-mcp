@@ -1,0 +1,219 @@
+{
+  "list": {
+    "how": "时间戳和正文分两列。一条红线按播放进度在当前段里从上往下走，当前这一小句铺绿底。鼠标放在时间戳列上下拖就是拖进度；放在正文上，指针附近一段字出现下划线，点一下跳到那里。打开荧光笔后划词变黄。",
+    "params": {
+      "正文": "Inter 14.5/24，段距 15.2；暗色 Newsreader 16/24",
+      "时间戳列": "58px，含小时时 69px",
+      "时间戳字号": "12.8",
+      "进度线": "2px，宽等于时间戳文字宽，top=进度×段高",
+      "当前句底色": "#ecf2e8，暗色 #49485b",
+      "高亮": "#fff3bc，暗色 #49485b",
+      "小句切分": "遇标点切，至少 38 字符；句号结尾至少 26 字符"
+    },
+    "code": "const f=(T-L.s)/L.dur;\nL.pl.style.top=f*(L.el.offsetHeight-2)+'px';\nconst pos=f*L.text.length;\nconst ci=L.ch.findIndex(c=>pos>=c[0]&&pos<c[1]);\n/* 时间戳列按下后：*/\nconst f2=(e.clientY-r.top)/r.height;setT(LN[i].s+f2*LN[i].dur);",
+    "fit": "长视频、播客、会议记录",
+    "avoid": "截图版：画面来自原作截图，实现不能照抄。视频帧和转录文字是原作内容；拖动只拍到时间戳列上的上下箭头光标一帧，其余拖动细节是推断",
+    "replace": "转录数据",
+    "frames": [
+      "replica-light.jpg",
+      "replica-panel.jpg",
+      "replica-dark.jpg"
+    ],
+    "credit": "@Huanusa：https://x.com/Huanusa/status/2048195370476294500"
+  },
+  "player": {
+    "how": "视频和它下面的开关条一起贴在滚动区顶部，正文从下面穿过并在交界处淡出。可以关掉置顶，这时开关条单独贴在顶部。",
+    "params": {
+      "宽": "647，面板打开 562",
+      "比例": "647:365",
+      "距顶": "12px",
+      "淡出带": "32px，开关条显示时 50px",
+      "画面": "真实录屏暂停帧，4 帧/秒循环"
+    },
+    "code": ".pin #stick{position:sticky;top:0;padding-top:12px;background:var(--bg)}\n#row:before{content:\"\";position:absolute;left:0;right:0;top:0;height:32px;background:linear-gradient(var(--bg) 50%,transparent)}",
+    "fit": "边看边读",
+    "avoid": "截图版：画面来自原作截图，实现不能照抄。矮窗口：视频会占掉接近一半高度",
+    "replace": "视频",
+    "frames": [
+      "replica-light.jpg",
+      "replica-dark.jpg"
+    ],
+    "credit": "@Huanusa：https://x.com/Huanusa/status/2048195370476294500"
+  },
+  "toc": {
+    "how": "左侧章节目录：正在播放的章节带红色短线，屏幕上正在看的章节变黑，其余变淡；指针移上去恢复。",
+    "params": {
+      "字号": "12/14",
+      "条目间距": "9.3",
+      "短线": "11×2",
+      "红线色": "#af3029，暗色 #eb6f92",
+      "判定在看": "段落落在视口上方 80% 内"
+    },
+    "code": "#toc a.on:before{content:\"\";position:absolute;left:-3px;top:6px;width:11px;height:2px;background:var(--dash)}\n#toc a.vw,#toc a.on{color:var(--tocon)}",
+    "fit": "有章节的长内容",
+    "avoid": "截图版：画面来自原作截图，实现不能照抄。章节少于五个不值得占一栏；变淡的触发时机是看帧推断的",
+    "replace": "章节文字",
+    "frames": [
+      "replica-light.jpg",
+      "replica-panel.jpg"
+    ],
+    "credit": "@Huanusa：https://x.com/Huanusa/status/2048195370476294500"
+  },
+  "tools": {
+    "how": "右上四个按钮，指针在页面里移动时才出现。Aa 展开一列设置：字号、栏宽、行距、明暗、配色、字体，选项用原生样式的小菜单。",
+    "params": {
+      "列宽": "150",
+      "行高": "25",
+      "菜单行高": "22.4",
+      "配色": "Flexoki 底 #fffcf2，Rosé Pine 底 #1a1627"
+    },
+    "code": "const MENUS={theme:[['Auto',()=>{st.dark=false}],['Light',()=>{st.dark=false}],['Dark',()=>{st.dark=true}]]};",
+    "fit": "长时间阅读的页面",
+    "avoid": "截图版：画面来自原作截图，实现不能照抄。配色和字体菜单只做了原版部分选项",
+    "replace": "配色和字体列表",
+    "frames": [
+      "replica-dark.jpg"
+    ],
+    "credit": "@Huanusa：https://x.com/Huanusa/status/2048195370476294500"
+  },
+  "panel": {
+    "how": "右侧白色面板滑出，中间栏同时变窄左移，不盖住正文；荧光笔划过的文字同步写成 ==文字== 进摘录正文。",
+    "params": {
+      "面板宽": "382",
+      "圆角": "10",
+      "时长": ".35s（看帧估计）",
+      "缓动": "cubic-bezier(.3,.9,.3,1)（看帧估计）",
+      "按钮色": "#8f74e0",
+      "摘录字号": "12.1/14"
+    },
+    "code": "#panel{transform:translateX(calc(100% + 16px));transition:transform .35s cubic-bezier(.3,.9,.3,1)}\n.pan #panel{transform:none}\n#doc{transition:margin .35s cubic-bezier(.3,.9,.3,1),width .35s cubic-bezier(.3,.9,.3,1)}",
+    "fit": "边读边摘录",
+    "avoid": "截图版：画面来自原作截图，实现不能照抄。窗口小于 900 三栏放不下",
+    "replace": "属性和摘录内容",
+    "frames": [
+      "replica-panel.jpg"
+    ],
+    "credit": "@Huanusa：https://x.com/Huanusa/status/2048195370476294500"
+  },
+  "now": {
+    "how": "手动滚动后脱离自动跟随，底部中间出现「Current position」胶囊，点一下回到当前行。",
+    "params": {
+      "高": "26",
+      "距底": "21",
+      "跟随时当前行位置": "视频下方 78px"
+    },
+    "code": "scroll.addEventListener('wheel',()=>away(true),{passive:true});\n$('#now').onclick=()=>{away(false);follow()};",
+    "fit": "会自动滚动的阅读器",
+    "avoid": "截图版：画面来自原作截图，实现不能照抄",
+    "replace": "文案",
+    "frames": [
+      "replica-dark.jpg"
+    ],
+    "credit": "@Huanusa：https://x.com/Huanusa/status/2048195370476294500",
+    "status": "复刻",
+    "aliases": [
+      "回到当前位置",
+      "jump to live",
+      "scroll anchoring",
+      "跟随播放"
+    ],
+    "states": [
+      "自动跟随",
+      "手动滚动后脱离（出现胶囊）",
+      "点胶囊回到当前行"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时改用即时跳转与纯透明度淡入，不触发滚动过渡和位移缩放",
+      "键盘": "滚轮、触控、方向键或 PageUp/PageDown 都会脱离自动跟随；胶囊隐藏时自动加 inert，每行转录均可 Tab 聚焦并回车跳转",
+      "状态同步": "当前播放行标记 aria-current=\"true\"，脱离与恢复跟随通过 dp-follow-change 事件同步外部"
+    },
+    "stage": {
+      "page": "stage/now.html",
+      "name": "回到当前位置",
+      "blurb": "播放时自动锚定当前行，手动滚动立刻脱离并浮出胶囊，点击平滑回位。",
+      "pitch": "解决自动滚动和手动回看抢控制权的冲突：让用户放心乱翻，一键就能回到正在讲的那一句。",
+      "contrast": {
+        "naive": "普通逐字稿播放器要么一直强行把滚动条拉回当前句、让你没法往回看，要么干脆关掉自动跟随、翻完后自己满屏找正在播哪一句。",
+        "better": "只把真实滚轮、触控与滚动键视为脱离跟随，立即浮出方向感知的「回到当前位置」胶囊；点一下平滑滚回锚定点并恢复跟随，绝不和用户抢滚动条。"
+      },
+      "tryIt": "先看逐字稿自动跟着播放线滚动，再用滚轮或触控板往上/往下翻几段观察底部胶囊浮出且箭头指向当前句，点胶囊一键回到正在读的那一行。",
+      "formula": "/* 区分真实用户滚动与程序 scrollTo，防止自动跟随误触发脱离 */\nscroll.addEventListener(\"wheel\", detach, { passive: true });\nscroll.addEventListener(\"touchmove\", detach, { passive: true });\n/* 胶囊箭头按当前句相对视口方位实时翻转：up / down */",
+      "principles": "仅监听 wheel、touchmove、滚动键与拖滚动条等真实用户输入来脱离跟随，避免程序自动滚动误判；脱离后悬浮胶囊从 scale(0.95) 淡入抬起并按当前行方位自动旋转箭头，点击调用 jumpToCurrent() 平滑回位并恢复锚定。",
+      "scenarios": [
+        "播客逐字稿、会议纪要与视频字幕：边听边往回翻前文核对细节，看完一点即回到现场",
+        "实时构建日志与流式对话长窗口：手动上滑排查历史记录时停住自动滚底，底部浮出回位按钮"
+      ],
+      "verbs": [
+        "滑动"
+      ],
+      "height": 520,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-transcript-follow",
+        "file": "component/dp-transcript-follow.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-transcript-follow.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-transcript-follow.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-transcript-follow.js';",
+        "usage": "<dp-transcript-follow id=\"tf\" heading=\"周末烘焙课 · 第 12 期\"{{attrs}}></dp-transcript-follow>\n<script type=\"module\">\n  const el = document.querySelector('#tf');\n  el.items = [\n    { type: 'heading', text: '从一袋面粉说起' },\n    { time: '18:02', text: '配方里写的时间只是参考，发酵要看面团状态。' }\n  ];\n  el.addEventListener('dp-follow-change', (e) => console.log(e.detail));\n</script>",
+        "attrMap": {
+          "pill-position": "pill-position",
+          "theme": "theme",
+          "follow": "follow",
+          "rate": "rate",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "pill-position",
+          "label": "胶囊位置",
+          "type": "select",
+          "value": "bottom-center",
+          "options": [
+            { "value": "bottom-center", "label": "底部居中" },
+            { "value": "bottom-right", "label": "底部靠右" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "follow",
+          "label": "跟随位置",
+          "type": "range",
+          "min": 16,
+          "max": 200,
+          "step": 2,
+          "value": 78,
+          "unit": "px"
+        },
+        {
+          "name": "rate",
+          "label": "播放倍速",
+          "type": "range",
+          "min": 1,
+          "max": 6,
+          "step": 0.5,
+          "value": 2,
+          "unit": "×"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-transcript-follow.js",
+        "stage/now.html"
+      ]
+    }
+  }
+}

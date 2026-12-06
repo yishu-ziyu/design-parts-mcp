@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>来源标签 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  .card {
+    width: min(392px, calc(100vw - 40px));
+    padding: 16px 20px 18px;
+  }
+  .hd {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .ic {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    color: var(--muted);
+    opacity: 0.72;
+  }
+  .ic svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+  }
+  .hd .tail {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  hr {
+    border: 0;
+    height: 1px;
+    background: var(--hair);
+    margin: 12px 0 14px;
+  }
+  .ans {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--ink);
+  }
+  .ans li {
+    position: relative;
+    padding-left: 16px;
+  }
+  .ans li::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 9px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+  .cite {
+    white-space: nowrap;
+  }
+  .cite dp-source-chip {
+    margin-left: 4px;
+  }
+  .toast {
+    margin-top: 14px;
+    min-height: 18px;
+    font-size: 12px;
+    color: var(--muted);
+    transition: opacity 160ms ease;
+    opacity: 0;
+  }
+  .toast.on {
+    opacity: 1;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-source-chip.js"></script>
+</head>
+<body>
+  <article class="card stage-card" aria-label="来源标签示例">
+    <div class="hd">
+      <span class="ic" aria-hidden="true">
+        <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round">
+          <path d="M3.5 1.8h4.7l2.8 2.8v7.1a.6.6 0 0 1-.6.6H3.5a.6.6 0 0 1-.6-.6V2.4a.6.6 0 0 1 .6-.6z"/>
+          <path d="M8 1.8v3h3M5 7.4h4M5 9.6h3"/>
+        </svg>
+      </span>
+      <span>读取</span>
+      <dp-source-chip id="topChip" icon="notes" label="会议纪要" href="#notes"></dp-source-chip>
+      <span class="tail">里今天的通话记录</span>
+    </div>
+    <hr>
+    <ul class="ans">
+      <li>启动会定了范围，月底开票<span class="cite">。<dp-source-chip inline icon="notes" label="会议纪要" meta="P.4" href="#notes"></dp-source-chip></span></li>
+      <li>两个客服工单都不用回复<span class="cite">。<dp-source-chip inline icon="chat" label="群聊" href="#chat"></dp-source-chip></span></li>
+      <li>上传重试已合并，午饭后发版<span class="cite">。<dp-source-chip inline icon="code" label="代码库" meta="#128" href="#code"></dp-source-chip></span></li>
+    </ul>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </article>
+<script type="module">
+  await customElements.whenDefined("dp-source-chip");
+  const chips = [...document.querySelectorAll("dp-source-chip")];
+  const toast = document.getElementById("toast");
+  let timer = 0;
+
+  document.addEventListener("dp-chip-select", (e) => {
+    e.preventDefault();
+    const { label, meta } = e.detail || {};
+    toast.textContent = `已打开来源：${label || ""}${meta ? ` · ${meta}` : ""}`;
+    toast.classList.add("on");
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.classList.remove("on"), 1800);
+  });
+
+  stage.on("variant", (v) => {
+    chips.forEach((c) => c.setAttribute("variant", v));
+  });
+  stage.on("tone", (v) => {
+    chips.forEach((c) => c.setAttribute("tone", v));
+  });
+  stage.on("reduced", (v) => {
+    chips.forEach((c) => c.toggleAttribute("reduced-motion", v === "true"));
+  });
+  stage.onTheme((theme) => {
+    chips.forEach((c) => c.setAttribute("theme", theme));
+  });
+</script>
+</body>
+</html>

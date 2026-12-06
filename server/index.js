@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// design-parts-mcp — 本地 stdio MCP server，把设计零件库暴露成三个工具。
-// 数据优先级：DESIGN_NOTES_PATH 指向本地真源；未设置时用仓库内置 library/ 快照。
+// design-parts-mcp — 本地 stdio MCP server，把设计零件库与 Studio 创作资产暴露成工具。
+// 数据源：仓库自身 living/ 为全部可复用组件唯一真源；本机存在 Design note 时自动挂载补充素材。
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>紧凑占比排行卡 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-compact-breakdown.js"></script>
+</head>
+<body>
+<dp-compact-breakdown id="cbd" title="渠道营收占比" subtitle="周期实收总额" period="7d"></dp-compact-breakdown>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-compact-breakdown");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("cbd");
+  el.datasets = {
+    "7d": {
+      prefix: "¥", delta: "↑ 12.4%",
+      items: [
+        { id: "direct", label: "直接访问", value: 4820, color: "#2558e8" },
+        { id: "search", label: "自然搜索", value: 3910, color: "#4f7df3" },
+        { id: "ref", label: "伙伴推荐", value: 2240, color: "#80a3f8" },
+        { id: "social", label: "社媒传播", value: 1680, color: "#b1c8fb" },
+        { id: "mail", label: "邮件召回", value: 940, color: "#cbd5e1" },
+      ],
+    },
+    "30d": {
+      prefix: "¥", delta: "↑ 18.7%",
+      items: [
+        { id: "search", label: "自然搜索", value: 21400, color: "#4f7df3" },
+        { id: "direct", label: "直接访问", value: 18600, color: "#2558e8" },
+        { id: "social", label: "社媒传播", value: 9850, color: "#b1c8fb" },
+        { id: "ref", label: "伙伴推荐", value: 8120, color: "#80a3f8" },
+        { id: "mail", label: "邮件召回", value: 3640, color: "#cbd5e1" },
+      ],
+    },
+    "90d": {
+      prefix: "¥", delta: "↑ 26.1%",
+      items: [
+        { id: "direct", label: "直接访问", value: 64200, color: "#2558e8" },
+        { id: "search", label: "自然搜索", value: 58900, color: "#4f7df3" },
+        { id: "ref", label: "伙伴推荐", value: 31400, color: "#80a3f8" },
+        { id: "social", label: "社媒传播", value: 22600, color: "#b1c8fb" },
+        { id: "mail", label: "邮件召回", value: 11200, color: "#cbd5e1" },
+      ],
+    },
+  };
+  el.addEventListener("dp-period-change", () => sfx("tick"));
+  stage.on("period", (v) => el.setAttribute("period", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.setAttribute("period", "30d"); await wait(650);
+    el.setAttribute("period", "90d"); await wait(650);
+    el.setAttribute("period", "7d");
+  });
+</script>
+</body>
+</html>

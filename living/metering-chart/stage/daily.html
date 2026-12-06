@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实时计量渐变柱图 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-metering-chart.js"></script>
+</head>
+<body>
+<dp-metering-chart id="mc" title="每日 API 计量" span="11月19日 – 12月6日" live="true"></dp-metering-chart>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-metering-chart");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("mc");
+  const baseSplits = [
+    [{ name: "GitHub", pct: 36 }, { name: "Slack", pct: 29 }, { name: "Notion", pct: 19 }, { name: "其他", pct: 16 }],
+    [{ name: "GitHub", pct: 41 }, { name: "Figma", pct: 22 }, { name: "Slack", pct: 21 }, { name: "其他", pct: 16 }],
+    [{ name: "Notion", pct: 33 }, { name: "GitHub", pct: 31 }, { name: "Slack", pct: 22 }, { name: "其他", pct: 14 }],
+  ];
+  const counts = [1870, 2320, 2860, 2940, 3210, 2340, 2680, 2750, 1920, 1140, 3190, 2980, 1760, 2540, 2490, 1850, 2620, 920];
+  el.days = counts.map((events, i) => ({
+    date: i < 12 ? `11/${19 + i}` : `12/${String(i - 11).padStart(2, "0")}`,
+    events,
+    volume: Math.round(events * 1.4),
+    splits: baseSplits[i % baseSplits.length],
+  }));
+  stage.on("live", (v) => el.setAttribute("live", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    for (let i = 0; i < 4; i++) { el.tickToday(260); await wait(300); }
+  });
+</script>
+</body>
+</html>

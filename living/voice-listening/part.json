@@ -1,0 +1,128 @@
+{
+  "bar": {
+    "how": "面向单人语音下指令的实时在听状态条：包含待机、收音中、识别完成与已静音四态，12 根圆角声波条默认由内置模拟振幅驱动（同时预留 attachMediaStream 接入真实 AnalyserNode），转写预览区把已听懂的关键短语标出强调底色，用户可随时静音、取消或确认发送。",
+    "params": {
+      "频谱条": "12 根 3px 圆角柱，仅用 transform: scaleY() 驱动，零布局重排",
+      "真实音频钩子": "attachMediaStream(stream) 自动绑定 Web Audio AnalyserNode，无权限时回落模拟振幅",
+      "关键词确认": "highlights 词项使用 --dp-accent-soft 底色标记，帮助用户核实无听错再发送"
+    },
+    "fit": "单人 AI 语音指令输入框、实时语音转写与确认发送状态条",
+    "avoid": "多人实时协作连麦房间（改用 huddle-room#room），或专业多轨音频剪辑波形编辑器",
+    "status": "可参考",
+    "aliases": [
+      "语音在听态",
+      "语音转写",
+      "声波输入条",
+      "语音指令",
+      "voice listening",
+      "speech bar",
+      "语音确认"
+    ],
+    "states": [
+      "待机就绪态（idle）",
+      "收音在听态（listening）",
+      "识别完成确认态（review）",
+      "麦克风静音态（muted）",
+      "紧凑胶囊形态（capsule）"
+    ],
+    "a11y": {
+      "键盘": "开始说话、静音、取消、说完确认与发送指令按钮全部支持 Tab 与回车空格操作",
+      "读屏": "状态文字带 role=status 与 aria-live=polite，纯装饰声波柱标 aria-hidden=true",
+      "减弱动效": "支持 prefers-reduced-motion 与 reduced-motion 属性，冻结波形律动为静态均衡高度"
+    },
+    "credit": "视觉与交互参考本机 AI 助手书签笔记第 5 / 7 / 10 条（语音关键词底色确认、松开短确认与 Listening 胶囊形态）并对照语音输入状态边界，零依赖独立重写。",
+    "code": "component/dp-voice-listening.js、stage/bar.html",
+    "stage": {
+      "page": "stage/bar.html",
+      "name": "语音在听态",
+      "problem": "AI 交互",
+      "blurb": "单人语音下指令时亮起实时声波与关键词转写预览，静音、取消与确认发送一目了然。",
+      "pitch": "语音交互最让人没底的是「它到底在不在听、听对没有」。这条语音在听组件用 12 根顺滑声波标明收音状态，同时把识别到的关键信息打上柔和底色，让用户一眼确认后再点发送，无麦克风权限时也支持模拟振幅稳定演示。",
+      "contrast": {
+        "naive": "普通做法只放一个闪红点的麦克风图标，说完立刻盲发给模型，听错字也没机会拦截。",
+        "better": "实时声波 + 关键短语底色标注 + 识别完成确认态，兼顾单人语音速度与发出前的安全感，且预留真实 AnalyserNode 接口。"
+      },
+      "tryIt": "点「静音」看声波立即压平，点「恢复收音」重新律动，再点「说完确认」切入识别完成态并体验发送或重说；也可在右侧切为「紧凑胶囊」形态。",
+      "sounds": [
+        "tick",
+        "toggle-on",
+        "thud"
+      ],
+      "formula": "/* 默认模拟振幅（兼容无头渲染），接入真实流时无缝切换 AnalyserNode */\nif (this._analyser && this._freqData) {\n  this._analyser.getByteFrequencyData(this._freqData);\n  level = Math.max(0.18, Math.min(1, bin / 220));\n}\nbar.style.transform = `scaleY(${level.toFixed(3)})`;",
+      "principles": "仅用 GPU 合成属性 transform: scaleY 驱动声波柱避免触发布局重排；把单人语音输入与多人连麦房间职责划清，并通过关键词标色解决「听懂了什么」的信任缺口。",
+      "scenarios": [
+        "AI 聊天窗口或桌面悬浮助手的语音下指令与转写确认条",
+        "移动端或浏览器扩展的单人语音搜索与快捷任务入口"
+      ],
+      "verbs": [
+        "按压",
+        "加载"
+      ],
+      "height": 300,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-voice-listening",
+        "file": "component/dp-voice-listening.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-voice-listening.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-voice-listening.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-voice-listening.js';",
+        "usage": "<dp-voice-listening id=\"voice\"{{attrs}} state=\"listening\" duration=\"8\"></dp-voice-listening>\n\n<script>\n  const el = document.getElementById('voice');\n  el.transcript = '把最近七天工单按超时原因整理';\n  el.highlights = ['最近七天', '超时原因'];\n  // 可选：接入真实麦克风流 -> el.attachMediaStream(mediaStream);\n  el.addEventListener('dp-voice-confirm', (e) => console.log(e.detail));\n</script>",
+        "attrMap": {
+          "variant": "variant",
+          "state": "state",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "展示形态",
+          "type": "select",
+          "value": "card",
+          "options": [
+            { "value": "card", "label": "转写卡片" },
+            { "value": "capsule", "label": "紧凑胶囊" }
+          ]
+        },
+        {
+          "name": "state",
+          "label": "收音状态",
+          "type": "select",
+          "value": "listening",
+          "options": [
+            { "value": "listening", "label": "收音在听" },
+            { "value": "review", "label": "识别完成" },
+            { "value": "muted", "label": "已静音" },
+            { "value": "idle", "label": "待机就绪" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-voice-listening.js",
+        "stage/bar.html"
+      ]
+    }
+  }
+}

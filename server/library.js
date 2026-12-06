@@ -1,11 +1,12 @@
 // library.js — 数据源解析（INDEX.md 表格 + 笔记页尾「可拆」dl + README.md）
-// 两条数据路径共用：DESIGN_NOTES_PATH 指向本地真源，否则用仓库内置 library/ 快照。
+// 仓库自身 living/ 是全部可复用组件的唯一真源；本机存在 Design note 时自动挂载剩余历史研究笔记与参考站。
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+export const DEFAULT_LOCAL_NOTES = path.join(os.homedir(), "Desktop", "AI工作资料", "Design note");
 
 /** 展开路径里的 ~ */
 export function expandHome(p) {
@@ -16,36 +17,74 @@ export function expandHome(p) {
 
 /**
  * 解析数据根目录。
- * 返回 { root, livingDir, indexFile, baseDir, mode }
- * - mode "source"：DESIGN_NOTES_PATH 指向 design-notes 根（INDEX.md 在 living/INDEX.md）
- * - mode "snapshot"：仓库内置 library/（INDEX.md 在 library/INDEX.md）
- * 解析规则统一：INDEX.md 里的相对链接相对于 INDEX.md 所在目录（baseDir）解析。
+ * 返回 { root, livingDir, indexFile, baseDir, notesRoot, extraLivingDir, extraIndexFile, mode }
+ * - root / livingDir：始终指向本仓库自身（REPO_ROOT/living），保存全部可复用组件、_stage、showcase 与 essays。
+ * - notesRoot：可选本机补充资料目录（显式传入、DESIGN_NOTES_PATH，或自动探测本机 Design note）；
+ *   传入 false / "none" / "off" 时进入纯独立仓库模式，仅读取本仓库自身文件。
  */
 export function resolveRoot(explicit) {
-  let root, mode;
-  if (explicit) {
-    root = path.resolve(expandHome(explicit));
-    mode = "explicit";
-  } else if (process.env.DESIGN_NOTES_PATH) {
-    root = path.resolve(expandHome(process.env.DESIGN_NOTES_PATH));
-    mode = "source";
-  } else {
-    root = path.join(REPO_ROOT, "library");
-    mode = "snapshot";
-  }
-  const indexFile = fs.existsSync(path.join(root, "INDEX.md"))
-    ? path.join(root, "INDEX.md")
-    : path.join(root, "living", "INDEX.md");
+  const root = REPO_ROOT;
   const livingDir = path.join(root, "living");
+  const indexFile = path.join(livingDir, "INDEX.md");
   if (!fs.existsSync(indexFile)) {
-    throw new Error(
-      `找不到索引 ${indexFile}。设 DESIGN_NOTES_PATH 指向 design-notes 根目录，或先运行 npm run sync 生成 library/ 快照。`
-    );
+    throw new Error(`找不到组件索引 ${indexFile}`);
   }
   if (!fs.existsSync(livingDir)) {
-    throw new Error(`找不到笔记目录 ${livingDir}`);
+    throw new Error(`找不到组件目录 ${livingDir}`);
   }
-  return { root, livingDir, indexFile, baseDir: path.dirname(indexFile), mode };
+
+  let notesRoot = null;
+  if (explicit === false) {
+    notesRoot = null;
+  } else if (typeof explicit === "string") {
+    const trimmed = explicit.trim();
+    if (trimmed && !["none", "off"].includes(trimmed.toLowerCase())) {
+      notesRoot = path.resolve(expandHome(trimmed));
+    }
+  } else if (process.env.DESIGN_NOTES_PATH !== undefined) {
+    const envVal = process.env.DESIGN_NOTES_PATH.trim();
+    if (envVal && !["none", "off"].includes(envVal.toLowerCase())) {
+      notesRoot = path.resolve(expandHome(envVal));
+    }
+  } else if (fs.existsSync(path.join(DEFAULT_LOCAL_NOTES, "living", "INDEX.md"))) {
+    notesRoot = DEFAULT_LOCAL_NOTES;
+  }
+
+  if (notesRoot && path.resolve(notesRoot) === root) {
+    notesRoot = null;
+  }
+  if (notesRoot && !fs.existsSync(notesRoot)) {
+    notesRoot = null;
+  }
+
+  const extraLivingDir =
+    notesRoot && fs.existsSync(path.join(notesRoot, "living"))
+      ? path.join(notesRoot, "living")
+      : null;
+  const extraIndexFile =
+    extraLivingDir && fs.existsSync(path.join(extraLivingDir, "INDEX.md"))
+      ? path.join(extraLivingDir, "INDEX.md")
+      : null;
+
+  return {
+    root,
+    livingDir,
+    indexFile,
+    baseDir: livingDir,
+    notesRoot,
+    extraLivingDir,
+    extraIndexFile,
+    mode: notesRoot ? "unified" : "standalone",
+  };
+}
+
+/** 定位某篇笔记实际所在的 living 目录（仓库自身优先，其次本机补充目录）。 */
+export function resolveNoteLivingDir(resolved, note) {
+  if (fs.existsSync(path.join(resolved.livingDir, note))) return resolved.livingDir;
+  if (resolved.extraLivingDir && fs.existsSync(path.join(resolved.extraLivingDir, note))) {
+    return resolved.extraLivingDir;
+  }
+  return resolved.livingDir;
 }
 
 function stripTags(html) {
@@ -93,13 +132,7 @@ function relFromRoot(resolved, link) {
   return path.relative(resolved.root, link.abs).split(path.sep).join("/");
 }
 
-/**
- * 解析 INDEX.md：发明表 + 零件表。
- * 返回 { inventions, parts, warnings }
- * 死链行（指向不存在文件或 living 之外）剔除并记 warning。
- */
-export function parseIndex(resolved) {
-  const { indexFile, baseDir, livingDir, root } = resolved;
+function parseSingleIndex(indexFile, baseDir, livingDir, root) {
   const text = fs.readFileSync(indexFile, "utf8");
   const warnings = [];
   const inventions = [];
@@ -134,13 +167,14 @@ export function parseIndex(resolved) {
       warnings.push(`INDEX.md 死链/库外链接已跳过: ${m[2]}`);
       continue;
     }
+    const relPath = path.relative(root, link.abs).split(path.sep).join("/");
     if (section === "invention") {
       inventions.push({
         type: "invention",
         title: m[1] || link.note,
         note: link.note,
         anchor: link.anchor,
-        path: relFromRoot(resolved, link) + (link.anchor ? `#${link.anchor}` : ""),
+        path: relPath + (link.anchor ? `#${link.anchor}` : ""),
         description: cells[1] ?? "",
         when: cells[2] ?? "",
         status: cells[3]?.trim() || null,
@@ -154,12 +188,36 @@ export function parseIndex(resolved) {
         title: cells[0] ?? "",
         note: link.note,
         anchor: link.anchor,
-        path: relFromRoot(resolved, link) + (link.anchor ? `#${link.anchor}` : ""),
+        path: relPath + (link.anchor ? `#${link.anchor}` : ""),
         description: cells[2] ?? "",
       });
     }
   }
   return { inventions, parts, warnings };
+}
+
+/**
+ * 解析 INDEX.md：发明表 + 零件表。
+ * 优先解析仓库自身 living/INDEX.md，若存在本机补充目录则合并其中不重名的历史笔记。
+ */
+export function parseIndex(resolved) {
+  const primary = parseSingleIndex(resolved.indexFile, resolved.baseDir, resolved.livingDir, resolved.root);
+  if (!resolved.extraIndexFile || !resolved.extraLivingDir || !resolved.notesRoot) {
+    return primary;
+  }
+  const primaryNotes = new Set(primary.inventions.map((i) => i.note));
+  const extra = parseSingleIndex(resolved.extraIndexFile, resolved.extraLivingDir, resolved.extraLivingDir, resolved.notesRoot);
+  return {
+    inventions: [
+      ...primary.inventions,
+      ...extra.inventions.filter((i) => !primaryNotes.has(i.note)),
+    ],
+    parts: [
+      ...primary.parts,
+      ...extra.parts.filter((p) => !primaryNotes.has(p.note)),
+    ],
+    warnings: [...primary.warnings, ...extra.warnings],
+  };
 }
 
 /**
@@ -280,22 +338,33 @@ export function problemGroupOf(note, anchor, explicit = null) {
 
 /** 载入并缓存整库数据；warnings 通过回调给出（server 打到 stderr）。 */
 export function loadLibrary(resolved, onWarn = () => {}) {
-  const key = resolved.root;
+  const key = `${resolved.root}|${resolved.notesRoot ?? ""}`;
   if (cache.has(key)) return cache.get(key);
   const data = parseIndex(resolved);
   for (const w of data.warnings) onWarn(w);
-  const notes = fs
-    .readdirSync(resolved.livingDir, { withFileTypes: true })
-    .filter((d) => d.isDirectory() && fs.existsSync(path.join(resolved.livingDir, d.name, "index.html")))
-    .map((d) => d.name);
+
+  const noteDirs = new Map();
+  const scanDir = (dir) => {
+    if (!dir || !fs.existsSync(dir)) return;
+    for (const d of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (!d.isDirectory() || noteDirs.has(d.name)) continue;
+      if (fs.existsSync(path.join(dir, d.name, "index.html"))) {
+        noteDirs.set(d.name, dir);
+      }
+    }
+  };
+  scanDir(resolved.livingDir);
+  if (resolved.extraLivingDir) scanDir(resolved.extraLivingDir);
+
+  const notes = [...noteDirs.keys()];
   const detachables = {};
   const readmes = {};
-  for (const note of notes) {
-    const html = fs.readFileSync(path.join(resolved.livingDir, note, "index.html"), "utf8");
+  for (const [note, dir] of noteDirs.entries()) {
+    const html = fs.readFileSync(path.join(dir, note, "index.html"), "utf8");
     detachables[note] = parseDetachable(html);
-    readmes[note] = loadReadme(resolved.livingDir, note);
+    readmes[note] = loadReadme(dir, note);
   }
-  const lib = { ...data, notes, detachables, readmes };
+  const lib = { ...data, notes, noteDirs, detachables, readmes };
   cache.set(key, lib);
   return lib;
 }
@@ -458,7 +527,8 @@ export function search(resolved, query, onWarn = () => {}, opts = {}) {
   const partFiles = new Map();
   const stageMeta = new Map();
   for (const note of indexed) {
-    const pf = loadPartFile(resolved.livingDir, note);
+    const dir = lib.noteDirs.get(note) ?? resolved.livingDir;
+    const pf = loadPartFile(dir, note);
     if (!pf) continue;
     partFiles.set(note, pf);
     for (const [anchor, p] of Object.entries(pf)) {
@@ -652,9 +722,10 @@ export function search(resolved, query, onWarn = () => {}, opts = {}) {
   };
 }
 
-/** 参考站目录：<库根>/原料/参考站/sites.json（快照里没有就返回空）。 */
+/** 参考站目录：<本机资料目录>/原料/参考站/sites.json（独立仓库模式无此目录时返回空）。 */
 export function loadReferences(resolved) {
-  const file = path.join(resolved.root, "原料", "参考站", "sites.json");
+  const base = resolved.notesRoot ?? resolved.root;
+  const file = path.join(base, "原料", "参考站", "sites.json");
   if (!fs.existsSync(file)) return [];
   return JSON.parse(fs.readFileSync(file, "utf8")).sites ?? [];
 }
@@ -716,13 +787,14 @@ export function getPart(resolved, id, onWarn = () => {}) {
       error: `找不到笔记 "${note}"。可用笔记：${lib.notes.join(", ")}`,
     };
   }
-  const indexHtmlPath = path.join(resolved.livingDir, note, "index.html");
+  const dir = lib.noteDirs.get(note) ?? resolveNoteLivingDir(resolved, note);
+  const indexHtmlPath = path.join(dir, note, "index.html");
   const detach = lib.detachables[note] ?? [];
   const invention = lib.inventions.find((i) => i.note === note) ?? null;
   const indexParts = lib.parts.filter((p) => p.note === note);
 
   if (anchor) {
-    const rich = loadPartFile(resolved.livingDir, note)?.[anchor];
+    const rich = loadPartFile(dir, note)?.[anchor];
     if (rich) {
       const { frames = [], how, params = {}, page, ...fields } = rich;
       const componentFile = rich.stage?.component?.file;
@@ -734,9 +806,9 @@ export function getPart(resolved, id, onWarn = () => {}) {
         ...fields,
         ready: Boolean(componentFile),
         ...(rich.stage?.page ? { problemGroup: problemGroupOf(note, anchor, rich.stage.problem) } : {}),
-        ...(componentFile ? { componentPath: path.join(resolved.livingDir, note, componentFile) } : {}),
-        indexHtmlPath: page ? path.join(resolved.livingDir, note, page) : indexHtmlPath,
-        framePaths: frames.map((f) => path.join(resolved.livingDir, note, "assets", f)),
+        ...(componentFile ? { componentPath: path.join(dir, note, componentFile) } : {}),
+        indexHtmlPath: page ? path.join(dir, note, page) : indexHtmlPath,
+        framePaths: frames.map((f) => path.join(dir, note, "assets", f)),
       };
     }
     const entry = detach.find((d) => d.anchor === anchor);
@@ -745,7 +817,7 @@ export function getPart(resolved, id, onWarn = () => {}) {
       return {
         error: `笔记 "${note}" 没有锚点 #${anchor}。可用锚点：${[...new Set([
           ...detach.map((d) => `#${d.anchor}`),
-          ...Object.keys(loadPartFile(resolved.livingDir, note) ?? {}).map((a) => `#${a}`),
+          ...Object.keys(loadPartFile(dir, note) ?? {}).map((a) => `#${a}`),
           ...indexParts.filter((p) => p.anchor).map((p) => `#${p.anchor}`),
         ])].join(", ") || "（无）"}`,
       };
@@ -767,7 +839,7 @@ export function getPart(resolved, id, onWarn = () => {}) {
     when: invention ? invention.when : "",
     detachables: detach.map((d) => ({ anchor: `#${d.anchor}`, text: d.text })),
     // part.json 里写好的锚点，用 get_part("笔记#锚点") 取代码、参数和关键帧
-    anchors: Object.entries(loadPartFile(resolved.livingDir, note) ?? {}).map(([a, p]) => ({
+    anchors: Object.entries(loadPartFile(dir, note) ?? {}).map(([a, p]) => ({
       anchor: `#${a}`,
       description: p.how,
       fit: p.fit,
@@ -791,6 +863,7 @@ export function getSource(resolved, name, onWarn = () => {}) {
   if (!note || !lib.notes.includes(note)) {
     return { error: `找不到笔记 "${note}"。可用笔记：${lib.notes.join(", ")}` };
   }
+  const dir = lib.noteDirs.get(note) ?? resolveNoteLivingDir(resolved, note);
   const readme = lib.readmes[note];
   const invention = lib.inventions.find((i) => i.note === note) ?? null;
   const urls = readme
@@ -801,7 +874,7 @@ export function getSource(resolved, name, onWarn = () => {}) {
     sourceUrl: urls[0] ?? null,
     urls,
     readme,
-    indexHtmlPath: path.join(resolved.livingDir, note, "index.html"),
+    indexHtmlPath: path.join(dir, note, "index.html"),
     summary: invention ? invention.description : "",
     note: readme ? undefined : "本篇暂无 README，只有发明表描述。",
   };

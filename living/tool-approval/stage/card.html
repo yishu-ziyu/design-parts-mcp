@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工具审批确认卡 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    place-items: center;
+    padding: 28px 18px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-tool-approval.js"></script>
+</head>
+<body>
+  <dp-tool-approval id="card" risk="write" state="pending"></dp-tool-approval>
+
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-tool-approval");
+
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+
+  const PRESETS = {
+    read: {
+      tool: "sql.query_readonly",
+      summary: "查询近 7 天错误日志分布，只读取只读副本，不会修改线上记录。",
+      args: [
+        { key: "database", value: "analytics_ro" },
+        { key: "limit", value: "200 rows" },
+        { key: "timeout", value: "5s" },
+      ],
+    },
+    write: {
+      tool: "fs.write_config",
+      summary: "更新部署环境变量文件并重启本地测试服务。",
+      args: [
+        { key: "path", value: "config/runtime.env" },
+        { key: "keys", value: "CACHE_TTL, RETRY_MAX" },
+        { key: "backup", value: "runtime.env.bak" },
+      ],
+    },
+    high: {
+      tool: "shell.exec_migration",
+      summary: "在生产数据库执行结构变更并清理过期归档表，操作不可自动回滚。",
+      args: [
+        { key: "target", value: "prod-primary-01" },
+        { key: "script", value: "migrations/2026_drop_legacy.sql" },
+        { key: "affected", value: "~42,800 rows" },
+      ],
+    },
+  };
+
+  const card = document.getElementById("card");
+
+  function applyRisk(risk) {
+    const p = PRESETS[risk] || PRESETS.write;
+    card.setAttribute("risk", risk);
+    card.setAttribute("tool", p.tool);
+    card.setAttribute("summary", p.summary);
+    card.args = p.args;
+  }
+
+  applyRisk("write");
+
+  card.addEventListener("dp-approve", () => sfx("toggle-on"));
+  card.addEventListener("dp-reject", () => sfx("thud"));
+  card.addEventListener("dp-reset", () => sfx("tick"));
+
+  let token = 0;
+  async function replay() {
+    const my = ++token;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    card.reset();
+    await wait(520);
+    if (my !== token) return;
+    card.approve("once");
+    await wait(1200);
+    if (my !== token) return;
+    card.reset();
+  }
+
+  stage.on("risk", (v) => {
+    applyRisk(v);
+    card.reset();
+  });
+  stage.on("state", (v) => card.setAttribute("state", v));
+  stage.on("compact", (v) => card.toggleAttribute("compact", v === "true"));
+  stage.on("reduced", (v) => card.toggleAttribute("reduced-motion", v === "true"));
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.onTheme((theme) => card.setAttribute("theme", theme));
+  stage.onReplay(replay);
+</script>
+</body>
+</html>

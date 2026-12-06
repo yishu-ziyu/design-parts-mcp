@@ -1,0 +1,131 @@
+{
+  "list": {
+    "how": "面向多后台 Agent 并行运转的异步工作收件箱：顶部标签栏按状态过滤并实时计件，列表展示每条任务的摘要、模型、耗时与状态胶囊，点开任一行直接查看步骤轨迹并就地批准、拒绝或一键重试失败任务。",
+    "params": {
+      "五态筛选": "全部 / 待确认 / 运行中 / 已完成 / 失败（带动态计数）",
+      "展开轨迹": "手风琴单行展开，默认打开首条待确认项",
+      "原地动作": "待确认支持批准/拒绝，失败支持一键重试"
+    },
+    "fit": "3～20 条并行运转、存在待确认与失败重试状态的异步 Agent 任务管理",
+    "avoid": "只需要单条对话流实时聊天的简单助手界面",
+    "status": "可参考",
+    "aliases": [
+      "任务收件箱",
+      "后台代理列表",
+      "agent inbox",
+      "异步任务箱",
+      "审批重试列表"
+    ],
+    "states": [
+      "全部列表展开态",
+      "按状态筛选态",
+      "批准转完成态",
+      "失败任务一键重试态"
+    ],
+    "a11y": {
+      "键盘": "状态筛选标签、任务展开行与轨迹内动作按钮全部原生可达",
+      "读屏": "筛选标签同步 aria-pressed，展开行同步 aria-expanded",
+      "减弱动效": "关闭标签与行悬停过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/agent-inbox）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-agent-inbox.js、stage/list.html",
+    "stage": {
+      "page": "stage/list.html",
+      "name": "后台任务收件箱",
+      "problem": "AI 交互",
+      "blurb": "一屏管理多条异步后台 Agent 任务：按待确认/运行中/已完成/失败筛选，点击行原地展开执行轨迹与批准/重试。",
+      "pitch": "面向多后台 Agent 并行运转的异步工作收件箱：顶部标签栏按状态过滤并实时计件，列表展示每条任务的摘要、模型、耗时与状态胶囊，点开任一行直接查看步骤轨迹并就地批准、拒绝或一键重试失败任务。",
+      "contrast": {
+        "naive": "每个后台 Agent 开一个独立对话标签页，用户必须挨个点进去翻到底部才能发现哪一条卡在待确认或已经失败。",
+        "better": "把所有后台任务汇成带状态筛选的收件箱，首条待确认任务默认展开轨迹，批准或重试后状态标签与计数器立刻更新。"
+      },
+      "tryIt": "点顶部「待确认 / 运行中 / 失败」标签切换筛选；在展开的任务轨迹里点「批准执行」或展开失败任务点「重试任务」。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 状态变更立即追加一条轨迹记录并刷新顶部分类计数 */\nif (action === \"approve\") { t.status = \"done\"; t.steps.push({ text: \"已批准并完成执行\", ago: \"刚刚\" }); }",
+      "principles": "异步多任务的核心不是展示聊天全文，而是让用户 3 秒内扫出「谁卡住了、为什么卡住、现在点一下就能放行」。",
+      "scenarios": [
+        "同时派发多个后台编码、调研或运维 Agent 的任务中心",
+        "需要查看简明执行轨迹并就地审批或重试的异步队列"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 440,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-agent-inbox",
+        "file": "component/dp-agent-inbox.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-agent-inbox.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-agent-inbox.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-agent-inbox.js';",
+        "usage": "<dp-agent-inbox{{attrs}} filter=\"all\"></dp-agent-inbox>",
+        "attrMap": {
+          "filter": "filter",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "filter",
+          "label": "状态筛选",
+          "type": "select",
+          "value": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": "全部"
+            },
+            {
+              "value": "needs",
+              "label": "待确认"
+            },
+            {
+              "value": "running",
+              "label": "运行中"
+            },
+            {
+              "value": "done",
+              "label": "已完成"
+            },
+            {
+              "value": "failed",
+              "label": "失败"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

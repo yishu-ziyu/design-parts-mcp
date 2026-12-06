@@ -1,0 +1,196 @@
+{
+  "sheet": {
+    "how": "底部抽屉确认识别结果。点菜取消选择，主按钮的数字跟着变；确认后每份抠图错峰飞进主页。",
+    "params": {
+      "抽屉": "left/right 8，top 175，圆角 29",
+      "入场": "transform .5s cubic-bezier(.2,1.05,.3,1)",
+      "遮罩": "rgba(26,28,36,.28)",
+      "飞入": "620ms，错峰 120ms，cubic-bezier(.4,0,.2,1)，缩到 .42",
+      "下拉关闭阈值": "120px"
+    },
+    "code": "#sheet{transform:translateY(830px);transition:transform .5s cubic-bezier(.2,1.05,.3,1)}body.drawer #sheet{transform:none}\nf.animate([{transform:'none'},{transform:`translate(${x*.4}px,${y*.5-70}px) scale(.82) rotate(8deg)`,offset:.5},{transform:`translate(${x}px,${y}px) scale(.42) rotate(14deg)`,opacity:.9}],{duration:620,delay:120*i,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});",
+    "fit": "AI 或识别结果要用户确认再入库",
+    "avoid": "识别项超过十几个：两列大图放不下",
+    "replace": "source-assets 里的 plate-*.webp",
+    "frames": [
+      "drawer.jpg"
+    ],
+    "credit": "@faemuggie https://x.com/faemuggie/status/2112162351906718012（餐点和场景背景为原帖视频、配图截图，只留本机）"
+  },
+  "tabs": {
+    "how": "选中段用 flex 撑满并露出文字，其余段缩成 49px 的图标，宽度过渡带轻微回弹。",
+    "params": {
+      "高度": "50",
+      "选中": "flex:1 1 auto，白底，圆角 13",
+      "未选": "flex 0 0 49px",
+      "过渡": "flex-basis .32s cubic-bezier(.22,1.2,.36,1)"
+    },
+    "code": ".tab{flex:0 0 49px;transition:flex-basis .32s cubic-bezier(.22,1.2,.36,1)}.tab.on{flex:1 1 auto;background:#fff}.tab span{display:none}.tab.on span{display:inline}",
+    "fit": "五个以内的视图切换，宽度有限",
+    "avoid": "图标不够自明时：未选段没有文字",
+    "replace": "图标和段数",
+    "frames": [
+      "list.jpg"
+    ],
+    "credit": "@faemuggie https://x.com/faemuggie/status/2112162351906718012（餐点和场景背景为原帖视频、配图截图，只留本机）",
+    "states": [
+      "某段选中撑开",
+      "未选段收为图标",
+      "切换中弹簧回弹",
+      "键盘焦点",
+      "减弱动效直达"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时取消宽度回弹、文字延迟与滑块逐帧追踪，直接落位",
+      "键盘": "采用 role=tablist 与漫游 tabindex，支持左右方向键及 Home/End 循环切换",
+      "读屏": "折叠成纯图标的未选段保留完整 aria-label，不丢失选项卡名称"
+    },
+    "aliases": ["撑开分段"],
+    "stage": {
+      "page": "stage/tabs.html",
+      "name": "图标分段切换",
+      "blurb": "选中段带回弹撑开露出文字，未选段收为图标，滑块实时追赶落定。",
+      "pitch": "工具栏很窄却要放四五个视图入口时，只让选中的一项显示文字，其余收成图标。",
+      "contrast": {
+        "naive": "窄栏里硬塞 4–5 个带字页签会把文字挤断或折行；如果全部改成纯图标，用户又难以一眼确认当前落在哪个视图。",
+        "better": "选中段按带微回弹的 flex-basis 撑满剩余宽度并淡入文字，未选段固定缩为紧凑图标，滑块逐帧追踪真实位置和宽度，中途连点无缝转向。"
+      },
+      "tryIt": "依次点选不同图标看选中段带回弹撑开、滑块实时追赶；快速连点两项测试中途转向，再把右侧「样式」切到「极简底条」对比轻量顶栏效果。",
+      "formula": "/* 选中段撑满剩余空间，滑块逐帧以四次方 ease-out 追赶真实 offsetLeft/Width */\n.tab.on { flex-basis: calc(100% - var(--_inactive-count) * var(--_eff-w)); }\nconst t = 1 - Math.pow(1 - progress, 4);\nknob.style.transform = `translate3d(${lerp(fromX, targetX, t)}px, 0, 0)`;",
+      "principles": "选中段通过 flex-basis 与带过冲的 cubic-bezier(0.22, 1.2, 0.36, 1) 撑满剩余空间并淡入文字；胶囊或底条滑块在 requestAnimationFrame 内以四次方 ease-out 逐帧追向选中段实时 offsetLeft 与 offsetWidth，中途点按可无缝转向。",
+      "scenarios": [
+        "移动端或侧栏多视图切换（瞬间、月历、列表、地图）：宽度紧张但需要一眼识别当前页",
+        "工具栏或编辑器面板模式切换：极简底条变体可紧贴内容顶部，减少视觉体量"
+      ],
+      "verbs": [
+        "选择",
+        "滑动"
+      ],
+      "height": 320,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-expanding-tabs",
+        "file": "component/dp-expanding-tabs.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-expanding-tabs.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-expanding-tabs.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-expanding-tabs.js';",
+        "usage": "<dp-expanding-tabs id=\"tabs\" value=\"list\"{{attrs}}></dp-expanding-tabs>\n<script type=\"module\">\n  const tabs = document.querySelector('#tabs');\n  tabs.items = [\n    { id: 'list', label: '列表', icon: '<svg viewBox=\"0 0 20 20\">...</svg>' },\n    { id: 'map', label: '地点', icon: '<svg viewBox=\"0 0 20 20\">...</svg>' }\n  ];\n  tabs.addEventListener('dp-tab-change', (e) => console.log(e.detail.id));\n</script>",
+        "attrMap": {
+          "variant": "variant",
+          "size": "size",
+          "theme": "theme",
+          "--tab-dur": "duration",
+          "--tab-bounce": "bounce",
+          "--tab-w": "collapsed-width",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "样式",
+          "type": "select",
+          "value": "pill",
+          "options": [
+            { "value": "pill", "label": "胶囊浮滑" },
+            { "value": "underline", "label": "极简底条" }
+          ]
+        },
+        {
+          "name": "size",
+          "label": "尺寸",
+          "type": "select",
+          "value": "md",
+          "options": [
+            { "value": "sm", "label": "紧凑 (42px)" },
+            { "value": "md", "label": "标准 (50px)" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "--tab-dur",
+          "label": "时长",
+          "type": "range",
+          "min": 120,
+          "max": 800,
+          "step": 10,
+          "value": 320,
+          "unit": "ms"
+        },
+        {
+          "name": "--tab-bounce",
+          "label": "回弹",
+          "type": "range",
+          "min": 1,
+          "max": 1.8,
+          "step": 0.02,
+          "value": 1.2
+        },
+        {
+          "name": "--tab-w",
+          "label": "未选宽度",
+          "type": "range",
+          "min": 40,
+          "max": 52,
+          "step": 1,
+          "value": 49,
+          "unit": "px"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-expanding-tabs.js",
+        "stage/tabs.html"
+      ]
+    }
+  },
+  "tl": {
+    "how": "左侧一条细线和蓝点，每张卡片用一条 15px 的横线接到主线上，卡片左边放抠图。",
+    "params": {
+      "主线": "x=32，1.5px，#BFC6DD",
+      "卡片": "宽 378，圆角 24，#F9FAFD",
+      "月份": "Outfit 600 24/32",
+      "日期": "Nunito 500 19/26"
+    },
+    "code": "#rail{position:absolute;left:32px;width:1.5px;background:#BFC6DD}#rail:before{content:'';position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#3C4F9E}\n.tc:before{content:'';position:absolute;left:-15px;top:55px;width:15px;height:1px;background:#BFC6DD}",
+    "fit": "按日期回看的记录流",
+    "avoid": "每天条目很少时，时间线会显得空",
+    "replace": "卡片内容",
+    "frames": [
+      "list.jpg"
+    ],
+    "credit": "@faemuggie https://x.com/faemuggie/status/2112162351906718012（餐点和场景背景为原帖视频、配图截图，只留本机）"
+  },
+  "stage": {
+    "how": "约 40 行的圆形物理：重力、地面弹性、圆圆互推。拖动时用指针位移当速度，松手就甩出去；短按算点击。",
+    "params": {
+      "重力": ".45 每帧",
+      "地面弹性": ".42",
+      "碰撞恢复": "1.3",
+      "水平阻尼": ".995",
+      "点击判定": "移动 < 6px"
+    },
+    "code": "p.vy+=G;p.x+=p.vx;p.y+=p.vy;p.vx*=.995;\nif(p.y+p.r>H-8){p.y=H-8-p.r;p.vy*=-.42;p.vx*=.9;p.va=p.vx/p.r}\nconst rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const im=-1.3*rv/2;a.vx-=im*nx;a.vy-=im*ny;b.vx+=im*nx;b.vy+=im*ny}",
+    "fit": "少量圆形元素的趣味互动",
+    "avoid": "超过几十个元素或非圆形：换真物理库",
+    "replace": "source-assets 里的 sticker-*.webp（白边贴纸餐盘）和 stage-bg.webp（场景背景）",
+    "frames": [
+      "tumble.jpg",
+      "sheet.jpg"
+    ],
+    "credit": "@faemuggie https://x.com/faemuggie/status/2112162351906718012（餐点和场景背景为原帖视频、配图截图，只留本机）"
+  }
+}

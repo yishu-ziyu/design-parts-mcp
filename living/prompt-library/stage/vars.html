@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>行内变量提示词库 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-prompt-library.js"></script>
+</head>
+<body>
+<dp-prompt-library id="pl"></dp-prompt-library>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-prompt-library");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("pl");
+  el.templates = [
+    {
+      id: "t1", title: "变更风险复盘", category: "研发",
+      template: "请以 {role} 视角审阅 {module} 的本次改动，重点排查 {risk}，用不超过 {limit} 条给出可执行建议。",
+      labels: { role: "角色", module: "模块名", risk: "关注风险", limit: "条数" },
+      defaults: { role: "前端架构师", module: "日期范围组件", risk: "", limit: "3" },
+    },
+    {
+      id: "t2", title: "版本亮点提炼", category: "产品",
+      template: "把 {version} 面向 {audience} 的核心改进写成一段 {tone} 风格的发布摘要，避免工程缩写。",
+      labels: { version: "版本号", audience: "目标读者", tone: "语气" },
+      defaults: { version: "v2.15", audience: "团队管理员", tone: "克制直接" },
+    },
+    {
+      id: "t3", title: "工单根因归纳", category: "支持",
+      template: "汇总近 {days} 天关于 {topic} 的用户反馈，按出现频次列出前 3 个根因与临时绕行办法。",
+      labels: { days: "天数", topic: "问题主题" },
+      defaults: { days: "7", topic: "移动端横向裁剪" },
+    },
+  ];
+  el.addEventListener("dp-use-prompt", () => sfx("toggle-on"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    const inp = [...el.shadowRoot.querySelectorAll(".var-in")].find((i) => !i.value);
+    if (inp) {
+      inp.value = "移动端 366px 布局裁剪";
+      inp.dispatchEvent(new Event("input"));
+      await wait(600);
+      el.shadowRoot.querySelector(".use-btn")?.click();
+    }
+  });
+</script>
+</body>
+</html>

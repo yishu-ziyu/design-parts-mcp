@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>推理强度与模型切换 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 28px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-reasoning-picker.js"></script>
+</head>
+<body>
+  <dp-reasoning-picker id="picker" effort="balanced" variant="pill" open></dp-reasoning-picker>
+
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-reasoning-picker");
+
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+
+  const picker = document.getElementById("picker");
+  picker.models = [
+    { id: "m-pro", name: "通用旗舰模型", note: "复杂规划、长文与代码生成" },
+    { id: "m-fast", name: "轻量极速模型", note: "低延迟摘要、分类与改写" },
+    { id: "m-code", name: "代码专精模型", note: "多文件修改与单元测试定位" },
+  ];
+  picker.setAttribute("model", "m-pro");
+
+  picker.addEventListener("dp-change", () => sfx("tick"));
+
+  let token = 0;
+  async function replay() {
+    const my = ++token;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    picker.openMenu();
+    await wait(450);
+    if (my !== token) return;
+    picker.selectEffort("deep");
+    await wait(650);
+    if (my !== token) return;
+    picker.selectModel("m-code");
+    await wait(800);
+    if (my !== token) return;
+    picker.openMenu();
+    picker.selectEffort("balanced");
+  }
+
+  stage.on("variant", (v) => picker.setAttribute("variant", v));
+  stage.on("effort", (v) => picker.setAttribute("effort", v));
+  stage.on("open", (v) => picker.toggleAttribute("open", v === "true"));
+  stage.on("reduced", (v) => picker.toggleAttribute("reduced-motion", v === "true"));
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.onTheme((theme) => picker.setAttribute("theme", theme));
+  stage.onReplay(replay);
+</script>
+</body>
+</html>

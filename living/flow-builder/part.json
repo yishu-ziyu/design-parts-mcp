@@ -1,0 +1,102 @@
+{
+  "editor": {
+    "how": "适合嵌进设置页或侧栏的轻量流程编排器：不做让人迷路的无限拖拽大画布，而是把触发器、Agent 步骤与 If/Else 命名双分支自上而下整齐串联；点击任意连线中央的 + 即可原地插入新节点，并支持切换测试分支点击「试运行」沿真实路径逐步点亮验证。",
+    "params": {
+      "原地插步": "点击连线 + 展开三类快捷节点并直接插入当前位置",
+      "条件分支": "If/Else 下并排展示两条命名路径，窄屏自动竖排",
+      "路径试运行": "切换条件分支后逐步点亮经过的节点并淡化未命中分支"
+    },
+    "fit": "4～10 个节点、含单层 If/Else 分支的轻量业务自动化流编排与试运行",
+    "avoid": "需要任意节点互相连线、多环路或上百节点的专业画布编排",
+    "status": "可参考",
+    "aliases": [
+      "流程编排器",
+      "自动化流",
+      "flow builder",
+      "条件分支",
+      "原地插步"
+    ],
+    "states": [
+      "初始流程态",
+      "展开插步选择器态",
+      "插入新节点态",
+      "试运行逐节点点亮与通过态"
+    ],
+    "a11y": {
+      "键盘": "分支选择器、试运行键、连线 + 与快捷节点按钮全部原生可达",
+      "读屏": "底栏绑定 aria-live=polite 播报试运行通过节点数",
+      "减弱动效": "缩短试运行步进间隔至 40ms 并关闭边框过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/flow-builder）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-flow-builder.js、stage/editor.html",
+    "stage": {
+      "page": "stage/editor.html",
+      "name": "原地流程编排器",
+      "problem": "AI 交互",
+      "blurb": "自上而下排布触发器、Agent 与条件分支：点连线上的 + 在原地插新节点，选分支后点「试运行」逐节点亮光回放执行路径。",
+      "pitch": "适合嵌进设置页或侧栏的轻量流程编排器：不做让人迷路的无限拖拽大画布，而是把触发器、Agent 步骤与 If/Else 命名双分支自上而下整齐串联；点击任意连线中央的 + 即可原地插入新节点，并支持切换测试分支点击「试运行」沿真实路径逐步点亮验证。",
+      "contrast": {
+        "naive": "为了配一个只有 6 个节点的简单自动化流，强行塞进一套要缩放到处拖连线的复杂节点画布，普通用户无从下手。",
+        "better": "固定纵轴主干 + 命名条件双分支 + 连线原地 + 插步，上手零门槛且 366px 手机屏也能顺畅查看和试运行。"
+      },
+      "tryIt": "点两张主干节点连线中间的 + 号插入一个新步骤；切换右上「走『大客户』/ 走『自助客户』」并点「▶ 试运行」观察节点依次亮蓝转绿。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 试运行按所选条件分支拼接路径序列，逐节点点亮运行蓝与通过绿 */\nconst seq = [...trunk, ...(branch === \"left\" ? left.nodes : right.nodes)];",
+      "principles": "80% 的业务自动化只是线性步骤加一个条件分叉；限制自由度换来清晰结构，用户才敢放心自己改流程。",
+      "scenarios": [
+        "新用户引导、线索分发、工单路由与客服自动化流程的就地配置",
+        "嵌在弹窗或设置页内的轻量无代码 Agent 编排器"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 460,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-flow-builder",
+        "file": "component/dp-flow-builder.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-flow-builder.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-flow-builder.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-flow-builder.js';",
+        "usage": "<dp-flow-builder{{attrs}} title=\"新注册客户跟进流\"></dp-flow-builder>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

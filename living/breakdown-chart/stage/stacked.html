@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交互堆叠拆解图 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-breakdown-chart.js"></script>
+</head>
+<body>
+<dp-breakdown-chart id="bc" title="迭代 24 任务分布"></dp-breakdown-chart>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-breakdown-chart");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("bc");
+  const segs = [
+    { key: "urgent", label: "紧急", color: "#dc2626" },
+    { key: "high", label: "高优", color: "#d97706" },
+    { key: "mid", label: "常规", color: "#2558e8" },
+    { key: "low", label: "低优", color: "#93c5fd" },
+  ];
+  el.views = {
+    count: {
+      label: "按任务数", unit: "项", sliceLabel: "状态", segments: segs,
+      rows: [
+        { name: "需求池", values: { urgent: 3, high: 6, mid: 8, low: 9 } },
+        { name: "待开发", values: { urgent: 1, high: 7, mid: 12, low: 11 } },
+        { name: "进行中", values: { urgent: 2, high: 9, mid: 12, low: 7 } },
+        { name: "待验收", values: { urgent: 0, high: 2, mid: 6, low: 5 } },
+        { name: "已完成", values: { urgent: 7, high: 14, mid: 23, low: 25 } },
+      ],
+    },
+    points: {
+      label: "按估算点数", unit: "pt", sliceLabel: "状态", segments: segs,
+      rows: [
+        { name: "需求池", values: { urgent: 8, high: 14, mid: 18, low: 12 } },
+        { name: "待开发", values: { urgent: 5, high: 19, mid: 28, low: 16 } },
+        { name: "进行中", values: { urgent: 6, high: 24, mid: 30, low: 11 } },
+        { name: "待验收", values: { urgent: 0, high: 5, mid: 15, low: 8 } },
+        { name: "已完成", values: { urgent: 21, high: 38, mid: 56, low: 40 } },
+      ],
+    },
+  };
+  el.addEventListener("dp-view-change", () => sfx("tick"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    const sel = el.shadowRoot.querySelector(".measure-sel");
+    sel.value = "points"; sel.dispatchEvent(new Event("change"));
+    await wait(750);
+    sel.value = "count"; sel.dispatchEvent(new Event("change"));
+  });
+</script>
+</body>
+</html>

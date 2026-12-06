@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原文溯源抽取核对 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-extraction-review.js"></script>
+</head>
+<body>
+<dp-extraction-review id="er"></dp-extraction-review>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-extraction-review");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("er");
+  const initPayload = () => ({
+    doc: {
+      source: "年度服务续约补充协议.pdf · 第 2 页",
+      segments: [
+        { text: "甲方同意将年度平台订阅延续至 " },
+        { field: "renewDate", text: "2027 年 6 月 30 日" },
+        { text: "，本周期含税总价为 " },
+        { field: "amount", text: "人民币 128,000 元" },
+        { text: "，需于收到正式发票后 " },
+        { field: "paymentTerm", text: "15 个工作日内" },
+        { text: " 完成对公转账；如遇提前解约须提前 30 日书面告知。" },
+      ],
+    },
+    fields: [
+      { key: "renewDate", type: "date", value: "2027-06-30", suggestion: "2027-06-30", status: null },
+      { key: "amount", type: "currency", value: "¥128,000（含税）", suggestion: "¥128,000", status: null },
+      { key: "paymentTerm", type: "string", value: "15 个自然日", suggestion: "15 个工作日", status: null },
+    ],
+    cases: [
+      { key: "taxMode", wrong: "未税价", expected: "含税价", note: "昨日记入" },
+    ],
+  });
+  el.payload = initPayload();
+  el.addEventListener("dp-verdict", (e) => sfx(e.detail.verdict === "ok" ? "toggle-on" : "tick"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.payload = initPayload();
+    await wait(550);
+    el.markField("renewDate", "ok");
+    await wait(650);
+    el.markField("paymentTerm", "bad");
+  });
+</script>
+</body>
+</html>

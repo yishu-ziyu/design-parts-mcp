@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>步骤结果卡 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  .card {
+    width: min(392px, calc(100vw - 40px));
+    height: 424px;
+    padding: 16px 16px 16px 12px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-step-cards.js"></script>
+</head>
+<body>
+  <article class="card stage-card" aria-label="每一步的结果卡">
+    <dp-step-cards id="cards" variant="card" density="comfortable" keep="2" speed="1" loop>
+      <script type="application/json">
+        {
+          "allClose": 8500,
+          "loopEnd": 13000,
+          "steps": [
+            {
+              "at": 0,
+              "openAt": 0,
+              "kind": "search",
+              "verb": "搜索",
+              "source": { "icon": "chat", "label": "群聊" },
+              "tail": "里昨天以来的消息",
+              "more": "还有 1 条",
+              "items": [
+                { "lead": { "type": "avatar", "text": "林" }, "title": "林晓", "meta": "#客服", "time": "9:41", "preview": "早上两个工单，都是推销邮件，已关闭。" },
+                { "lead": { "type": "avatar", "text": "周" }, "title": "周默", "meta": "#发布", "time": "11:02", "preview": "上传失败自动重试已上测试环境，午饭后发正式版。" }
+              ]
+            },
+            {
+              "at": 2900,
+              "openAt": 3000,
+              "kind": "read",
+              "verb": "读取",
+              "source": { "icon": "notes", "label": "会议纪要" },
+              "tail": "里今天的通话记录",
+              "items": [
+                { "lead": { "type": "avatar", "text": "会" }, "title": "青禾项目启动会", "meta": "林晓、周默", "time": "10:00", "preview": "范围已定：三个迭代，月底开票。" },
+                { "lead": { "type": "avatar", "text": "会" }, "title": "每周同步", "meta": "全组", "time": "16:00", "preview": "上线改到 11 月 3 日，文档由许然负责。" }
+              ]
+            },
+            {
+              "at": 4000,
+              "openAt": 4050,
+              "kind": "search",
+              "verb": "搜索",
+              "source": { "icon": "mail", "label": "邮箱" },
+              "tail": "里的未读邮件",
+              "items": [
+                { "lead": { "type": "dot" }, "title": "回复：合同已签", "meta": "林晓", "time": "8:12", "preview": "附上签好的版本，第 4 页有两处小改动。" },
+                { "lead": null, "title": "发票 AC-043", "meta": "青禾财务", "time": "昨天", "preview": "付款安排在 10 月 28 日。" }
+              ]
+            },
+            {
+              "at": 5100,
+              "openAt": 5250,
+              "kind": "read",
+              "verb": "读取",
+              "source": { "icon": "code", "label": "代码库" },
+              "tail": "里的合并请求",
+              "more": "还有 1 条",
+              "items": [
+                { "lead": { "type": "pr", "color": "#7d6bcf" }, "title": "上传失败自动重试", "meta": "app#128", "time": "2 小时" },
+                { "lead": { "type": "pr", "color": "#3f9a55" }, "title": "导出发票", "meta": "app#131", "time": "5 小时" },
+                { "lead": { "type": "pr", "color": "#8a8a86" }, "title": "新的引导流程", "meta": "web#57", "time": "1 天" }
+              ]
+            }
+          ]
+        }
+      </script>
+    </dp-step-cards>
+  </article>
+<script type="module">
+  await customElements.whenDefined("dp-step-cards");
+  const el = document.getElementById("cards");
+
+  stage.on("variant", (v) => el.setAttribute("variant", v));
+  stage.on("density", (v) => el.setAttribute("density", v));
+  stage.on("keep", (v) => {
+    el.setAttribute("keep", String(Math.max(1, Math.round(parseFloat(v) || 2))));
+    if (el.manual) el.replay();
+  });
+  stage.on("speed", (v) => el.setAttribute("speed", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => el.setAttribute("theme", theme));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

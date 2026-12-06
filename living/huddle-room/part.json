@@ -1,0 +1,129 @@
+{
+  "room": {
+    "how": "一张可直接加入语音讨论的变身卡片：未加入时只展示在线头像与「加入连麦」按钮；点击后你的头像弹簧滑入队列，发言人头像叠加实时跳动音波条，按钮切换为静音麦克风、发送漂浮回应气泡与离开按钮，并可一键切换为底部横向悬浮胶囊形态。",
+    "params": {
+      "头像滑入": "width 0 → 64px + scale 0.55 → 1，360ms cubic-bezier(0.22, 1, 0.36, 1)",
+      "发言音波": "4 根竖条错相交替缩放，配外圈柔和呼吸环",
+      "回应气泡": "920ms 上飘淡出，不遮挡操作区",
+      "双形态": "card 296px 独立卡 / dock 352px 横向圆角悬浮条"
+    },
+    "fit": "协作文档语音讨论、AI 语音对话开关、团队频道迷你连麦条",
+    "avoid": "需要同时管理数十人视频画面和权限列表的大型会议室",
+    "status": "可参考",
+    "aliases": [
+      "即时连麦卡",
+      "语音房",
+      "huddle",
+      "语音讨论",
+      "通话卡片",
+      "音频波形",
+      "voice room"
+    ],
+    "states": [
+      "待加入",
+      "通话中（音波活跃）",
+      "已静音",
+      "发送漂浮回应",
+      "底栏胶囊态"
+    ],
+    "a11y": {
+      "键盘": "加入、静音、回应、离开按钮全部支持 Tab 焦点与回车/空格触发",
+      "读屏": "静音按钮同步 aria-pressed 与中文 aria-label",
+      "减弱动效": "响应系统 prefers-reduced-motion 与 reduced-motion，关闭音波弹跳和滑入过渡"
+    },
+    "credit": "机制灵感参考 bencho.dev（https://bencho.dev/blocks/huddle），零依赖 Web Component 源码、底栏胶囊形态与回应气泡均为本机重写自研。",
+    "code": "component/dp-huddle-room.js、stage/room.html",
+    "stage": {
+      "page": "stage/room.html",
+      "name": "即时连麦卡",
+      "problem": "视觉与工具",
+      "blurb": "点一下「加入连麦」，卡片原地长出你的头像、音波条和静音回应控件。",
+      "pitch": "不用弹出占满全屏的通话大窗：一张干净的迷你卡片就能承接从「看到谁在聊」到「一键加入、开闭麦、发回应、随时离开」的完整状态变形，也支持折叠成页面底部的悬浮连麦条。",
+      "contrast": {
+        "naive": "普通协作工具点语音通话会生硬弹出一整个新窗口或跳走页面，打断正在阅读或编辑的文档。",
+        "better": "所有状态都在原地连续变形：点加入后自己头像弹进队列、发言人亮起实时音波，离开后立刻收拢回干净卡片，全程不离场。"
+      },
+      "tryIt": "直接点黑色「加入连麦」，看你的头像弹入和实时音波，再试试左下方静音和笑脸回应按钮；在右侧把「展示形态」切成「底栏胶囊」感受悬浮连麦条。",
+      "sounds": [
+        "toggle-on",
+        "toggle-off",
+        "tap",
+        "success"
+      ],
+      "formula": "/* 1. 用单个 data-joined 属性驱动整卡变形：自己头像由 0 宽弹簧展开 */\n.person.me { width: 0; opacity: 0; transform: scale(0.55); }\n.card[data-joined=\"true\"] .person.me { width: 64px; opacity: 1; transform: scale(1); }\n\n/* 2. 发言人叠加 4 根错相音波竖条，静音时立刻熄灭个人音波环 */\n.person[data-speaking=\"true\"] .eq span { animation: eq-bounce 540ms ease-in-out infinite alternate; }",
+      "principles": "用单一状态属性 data-joined 驱动头像列扩张、计时器启动、发言人音波轮转和底栏操作组切换，避免多套独立弹窗来回挂载；底栏模式通过宿主属性 layout=dock 复用同一份 DOM 重排成 999px 圆角悬浮条。",
+      "scenarios": [
+        "在线文档、设计白板或项目管理页里的轻量随时开麦讨论",
+        "AI 语音助手的「开始语音 / 正在倾听 / 静音 / 挂断」迷你悬浮卡片"
+      ],
+      "verbs": [
+        "按压",
+        "转场"
+      ],
+      "height": 340,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-huddle-room",
+        "file": "component/dp-huddle-room.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-huddle-room.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-huddle-room.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-huddle-room.js';",
+        "usage": "<dp-huddle-room\n  id=\"room\"\n  room-title=\"语音讨论\"\n  name-a=\"成员 A\"\n  name-b=\"成员 B\"\n  name-me=\"我\"\n  avatar-a=\"./avatar-a.jpg\"\n  avatar-b=\"./avatar-b.jpg\"\n  avatar-me=\"./avatar-me.jpg\"{{attrs}}>\n</dp-huddle-room>\n\n<script>\n  const room = document.getElementById('room');\n  room.addEventListener('dp-join', (e) => console.log('连麦:', e.detail.joined));\n</script>",
+        "attrMap": {
+          "layout": "layout",
+          "accent": "accent",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "layout",
+          "label": "展示形态",
+          "type": "select",
+          "value": "card",
+          "options": [
+            { "value": "card", "label": "独立卡片" },
+            { "value": "dock", "label": "底栏胶囊" }
+          ]
+        },
+        {
+          "name": "accent",
+          "label": "主题强调",
+          "type": "select",
+          "value": "cobalt",
+          "options": [
+            { "value": "cobalt", "label": "主题强调" },
+            { "value": "coral", "label": "暖珊瑚" },
+            { "value": "forest", "label": "松林绿" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-huddle-room.js",
+        "stage/room.html"
+      ]
+    }
+  }
+}

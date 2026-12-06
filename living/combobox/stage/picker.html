@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>可搜索多选下拉框 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-combobox.js"></script>
+</head>
+<body>
+<dp-combobox id="cb" open creatable max-visible-tags="3" label="指定审阅人" placeholder="搜索姓名、岗位或输入新成员…"></dp-combobox>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-combobox");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("cb");
+  el.options = [
+    { value: "mc", label: "陈漫", hint: "产品设计", avatar: "陈", group: "设计组" },
+    { value: "jw", label: "魏佳", hint: "设计主管", avatar: "魏", group: "设计组" },
+    { value: "pr", label: "许然", hint: "品牌视觉", avatar: "许", group: "设计组" },
+    { value: "so", label: "欧阳朔", hint: "前端架构", avatar: "欧", group: "工程组" },
+    { value: "lm", label: "孟朗", hint: "交互研发", avatar: "孟", group: "工程组" },
+    { value: "np", label: "裴宁", hint: "服务端研发", avatar: "裴", group: "工程组" },
+    { value: "dk", label: "杜柯", hint: "产品经理", avatar: "杜", group: "产品组" },
+  ];
+  el.values = ["mc", "so"];
+  el.addEventListener("dp-change", () => sfx("tick"));
+  el.addEventListener("dp-create", () => sfx("toggle-on"));
+  stage.on("multiple", (v) => el.setAttribute("multiple", v));
+  stage.on("creatable", (v) => el.toggleAttribute("creatable", v === "true"));
+  stage.on("open", (v) => el.toggleAttribute("open", v === "true"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.values = ["mc"];
+    await wait(450);
+    el.values = ["mc", "so", "dk", "jw"];
+    await wait(700);
+    el.values = ["mc", "so"];
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>撤销提示条 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  :root {
+    --pill-bg: rgba(23, 24, 26, 0.055);
+    --pill-hover: rgba(23, 24, 26, 0.095);
+    --pill-active-bg: #17181a;
+    --pill-active-ink: #ffffff;
+  }
+  :root[data-theme="dark"] {
+    --pill-bg: rgba(255, 255, 255, 0.075);
+    --pill-hover: rgba(255, 255, 255, 0.13);
+    --pill-active-bg: #f3f3f1;
+    --pill-active-ink: #17181a;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 28px 18px 22px;
+    gap: 24px;
+    overflow: hidden;
+  }
+
+  /* 舞台核心区：无假应用壳，主角居中留白 */
+  .hero-zone {
+    flex: 1;
+    width: 100%;
+    display: grid;
+    place-items: center;
+    min-height: 210px;
+  }
+
+  .dock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 340px;
+  }
+
+  .status-line {
+    min-height: 18px;
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: -0.005em;
+    text-align: center;
+    transition: opacity 160ms ease;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill {
+    appearance: none;
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--pill-bg);
+    color: var(--ink-2);
+    font: 500 12px/1 inherit;
+    cursor: pointer;
+    transition: background-color 140ms ease, color 140ms ease, transform 100ms var(--ease-out);
+  }
+  .pill:active { transform: scale(0.96); }
+  @media (hover: hover) and (pointer: fine) {
+    .pill:hover { background: var(--pill-hover); color: var(--ink); }
+  }
+  .pill[aria-pressed="true"] {
+    background: var(--pill-active-bg);
+    color: var(--pill-active-ink);
+  }
+  .pill:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  body.edge-bottom { justify-content: flex-start; padding-top: 72px; }
+  body.edge-bottom .hero-zone { display: contents; }
+  body.edge-bottom-right dp-undo-toast { --ut-offset: 58px; }
+  body.edge-top { justify-content: flex-end; padding-bottom: 36px; }
+  body.edge-top .hero-zone { display: contents; }
+  body.edge-top dp-undo-toast { --ut-offset: 64px; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-undo-toast.js"></script>
+</head>
+<body>
+  <div class="hero-zone">
+    <dp-undo-toast
+      id="toast"
+      variant="surface"
+      position="center"
+      peek="13"
+      gap="9"
+      radius="18"
+      hotkey="mod+z"
+    ></dp-undo-toast>
+  </div>
+
+  <div class="dock">
+    <p class="status-line" id="statusLine">悬停展开三层 · 点「撤销」或横向甩出关闭</p>
+    <div class="actions">
+      <button class="pill" id="btnArchive" type="button">归档一条</button>
+      <button class="pill" id="btnSync" type="button">模拟同步</button>
+      <button class="pill" id="btnFan" type="button" aria-pressed="false">展开三层</button>
+    </div>
+  </div>
+
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-undo-toast");
+
+  const kit = createSoundKit({ volume: 0.42 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+
+  const toast = document.getElementById("toast");
+  const statusLine = document.getElementById("statusLine");
+  const btnArchive = document.getElementById("btnArchive");
+  const btnSync = document.getElementById("btnSync");
+  const btnFan = document.getElementById("btnFan");
+
+  // 永不演空的循环样本池：保证用户点关或撤回后依然能连续体验三层叠放
+  const SEED = [
+    { message: "design-tokens.json 已同步", detail: "已更新 14 项深浅色变量", tone: "success", dismissible: true, duration: 0 },
+    { message: "林夏分享了组件规范", detail: "现在可以查看并复制参数", tone: "info", dismissible: true, duration: 0 },
+    { message: "已归档「设计评审纪要」", detail: "点右侧按钮或按 ⌘Z 立即撤回", action: "撤销", tone: "error", dismissible: true, duration: 0 },
+  ];
+
+  const EXTRA = [
+    { message: "已归档「第四季度排期初稿」", detail: "可在 5 秒内反悔恢复", action: "撤销", tone: "neutral", dismissible: true },
+    { message: "已移出「旧版草稿文件夹」", detail: "关联引用的 3 篇笔记已保留", action: "撤销", tone: "error", dismissible: true },
+    { message: "已清理 6 条过期缓存", detail: "释放了 42 MB 本地空间", action: "撤销", tone: "success", dismissible: true },
+    { message: "已取消关注「周报汇总」", detail: "之后不再推送提醒", action: "撤销", tone: "info", dismissible: true },
+  ];
+
+  let extraIdx = 0;
+  let liveIds = new Map();
+  let refillTimer = 0;
+  let syncTimer = 0;
+  let expanded = false;
+
+  function setStatus(text) {
+    statusLine.textContent = text;
+  }
+
+  function seedStack() {
+    clearTimeout(refillTimer);
+    clearTimeout(syncTimer);
+    liveIds.clear();
+    toast.dismiss();
+    // 顺序推入，最后一条在最前（k=0）
+    for (const item of SEED) {
+      const id = toast.show(item);
+      liveIds.set(id, item.message);
+    }
+    setStatus("悬停展开三层 · 点「撤销」或横向甩出关闭");
+  }
+
+  function pushNextArchive() {
+    clearTimeout(refillTimer);
+    const item = EXTRA[extraIdx++ % EXTRA.length];
+    const id = toast.show(item);
+    liveIds.set(id, item.message);
+    setStatus(`已执行并弹出倒计时条：${item.message}`);
+    sfx("thud");
+  }
+
+  btnArchive.addEventListener("click", pushNextArchive);
+
+  btnSync.addEventListener("click", () => {
+    clearTimeout(syncTimer);
+    clearTimeout(refillTimer);
+    toast.show({
+      id: "sync-job",
+      message: "正在同步本地组件库…",
+      detail: "校验 35 份配置与样式变量",
+      tone: "loading",
+      dismissible: true,
+    });
+    liveIds.set("sync-job", "正在同步本地组件库");
+    setStatus("加载中不自动消失，完成后原地转为成功态");
+    sfx("tap");
+    syncTimer = setTimeout(() => {
+      toast.update("sync-job", {
+        message: "组件库同步完成",
+        detail: "35 项全部最新，无冲突",
+        tone: "success",
+        action: "",
+        dismissible: true,
+        duration: 3600,
+      });
+      setStatus("同一条提示已原地更新为成功态");
+      sfx("success");
+    }, 1150);
+  });
+
+  btnFan.addEventListener("click", () => {
+    expanded = !expanded;
+    btnFan.setAttribute("aria-pressed", String(expanded));
+    btnFan.textContent = expanded ? "收起叠放" : "展开三层";
+    toast.setExpanded(expanded);
+    sfx(expanded ? "toggle-on" : "toggle-off");
+  });
+
+  toast.addEventListener("dp-action", (e) => {
+    const label = liveIds.get(e.detail.id) || "上一项操作";
+    setStatus(`已撤回：${label.replace(/^已(归档|移出|清理|取消关注)/, "")}`);
+    sfx("toggle-off");
+  });
+
+  toast.addEventListener("dp-dismiss", (e) => {
+    liveIds.delete(e.detail.id);
+    if (e.detail.reason === "swipe") setStatus("已通过手势甩出关闭");
+    if (e.detail.reason === "close") sfx("tap");
+    // 全部关空后自动补回三层，避免舞台留白
+    if (liveIds.size === 0) {
+      clearTimeout(refillTimer);
+      refillTimer = setTimeout(() => {
+        if (liveIds.size === 0) seedStack();
+      }, 420);
+    }
+  });
+
+  function replay() {
+    expanded = false;
+    btnFan.setAttribute("aria-pressed", "false");
+    btnFan.textContent = "展开三层";
+    toast.setExpanded(false);
+    seedStack();
+    setTimeout(() => pushNextArchive(), 380);
+  }
+
+  stage.on("variant", (v) => toast.setAttribute("variant", v));
+  stage.on("position", (v) => {
+    toast.setAttribute("position", v);
+    const edge = v !== "center";
+    toast.toggleAttribute("contained", edge);
+    document.body.classList.toggle("edge-bottom", v.startsWith("bottom"));
+    document.body.classList.toggle("edge-bottom-right", v === "bottom-right");
+    document.body.classList.toggle("edge-top", v.startsWith("top"));
+  });
+  stage.on("peek", (v) => toast.setAttribute("peek", String(parseFloat(v))));
+  stage.on("radius", (v) => toast.setAttribute("radius", String(parseFloat(v))));
+  stage.on("life", (v) => toast.setAttribute("duration", String(parseInt(v, 10))));
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.on("reduced", (v) => {
+    const on = v === "true";
+    document.documentElement.toggleAttribute("data-reduced", on);
+    toast.toggleAttribute("reduced-motion", on);
+  });
+  stage.onTheme((theme) => toast.setAttribute("theme", theme));
+  stage.onReplay(replay);
+
+  seedStack();
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "essays": [
+    {
+      "id": "beyond-the-chatbox",
+      "issue": "NO. 01",
+      "title": "别把 Agent 做成聊天框：让人放心交出控制权的四个界面细节",
+      "summary": "从浏览器助手的真实踩坑出发，用 5 组可操作切片拆解意图预演、过程显影、分层放字与你动我退四条控制权边界。",
+      "topic": "AI 交互",
+      "status": "已成文",
+      "date": "2026-12-04",
+      "readingTime": "6 分钟",
+      "slices": "5 组可操作切片",
+      "kind": "page",
+      "href": "essays/beyond-the-chatbox/index.html",
+      "url": "/living/essays/beyond-the-chatbox/index.html",
+      "sourceFile": "living/essays/beyond-the-chatbox/index.html",
+      "relatedParts": [
+        "thought-preview#drawer",
+        "ai-trace-view#top",
+        "trace#stream",
+        "transcript-reader#now"
+      ],
+      "tags": ["Agent", "控制权", "意图预演", "流式回答", "人机交接"],
+      "publicSafe": true,
+      "provenance": {
+        "tier": "own",
+        "label": "自研文章",
+        "author": "本机实测与写作",
+        "url": null,
+        "boundary": "可公开阅读与引用；内含 5 组独立可操作切片"
+      }
+    },
+    {
+      "id": "motion-before-you-move",
+      "issue": "NO. 02",
+      "title": "动之前，先判断：时长、曲线、可打断与声音克制",
+      "summary": "决定界面该不该动、高频操作为何必须压在 120ms 内、为何进场用 ease-out 而拖动用弹簧，每节附实时调参演示。",
+      "topic": "交互动效",
+      "status": "已成文",
+      "date": "2026-12-03",
+      "readingTime": "5 分钟",
+      "slices": "10 组交互实验",
+      "kind": "route",
+      "href": "#/learn",
+      "url": "/living/index.html#/learn",
+      "sourceFile": null,
+      "relatedParts": [
+        "press-feedback#buttons",
+        "drag-panel#panel",
+        "essentials#popover",
+        "essentials#segmented"
+      ],
+      "tags": ["动效原则", "弹簧", "缓动曲线", "可打断", "减弱动效"],
+      "publicSafe": true,
+      "provenance": {
+        "tier": "own",
+        "label": "自研文章",
+        "author": "本机实测与整理",
+        "url": null,
+        "boundary": "可公开阅读与引用；参数全部对应库内实测组件"
+      }
+    },
+    {
+      "id": "liquid-glass-readability",
+      "issue": "NO. 03",
+      "title": "液态玻璃：8 条让前景字依然读得清的可读性规则",
+      "summary": "把折射、边缘高光、背景模糊与文字对比度拆成 8 条能直接操作的对照演示，回答玻璃材质该用在哪、哪里不能用。",
+      "topic": "视觉与材质",
+      "status": "已成文",
+      "date": "2026-12-03",
+      "readingTime": "8 分钟",
+      "slices": "8 条可读性演示",
+      "kind": "asset",
+      "href": "/studio-assets/gallery/demos/liquid-glass.html",
+      "url": "/studio-assets/gallery/demos/liquid-glass.html",
+      "sourceFile": "studio-vault/gallery/demos/liquid-glass.html",
+      "relatedParts": [
+        "liquid-glass#stage"
+      ],
+      "tags": ["液态玻璃", "材质", "对比度", "可读性", "折射"],
+      "publicSafe": true,
+      "provenance": {
+        "tier": "rebuilt",
+        "label": "机制实测",
+        "author": "本机重建与可读性验证",
+        "url": null,
+        "boundary": "演示与规则页由本机独立重写；仅保留真实背景折射做法"
+      }
+    }
+  ]
+}

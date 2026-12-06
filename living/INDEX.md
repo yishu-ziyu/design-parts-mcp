@@ -1,0 +1,621 @@
+# Design parts · Studio 组件库索引
+
+本目录是 Studio 全部可复用上墙组件（122 件 / 109 个目录）的唯一真源。
+命令 `design-parts search / get / source / build / open` 与 MCP 工具默认直接读取这里，无需同步副本。
+
+货架页：[index.html](index.html)（由 `design-parts build` 生成，不手改）
+
+## 发明
+
+| 打开 | 看见什么 | 什么时候用 | 成熟度 |
+|------|----------|------------|------|
+| [drag-panel/index.html](drag-panel/index.html) | 从阅读标本提炼的原生拖动面板：独立源码、两段停靠、键盘操作与销毁接口 | 需要可安装、可改用的嵌入式面板时。HTTP 运行；本地分发预览，不是完整模态弹层 | 已验收 |
+| [context-meter/index.html](context-meter/index.html) | AI 上下文用量仪：堆叠色条与 160 格彩色点阵实时切换，悬停局部高亮，点击压缩对话滚动数字并配纵缩回弹与音效 | AI 对话应用、Agent 工作台与上下文压缩入口 | 可参考 |
+| [wake-slider/index.html](wake-slider/index.html) | 无柄尾波刻度滑块：36 根精密细条，悬停轻涟漪、拖动按实时速度在光标身后拉出指数衰减波浪尾迹 | 音量、强度、AI 参数与创意工具高频连续调节 | 可参考 |
+| [huddle-room/index.html](huddle-room/index.html) | 即时连麦卡：点击加入连麦后原地弹簧滑入头像、亮起实时音波条，按钮切换为静音、回应气泡与离开，可切底栏胶囊形态 | 协作文档随时开麦讨论、AI 语音迷你悬浮卡片 | 可参考 |
+| [tool-approval/index.html](tool-approval/index.html) | 工具审批确认卡：展示工具名、只读/修改/高危分级与折叠参数，支持拒绝、仅本次允许与允许三态决策及回执 | Agent 调用外部工具、改文件或执行命令前的权限确认 | 可参考 |
+| [diff-preview/index.html](diff-preview/index.html) | 改动对比预览：解析 unified diff 补丁，展示文件名与增删行数，支持统一/并排切换与逐块接受或拒绝 | AI 编程助手修改代码前的逐块补丁预览与取舍 | 可参考 |
+| [checkpoint-rollback/index.html](checkpoint-rollback/index.html) | 会话检查点回退：对话时间线中的节点分割条，亮明受影响文件与消息数，原地二次确认并支持撤销回退 | 多轮 AI 对话与代码改写中的存档点回退 | 可参考 |
+| [plan-checklist/index.html](plan-checklist/index.html) | 执行计划卡：任务开工前的可折叠多步计划卡，显示总进度与四态步骤，支持点击看说明和执行前跳过单项 | 多步 Agent 任务开工前的规划预览与步骤取舍 | 可参考 |
+| [reasoning-effort/index.html](reasoning-effort/index.html) | 推理强度与模型切换：紧凑入口按钮与锚定浮层，支持模型切换、快速/标准/深度三档强度及耗时提示与键盘焦点返还 | AI 对话输入框底部或工具栏切换模型与推理深度 | 可参考 |
+| [prompt-suggestions/index.html](prompt-suggestions/index.html) | 追问建议与消息反馈条：回答底部可点追问胶囊加复制/重试/赞踩，点踩原地展开原因标签无弹窗打断 | 对话式 AI 回答收尾的追问引导与轻反馈栏 | 可参考 |
+| [agent-tree/index.html](agent-tree/index.html) | 多 Agent 任务树：主协调器与多层子代理的可折叠层级树，带 1px 导轨线、四态小点、等宽耗时与方向键导航 | 多 Agent 编排面板与并行子代理监控树 | 可参考 |
+| [voice-listening/index.html](voice-listening/index.html) | 语音在听态：单人语音输入与关键词转写确认条，含四态流转、12 根声波律动及可选真实麦克风流接入 | 单人 AI 语音指令与实时转写确认入口 | 可参考 |
+| [ambient-summon/index.html](ambient-summon/index.html) | 待命与贴边唤起：低打扰贴边呼吸胶囊、单条可忽略轻建议与原地弹簧快捷动作面板，按 Esc 收回归位 | 浏览器扩展、文档或桌面常驻 AI 助手的随身唤起入口 | 可参考 |
+| [interrupt-handoff/index.html](interrupt-handoff/index.html) | 运行中打断与接管：任务进行中可随时插话纠偏或手动接管，保留上下文并在交回后显示续跑回执 | 长程自动化 Agent 的人机纠偏与接管控制带 | 可参考 |
+| [press-feedback/index.html](press-feedback/index.html) | 从技能样本提炼的原生按钮按压反馈：缩放 0.97、100ms，纯 CSS | 需要保留原生按钮行为的轻微按压反馈时。键盘和减少动态效果模式不缩放；本地分发预览 | 已验收 |
+| [essentials/index.html](essentials/index.html) | 八个通用控件同屏可操作：分段、弹出菜单、命令面板、勾选项、日程轴、方案对比、列表详情、撤销提示 | 产品界面缺一块常用控件时直接取用。每个都是单文件零依赖的原生组件，深浅双主题、键盘可用 | 可参考 |
+| [switch/index.html](switch/index.html) | 按压拉伸开关：按住时滑块向移动方向物理拉伸 5px，支持左置与设置行右置、标准与紧凑双尺寸及原生 role=switch 语义 | 设置页与面板中点击立即生效的二元偏好开关 | 可参考 |
+| [otp-input/index.html](otp-input/index.html) | 验证码输入框：单输入承载 SMS 自动填充与粘贴，焦点环顺滑跟格、粘贴错峰弹入、错码轻抖清空与已验证变形胶囊 | 登录、支付与双因素认证的 4～8 位一次性验证码输入 | 可参考 |
+| [tag-input/index.html](tag-input/index.html) | 多标签输入框：支持粘贴批量拆标签、重复项原地闪烁提示、两步 Backspace 防误删及左右方向键胶囊导航 | 收件人、协作者与主题关键词等多值短词输入 | 可参考 |
+| [select/index.html](select/index.html) | 带副文案单选框：状态色点与双行说明选项、悬停与键盘顺滑跟随高亮条、支持首字母直达与禁用跳过 | 配置项在 6～15 条以内、需附带说明文案的单选字段 | 可参考 |
+| [date-picker/index.html](date-picker/index.html) | 单日选择器：固定 6 周等高防跳动月历，带今日圆点、超范围禁选划灰、切月方向滑入与完整键盘按天/周/月/年导航 | 截止日、日程预约与排期表等单日选择字段 | 可参考 |
+| [time-picker/index.html](time-picker/index.html) | 智能时刻选择器：直接键入 930、9:30 pm、下午3:30 自动解析，配步进列表顺滑高亮与 12/24 小时制切换 | 定时触发、会议提醒与免打扰时段的时刻输入 | 可参考 |
+| [filter-menu/index.html](filter-menu/index.html) | 分组筛选与胶囊条：已选条件置顶成可单删胶囊与一键清空，下方可折叠分组复选并带树状方向键快捷键 | 列表、看板与日志查询的多维度组合筛选器 | 可参考 |
+| [hover-card/index.html](hover-card/index.html) | 延时预览悬浮卡：指针停留后才展开摘要防扫过误闪，移入卡片期间保持打开，支持键盘聚焦与 Esc 收起 | 正文或表格中实体名、项目代号与链接的就地摘要预览 | 可参考 |
+| [context-menu/index.html](context-menu/index.html) | 定位右键菜单：在指针坐标原地弹出并自动避边翻转，含滑动高亮条、嵌套子菜单、keepOpen 复选、快捷键与高危红项 | 文件行、画布元素与桌面感工作区的右键及 Shift+F10 菜单 | 可参考 |
+| [combobox/index.html](combobox/index.html) | 可搜索多选下拉框：分组搜索与匹配高亮、带首字头像胶囊、超上限自动折叠为 +N 与无匹配时即时新建选项 | 长列表选人、指派审阅人与支持新建的多值标签字段 | 可参考 |
+| [date-range-picker/index.html](date-range-picker/index.html) | 日期范围选择器：左侧快捷预设 + 右侧双月历悬停实时预览，支持上一周期/去年同期淡蓝对比带与窄屏自动切单月 | 数据看板、账单与监控报表的周期切换与环比/同比筛选 | 可参考 |
+| [data-table/index.html](data-table/index.html) | 类表格数据网格：单元格与矩形区域框选、双击原地编辑与彩色标签选择、列排序、TSV 复制及百步撤销重做 | 团队工具台账、预算明细与轻数据库的就地表格编辑 | 可参考 |
+| [number-input/index.html](number-input/index.html) | 带单位步进数值框：长按 −/+ 连发步进、方向键微调与 PageUp/Down 大步进、单位后缀与千分位边界钳制 | Token 上限、并发配额、比例阈值等带边界单个数值参数 | 可参考 |
+| [tooltip/index.html](tooltip/index.html) | 联动轻提示：首个图标悬停延时显现防扫过误闪，相邻图标共享跳过窗口零延时切换，内嵌等宽快捷键胶囊 | 编辑器顶栏、画布工具条与纯图标按钮的名称和快捷键提示 | 可参考 |
+| [resizable/index.html](resizable/index.html) | 可拖拽分栏面板：水平/竖直双方向拖拽分栏、实时百分比读数、拖过半自动贴边折叠、双击复原与方向键微调 | 侧栏与正文、编辑器与预览、画布与底栏等双窗格工作台 | 可参考 |
+| [pagination/index.html](pagination/index.html) | 防抖动分页器：固定 7 槽位与等宽数字防止翻页按钮跳位，含区间读数、省略号折叠及锚定首行的每页条数切换 | 数据表格、日志列表与检索结果底部的翻页导航条 | 可参考 |
+| [rating/index.html](rating/index.html) | 星级与赞踩评分：交互星级悬停预览与再点清零、半星只读展示及 AI 回答赞踩三形态，单一 Tab 停靠配方向键 | AI 回答满意度反馈、星级打分与只读综合评分展示 | 可参考 |
+| [stepper-form/index.html](stepper-form/index.html) | 多步骤引导表单：顶部四段进度条逐段填满打钩、按方向滑入、行内校验轻抖、终步逐行修改直达与完成成功态 | 新手创建工作区、多阶段依赖配置与核对提交向导 | 可参考 |
+| [code-block/index.html](code-block/index.html) | 轻着色代码块：文件名与语言顶栏、左侧吸顶行号、区间行高亮、内置零依赖多语言语法着色与一键复制变勾 | 文档、配置示例与 AI 编程助手中的代码片段展示 | 可参考 |
+| [notification-stack/index.html](notification-stack/index.html) | 叠层通知卡堆：最多三层纵深叠放、一次只读最前一条，忽略后滑出离场由后卡顺滑补位并支持清空复位 | 工作台公告队列、安全提醒与多条待处理系统通知 | 可参考 |
+| [progress-tracker/index.html](progress-tracker/index.html) | 自绘勾选进度清单：顶部平滑进度条配 SVG 路径自绘对勾与删除线，全部完成自动转绿并支持自动轮播演示 | 新手快速开始清单、发布前自检表与账号完善引导 | 可参考 |
+| [reaction-bar/index.html](reaction-bar/index.html) | 互动数字滚动胶囊：点赞、评论、转发与分享收进单枚胶囊，点击图标弹跳上色，计数按增减方向逐位滚动 | 内容卡片、更新日志与动态底部的轻互动工具条 | 可参考 |
+| [skeleton/index.html](skeleton/index.html) | 防闪烁骨架屏：全卡灰块共享同一束相干扫光、行盒锁死 20px 真实行高，数据落位高度零跳动 | 卡片列表、资料面板的异步加载占位与防布局抖动 | 可参考 |
+| [stat-card/index.html](stat-card/index.html) | 数字滚动指标卡：大字核心读数、支持越低越好极性翻转的涨跌徽章、内嵌面积或柱状微图与 7D/30D 周期切换 | 仪表盘顶部核心 KPI 概览与反向监控指标卡组 | 可参考 |
+| [trend-chart/index.html](trend-chart/index.html) | 多形态趋势图：同源数据一键切换折线、渐变面积与双柱对比，叠加虚线上期基线及随指针准星底栏读数 | 按日或按周费用、请求量与延迟等时序指标环比分析 | 可参考 |
+| [breakdown-chart/index.html](breakdown-chart/index.html) | 交互堆叠拆解图：指标与高亮分项选择器、多色堆叠柱图与下方明细表双向悬停联动，窄屏表内横滚零溢出 | 迭代任务、工单与订单按主分组×分层维度的自助分析 | 可参考 |
+| [compact-breakdown/index.html](compact-breakdown/index.html) | 紧凑占比排行卡：总额与涨幅、分段比例横条与自动降序排行行，切周期实时重排且条段与行双向高亮 | 渠道营收、流量构成与功能占比的多卡并排小面板 | 可参考 |
+| [metering-chart/index.html](metering-chart/index.html) | 实时计量渐变柱图：按日蓝紫渐变柱配最右端持续递增的今日高亮脉冲柱，悬停底栏即时展示单日来源占比 | 按量计费页的每日 API 调用、事件吞吐与费用监控 | 可参考 |
+| [model-usage/index.html](model-usage/index.html) | 分厂商模型用量图：按供应商聚合的同色阶分层堆叠柱，一键切 Token/费用/请求数并点击筛选下方任务用途 | 多模型 AI 产品的供应商消耗统计与财务对账面板 | 可参考 |
+| [experiment-card/index.html](experiment-card/index.html) | A/B 实验对比卡：多变体同指标对比、切指标自动翻转极性并联动左上微柱图，点击任一变体直接选定胜出带撤销 | 文案、提示词与定价 A/B 测试结果展示与推全拍板 | 可参考 |
+| [decision-inbox/index.html](decision-inbox/index.html) | 待决事项收件箱：轻托盘聚合多条 Agent 待拍板请求，拍板后绿勾回执退场并自动顶开下一条折叠项 | 多步后台 Agent 同时抛出 2～5 个需人工二选一的待确认事项 | 可参考 |
+| [chat-composer/index.html](chat-composer/index.html) | 多能力对话输入框：上层写作白卡配权限模式、模型下拉与语音发送，下层托盘常驻绑定目录与外部工具连接开关 | 桌面与网页端 Agent 的复合对话输入与边界上下文控制条 | 可参考 |
+| [autonomy-dial/index.html](autonomy-dial/index.html) | 自主权限分档器：三档权限开关实时重分自动执行与先问再做清单，不可逆高危操作带锁始终留在先问区 | Agent 设置页与工作区权限面板中的自主执行范围控制 | 可参考 |
+| [agent-steering/index.html](agent-steering/index.html) | 运行中纠偏队列：不强停重来即可写入纠偏指令，支持回车排入下一步或 ⌘+回车立即插队接管当前步骤 | 长程多步 Agent 运行期间的实时方向修正与步骤插队 | 可参考 |
+| [prompt-history/index.html](prompt-history/index.html) | 提示词版本分叉轨：纵轨串联历次提示词、产出物与费用，点任意一条原地改写即分出新分支且旧分支随时切回 | 多轮探索式写作、设计与代码生成中的无损回溯分叉 | 可参考 |
+| [decision-card/index.html](decision-card/index.html) | 单题决策选项卡：带编号与推荐标签的结构化分支提问卡，支持数字键 1–4 直选、自定义输入与稍后处理 | Agent 停在关键分支等待用户拍板时的内联选项卡 | 可参考 |
+| [agent-inbox/index.html](agent-inbox/index.html) | 后台任务收件箱：按待确认/运行中/已完成/失败筛选多条异步任务，点开行原地看步骤轨迹并批准、拒绝或重试 | 并行多后台 Agent 任务的集中审批与失败重试中心 | 可参考 |
+| [agent-ledger/index.html](agent-ledger/index.html) | 可级联撤销账本：记录 Agent 副作用及前后依赖，悬停撤销即时高亮连带回滚范围，已外发不可逆项标红跳过 | 自动化执行后按依赖选择性回滚副作用的透明审计账本 | 可参考 |
+| [memory-panel/index.html](memory-panel/index.html) | 长期记忆管理面板：总开关一键暂停读写不删库，按分类筛选并支持逐条原地改写、单条暂停与可撤销遗忘 | AI 助手跨会话用户偏好与长期事实的透明管理面板 | 可参考 |
+| [extraction-review/index.html](extraction-review/index.html) | 原文溯源抽取核对：左栏原文与右栏结构化字段点选双向高亮对齐，一键判准确或标错并自动写入底部失败样例 | 合同、票据与工单结构化信息抽取的人工复核与反例记录 | 可参考 |
+| [review-center/index.html](review-center/index.html) | 键盘快审风险工作台：左队列右检视并波浪标出存疑片段，支持 A 批准、E 原地修改、R 拒绝、S 跳过流式清理 | 高吞吐 AI 产出外发前的集中人工抽审与单键快审工作台 | 可参考 |
+| [prompt-library/index.html](prompt-library/index.html) | 行内变量提示词库：左栏搜模板、右栏在自然句子里直接填空变量，底栏实时拼装预览、估 Token 并防漏填发送 | 团队高频提示词模板的零门槛参数填空与一键带入 | 可参考 |
+| [comment-thread/index.html](comment-thread/index.html) | AI 协同评论串：灰托盘承托人机讨论流，支持 /edit 命令标色、绿勾折叠树状执行明细与异步思考回复 | 文档批注与代码评审页边由人类与助手交替协作的评论串 | 可参考 |
+| [email-draft/index.html](email-draft/index.html) | 邮件草稿审校卡：托盘标清业务单号与金额，白卡支持换收件人、删改附件、切三种语气与原地改写，发送折为可撤销回执 | AI 代拟外发客户邮件前的轻量审校与微调卡片 | 可参考 |
+| [smart-recommendation/index.html](smart-recommendation/index.html) | 带置信度建议卡：折叠理由白卡配底栏三格信号把握度（弱/中/强），支持备选弹层切换并一键采纳带撤销 | 配置策略与自动化参数推荐中诚实标明把握程度的建议卡 | 可参考 |
+| [away-summary/index.html](away-summary/index.html) | 离线期间动态摘要：交代离开时长并按待拍板→失败→完成排序配单行操作，阅毕点「知道了」收成一行分割线 | 离开一段时间后重返后台持续运转对话线程时的开场摘要 | 可参考 |
+| [running-now/index.html](running-now/index.html) | 后台运行状态胶囊：嵌在顶栏汇报运行与待处理数，展开固定行序浮层展示进度环、暂停继续与待确认直达 | 应用顶栏或侧栏常驻的全局后台 Agent 轻状态入口 | 可参考 |
+| [agent-cursors/index.html](agent-cursors/index.html) | 文档多 Agent 光标：同屏展示多位助手具名光标、彩色行内建议（可逐条或全部采纳）与页边代码格式批注 | 简报与规格书多人协作式的多 Agent 协同润色与审校 | 可参考 |
+| [agent-branches/index.html](agent-branches/index.html) | 多分支并行合流图：Git 分支式彩色贝塞尔分叉与汇合轨、主控虚线等待，底部对比各分支 200k 上下文占用 | 主控拆出多路子代理并行作业再汇合的进度与上下文可观测图 | 可参考 |
+| [agent-lanes/index.html](agent-lanes/index.html) | 实时并行泳道轴：每角色独占横向时间泳道对齐「现在」，标注任务状态与交接流向并在待确认块上就地批准 | 多角色 Agent 团队协同运转的实时总控泳道与阻塞放行 | 可参考 |
+| [conflict-radar/index.html](conflict-radar/index.html) | 多分支冲突解决对照表：按文件×分支标出多路编程代理重叠处，点开并排看一句话方案裁决保留并解锁合并 | 多编程 Agent 并行改同一代码库后的合并前重叠冲突裁决 | 可参考 |
+| [delegate-board/index.html](delegate-board/index.html) | 拖拽派单负载看板：待派任务拖拽或点选给右侧代理，悬停预览新忙碌截止时刻与队列成本，支持自动均衡分派 | 多模型 Agent 团队在速率、单价与空闲时长间的任务派单 | 可参考 |
+| [deep-research-progress/index.html](deep-research-progress/index.html) | 深度研究双栏联动：左栏外部检索来源与右栏生长中的报告章节双向点亮引用关联，底栏实时更新来源与字数 | 耗时数分钟的 Deep Research 报告生成过程透明追踪 | 可参考 |
+| [flow-builder/index.html](flow-builder/index.html) | 原地流程编排器：纵轴串联触发器、Agent 与 If/Else 双分支，点连线 + 原地插节点并支持选分支试运行回放 | 嵌在设置页或侧栏的轻量业务自动化流配置与路径试运行 | 可参考 |
+| [rate-limit-planner/index.html](rate-limit-planner/index.html) | 速率限制排期器：日负载曲线标出红虚线限额与斜线超限区，拖动或按小时挪动任务条并一键自动打散降峰 | 定时 Agent 批处理任务避开 API 429 限流报错的日排期 | 可参考 |
+| [agent-finder/index.html](agent-finder/index.html) | Finder 式调用浏览器：目录代表子代理、文档代表调用记录，支持图标/列表双视图、搜索筛选与右侧入参返回快速预览 | 多代理运行完后的逐层复盘与单次调用入参出参抽查 | 可参考 |
+| [agent-flame-graph/index.html](agent-flame-graph/index.html) | 调用栈火焰图：主控与子代理按耗时、Token 或费用编码色块宽度，点击任意块放大钻入并支持关键字跨层高亮 | 定位多 Agent 调用栈性能瓶颈、Token 消耗与费用大头 | 可参考 |
+| [context-map/index.html](context-map/index.html) | 上下文动态矩形树图：按面积比例展示上下文构成与斜线空闲区，一键模拟压缩对比容量释放并点击核对子项 | 排查长会话上下文逼近上限根因与压缩前后释放对比 | 可参考 |
+| [cost-waterfall/index.html](cost-waterfall/index.html) | 成本与 Token 瀑布：阶梯累计瀑布条拆解每步开销并高亮最贵步骤，一键在费用与 Token 口径间切换 | 单次 Agent 运行账单复盘与最烧钱步骤定位调优 | 可参考 |
+| [fallback-chain/index.html](fallback-chain/index.html) | 模型降级回退链：按主备顺位展示多供应商尝试路径，失败节点标红写明原因、成功接管亮绿并支持逐步重放 | 多云模型网关容灾切换、429 限流降级排障与演练 | 可参考 |
+| [model-router/index.html](model-router/index.html) | 模型网关流量路由：切省成本/均衡/高质量策略实时改变分流曲线粗细与综合单价，确认后发布新版本策略 | 生产环境 AI 网关流量权重调整与上线前成本测算 | 可参考 |
+| [repo-map/index.html](repo-map/index.html) | 代码库热力矩形图：按行数映射目录文件面积并按编程代理着标，多人同改一文件亮出双色点预警且支持按代理筛选 | 多编程 Agent 并行改动同一代码库时的足迹与碰撞监控 | 可参考 |
+| [guardrail-funnel/index.html](guardrail-funnel/index.html) | 安全护栏拦截漏斗：逐层统计输入检查、隐私脱敏、动作白名单与输出复检留存率，点层查拦截样本并支持单次放行 | 对外客服与自动化代理的安全合规漏斗与应急单次放行 | 可参考 |
+| [judge-bracket/index.html](judge-bracket/index.html) | 评测两两淘汰赛：半决赛→决赛对阵图呈现多模型方案盲评，点任一场并排对比代码与评委理由并逐场推进晋级 | LLM 评委两两对比评测与编程 Agent Best-of-N 择优 | 可参考 |
+| [rerank-list/index.html](rerank-list/index.html) | 检索重排与截断线：一键对比向量初筛与交叉编码重排的名次升降，并用可调 Top-K 蓝虚线标明送入提示词边界 | RAG 知识库召回重排调试与 Top-K 截断阈值调优 | 可参考 |
+| [root-cause-tree/index.html](root-cause-tree/index.html) | 故障根因假设树：顶层故障配 OR/AND 逻辑门与候选假设，逐步排查排除非根因，命中真凶后点亮因果链并看证据 | 测试失败、线上告警定位与 AI 自动排障事故复盘 | 可参考 |
+| [token-flow/index.html](token-flow/index.html) | Token 桑基流向图：三列梳理输入构成→路由模型→交付/重试/取消的 Token 与费用流向，点选卡片联动追溯损耗 | 量化运行中重试与取消损耗并追溯关联来源与模型 | 可参考 |
+| [tool-calls-network/index.html](tool-calls-network/index.html) | DevTools 调用请求详情表：按全部/模型/动作/异常筛选与耗时排序，带迷你瀑布条且点行切换检视请求/返回 JSON | 工程师排查慢调用、报错重试与原始接口载荷的调试表 | 可参考 |
+| [trace-waterfall/index.html](trace-waterfall/index.html) | 调用链瀑布图：按起止毫秒绘出全链路层级瀑布条，自动标出最慢叶节点瓶颈并支持一键折叠深层子调用 | 端到端 Agent 串并行时序剖析与长尾延迟瓶颈定位 | 可参考 |
+| [blur-crossfade/index.html](blur-crossfade/index.html) | 模糊过渡自适应盒：内容切换时旧内容柔焦淡出、新内容锐化落位，同时外框高度按曲线平滑过渡零硬跳 | 状态按钮原地切换与不同长度提示/公告面板的无跳动转场 | 可参考 |
+| [grid-background/index.html](grid-background/index.html) | 漂移柔边网格背景：精细网格外扩一格实现零接缝循环慢漂，四周径向柔边淡出并配中心圆扩张显影 | 落地页首屏、空状态卡与技术封面需要克制空间底纹时 | 可参考 |
+| [number-ticker/index.html](number-ticker/index.html) | 逐位滚动数字：里程表式独立 0-9-0 纵列数字滚轮，增大向上滚、减小向下滚，符号逗号稳立不动防整行抖动 | 运营看板总额、调用总量与余额等离散更新的核心数字读数 | 可参考 |
+| [text-reveal/index.html](text-reveal/index.html) | 柔焦文字入场：基于 Intl.Segmenter 按词或逐字切分中英文，从模糊低位错峰上浮清晰落位且读屏一次读全句 | 品牌宣言、首屏大标题与引导欢迎语的轻量文字入场强调 | 可参考 |
+| [tilt-card/index.html](tilt-card/index.html) | 3D 倾斜反光卡：rAF 批写 CSS 变量驱动卡片随指针立体倾斜与高光跟随，移开轻过冲回正且触屏自动停用 | 会员通行证、订阅权益卡与落地页单一重点展示物件 | 可参考 |
+| [minifolio/index.html](minifolio/index.html) | 三步说明对应三张正在工作的产品卡 | 功能说明、how-it-works。不要另画图标 | 复刻 |
+| [liquid-glass/index.html](liquid-glass/index.html) | 可拖动的折射玻璃。文字弯曲，球体穿过时仍弯曲 | 液态玻璃、折射透镜。不要用 `backdrop-filter` 代替 | 可参考 |
+| [paper-echo/index.html](paper-echo/index.html) | 六格纸面动效：弹出、吞入、折角、撕开、同槽交接、弹弓 | 手势不换物件、过阈值才提交。拆字横滑走 gsap。文件夹翻开走 mosby | 可参考 |
+| [triage/index.html](triage/index.html) | 黑舞台上 540 方框。勾选行后批量操作条浮现。行含三态复选、来源头像、命题与读数。支持 j/k/x/esc | 批量列表、先选后操作、核查队列。Geist Mono + 18px 双层图标。内容为 user-project 待核查命题 | 复刻 |
+| [spine/index.html](spine/index.html) | 深色侧栏。父项弹簧展开，子项悬停时脊柱条分档升高，选中项光点滑动，并伴随短合成音 | 树状子导航、当前项指示、需要声音反馈的微交互。内容为奕枢。复刻 lab01.dev UI Experiment #09 | 复刻 |
+| [cogito/index.html](cogito/index.html) | 浅色落地页。标题与正文同为 16px。Source / Preview 切换同一份 Markdown 的源码视图与渲染视图 | 产品落地页需要用编辑器界面作为第一屏时使用。源码与预览叠在同一窗口，不要并排两张产品图；标题不必另开字号 | 可参考 |
+| [bencho/index.html](bencho/index.html) | 白底。标题最后一个词按 6 秒换色。三列圆角卡片里是 29 个可点组件 | 组件库首页、需要立刻上手的活样本。Bench 无限画布是另一发明 | 可参考 |
+| [flood/index.html](flood/index.html) | 淡紫色从左边灌进文件卡。暂停时灌色退去，细条变深。完成后绿勾，底下长出 Change / Download | 文件上传要让进度占满这一行时。投放区走 minifolio | 复刻 |
+| [compress-images/index.html](compress-images/index.html) | 轻图台三刀片本地图片工具箱：粒子解构压缩与暗房 2× 分屏对比、256 色透明 PNG-8 量化、白/黑底去底自动裁白边、小红书 3:4 流体光场与 iPhone 16 Pro 真机框装裱及多图批量配方 | 日常本地压图、透明 PNG 瘦身、白底版画/线稿去底裁边、发社媒前统一装裱或按配方批量处理图片时 | 可参考 |
+| [someday/index.html](someday/index.html) | 暖米色纸底（`#F1EADD`）、32pt 圆角白卡、58pt 白圆底座承托 Fluent Emoji 3D 图标、底部悬浮三态胶囊栏 | 个人清单、轻量原生工具界面。含 4 枚 3D 图标、iPad 真机截图与 SwiftUI 源码 | 可参考 |
+| [rag-flow/index.html](rag-flow/index.html) | 一张竖向流程卡，五步依次点亮，答案流出来时引用和来源同色互亮。 | 想让人看懂多步 AI 任务走到哪一步、答案引用了什么时用。 | 复刻 |
+| [food-diary-timeline/index.html](food-diary-timeline/index.html) | 拍一桌菜，抽屉里逐个确认，确认后抠图飞进时间线，还能把这桌菜丢进场景里翻滚。 | 记录类应用想让枯燥的录入变成有趣时。 | 复刻 |
+| [ai-trace-view/index.html](ai-trace-view/index.html) | AI 边查来源边展开结果卡片，结束后整段过程收进一行总结，下面只留答案。 | AI 要跨多个工具取数据，用户既想看过程又主要要结论时。 | 复刻 |
+| [list-peek/index.html](list-peek/index.html) | 命令面板最底下只露出半行，方向键走到边时下一项已经提前露出来。 | 做命令面板、下拉菜单等定高且能用方向键选择的列表。 | 复刻 |
+| [icon-toggles/index.html](icon-toggles/index.html) | 一列设置项，每个选项是一枚自定义图标，选中时粉色短线滑过去。 | 设置项选项少、差别能画出来，想让面板比文字下拉更好扫时。 | 复刻 |
+| [highlight-ask-landing/index.html](highlight-ask-landing/index.html) | 深色阅读页，选中一个词，工具条浮起，回答落在同高的页边，引线连回原文。 | 做读长文、论文时要边读边问，并且回答要和原文对照的产品。 | 复刻 |
+| [thought-preview/index.html](thought-preview/index.html) | 输入框边打字边给含糊词和数值标色，再从框里长出抽屉，问你说的是不是这一块，并用斜线标出会改到的区域。 | 用户要描述界面改动但说不准名字，发送前想先确认智能体理解对了时。 | 复刻 |
+| [transcript-reader/index.html](transcript-reader/index.html) | 视频转录稿变成可拖动的文档，按住正文上下拖就能跳进度。 | 做长视频、播客或会议记录的阅读器时用。 | 复刻 |
+| [trace/index.html](trace/index.html) | Agent 依次查五个来源：每步长出一行在扫光，结果卡开两张收一张，答案逐词流出，最后整串收成「Ran 2 searches and read 3 sources」 | Agent / AI 助手展示工具调用过程、思考轨迹、引用来源。`?t=` 能和原视频逐秒对帧 | 复刻 |
+
+
+## 零件：反馈 / 按压 / 控件
+
+### 跟手面板 / 方案比较 / 排版 / 动效评审
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 按钮 / 按压反馈 / press feedback / CSS / 原生 button / tap feedback / active scale | [press-feedback#buttons](press-feedback/index.html#buttons) | 缩放 0.97、100ms；原生键盘和禁用行为；无需 JavaScript 控制器，分发文件以逐项清单为准 |
+
+### 文件 / 上传
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 完成后 Change / Download | [flood#actions](flood/index.html#actions) | 浅灰托盘。绿勾、垃圾桶、两颗按钮 |
+
+### 批量选择 / 队列 / 工具条
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 三态复选框驱动全选 / 部分横线 / 全清 | [triage#tri-state](triage/index.html#tri-state) | 18px、圆角 4、白底 + 1px ring；checked = 灰底 + 内侧高光 + 描边对勾；`indeterminate` = 一横。点主框：有勾全清，无勾全选（源 `syncMainFromItems / onMainChange`） |
+| 键盘路径 / 焦点描边 | [triage#keys](triage/index.html#keys) | j/k 移焦点行（1px 深色描边，越界夹住不丢焦点）、x 切勾选、esc 清空；焦点与鼠标点行、复选框自身走同一套状态更新函数 |
+| 行折叠归档 / 队列计数递减 | [triage#archive-collapse](triage/index.html#archive-collapse) | 先量高再收到 0、右移淡出后摘节点；侧栏计数同步减。reduced-motion 直达 |
+
+### 侧栏 / 子导航 / 合成音
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| UI 合成音 / 正弦超短包络 | [spine#sfx](spine/index.html#sfx) | pop（400→200Hz）/ tap（1200Hz）/ swoosh（600→1400Hz），惰性 AudioContext，右下角可关。源音色包「Minimal」，作者 Raphael Salaja |
+
+### 落地 / 产品窗 / 说明
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| Source / Preview 分段滑块 | [cogito#swap](cogito/index.html#swap) | 145×26，内边距 3px，12px Medium，白滑块 `200ms cubic-bezier(0, 0, .2, 1)`。过渡只作用在滑块 |
+
+### 产品片 / 发布会镜头
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 按钮躲开指针后认输 | [bencho#escape](bencho/index.html#escape) | 从家位置计算。`flee=(1-d/r)^2`。键盘不移动 |
+| 滑块提交是变形不是交接 | [bencho#slide-confirm](bencho/index.html#slide-confirm) | 偏移在第一次移动时取。手柄变宽，右缘不动 |
+| 完成后 Change / Download | [flood#actions](flood/index.html#actions) | 浅灰托盘。绿勾、垃圾桶、两颗按钮 |
+
+### 玻璃 / 透镜
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 液态玻璃 / 折射透镜 / feDisplacementMap | [liquid-glass#stage](liquid-glass/index.html#stage) | 拖动圆角玻璃，文字弯曲；球体穿过时仍弯曲。底部 × 收到底边后变成按钮 |
+
+### X 收藏复刻
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 做一组图标开关 | [icon-toggles#c-motion](icon-toggles/index.html#c-motion) | Motion 一行，点三枚图标看短线滑动 |
+| 做整条可拖的滑块 | [icon-toggles#c-size](icon-toggles/index.html#c-size) | Size 一行，拖过右端看拉长 |
+| 做开花式取色器 | [icon-toggles#slot](icon-toggles/index.html#slot) | 点左侧粉色圆点 |
+
+### 通用控件（essentials）
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 可勾选任务项 / 待办勾选 / 划掉 / 划线完成 / checkbox / todo / checklist / strikethrough | [essentials#check](essentials/index.html#check) | 点任务行：填框、画勾、划线三步错开；多行文字逐行划完；圆形和方形两种 |
+| 撤销提示条 / 可撤销操作 / undo toast / snackbar / 保存状态 / 保存失败重试 | [essentials#toast](essentials/index.html#toast) | 点归档看底部提示和倒计时细线；悬停暂停；多条叠放；甩出关闭；同步按钮演示原地更新 |
+
+### 基础输入控件（AffectUI 首批 12 件）
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 开关 / 按压拉伸开关 / 拨动开关 / switch / toggle / 设置行开关 | [switch#toggle](switch/index.html#toggle) | 按住时滑块向行进方向拉长 5px 再落位；支持设置行右置、紧凑尺寸与原生 role=switch |
+| 验证码输入框 / 动态码 / otp / 2FA / SMS 自动填充 | [otp-input#code](otp-input/index.html#code) | 单 input 承载粘贴与自动填充；焦点环平滑跟格、错码轻抖清空、通过后原地变为绿色已验证胶囊 |
+| 多标签输入框 / tag input / chips / 批量粘贴拆标签 | [tag-input#tags](tag-input/index.html#tags) | 回车与逗号生成胶囊、粘贴一次拆多条、重复项高亮闪烁提醒、空框连按两次退格防误删 |
+| 带副文案单选框 / select / 下拉选择 / 滑动高亮 | [select#field](select/index.html#field) | 状态色点 + 双行说明选项、独立高亮条随指针与方向键连续滑动、支持首字母直达 |
+| 单日选择器 / date picker / 等高日历 / 键盘选日 | [date-picker#calendar](date-picker/index.html#calendar) | 固定 6 周 42 格零高度抖动、今日强调圆点、切月左右滑入与方向键/PageUp/Down 完整导航 |
+| 智能时刻选择器 / time picker / 自然时间解析 | [time-picker#field](time-picker/index.html#field) | 直接输入 930、9:30 pm 或 下午3:30 自动解析格式化，展开步进列表带顺滑高亮与 12/24 小时制 |
+| 分组筛选与胶囊条 / filter menu / 多维过滤 | [filter-menu#panel](filter-menu/index.html#panel) | 已选条件汇总置顶为可单删胶囊与一键清空，下方可折叠分组复选与树状方向键快捷键 |
+| 延时预览悬浮卡 / hover card / 悬停名片预览 | [hover-card#preview](hover-card/index.html#preview) | 指针停留延时展开防扫过乱闪，移入卡片保持打开，触控隔离且支持键盘聚焦与 Esc 收起 |
+| 定位右键菜单 / context menu / 上下文子菜单 | [context-menu#surface](context-menu/index.html#surface) | 右键坐标原地弹出并自动避边翻转，含滑动高亮条、悬停子菜单、keepOpen 复选、快捷键与高危红项 |
+| 可搜索多选下拉框 / combobox / 选人框 / 即时新建 | [combobox#picker](combobox/index.html#picker) | 分组搜索与关键词高亮、头像胶囊超上限折为 +N、无匹配时底部即时新建行与两步退格移除 |
+| 日期范围选择器 / date range picker / 双月历对比 | [date-range-picker#range](date-range-picker/index.html#range) | 左侧快捷预设 + 右侧双月历悬停实时预览，支持上一周期/去年同期淡蓝对比带与窄屏自动切单月 |
+| 类表格数据网格 / data table / 原地编辑表格 | [data-table#grid](data-table/index.html#grid) | 单元格与矩形框选、双击原地编辑与彩色标签选择、列头排序、TSV 复制粘贴与 100 步撤销重做 |
+| 带单位步进数值框 / number input / 步进器 / 计数器 | [number-input#field](number-input/index.html#field) | 按住 −/+ 连发步进、PageUp/Down 十倍步长、单位后缀与失焦千分位边界钳制 |
+| 联动轻提示 / tooltip / 工具提示 / 快捷键提示 | [tooltip#hint](tooltip/index.html#hint) | 首个悬停延时出现防乱闪、320ms 内相邻图标零延时切换、内置等宽快捷键并支持 Esc 收起 |
+| 可拖拽分栏面板 / resizable / split pane / 分隔条 | [resizable#panes](resizable/index.html#panes) | 水平/竖直双方向拖拽、实时百分比、拖过半自动折叠、双击复原与方向键回车无障碍控制 |
+| 防抖动分页器 / pagination / 翻页条 / 每页条数 | [pagination#bar](pagination/index.html#bar) | 固定 7 槽位与等宽数字防按钮跳位、窄屏自动切紧凑态、切换每页条数保持当前首行不迷路 |
+| 星级与赞踩评分 / rating / stars / thumbs / 半星只读 | [rating#score](rating/index.html#score) | 悬停预览星数、再点已选星清零、半星只读展示与赞踩切换，radiogroup 单一 Tab 焦点位 |
+| 多步骤引导表单 / stepper form / wizard / 向导 | [stepper-form#wizard](stepper-form/index.html#wizard) | 顶部进度条打钩回跳、方向滑入切步、行内校验轻抖、终步核对单行修改直达与绿色成功态 |
+| 叠层通知卡堆 / notification stack / 公告队列 | [notification-stack#cards](notification-stack/index.html#cards) | 三层纵深露边叠放、一次只聚焦前卡，忽略后滑出离场由后卡补位并支持清空重置 |
+| 自绘勾选进度清单 / progress tracker / 新手清单 | [progress-tracker#checklist](progress-tracker/index.html#checklist) | 进度条联动 SVG 路径自绘对勾与删除线，全完转绿并支持自动轮播演示 |
+| 互动数字滚动胶囊 / reaction bar / 点赞转发胶囊 | [reaction-bar#pill](reaction-bar/index.html#pill) | 赞/评/转/分享收进单枚胶囊，图标弹跳着色且计数按增减方向逐位滚动 |
+| 防闪烁骨架屏 / skeleton / 加载占位 / 零跳动 | [skeleton#loader](skeleton/index.html#loader) | 全卡相干统一扫光、20px 真实行盒锁高，切回真实内容像素级零布局跳动 |
+
+
+## 零件：面板 / 抽屉 / 弹层
+
+### 跟手面板 / 方案比较 / 排版 / 动效评审
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 原生拖动面板 / 源码分发 / 多实例 / 销毁清理 | [drag-panel#panel](drag-panel/index.html#panel) | 正式源码在此目录。刚度 490、阻尼 42；嵌入式两段停靠；分发快照由 design-parts-mcp 构建，不手改快照 |
+
+### 批量选择 / 队列 / 工具条
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 黑舞台 + 540 方框 + 框下 meta | [triage#frame-plate](triage/index.html#frame-plate) | 黑底一格 68px 极淡网格。框下 meta：`UI EXPERIMENT · 批量选择`、字体/图标标注、三色票 #F6F8FC / #868FA0 / #202124 点击复制（亮色 tooltip 出十六进制）、右下外链箭头 |
+| 深色 tooltip / 缩放淡入 | [triage#tooltip](triage/index.html#tooltip) | 按钮的兄弟 span。`scale .95→1 + opacity`，origin bottom，180ms，非瞬跳 |
+
+### 纸 / 手势 / 跟手
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 两档下拉：拆开，再吞进抽屉 | [paper-echo#return](paper-echo/index.html#return) | 过 28px 拆开。过 108px 缩小进抽屉 |
+
+### 产品片 / 发布会镜头
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 药丸即面板 | [bencho#liq-create](bencho/index.html#liq-create) | 先缩再铺开。行延迟 70+i×38。点可见盒外关闭 |
+
+### X 收藏复刻
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 确认识别结果的抽屉 | [food-diary-timeline#sheet](food-diary-timeline/index.html#sheet) | 点相机按钮后 |
+| 方向键提前露出下一项 / keyboard navigation / 方向键 | [list-peek#view](list-peek/index.html#view) | 面板里连按向下 |
+| 滑出摘录面板、高亮写进摘录 | [transcript-reader#panel](transcript-reader/index.html#panel) | 右边，点右上角最右的按钮 |
+
+### 通用控件（essentials）
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 弹出菜单 / popover / 下拉菜单 / 更多操作 / dropdown menu / context menu | [essentials#popover](essentials/index.html#popover) | 点 ⋯：菜单从按钮的角以 0.95 进场，放不下自动翻转；方向键、首字母、Esc |
+| 命令面板 / command palette / ⌘K / 快捷键 / 键帽 / 模糊搜索 / 命中高亮 | [essentials#palette](essentials/index.html#palette) | ⌘K 唤起；边打边筛并标出命中的字；回车执行；浮层和内嵌两种形态 |
+
+
+## 零件：列表 / 选择 / 文件
+
+### 文件 / 上传
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 拖文件 / 投放区 / drop zone / 选文件上传 | [minifolio#drop](minifolio/index.html#drop) | 虚线框。Choose file or drag & drop。上限 5MB。点选或拖入，文件留在这台电脑 |
+| 上传失败 / Try Again / 文件错误态 | [minifolio#files](minifolio/index.html#files) | `designSystem.pdf` 3MB，红字 Upload failed + Try Again + 垃圾桶 |
+| 上传成功 / 已传文件行 | [minifolio#files](minifolio/index.html#files) | `components.pdf` 1.2MB Uploaded。失败和成功必须同时在 |
+| 客户端处理、文件不上网 | [minifolio](minifolio/index.html) | 整页。压缩和检查都在这台机器上 |
+| 进度铺满整张卡 / 文件行灌色 / upload progress / 进度条 | [flood#card](flood/index.html#card) | 淡紫色从左变宽。细条同一百分比。0% 仍留 16px |
+| 轻图台 / 图片压缩 / 去底 / 白底转透明 / 装裱 / 粒子解构 / PNG 量化 / compress images | [compress-images#compressor](compress-images/index.html#compressor) | 暖白浮窗三刀片（压缩/去底/装裱），支持 Cmd+V/Cmd+C、粒子旋散压图、暗房 2× 对比、通道去底裁边、流体光场与 iPhone 16 Pro 装裱及批量配方 |
+
+### 文件夹 / 档案 / 容量
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 叠在一起的文件夹卡 / fan stack | [minifolio#stack](minifolio/index.html#stack) | Images 248。悬停时后方卡片让开。点击切换一叠 |
+| 容量条 / storage bar / 已用空间 | [minifolio#storage](minifolio/index.html#storage) | 97 / 128 GB。Photos 48、Documents 13、Videos 26、Sounds 10。条子进场会长 |
+
+### 批量选择 / 队列 / 工具条
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 勾选才浮现的批量操作条 | [triage#toolbar](triage/index.html#toolbar) | 有勾 `display:flex` + 子项 40ms 错峰上升（源同名 reveal，0.4s spring），全取消收回。条内含「已选 N 项」mono 读数 |
+| 行结构 / hover 浅底 / 来源头像点 / bulk select / multi-select | [triage#row](triage/index.html#row) | 行 = 复选框 + 域名首字母圆点（颜色按域名稳定散列）+ 命题 + meta 读数；hover #E8EDF7 过渡，勾选反色 #202124 |
+
+### 纸 / 手势 / 跟手
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 3D 折角 / 纸背 / 字被盖住 | [paper-echo#fold](paper-echo/index.html#fold) | 角 `rotate3d`。过 0.42 折住，不够弹回。闲时角呼吸。两折成飞机。文件夹翻皮走 [mosby](mosby/index.html) |
+
+### X 收藏复刻
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 按日期串起的时间线 | [food-diary-timeline#tl](food-diary-timeline/index.html#tl) | 主页列表 |
+| 让定高列表露出半行 | [list-peek#pal](list-peek/index.html#pal) | ⌘K 打开的面板底边 |
+| 给滚动列表加渐隐 | [icon-toggles#scroll](icon-toggles/index.html#scroll) | 滚动设置列表看顶底 |
+
+### 通用控件（essentials）
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 列表详情 / master-detail / 列表推入 / 侧滑返回 / 双栏 / split view | [essentials#detail](essentials/index.html#detail) | 点一行推入详情，按住往右拖返回；宽度够时变左右双栏 |
+
+
+## 零件：引用 / 出处 / 阅读
+
+### X 收藏复刻
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 让引用和来源对应起来 / 引用互亮 / 出处对应 / citation highlight | [rag-flow#docs](rag-flow/index.html#docs) | 悬停正文里的序号 2，看来源行光晕 |
+| 逐步展开来源结果 | [ai-trace-view#list](ai-trace-view/index.html#list) | 缩进的步骤和卡片 |
+| 选中文字后出现操作 | [highlight-ask-landing#tb](highlight-ask-landing/index.html#tb) | 阅读页选中任意文字 |
+| 回答和原文对照阅读 | [highlight-ask-landing#margin](highlight-ask-landing/index.html#margin) | 点 Explain 看页边卡片 |
+| 长文的位置和批注分布 | [highlight-ask-landing#ruler](highlight-ask-landing/index.html#ruler) | 阅读页左侧竖条 |
+| 阅读主题和排版设置 | [highlight-ask-landing#aa](highlight-ask-landing/index.html#aa) | 点右上 Aa，切 Look 和 Text |
+| 汇总问答和高亮 | [highlight-ask-landing#nb](highlight-ask-landing/index.html#nb) | 点右上 Notebook |
+| 阅读设置列 | [transcript-reader#tools](transcript-reader/index.html#tools) | 右上角，鼠标移进页面后点 Aa |
+
+### AI 轨迹与贴纸（trace / die-cut）
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 来源标签 / 引用 chip / 正文里的出处 / citation chip / source tag | [trace](trace/index.html#chip) | 3.5% 黑底、圆角 6、图标 + 名字；正文里缩一号夹在句末 |
+
+
+## 零件：AI 过程 / 流式 / 进度
+
+### 批量选择 / 队列 / 工具条
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 状态片脉动 / 派发后呼吸 | [triage#toolbar](triage/index.html#toolbar) | 点「派发核查」状态片变「排查中」+ 1.8s 呼吸。reduced-motion 无脉动 |
+
+### 落地 / 产品窗 / 说明
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| how-it-works / 三步不要三个图标 | [minifolio](minifolio/index.html) | 三张正在工作的产品卡对应三步 |
+
+### 产品片 / 发布会镜头
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 进度铺满整张卡 / upload progress / 进度条 | [flood#card](flood/index.html#card) | 灌色从左变宽。细条同一百分比。0% 最小宽 16px |
+
+### X 收藏复刻
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 把多步任务拆成可见阶段 | [rag-flow#pipeline](rag-flow/index.html#pipeline) | 整张卡片按 Run pipeline 看走动 |
+| 流式输出正文 | [rag-flow#answer](rag-flow/index.html#answer) | Generate 阶段的正文和光标 |
+| 显示累计耗时 | [rag-flow#clock](rag-flow/index.html#clock) | 右上角胶囊 |
+| 显示当前步骤 | [ai-trace-view#top](ai-trace-view/index.html#top) | 最上面一行 |
+| 流式显示结构化答案 | [ai-trace-view#sum](ai-trace-view/index.html#sum) | 下方的小标题和列表 |
+| 用输入框本身表达加载 | [highlight-ask-landing#go](highlight-ask-landing/index.html#go) | 粘贴链接后按 Read |
+| 拖时间戳跳进度、进度线和当前句 | [transcript-reader#list](transcript-reader/index.html#list) | 中间的转录稿，鼠标放到左边时间戳上下拖 |
+
+### AI 轨迹与贴纸（trace / die-cut）
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 正在运行的一行 / 扫光 / shimmer text | [trace](trace/index.html#sweep) | 一道 28% 的淡带从右往左扫过正常字色，chip 里的图标一起变淡。用 mask，不用 background-clip |
+| Agent 当前在做什么 / 实时状态行 / 进度一句话 | [trace](trace/index.html#live-head) | Working on it → 当前步骤文字 → Ran 2 searches and read 3 sources + 图标叠片 |
+| 工具调用结果卡 / 搜索结果预览 / +N more | [trace](trace/index.html#card) | 比底亮一档的灰卡，白分隔线；前导位放未读点、字母头像、PR / 工单状态 |
+| 答案逐词出现 / 流式输出 / 过程收成摘要 | [trace](trace/index.html#stream) | 按词淡入，chip / code / 链接整块出；写完后步骤列表收成一行，模糊淡入 |
+
+### AI 交互安全与协作组件
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 工具审批 / 权限确认 / tool approval / confirmation | [tool-approval#card](tool-approval/index.html#card) | 风险分级徽章、参数折叠明细、三态决策与快捷键、结果回执带 |
+| 改动对比 / 代码补丁 / diff 预览 / patch view | [diff-preview#view](diff-preview/index.html#view) | unified diff 解析、增删行统计、统一/并排自适应、逐块接受与拒绝 |
+| 检查点 / 会话回退 / checkpoint / rollback | [checkpoint-rollback#bar](checkpoint-rollback/index.html#bar) | 时间线存档点条、受影响文件与消息数、原地确认与撤销回退 |
+| 执行计划 / 计划卡 / plan card / pre-run plan | [plan-checklist#card](plan-checklist/index.html#card) | 可折叠多步计划卡、四态步骤、进度条、执行前单项跳过与恢复 |
+| 推理强度 / 模型切换 / reasoning effort / model selector | [reasoning-effort#picker](reasoning-effort/index.html#picker) | 紧凑入口按钮 + 锚定浮层、快速/标准/深度三档与速度提示、方向键与 Esc 焦点返还 |
+| 追问建议 / 消息反馈 / prompt suggestions / feedback bar | [prompt-suggestions#strip](prompt-suggestions/index.html#strip) | 追问胶囊行、复制/重试/赞踩操作栏、点踩原地展开轻量原因标签 |
+| 多 Agent 树 / 子代理树 / agent tree / subagent tree | [agent-tree#tree](agent-tree/index.html#tree) | 层级导轨线、四态状态点、等宽耗时数字、WAI-ARIA 方向键树形导航 |
+| 语音在听态 / 语音转写 / voice listening / speech bar | [voice-listening#bar](voice-listening/index.html#bar) | 12 根声波条（模拟振幅 + AnalyserNode 钩子）、关键词底色标注与确认发送 |
+| 贴边唤起 / 待命胶囊 / ambient summon / edge pill | [ambient-summon#pill](ambient-summon/index.html#pill) | 贴边待命胶囊、单条可忽略轻建议、原地快捷动作面板与 Esc 归位 |
+| 运行中打断 / 手动接管 / interrupt / handoff | [interrupt-handoff#bar](interrupt-handoff/index.html#bar) | 插话纠偏输入框、带上下文的手动接管带、交回助手续跑回执 |
+| 待决收件箱 / 多条待拍板 / decision inbox | [decision-inbox#queue](decision-inbox/index.html#queue) | 轻托盘顶栏待决计数、绿勾回执停顿退场、下方折叠项自动顶开与清空复位 |
+| 对话输入框 / 多能力发送框 / chat composer | [chat-composer#box](chat-composer/index.html#box) | 上层写作白卡（权限模式/模型/语音/发送）配下层目录与外部工具连接托盘 |
+| 自主权限 / 信任档位 / autonomy dial | [autonomy-dial#control](autonomy-dial/index.html#control) | 三档分段实时重分自动执行与先问再做清单，不可逆操作挂锁保护 |
+| 运行中纠偏 / 排下一步或插队 / agent steering | [agent-steering#steer](agent-steering/index.html#steer) | 步骤执行队列配双力度纠偏输入（Enter 排下一步 / ⌘+Enter 立即插队） |
+| 提示词历史 / 对话分叉轨 / prompt history | [prompt-history#rail](prompt-history/index.html#rail) | 纵轨展示提示词、产物标签与费用，原地改写分出新分支且旧分支随时切回 |
+| 单题决策卡 / 数字键选方案 / decision card | [decision-card#ask](decision-card/index.html#ask) | 编号选项卡配推荐标记、聚焦数字键 1–4 直选、自定义输入与稍后处理 |
+| 后台任务箱 / 异步审批重试 / agent inbox | [agent-inbox#list](agent-inbox/index.html#list) | 五态计件筛选标签、手风琴展开步骤轨迹、就地批准拒绝与失败重试 |
+| 变更账本 / 级联撤销 / agent ledger | [agent-ledger#undo](agent-ledger/index.html#undo) | 悬停撤销高亮传递依赖的下游变更，不可逆外发项标红警示且回滚时诚实跳过 |
+| 长期记忆管理 / 撤销遗忘 / memory panel | [memory-panel#manage](memory-panel/index.html#manage) | 总开关暂停读写不删库、按类筛选、原地改写、单条暂停与底栏撤销遗忘 |
+| 原文溯源核对 / 抽取校对 / extraction review | [extraction-review#verify](extraction-review/index.html#verify) | 左文右字段点选双向溯源高亮，一键判准确或标错并自动写入失败样例库 |
+| 键盘快审台 / 风险审核队列 / review center | [review-center#queue](review-center/index.html#queue) | 左队列右检视标出存疑片段，A/E/R/S 单键快审并自动切至下一待审项 |
+| 行内变量模板库 / 提示词库 / prompt library | [prompt-library#vars](prompt-library/index.html#vars) | 左搜模板右栏句中直接填空，底栏实时拼装预览、估 Token 与防漏填闸门 |
+| 协同评论串 / 折叠执行明细 / comment thread | [comment-thread#reply](comment-thread/index.html#reply) | 灰托盘消息流、/edit 命令高亮、绿勾 L 形树状折叠明细与异步思考回复 |
+| 邮件草稿审校 / 语气切换 / email draft | [email-draft#review](email-draft/index.html#review) | 业务单号托盘、收件人下拉、附件删恢复、三档语气改写与可撤销发送回执 |
+| 置信度建议卡 / 备选方案 / smart recommendation | [smart-recommendation#card](smart-recommendation/index.html#card) | 折叠理由白卡、三格信号把握度（琥珀/蓝/绿）、备选弹层切换与采纳撤销 |
+| 离线动态摘要 / 回归简报 / away summary | [away-summary#recap](away-summary/index.html#recap) | 离开时长、待拍板→失败→完成排序配单行动作，点「知道了」折成一行分割线 |
+| 后台状态胶囊 / 进度环启停 / running now | [running-now#pill](running-now/index.html#pill) | 顶栏运行与待处理胶囊、固定行序任务进度环、就地暂停继续与待确认直达 |
+| 文档多光标 / 协同建议 / agent cursors | [agent-cursors#collab](agent-cursors/index.html#collab) | 具名彩色光标标签、行内建议逐条或全部采纳与页边代码批注一键应用 |
+| 分支合流图 / 并行上下文 / agent branches | [agent-branches#graph](agent-branches/index.html#graph) | Git 式彩色分叉与汇合曲线、主控虚线等待及底部 200k 上下文占用对比 |
+| 并行泳道轴 / 泳道审批 / agent lanes | [agent-lanes#timeline](agent-lanes/index.html#timeline) | 每 Agent 独立时间泳道对齐「现在」、交接标记与待确认任务块就地批准 |
+| 分支冲突对照 / 多分支合并 / conflict radar | [conflict-radar#grid](conflict-radar/index.html#grid) | 文件×分支重叠标注、点击并排选一句话改法保留，清零冲突后解锁合并 |
+| 拖拽派单看板 / 负载均衡 / delegate board | [delegate-board#assign](delegate-board/index.html#assign) | 待派任务拖拽或点选指派、悬停预览新忙至时刻与队列成本及自动均衡分派 |
+| 深度研究双栏 / 来源引用联动 / deep research | [deep-research-progress#split](deep-research-progress/index.html#split) | 左栏检索来源与右栏报告章节双向点亮引用关联，支持推进阶段看字数增长 |
+| 原地流程编排 / If Else 分支 / flow builder | [flow-builder#editor](flow-builder/index.html#editor) | 纵轴串联与连线 + 原地插节点、命名条件双分支及选分支逐步亮光试运行 |
+| 限流排期器 / 错峰打散 / rate limit planner | [rate-limit-planner#schedule](rate-limit-planner/index.html#schedule) | 日负载曲线配红虚线限额与斜线超限区、拖动或微调任务条及一键自动打散 |
+| 调用浏览器 / 访达视图 / agent finder | [agent-finder#browser](agent-finder/index.html#browser) | 目录=代理、文档=调用，支持图标/列表双视图、筛选与右侧入参返回预览 |
+| 火焰图 / 调用栈剖析 / agent flame graph | [agent-flame-graph#flame](agent-flame-graph/index.html#flame) | 按耗时/Token/费用编码色块宽，点块放大钻入配面包屑与跨层搜索高亮 |
+| 上下文树图 / 压缩对比 / context map | [context-map#treemap](context-map/index.html#treemap) | 面积比例展示各类上下文块与斜线空闲区，一键对比压缩前后释放容量 |
+| 成本瀑布 / 费用拆解 / cost waterfall | [cost-waterfall#breakdown](cost-waterfall/index.html#breakdown) | 阶梯累加瀑布条与最高开销步骤汇总，支持费用与 Token 口径一键切换 |
+| 降级回退链 / 主备切换 / fallback chain | [fallback-chain#route](fallback-chain/index.html#route) | 按顺位展示多供应商尝试结果，失败标红断开、成功接管亮绿且支持重放 |
+| 模型网关路由 / 综合单价 / model router | [model-router#gateway](model-router/index.html#gateway) | 切省成本/均衡/高质量策略改变 SVG 线宽与综合单价，确认后发布新版本 |
+| 代码库热图 / 编辑碰撞 / repo map | [repo-map#treemap](repo-map/index.html#treemap) | 按行数映射目录文件面积，按编程代理着标筛选并预警双代理同改文件 |
+| 安全护栏漏斗 / 单次放行 / guardrail funnel | [guardrail-funnel#stages](guardrail-funnel/index.html#stages) | 居中收窄漏斗统计各层拦截留存率，点层查真实样例并支持单次放行 |
+| 评测淘汰赛 / 两两对决 / judge bracket | [judge-bracket#match](judge-bracket/index.html#match) | 半决赛→决赛对阵图配双答并排代码与评委理由，逐场裁决晋级至冠军 |
+| 检索重排 / Top-K 截断线 / rerank list | [rerank-list#cutoff](rerank-list/index.html#cutoff) | 切换向量初筛与重排精排看名次升降（↑/↓），可调蓝虚线送入提示词边界 |
+| 根因假设树 / 逻辑门排障 / root cause tree | [root-cause-tree#fault](root-cause-tree/index.html#fault) | OR/AND 逻辑门串联候选假设，逐步排查排除非根因并点亮真凶因果链 |
+| Token 流向 / 损耗归因 / token flow | [token-flow#sankey](token-flow/index.html#sankey) | 三列梳理输入→模型→交付/重试/取消流向，点选卡片联动追溯并显损耗比 |
+| DevTools 调用表 / JSON 检视 / tool calls network | [tool-calls-network#devtools](tool-calls-network/index.html#devtools) | 四态筛选、搜索、耗时排序、迷你瀑布条与底部请求/返回 JSON 双页签检视 |
+| 调用链瀑布 / 瓶颈定位 / trace waterfall | [trace-waterfall#spans](trace-waterfall/index.html#spans) | 层级缩进时间轴瀑布条、自动标出最慢叶节点瓶颈并支持折叠深层调用 |
+
+
+## 零件：导航 / 切换 / 目录
+
+### 跟手面板 / 方案比较 / 排版 / 动效评审
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 暖米色纸底 + 圆润白卡 + 3D 图标底座 | [someday#stage](someday/index.html#stage) | 纸底 `#F1EADD`、白卡 `#FFFEFA`（32pt 圆角）、58pt 纯白圆底托 46pt Fluent Emoji 3D 图标、底部三态胶囊 `#nav` |
+
+### 侧栏 / 子导航 / 合成音
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 滑动光点 / 当前项指示 | [spine#dot](spine/index.html#dot) | 6px primary 圆 + 辉光，translate 三档 0/37/74px；初次落位 instant（`data-instant` + `offsetHeight` reflow），已显示才 0.2s 滑动；点叶子 `data-current` 迁移 |
+
+### 落地 / 产品窗 / 说明
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 源码与预览叠在同一产品窗口 | [cogito#swap](cogito/index.html#swap) | Source / Preview 分段控件 200ms；两张 2212×1746 PNG 叠层，图片无淡入。显示框高度为宽度的 64.5% |
+
+### 产品片 / 发布会镜头
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 组件库首页 / 目录即实机 | [bencho#grid](bencho/index.html#grid) | 三列，间距 12px。卡片 472×约 300–364，圆角 28px，底 `rgba(23,24,26,.06)`。29 张均可点 |
+
+### X 收藏复刻
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 选中段撑开的分段控件 | [food-diary-timeline#tabs](food-diary-timeline/index.html#tabs) | 顶部五个图标 |
+| 目录跟随播放和屏幕 | [transcript-reader#toc](transcript-reader/index.html#toc) | 左边的章节 |
+| 回到当前位置胶囊 / jump to live / scroll anchoring | [transcript-reader#now](transcript-reader/index.html#now) | 滚动正文后底部出现 |
+
+### 通用控件（essentials）
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 分段控件 / segmented control / 滑块切换 / 状态筛选页签 / pill tabs | [essentials#segmented](essentials/index.html#segmented) | 滑块平移 240ms；按住滑块可拖，越界阻尼；滑块和下划线两种样式 |
+| 多方案对比 / 方案切换 / 备选版本 / compare / alternatives / 并排对比 | [essentials#compare](essentials/index.html#compare) | 页签或左右拖切换三版草稿；高度不跳；底部采用按钮；可切并排 |
+
+
+## 零件：拖动 / 手势 / 物理
+
+### 侧栏 / 子导航 / 合成音
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 脊柱条 / 悬停跟手三档高度 | [spine#spine](spine/index.html#spine) | 子导航左缘 10px 宽条，`--bar-height` 注册 `@property` 才能过渡；三档 10/47/84px，升高 0.3s spring、缩没 0.1s ease-in-out；`pointerleave` 先 `commitStyles()` 再 `cancel()` 防跳变 |
+
+### 纸 / 手势 / 跟手
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 碎片拖到纸上，松手吞没，纸上长出标记 | [paper-echo#compose](paper-echo/index.html#compose) | 飞向纸心缩到 0.15，420ms 从中心长出来 |
+| 圆角卡变成尖头，沿脊撕开 | [paper-echo#dive](paper-echo/index.html#dive) | 10 点多边形。0.4 折，再 0.6 成标枪。盖满后左右撕 |
+| 弹弓 / 过线橡胶筋 / 体积守恒 squash | [paper-echo#sling](paper-echo/index.html#sling) | 皮筋 SVG 跟手。拉不够弹回 |
+| 过阈值才提交 / 手势不换物件 | [paper-echo](paper-echo/index.html) | 整页语法。达到阈值才提交，未达到则 `snap` 回去。单击不算提交 |
+
+### 产品片 / 发布会镜头
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 点选芯片、邻居被推开 | [bencho#magnet-select](bencho/index.html#magnet-select) | GROW / ROOM / AURA。衰减用 exp。远芯片每步晚 22ms |
+| 填充有质量的滑条 | [bencho#slosh](bencho/index.html#slosh) | 手柄跟手。填充是第二根弹簧。弯月用 clip-path |
+
+### X 收藏复刻
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 餐盘物理玩法 | [food-diary-timeline#stage](food-diary-timeline/index.html#stage) | Keep 之后的翻滚页 |
+| 调数值并同步回句子 | [thought-preview#row](thought-preview/index.html#row) | 横向拖 24，或点 space/xl 展开 |
+
+### 通用控件（essentials）
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 日程时间轴 / 日历日视图 / 排程 / 拖动改时间 / schedule / calendar day view / time blocking | [essentials#timeline](essentials/index.html#timeline) | 上下拖日程块，虚线框按 15 分钟标落点；拖底边改时长；重叠并排 |
+
+
+## 零件：转场 / 进场 / 滚动
+
+### 侧栏 / 子导航 / 合成音
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 手风琴不对称时序 / aria-expanded + inert | [spine#accordion](spine/index.html#accordion) | 点「任务」展开 300ms `ease-spring`、收起 200ms `ease-in-out`；高度 `0→auto` 过渡靠 `interpolate-size:allow-keywords`；箭头 `-rotate-90` 转正，子容器 `inert` 联动 |
+
+### 纸 / 手势 / 跟手
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 同槽交接 / 飞机缩封皮长 | [paper-echo#return](paper-echo/index.html#return) | 同一中心 slot-in / slot-out。底线 ink-draw |
+
+### 产品片 / 发布会镜头
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 搜索盒从圆变成条 | [bencho#seek](bencho/index.html#seek) | 一个物体。关闭 44、打开 320，镜头 inset 13，先压 90ms |
+
+### 玻璃 / 透镜
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 玻璃收成 FAB | [liquid-glass#fab](liquid-glass/index.html#fab) | 500ms 收起，600ms 展开。圆角随边长变化 |
+
+### X 收藏复刻
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 让选择器就地展开 | [icon-toggles#c-palette](icon-toggles/index.html#c-palette) | Palette 一行，点右侧箭头 |
+| 用翻页显示更多色块 | [icon-toggles#c-color](icon-toggles/index.html#c-color) | Color 一行，点上下箭头 |
+| 用一句话演示产品动作的落地页 | [highlight-ask-landing#hero](highlight-ask-landing/index.html#hero) | 落地页标语的划线入场 |
+| 在输入框内展开确认区 | [thought-preview#drawer](thought-preview/index.html#drawer) | 打完整句后看输入卡向上长 |
+| 预览改动影响到的区域 | [thought-preview#prev](thought-preview/index.html#prev) | 展开色阶点 8，看斜线带变窄 |
+
+### AI 轨迹与贴纸（trace / die-cut）
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 多步结果太长 / 只开最近几张 / 手风琴自动收 | [trace](trace/index.html#window) | 新卡展开的同一帧收起倒数第三张，`grid-template-rows 0fr→1fr` 340ms |
+
+
+## 零件：图表 / 画布 / 图解
+
+### 数据图表与代码工具（AffectUI 批次 1.2）
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 轻着色代码块 / code block / 语法高亮 / 行号吸顶 | [code-block#snippet](code-block/index.html#snippet) | 零依赖多语言着色、横向滚动时行号 sticky 吸顶、区间高亮行与一键复制变勾 |
+| 数字滚动指标卡 / stat card / KPI 卡 / 反向极性 | [stat-card#kpi](stat-card/index.html#kpi) | 7D/30D 周期切换、支持越低越好极性翻转的涨跌徽章与内嵌面积/迷你柱微图 |
+| 多形态趋势图 / trend chart / 折线面积双柱环比 | [trend-chart#chart](trend-chart/index.html#chart) | 同数据一键切折线/面积/双柱、叠加虚线上期基线与随指针垂直准星底栏读数 |
+| 交互堆叠拆解图 / breakdown chart / 图表联动 | [breakdown-chart#stacked](breakdown-chart/index.html#stacked) | 指标与分项选择器、堆叠柱图与明细表双向悬停高亮，窄屏表内横滚零溢出 |
+| 紧凑占比排行卡 / compact breakdown / 分段比例条 | [compact-breakdown#card](compact-breakdown/index.html#card) | 总额涨幅 + 7px 分段比例条 + 切周期自动降序重排，条段与排行行双向聚焦 |
+| 实时计量渐变柱图 / metering chart / 按日 API 计费 | [metering-chart#daily](metering-chart/index.html#daily) | 蓝紫渐变日柱配右端持续递增的今日脉冲柱，悬停底栏展示单日来源占比 |
+| 分厂商模型用量图 / model usage / AI 账单统计 | [model-usage#providers](model-usage/index.html#providers) | 按厂商聚合的同色阶模型堆叠柱，切 Token/费用/请求数并点击筛选任务用途 |
+| A/B 实验对比卡 / experiment card / 变体选胜 | [experiment-card#ab](experiment-card/index.html#ab) | 切指标自动翻转极性并联动左上微柱，点击变体直接锁定胜出方案且支持撤销 |
+
+
+## 零件：表现型画面 / 质感 / 字
+
+### 文件 / 上传
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 暂停拿掉灌色 | [flood#pause](flood/index.html#pause) | 灌色透明度收到 0，细条改炭灰。Uploading 换成 Paused |
+
+### 批量选择 / 队列 / 工具条
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 真字体本地化 / 不联网也有字 | [triage#font-local](triage/index.html#font-local) | Geist Mono woff2 落在 `fonts/`，@font-face 相对路径 + 可变字重 100–900；中文回退系统字体。打开零请求 |
+
+### 落地 / 产品窗 / 说明
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 标题与正文同号，用字重和灰色分层 | [cogito#copy](cogito/index.html#copy) | 16px / 28px，字重 700 / 400，`#0a0a0a` / `#5c5c5c`。一处强调色 `#d9621a` |
+
+### 纸 / 手势 / 跟手
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 字母 squash 弹出 / 一次停 | [paper-echo#pop](paper-echo/index.html#pop) | `50% 80%` 原点，560ms，间隔 55ms。副标题 clip-up。不是循环 |
+| 窗灯开花 / 方块先矮再胀过再收回 | [paper-echo#sling](paper-echo/index.html#sling) | 六盏按序开，220ms 一盏。灯开完才能拉 |
+
+### 产品片 / 发布会镜头
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 标题轮换一个词并染色 | [bencho#copy](bencho/index.html#copy) | tune / bench / share / take。色 `#2231dd / #b8431c / #7c3aed / #17181a`。字母交错 18ms，约 6s 一轮 |
+| 卡片下沉而不是抬起 | [bencho#tilt](bencho/index.html#tilt) | `rx = -ny * tilt`。阴影收紧。透视在框架上 |
+| 一行一根弹簧的清单 | [bencho#checklist](bencho/index.html#checklist) | 填色、勾、删线读同一个数。全部完成后从下塌 |
+| 播放器开合由一个数驱动 | [bencho#sound](bencho/index.html#sound) | 宽不变，高 78→189。封面是铰链 |
+| 暂停拿掉灌色 | [flood#pause](flood/index.html#pause) | 灌色透明度 0，细条 #3a3a40，Uploading → Paused |
+
+### 玻璃 / 透镜
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 玻璃预设 | [liquid-glass#panel](liquid-glass/index.html#panel) | Simple / Thick / Frosted / Cut / Orange plexiglass |
+
+### X 收藏复刻
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 打字时标出关键词 | [thought-preview#input](thought-preview/index.html#input) | 输入 make the side panel have 24px padding |
+| 让用户消除歧义 | [thought-preview#yn](thought-preview/index.html#yn) | 点 No，再按方向键，再点 Yes |
+| 视频置顶边看边读 | [transcript-reader#player](transcript-reader/index.html#player) | 中间顶部的视频 |
+
+### 精选动效与微转场组件
+
+| 要做 | 打开 | 看哪一块 |
+|------|------|----------|
+| 模糊过渡 / 自适应高度盒 / blur crossfade | [blur-crossfade#morph](blur-crossfade/index.html#morph) | 旧内容 10px 柔焦淡出、新内容锐化落位，外框平滑过渡高度与发布按钮三态 |
+| 漂移网格背景 / 柔边底纹 / grid background | [grid-background#drift](grid-background/index.html#drift) | 外扩一格无缝循环漂移、椭圆径向边缘淡出与中心圆扩张显影 |
+| 逐位滚动数字 / 里程表计数 / number ticker | [number-ticker#odometer](number-ticker/index.html#odometer) | 独立 0-9-0 纵列滚轮按增减方向滚动，前后缀符号不动，sr-only 完整播报 |
+| 柔焦文字入场 / 逐词逐字显现 / text reveal | [text-reveal#blur](text-reveal/index.html#blur) | Intl.Segmenter 切分中英文按词或逐字从模糊上浮清晰，读屏一次读全句 |
+| 3D 倾斜反光卡 / 指针高光跟随 / tilt card | [tilt-card#glare](tilt-card/index.html#glare) | rAF 驱动 10° 内透视倾斜与高光游走，离场微过冲回正，触屏自动停用 |

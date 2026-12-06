@@ -1,0 +1,137 @@
+{
+  "card": {
+    "how": "在 Agent 即将调用写文件、执行命令或高危外部接口前原地挂起，展示工具名、风险分级徽章（只读 / 修改 / 高危）与可折叠参数明细，提供「拒绝 / 仅本次允许 / 允许」三态决策及快捷键，确认后平滑切为带撤销入口的结果回执带。",
+    "params": {
+      "风险分级": "read（强调色）/ write（琥珀色）/ high（危险红描边与主按钮警示）",
+      "快捷键": "焦点落在卡片内时 Y 允许、O 仅本次允许、N 或 Esc 拒绝",
+      "回执入场": "180ms cubic-bezier(0.2, 0, 0, 1) 位移 3px 淡入"
+    },
+    "fit": "Agent 执行外部工具、修改本地文件、数据库写入或命令行调用前的人工权限审批入口",
+    "avoid": "发送消息前的意图澄清表单（改用 thought-preview#drawer），或普通无副作用的纯前端确认弹窗",
+    "status": "可参考",
+    "aliases": [
+      "工具审批",
+      "权限确认",
+      "执行拦截",
+      "tool approval",
+      "confirmation",
+      "高危确认",
+      "放行拒绝"
+    ],
+    "states": [
+      "待审批（pending）",
+      "参数展开 / 收起",
+      "已批准（approved）",
+      "已仅本次允许（approved-once）",
+      "已拒绝（rejected）",
+      "高危风险警示态"
+    ],
+    "a11y": {
+      "键盘": "卡片内按钮全部可 Tab 到达，焦点在卡内时支持 Y / O / N / Esc 快捷决策",
+      "读屏": "参数折叠按钮同步 aria-expanded，结果回执带 role=status 与 aria-live=polite 播报",
+      "减弱动效": "支持 prefers-reduced-motion 与 reduced-motion 属性，关闭入场位移与按压缩放"
+    },
+    "credit": "开源移植自 vercel/ai-elements（https://github.com/vercel/ai-elements，packages/elements/src/confirmation.tsx，Copyright 2023 Vercel, Inc.，Apache-2.0），已零依赖重写为原生 Web Component 并补齐风险分级与快捷键。",
+    "code": "component/dp-tool-approval.js、stage/card.html",
+    "stage": {
+      "page": "stage/card.html",
+      "name": "工具审批确认卡",
+      "problem": "AI 交互",
+      "blurb": "Agent 执行敏感工具前原地停住，亮明风险与参数，一键允许、仅本次放行或拒绝。",
+      "pitch": "当 Agent 准备改文件、跑命令或操作外部接口时，把调用权限放回对话流中直接拍板：清晰标出只读、修改或高危级别与具体参数，支持仅本次放行并留下可撤销的结果回执。",
+      "contrast": {
+        "naive": "普通做法要么直接后台静默执行让用户提心吊胆，要么弹出全屏模态窗打断上下文，且不区分「仅本次」与「记住授权」。",
+        "better": "卡在对话时间线原地挂起、不遮挡上下文，按风险级别自动切换警示强度，点完立即原地变为精简回执带。"
+      },
+      "tryIt": "在右侧把「风险级别」切到「高危」观察警示框变化，点击「调用参数」折叠区，再点「仅本次允许」或按键盘 Y / O / N 触发审批回执。",
+      "sounds": [
+        "toggle-on",
+        "thud",
+        "tick"
+      ],
+      "formula": "/* 卡片内焦点快捷键映射（不污染全局按键） */\nif (key === 'y') this.approve('always');\nelse if (key === 'o') this.approve('once');\nelse if (key === 'n' || key === 'escape') this.reject();\n\n/* 高危态仅在 pending 时强化红边警示，审批完恢复中性回执 */\n.card[data-risk='high'][data-state='pending'] { border-color: color-mix(in srgb, var(--ta-danger) 35%, var(--ta-line)); }",
+      "principles": "遵循「摩擦只放在做判断的地方」：低风险只读用中性强调色，高危变更用红边与主按钮警示；审批完成后收起操作按钮、原地切回单行回执，减少对话流垂直噪音。",
+      "scenarios": [
+        "AI 编程助手执行终端命令、写入文件或调用外部 API 前的权限确认",
+        "桌面或浏览器 Agent 执行发送、删改数据等不可逆动作前的拦截卡"
+      ],
+      "verbs": [
+        "按压",
+        "选择"
+      ],
+      "height": 340,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-tool-approval",
+        "file": "component/dp-tool-approval.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-tool-approval.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-tool-approval.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-tool-approval.js';",
+        "usage": "<dp-tool-approval id=\"approval\"{{attrs}} tool=\"fs.write_config\" summary=\"更新部署配置并重启服务\"></dp-tool-approval>\n\n<script>\n  const el = document.getElementById('approval');\n  el.args = [{ key: 'path', value: 'config/runtime.env' }];\n  el.addEventListener('dp-approve', (e) => console.log(e.detail));\n  el.addEventListener('dp-reject', (e) => console.log(e.detail));\n</script>",
+        "attrMap": {
+          "risk": "risk",
+          "state": "state",
+          "compact": "compact",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "risk",
+          "label": "风险级别",
+          "type": "select",
+          "value": "write",
+          "options": [
+            { "value": "read", "label": "只读" },
+            { "value": "write", "label": "修改" },
+            { "value": "high", "label": "高危" }
+          ]
+        },
+        {
+          "name": "state",
+          "label": "审批状态",
+          "type": "select",
+          "value": "pending",
+          "options": [
+            { "value": "pending", "label": "待审批" },
+            { "value": "approved", "label": "已允许" },
+            { "value": "approved-once", "label": "仅本次允许" },
+            { "value": "rejected", "label": "已拒绝" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "compact",
+          "label": "紧凑内边距",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-tool-approval.js",
+        "stage/card.html"
+      ]
+    }
+  }
+}

@@ -1,0 +1,1307 @@
+{
+  "segmented": {
+    "how": "一条轨道放 2～5 个互斥选项。滑块按选中项的 offsetLeft 和 offsetWidth 定位，translate 与 width 过渡 240ms；按住滑块可以横向拖，越界有阻尼，松手按速度投影吸附到最近一格。选项写成 <option value> 子元素或用 options 属性传入。",
+    "params": {
+      "平移时长": "--seg-dur 默认 240ms",
+      "曲线": "cubic-bezier(0.4, 0, 0.2, 1)",
+      "按住缩放": "0.97，160ms",
+      "拖动起步": "横向超过 4px",
+      "越界阻尼上限": "56px",
+      "速度投影": "最近 80ms 手速 × 120ms",
+      "高度": "sm 30px / md 36px / lg 44px"
+    },
+    "fit": "同一份内容的 2～5 个互斥视图或筛选",
+    "avoid": "选项超过 5 个或标签很长（改用下拉或页签栏）；切换会离开当前页面的导航",
+    "status": "可参考",
+    "aliases": [
+      "分段控件",
+      "分段选择",
+      "segmented control",
+      "segmented",
+      "滑块切换",
+      "pill tabs",
+      "筛选页签",
+      "状态筛选",
+      "分段导航"
+    ],
+    "states": [
+      "默认",
+      "悬停（仅精确指针）",
+      "按住滑块",
+      "拖动中",
+      "越界阻尼",
+      "键盘焦点",
+      "单项禁用",
+      "整体禁用"
+    ],
+    "a11y": {
+      "键盘": "方向键在选项间移动并直接选中，Home / End 跳到两端",
+      "读屏": "radiogroup 加 radio，aria-checked 标出当前项",
+      "减弱动效": "滑块直接到位，不平移、不缩放"
+    },
+    "credit": "本机自有：按 living/_stage/README.md 的 V2 规范原创，无第三方素材。",
+    "code": "component/dp-segmented.js、stage/segmented.html",
+    "stage": {
+      "page": "stage/segmented.html",
+      "name": "滑块分段控件",
+      "blurb": "白色滑块在选项间平移，也能按住拖到另一格。",
+      "pitch": "两到五个互斥视图之间切换，位置和宽度连续变化，眼睛不用重新找当前项。",
+      "contrast": {
+        "naive": "普通标签切换只是把高亮底色从这一格瞬移到另一格，宽窄不一时视线得重新扫一遍，也无法用手按住滑块直接拖。",
+        "better": "滑块按当前选项的真实偏移和宽度 240ms 平移变形，中途改选立刻转向；按住可直接横拖，越界带阻尼、松手按手速投影落格。"
+      },
+      "tryIt": "先快速来回点几个选项看滑块中途折返，再按住白色滑块左右拖动并试着拉过轨道边缘感受阻尼；切换「下划线」样式再试一次。",
+      "formula": "/* 越界阻尼 + 松手 80ms 手速向前投影 120ms 决定落点 */\nconst rubber = (over, dim = 56) => (1 - 1 / ((over * 0.55) / dim + 1)) * dim;\nconst targetX = currentX + velocityX * 120;\nconst nearest = centers.reduce((best, c, i) => Math.abs(c - targetX) < best.d ? { i, d: Math.abs(c - targetX) } : best);",
+      "principles": "滑块是一个绝对定位的块，位置和宽度量自当前选中的按钮，用 translate 和 width 做 240ms 过渡，途中改选会从当前位置直接转向。按住滑块可以横向拖：越界按渐增阻尼走，松手用最近 80ms 的手速往前投影 120ms 决定落在哪一格。",
+      "scenarios": [
+        "列表上方的状态筛选：全部、未读、已归档，每格带数量",
+        "日、周、月这类同一份数据的不同看法",
+        "设置页里二选一或三选一的偏好，不值得做成下拉"
+      ],
+      "verbs": [
+        "选择",
+        "滑动"
+      ],
+      "height": 460,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-segmented",
+        "file": "component/dp-segmented.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-segmented.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-segmented.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-segmented.js';",
+        "usage": "<dp-segmented value=\"unread\" full aria-label=\"按状态筛选\"{{attrs}}>\n  <option value=\"all\" data-count=\"12\">全部</option>\n  <option value=\"unread\" data-count=\"5\">未读</option>\n  <option value=\"done\">已归档</option>\n</dp-segmented>\n\n<script>\n  document.querySelector('dp-segmented')\n    .addEventListener('dp-change', (e) => console.log(e.detail.value));\n</script>",
+        "attrMap": {
+          "variant": "variant",
+          "size": "size",
+          "theme": "theme",
+          "--seg-dur": "duration",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "样式",
+          "type": "select",
+          "value": "pill",
+          "options": [
+            {
+              "value": "pill",
+              "label": "滑块"
+            },
+            {
+              "value": "line",
+              "label": "下划线"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "label": "尺寸",
+          "type": "select",
+          "value": "md",
+          "options": [
+            {
+              "value": "sm",
+              "label": "小 (30px)"
+            },
+            {
+              "value": "md",
+              "label": "中 (36px)"
+            },
+            {
+              "value": "lg",
+              "label": "大 (44px)"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "--seg-dur",
+          "label": "平移时长",
+          "type": "range",
+          "min": 0,
+          "max": 500,
+          "step": 10,
+          "value": 240,
+          "unit": "ms"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-segmented.js",
+        "stage/segmented.html"
+      ]
+    }
+  },
+  "popover": {
+    "how": "开关菜单的按钮放进 trigger 插槽，菜单项写成 <option value> 子元素。菜单从贴着按钮的角以 0.95 加透明度展开，160ms；放不下时自动换边。方向键移动、首字母跳转、Esc 关闭并把焦点还给按钮，点菜单外关闭。",
+    "params": {
+      "进场": "--pm-dur 默认 160ms，cubic-bezier(0.23, 1, 0.32, 1)",
+      "退场": "进场时长 × 0.7",
+      "起始缩放": "--pm-scale 默认 0.95",
+      "与按钮间距": "--pm-gap 默认 6px",
+      "行高": "md 34px / sm 30px",
+      "最小宽度": "--pm-min-width 默认 188px",
+      "首字母跳转": "停顿 500ms 清空前缀"
+    },
+    "fit": "收纳 3～8 个针对某个对象的次要操作",
+    "avoid": "只有一两个操作（直接摆出来）；需要填写内容的表单（用弹层或抽屉）；触屏上的长按菜单需另接触发方式",
+    "status": "可参考",
+    "aliases": [
+      "弹出菜单",
+      "popover",
+      "dropdown menu",
+      "下拉菜单",
+      "更多操作",
+      "上下文菜单",
+      "context menu",
+      "浮层菜单",
+      "操作菜单",
+      "提示框"
+    ],
+    "states": [
+      "收起",
+      "展开",
+      "某行高亮",
+      "危险项",
+      "禁用项",
+      "当前项打勾",
+      "向上翻转",
+      "靠右对齐"
+    ],
+    "a11y": {
+      "键盘": "触发按钮上回车、空格、↓ 打开并落到第一项，↑ 落到最后一项；菜单内 ↑↓ 循环、Home / End、首字母跳转、Esc 关闭",
+      "读屏": "触发按钮带 aria-haspopup 和 aria-expanded；菜单为 menu，各行为 menuitem",
+      "焦点": "关闭后焦点回到触发按钮",
+      "减弱动效": "不缩放，直接显示"
+    },
+    "credit": "本机自有：按 living/_stage/README.md 的 V2 规范原创，无第三方素材。",
+    "code": "component/dp-popover-menu.js、stage/popover.html",
+    "stage": {
+      "page": "stage/popover.html",
+      "name": "锚定弹出菜单",
+      "blurb": "菜单从按钮那个角长出来，放不下自动翻到另一边。",
+      "pitch": "把次要操作收进一个按钮：方向键、首字母、Esc 都能用，关掉后焦点回到原处。",
+      "contrast": {
+        "naive": "常见下拉菜单要么从中心突兀闪现，要么在贴近屏幕底边时被裁掉一半，键盘按 Esc 后焦点也丢在空白处。",
+        "better": "transform-origin 钉在贴着按钮的那一角，从 0.95 起步 160ms 展开，空间不够自动翻边，退场加速至 0.7 倍并把焦点还给触发按钮。"
+      },
+      "tryIt": "点触发按钮展开菜单，用键盘上下方向键与首字母移动高亮，再按 Esc 看焦点回到按钮；把右侧「弹出位置」改到「上方靠左」看贴角生长方向。",
+      "formula": "/* 按对齐角锁死缩放原点，退场时长收紧为进场的 0.7 倍 */\n.panel[data-side=\"bottom\"][data-align=\"end\"] { transform-origin: 100% 0; }\n.panel      { transform: scale(var(--pm-scale, 0.95)); transition: transform calc(var(--pm-dur) * 0.7) var(--ease-out); }\n.panel.open { transform: none; transition: transform var(--pm-dur, 160ms) var(--ease-out); }",
+      "principles": "菜单相对触发按钮绝对定位，transform-origin 设在贴着按钮的那个角，从 0.95 加透明度起步，160ms 强减速进场，退场取 0.7 倍时长。打开前量一次视口余量，下方或一侧放不下就翻转。菜单里「焦点所在行」就是高亮行，鼠标滑过和方向键共用一个状态，不加过渡。",
+      "scenarios": [
+        "列表行、卡片右上角的「更多操作」",
+        "工具栏里放不下的次级命令，右侧带快捷键提示",
+        "排序、分组这类单选设置，当前项打勾"
+      ],
+      "verbs": [
+        "按压",
+        "选择"
+      ],
+      "height": 380,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-popover-menu",
+        "file": "component/dp-popover-menu.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-popover-menu.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-popover-menu.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-popover-menu.js';",
+        "usage": "<dp-popover-menu aria-label=\"文档操作\"{{attrs}}>\n  <button slot=\"trigger\" aria-label=\"更多操作\">⋯</button>\n  <option value=\"rename\" data-kbd=\"R\">重命名</option>\n  <option value=\"copy\" data-kbd=\"⌘ L\">复制链接</option>\n  <hr>\n  <option value=\"delete\" data-tone=\"danger\">移到废纸篓</option>\n</dp-popover-menu>\n\n<script>\n  document.querySelector('dp-popover-menu')\n    .addEventListener('dp-select', (e) => console.log(e.detail.value));\n</script>",
+        "attrMap": {
+          "placement": "placement",
+          "size": "size",
+          "theme": "theme",
+          "--pm-dur": "duration",
+          "--pm-scale": "scale",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "placement",
+          "label": "弹出位置",
+          "type": "select",
+          "value": "bottom-end",
+          "options": [
+            {
+              "value": "bottom-end",
+              "label": "下方靠右"
+            },
+            {
+              "value": "bottom-start",
+              "label": "下方靠左"
+            },
+            {
+              "value": "top-end",
+              "label": "上方靠右"
+            },
+            {
+              "value": "top-start",
+              "label": "上方靠左"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "label": "尺寸",
+          "type": "select",
+          "value": "md",
+          "options": [
+            {
+              "value": "md",
+              "label": "中 (行高 34px)"
+            },
+            {
+              "value": "sm",
+              "label": "小 (行高 30px)"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "--pm-dur",
+          "label": "进场时长",
+          "type": "range",
+          "min": 0,
+          "max": 400,
+          "step": 10,
+          "value": 160,
+          "unit": "ms"
+        },
+        {
+          "name": "--pm-scale",
+          "label": "起始缩放",
+          "type": "range",
+          "min": 0.8,
+          "max": 1,
+          "step": 0.01,
+          "value": 0.95
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-popover-menu.js",
+        "stage/popover.html"
+      ]
+    }
+  },
+  "palette": {
+    "how": "一个输入框加一列命令，命令写成 <option value> 子元素（data-group 分组、data-kbd 快捷键、data-keywords 补拼音或英文别名）。边打字边模糊筛选并用 mark 标出命中的字；↑↓ 移动高亮行，回车执行，Esc 先清空输入、再关闭。modal 变体默认由 ⌘K 唤起。",
+    "params": {
+      "进场": "--cp-dur 默认 180ms，从 scale 0.97 加上移 6px",
+      "退场": "进场时长 × 0.7",
+      "列表最大高度": "--cp-list-height 默认 268px",
+      "面板宽度": "--cp-width 默认 560px",
+      "行高": "38px",
+      "唤起键": "hotkey 默认 mod+k"
+    },
+    "fit": "命令或目的地在 8 个以上、用户主要靠键盘的工具",
+    "avoid": "只有几个固定操作的页面；搜索的是内容而不是命令（需要另接数据源和加载态）",
+    "status": "可参考",
+    "aliases": [
+      "命令面板",
+      "command palette",
+      "cmd k",
+      "⌘K",
+      "快捷键",
+      "键帽",
+      "kbd",
+      "快速跳转",
+      "模糊搜索",
+      "命中高亮",
+      "搜索命令",
+      "spotlight"
+    ],
+    "states": [
+      "关闭",
+      "打开（空输入，按组显示）",
+      "筛选中（命中高亮）",
+      "无结果",
+      "某行高亮",
+      "输入法拼写中"
+    ],
+    "a11y": {
+      "键盘": "↑↓ 循环移动，回车执行，Esc 先清空再关闭，Tab 留在输入框",
+      "读屏": "输入框为 combobox，列表为 listbox，aria-activedescendant 指向高亮行",
+      "焦点": "打开时进输入框，关闭后回到打开前的元素",
+      "输入法": "拼写途中不筛选，回车不执行",
+      "减弱动效": "直接显示，不缩放不位移"
+    },
+    "credit": "本机自有：按 living/_stage/README.md 的 V2 规范原创，无第三方素材。",
+    "code": "component/dp-command-palette.js、stage/palette.html",
+    "stage": {
+      "page": "stage/palette.html",
+      "name": "命令面板",
+      "blurb": "边打边筛，命中的字被标出，回车执行，右侧是键帽。",
+      "pitch": "让熟手不离开键盘就能跳转和执行：一个入口搜到所有命令，顺便学会快捷键。",
+      "contrast": {
+        "naive": "很多搜索弹窗给高亮行加了 200ms 过渡，连按方向键时像踩在泥里；中文输入法拼字中途就乱筛甚至回车误执行。",
+        "better": "高亮行零过渡即时响应方向键，模糊筛选同时标亮命中字并按连续匹配优先排序，输入法拼写期间锁定筛选与回车，Esc 先清空再关闭。"
+      },
+      "tryIt": "按 ⌘K 或点触发按钮打开面板，用中文或拼音输入几个字看命中高亮，快速连按 ↑↓ 感受零延迟切换，再连按两次 Esc 观察「先清输入再关面板」。",
+      "formula": "/* 连续命中优先于跳字命中；输入法拼写态拦截筛选与回车 */\nif (composing) return;\nconst score = continuousMatch ? 100 - idx : fuzzyOrderedScore(query, target);\n// 高亮行直接切背景、不加 transition，避免高频方向键拖手",
+      "principles": "筛选先找整段连续命中，再找按顺序跳着命中，多个词要同时满足，结果按分数排。高亮行跟着方向键瞬间切换，不加过渡，因为这是每天按几百次的操作。中文输入法拼写途中不筛选，回车只确认候选字不执行命令。浮层从 0.97 加上移 6px 进场，180ms。",
+      "scenarios": [
+        "⌘K 全局唤起：跳转页面、新建内容、切换设置",
+        "内嵌在首页，当搜索框兼命令入口",
+        "命令多到菜单放不下、需要按名字找的专业工具"
+      ],
+      "verbs": [
+        "输入",
+        "选择"
+      ],
+      "height": 480,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-command-palette",
+        "file": "component/dp-command-palette.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-command-palette.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-command-palette.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-command-palette.js';",
+        "usage": "<dp-command-palette variant=\"modal\" placeholder=\"搜索或输入命令\"{{attrs}}>\n  <option value=\"inbox\" data-group=\"导航\" data-kbd=\"G I\">打开收件箱</option>\n  <option value=\"new\" data-group=\"操作\" data-kbd=\"⌘ N\">新建研究笔记</option>\n  <option value=\"export\" data-group=\"操作\" data-hint=\"Markdown\" data-keywords=\"daochu export\">导出当前笔记</option>\n</dp-command-palette>\n\n<script>\n  const palette = document.querySelector('dp-command-palette');\n  // 默认 ⌘K / Ctrl+K 唤起，也可以手动 palette.show()\n  palette.addEventListener('dp-run', (e) => console.log(e.detail.id));\n</script>",
+        "attrMap": {
+          "variant": "variant",
+          "theme": "theme",
+          "--cp-dur": "duration",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "形态",
+          "type": "select",
+          "value": "modal",
+          "options": [
+            {
+              "value": "modal",
+              "label": "浮层"
+            },
+            {
+              "value": "inline",
+              "label": "内嵌"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "--cp-dur",
+          "label": "进场时长",
+          "type": "range",
+          "min": 0,
+          "max": 400,
+          "step": 10,
+          "value": 180,
+          "unit": "ms"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-command-palette.js",
+        "stage/palette.html"
+      ]
+    }
+  },
+  "check": {
+    "how": "一行可勾选的任务。点一下：圆框填满，对勾用 stroke-dashoffset 一笔画出，随后一条 1.5px 的线用 background-size 从左划过文字，文字退成灰色。任务文字放默认插槽，时间和负责人放 meta 插槽。",
+    "params": {
+      "划线时长": "--ck-dur 默认 280ms，cubic-bezier(0.65, 0, 0.35, 1)",
+      "对勾": "200ms，延迟 60ms",
+      "填框": "140ms",
+      "按下缩放": "0.88，100ms",
+      "松手回弹": "380ms 弹簧",
+      "取消勾选": "各步 100～120ms",
+      "行高": "md 40px / sm 34px"
+    },
+    "fit": "需要让「完成」这个动作有确定感的清单",
+    "avoid": "表单里的同意条款、多选筛选（用普通复选框）；一屏上百行的密集表格（动效会吵）",
+    "status": "可参考",
+    "aliases": [
+      "勾选",
+      "任务项",
+      "待办",
+      "todo",
+      "checkbox",
+      "划掉",
+      "划线",
+      "删除线",
+      "strikethrough",
+      "完成任务",
+      "核对清单",
+      "checklist",
+      "可勾选任务"
+    ],
+    "states": [
+      "未完成",
+      "悬停（仅精确指针）",
+      "按下",
+      "已完成",
+      "键盘焦点",
+      "禁用"
+    ],
+    "a11y": {
+      "键盘": "Tab 到达，空格或回车切换",
+      "读屏": "整行是一个 checkbox，aria-checked 表示是否完成",
+      "减弱动效": "不缩放、不逐步播放，状态直接切换",
+      "不只靠划线": "完成后同时变灰并填充勾选框"
+    },
+    "credit": "本机自有：按 living/_stage/README.md 的 V2 规范原创，无第三方素材。",
+    "code": "component/dp-check-item.js、stage/check.html",
+    "stage": {
+      "page": "stage/check.html",
+      "name": "勾选任务项",
+      "blurb": "圆框填满、对勾画出，一条线从左划过文字。",
+      "pitch": "完成一件事要有分量：三步首尾相接的反馈，让勾掉待办比点一个复选框更确定。",
+      "contrast": {
+        "naive": "原生复选框勾选瞬间把整行立刻加上静态删除线，既没有完成动作的节奏确认，连续误点取消时也显得生硬。",
+        "better": "勾选分三步错开：框填色 140ms、60ms 后一笔画出对勾、再过 20ms 从左向右划过文字并退灰；取消时三步加速至 100–120ms，按下回弹可中途打断。"
+      },
+      "tryIt": "依次点掉两三条待办观察「填框 → 画勾 → 划线」三步衔接，再快速连点同一行测试取消收回与中途打断；把右侧形状切到「方形（核对）」看核对清单变体。",
+      "formula": "/* 三步严格错峰：填框 140ms → +60ms 画勾 200ms → +80ms 划线 280ms */\n.row[aria-checked=\"true\"] .tick { stroke-dashoffset: 0; transition: stroke-dashoffset 200ms var(--ease-out) 60ms; }\n.row[aria-checked=\"true\"] .ink  { background-size: 100% 1.5px; transition: background-size var(--ck-dur, 280ms) var(--ease-in-out) 80ms; }",
+      "principles": "勾选分三步错开：框填色 140ms，60ms 后对勾用描边偏移画出 200ms，再过 20ms 划线用背景尺寸从 0 到 100% 走 280ms。划线画在行内元素的背景上，所以多行文字会按阅读顺序逐行划完。取消时三步都收成 100～120ms。按下缩到 0.88，松手用弹簧回弹，可被下一次按下打断。",
+      "scenarios": [
+        "待办清单、今日计划里一天勾几十次的任务行",
+        "上线前检查表、核对清单（方形变体）",
+        "AI 拆出的子步骤，由人逐条确认"
+      ],
+      "verbs": [
+        "按压",
+        "选择"
+      ],
+      "height": 460,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-check-item",
+        "file": "component/dp-check-item.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-check-item.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-check-item.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-check-item.js';",
+        "usage": "<dp-check-item value=\"ticket\"{{attrs}}>\n  订周三去杭州的高铁票\n  <span slot=\"meta\">今天 18:00 前</span>\n</dp-check-item>\n\n<script>\n  document.querySelector('dp-check-item')\n    .addEventListener('dp-change', (e) => console.log(e.detail.value, e.detail.checked));\n</script>",
+        "attrMap": {
+          "variant": "variant",
+          "tone": "tone",
+          "size": "size",
+          "theme": "theme",
+          "--ck-dur": "duration",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "形状",
+          "type": "select",
+          "value": "circle",
+          "options": [
+            {
+              "value": "circle",
+              "label": "圆形（待办）"
+            },
+            {
+              "value": "square",
+              "label": "方形（核对）"
+            }
+          ]
+        },
+        {
+          "name": "tone",
+          "label": "配色",
+          "type": "select",
+          "value": "ink",
+          "options": [
+            {
+              "value": "ink",
+              "label": "墨黑"
+            },
+            {
+              "value": "accent",
+              "label": "主题强调"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "label": "尺寸",
+          "type": "select",
+          "value": "md",
+          "options": [
+            {
+              "value": "md",
+              "label": "中 (行高 40px)"
+            },
+            {
+              "value": "sm",
+              "label": "小 (行高 34px)"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "--ck-dur",
+          "label": "划线时长",
+          "type": "range",
+          "min": 0,
+          "max": 600,
+          "step": 10,
+          "value": 280,
+          "unit": "ms"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-check-item.js",
+        "stage/check.html"
+      ]
+    }
+  },
+  "timeline": {
+    "how": "一天的竖向时间轴，日程写成带 data-start / data-end 的 <option> 子元素。按住日程块上下拖改时间，虚线框按 15 分钟一格标出落点；拖底边改时长；松手按速度投影吸附。重叠的日程自动并排，now 属性画出当前时间线。",
+    "params": {
+      "落位时长": "--tl-dur 默认 260ms，cubic-bezier(0.23, 1, 0.32, 1)",
+      "吸附粒度": "step 默认 15 分钟",
+      "每小时高度": "--tl-hour 默认 44px，compact 为 32px",
+      "拖动起步": "纵向超过 4px",
+      "抬起": "scale 1.015 加投影，160ms",
+      "越界阻尼上限": "64px",
+      "速度投影": "最近 80ms 手速 × 100ms"
+    },
+    "fit": "需要直接拖动来安排时间的单日视图",
+    "avoid": "跨天或整周的大日历（需要另做横向结构）；触屏上日程块会拦住页面滚动，移动端要改成长按后再拖",
+    "status": "可参考",
+    "aliases": [
+      "日程",
+      "时间轴",
+      "日历",
+      "排程",
+      "日视图",
+      "day view",
+      "calendar",
+      "schedule",
+      "时间块",
+      "time blocking",
+      "拖动改时间",
+      "日程冲突",
+      "日程时间线"
+    ],
+    "states": [
+      "静止",
+      "悬停露出拉手",
+      "选中",
+      "拖动抬起",
+      "落点框",
+      "越界阻尼",
+      "落位",
+      "改时长",
+      "只读"
+    ],
+    "a11y": {
+      "键盘": "Tab 逐个到达日程；↑↓ 挪一格，Shift 加 ↑↓ 改结束时间，回车打开",
+      "读屏": "每个日程读出标题和起止时间，改动后用 aria-live 播报新时间",
+      "减弱动效": "直接落位，不抬起、不滑动"
+    },
+    "credit": "本机自有：按 living/_stage/README.md 的 V2 规范原创，无第三方素材。",
+    "code": "component/dp-day-timeline.js、stage/timeline.html",
+    "stage": {
+      "page": "stage/timeline.html",
+      "name": "日程时间轴",
+      "blurb": "按住日程上下拖，虚线框一格一格标出落点。",
+      "pitch": "改时间不用开表单：直接把日程拖到新位置，重叠的自动并排，一眼看出冲突。",
+      "contrast": {
+        "naive": "修改时间要弹窗填起止分钟，或者拖动时日程块生硬按格跳动、既不跟手又看不清最终落点，重叠日程还经常挤成截字。",
+        "better": "日程块连续跟手抬起，虚线落点框按 15 分钟步进提前标出落点，松手按速度投影落位且途中可再次抓住；重叠日程自动分列并优先保标题完整。"
+      },
+      "tryIt": "按住「写检索改版方案」上下拖动观察虚线落点框与抬起投影，松手后在落位中途再按住打断；拖动块底边改时长，或聚焦后按 ↑↓ 与 Shift+↑↓ 键盘微调。",
+      "formula": "/* 日程块连续跟手，落点框按吸附步长对齐；松手按最近 80ms 手速投影 100ms */\nconst snappedMin = Math.round((rawMin + velocityMin * 100) / step) * step;\n/* 重叠簇贪心分列：同簇内先空出的列复给下一条，保证相邻日程不遮挡 */",
+      "principles": "日程块跟手自由移动，虚线落点框按吸附粒度一格一格跳，两者分开才能既跟手又看得清会落在哪。松手时先把块的位置换成终点，再用位移补回视觉差并过渡到 0，所以落位途中再次按住能从此刻的位置接着拖。拖出当天范围走渐增阻尼。时间重叠的日程按簇分列并排。",
+      "scenarios": [
+        "日历的单日视图、今日计划里的时间块",
+        "会议室或设备的预约排程",
+        "AI 排好一天之后，由人拖动微调"
+      ],
+      "verbs": [
+        "拖动",
+        "选择"
+      ],
+      "height": 500,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-day-timeline",
+        "file": "component/dp-day-timeline.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-day-timeline.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-day-timeline.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-day-timeline.js';",
+        "usage": "<dp-day-timeline start-hour=\"9\" end-hour=\"17\" now=\"13:45\" aria-label=\"周三的日程\"{{attrs}}>\n  <option value=\"standup\" data-start=\"09:30\" data-end=\"10:00\">晨会</option>\n  <option value=\"write\" data-start=\"10:30\" data-end=\"12:00\" data-tone=\"accent\">写检索改版方案</option>\n  <option value=\"review\" data-start=\"14:00\" data-end=\"15:30\">设计评审</option>\n</dp-day-timeline>\n\n<script>\n  document.querySelector('dp-day-timeline')\n    .addEventListener('dp-move', (e) => console.log(e.detail.id, e.detail.start, e.detail.end));\n</script>",
+        "attrMap": {
+          "density": "density",
+          "step": "step",
+          "theme": "theme",
+          "--tl-dur": "duration",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "density",
+          "label": "密度",
+          "type": "select",
+          "value": "comfortable",
+          "options": [
+            {
+              "value": "comfortable",
+              "label": "舒适 (每小时 44px)"
+            },
+            {
+              "value": "compact",
+              "label": "紧凑 (每小时 32px)"
+            }
+          ]
+        },
+        {
+          "name": "step",
+          "label": "吸附粒度",
+          "type": "select",
+          "value": "15",
+          "options": [
+            {
+              "value": "15",
+              "label": "15 分钟"
+            },
+            {
+              "value": "30",
+              "label": "30 分钟"
+            },
+            {
+              "value": "60",
+              "label": "1 小时"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "--tl-dur",
+          "label": "落位时长",
+          "type": "range",
+          "min": 0,
+          "max": 600,
+          "step": 10,
+          "value": 260,
+          "unit": "ms"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-day-timeline.js",
+        "stage/timeline.html"
+      ]
+    }
+  },
+  "compare": {
+    "how": "2～4 个备选方案各是一个带 data-value 的子元素，叠在同一格里。顶部页签或左右拖动切换，内容横向滑入；底部按钮记下采用了哪个，页签上打勾。mode=split 时把当前方案和另一个并排放着比。",
+    "params": {
+      "滑动时长": "--oc-dur 默认 320ms，cubic-bezier(0.32, 0.72, 0, 1)",
+      "拖动起步": "横向超过 6px 且横向为主",
+      "换页阈值": "投影位移超过宽度的 30%",
+      "速度投影": "最近 80ms 手速 × 160ms",
+      "越界阻尼上限": "72px",
+      "方案间距": "20px"
+    },
+    "fit": "2～4 个内容结构相近、需要来回比较后选定一个的备选",
+    "avoid": "备选超过 4 个（改用列表加预览）；各方案高度相差很大时会留出大块空白",
+    "status": "可参考",
+    "aliases": [
+      "方案对比",
+      "多方案",
+      "方案切换",
+      "备选方案",
+      "版本切换",
+      "草稿版本",
+      "compare",
+      "alternatives",
+      "variants",
+      "并排对比",
+      "采用方案",
+      "多个方案比较选择"
+    ],
+    "states": [
+      "显示某个方案",
+      "滑动中",
+      "拖动中",
+      "首尾阻尼",
+      "已采用",
+      "并排"
+    ],
+    "a11y": {
+      "键盘": "页签上 ←→ 切换，Home / End 到首尾；采用按钮可 Tab 到达",
+      "读屏": "页签为 tablist，方案为 tabpanel；看不见的方案设 inert，不进 Tab 顺序",
+      "减弱动效": "直接换页，不滑动"
+    },
+    "credit": "本机自有：按 living/_stage/README.md 的 V2 规范原创，无第三方素材。",
+    "code": "component/dp-option-compare.js、stage/compare.html",
+    "stage": {
+      "page": "stage/compare.html",
+      "name": "方案对比切换",
+      "blurb": "几个备选叠在同一处，页签或左右拖着换。",
+      "pitch": "AI 一次给了几个版本时，原地来回比较再定一个，不用上下滚着找不同。",
+      "contrast": {
+        "naive": "把 3 个候选版本竖着堆成长页，对比差异得来回上下滚；或者用普通 tab 瞬切导致高度反复跳动、页面跟着抖。",
+        "better": "全部方案叠在同一个网格格子里锁住最大高度，切换时按方向 320ms 抽屉曲线平移且支持手势横拖反悔，采用后页签打勾并支持一键切双栏并排比对。"
+      },
+      "tryIt": "点顶部页签或在方案卡片上直接左右拖动切换版本，试着拉过首尾感受阻尼；点「采用这个方案」看页签打勾，再把右侧看法切到「两个并排」。",
+      "formula": "/* 同格叠加锁定最高容器高度，位置完全由 (序号 - 当前序号) 驱动 */\n::slotted(*) { grid-area: 1 / 1; translate: calc((var(--dp-oc-i) - var(--_cur)) * (100% + 20px) + var(--_dx, 0px)) 0; }\nconst flip = Math.abs(dx + vx * 160) > width * 0.3;",
+      "principles": "所有方案放进同一个网格单元，容器高度取最高的那个，所以切换时下方内容不跳。每个方案的横向位置由「自己的序号减当前序号」算出，换页就是改一个数，320ms 抽屉曲线滑过去。拖动时把手指位移加进同一个算式，松手按速度投影决定换页还是弹回，首尾两端给阻尼。",
+      "scenarios": [
+        "AI 生成的多版草稿、多个标题、多套配色里选一个",
+        "套餐、路线、报价这类两三项备选的并排比较",
+        "设计评审时同一屏上的两种做法"
+      ],
+      "verbs": [
+        "选择",
+        "转场"
+      ],
+      "height": 440,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-option-compare",
+        "file": "component/dp-option-compare.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-option-compare.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-option-compare.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-option-compare.js';",
+        "usage": "<dp-option-compare value=\"a\" aria-label=\"回复草稿\"{{attrs}}>\n  <section data-value=\"a\" data-label=\"简短\" data-note=\"62 字，语气直接\">……</section>\n  <section data-value=\"b\" data-label=\"稳妥\" data-note=\"118 字，先确认再给安排\">……</section>\n  <section data-value=\"c\" data-label=\"详细\">……</section>\n</dp-option-compare>\n\n<script>\n  document.querySelector('dp-option-compare')\n    .addEventListener('dp-choose', (e) => console.log('采用', e.detail.value));\n</script>",
+        "attrMap": {
+          "mode": "mode",
+          "theme": "theme",
+          "--oc-dur": "duration",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "看法",
+          "type": "select",
+          "value": "single",
+          "options": [
+            {
+              "value": "single",
+              "label": "一次看一个"
+            },
+            {
+              "value": "split",
+              "label": "两个并排"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "--oc-dur",
+          "label": "滑动时长",
+          "type": "range",
+          "min": 0,
+          "max": 600,
+          "step": 10,
+          "value": 320,
+          "unit": "ms"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-option-compare.js",
+        "stage/compare.html"
+      ]
+    }
+  },
+  "detail": {
+    "how": "列表放 list 插槽、详情放 detail 插槽，组件只管导航和转场。点带 data-id 的行，详情从右侧推入，列表后退并压暗；返回可点左上角、按 Esc 或按住详情页往右拖。宽度够时自动变左右双栏，选中行带 aria-current。",
+    "params": {
+      "推入时长": "--ld-dur 默认 380ms，cubic-bezier(0.32, 0.72, 0, 1)",
+      "列表后退": "28%",
+      "返回阈值": "投影位移超过宽度的 40%",
+      "速度投影": "最近 80ms 手速 × 180ms",
+      "双栏断点": "breakpoint 默认 560px",
+      "标题栏高度": "46px"
+    },
+    "fit": "一层列表加一层详情的浏览结构",
+    "avoid": "三层以上的深层导航（需要真正的导航栈）；详情需要独立网址和浏览器后退的页面（用路由）",
+    "status": "可参考",
+    "aliases": [
+      "列表详情",
+      "master-detail",
+      "主从视图",
+      "推入",
+      "push navigation",
+      "列表推入",
+      "返回手势",
+      "侧滑返回",
+      "swipe back",
+      "双栏",
+      "split view",
+      "详情页",
+      "列表详情侧栏"
+    ],
+    "states": [
+      "列表",
+      "推入中",
+      "详情",
+      "拖动返回中",
+      "弹回",
+      "双栏未选中",
+      "双栏已选中"
+    ],
+    "a11y": {
+      "键盘": "列表行用按钮，回车打开；详情里 Esc 返回",
+      "焦点": "打开后落到返回按钮，返回后回到刚才那一行",
+      "读屏": "被盖住的页面设 inert；双栏下选中行带 aria-current",
+      "减弱动效": "直接切换，不滑动"
+    },
+    "credit": "本机自有：按 living/_stage/README.md 的 V2 规范原创，无第三方素材。",
+    "code": "component/dp-list-detail.js、stage/detail.html",
+    "stage": {
+      "page": "stage/detail.html",
+      "name": "列表推入详情",
+      "blurb": "点一行，详情从右推入；按住往右拖可以返回。",
+      "pitch": "窄屏逐层推入、宽屏自动双栏，同一份列表和详情两种屏幕都不用重写。",
+      "contrast": {
+        "naive": "简单切换 display 会让用户瞬间丢失层级感，既没有原列表后退的纵深暗示，也无法像原生页面那样向右拖回。",
+        "better": "单个 0→1 进度变量同时驱动详情推入与列表 28% 视差后退压暗，右拖超过 40% 投影宽度即返回，宽屏自动切为无位移双栏并给后台页加 inert。"
+      },
+      "tryIt": "点列表任意一行看详情从右推入、列表退后压暗，再按住详情页向右拖动中途松手试「弹回」和快速甩出试「返回」；把布局切到「双栏」看自动适配。",
+      "formula": "/* 同一进度 --_p ∈ [0, 1] 同步驱动列表视差与详情推入 */\n.list   { translate: calc(var(--_p) * -28%) 0; }\n.detail { translate: calc((1 - var(--_p)) * 100%) 0; }\nconst shouldBack = (dx + vx * 180) > width * 0.4;",
+      "principles": "推入由一个 0 到 1 的进度量驱动：列表向左退 28% 并压暗，详情从整屏之外推进来，380ms 抽屉曲线。返回手势直接改这个进度，松手时位移加速度投影超过四成宽度就返回，否则弹回。组件自身宽度不小于 560px 时切成双栏，不再做位移。被盖住的那一页设为 inert。",
+      "scenarios": [
+        "收件箱、消息、工单这类先扫列表再看正文的界面",
+        "设置页从分组进入下一层",
+        "侧栏或弹层里嵌的小型列表加详情"
+      ],
+      "verbs": [
+        "选择",
+        "转场"
+      ],
+      "height": 480,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-list-detail",
+        "file": "component/dp-list-detail.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-list-detail.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-list-detail.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-list-detail.js';",
+        "usage": "<dp-list-detail list-title=\"收件箱\" style=\"height: 420px\"{{attrs}}>\n  <div slot=\"list\">\n    <button data-id=\"m1\">林夏 · 第四季度排期初稿</button>\n    <button data-id=\"m2\">周叙 · 设计评审纪要</button>\n  </div>\n  <article slot=\"detail\"></article>\n  <span slot=\"empty\">选一封查看正文</span>\n</dp-list-detail>\n\n<script>\n  const view = document.querySelector('dp-list-detail');\n  // 转场开始前发出，这时把详情内容换好\n  view.addEventListener('dp-open', (e) => {\n    view.setAttribute('detail-title', e.detail.id);\n    view.querySelector('[slot=detail]').textContent = '……';\n  });\n</script>",
+        "attrMap": {
+          "layout": "layout",
+          "theme": "theme",
+          "--ld-dur": "duration",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "layout",
+          "label": "布局",
+          "type": "select",
+          "value": "stack",
+          "options": [
+            {
+              "value": "stack",
+              "label": "推入（窄屏）"
+            },
+            {
+              "value": "split",
+              "label": "双栏（宽屏）"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "--ld-dur",
+          "label": "推入时长",
+          "type": "range",
+          "min": 0,
+          "max": 700,
+          "step": 10,
+          "value": 380,
+          "unit": "ms"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-list-detail.js",
+        "stage/detail.html"
+      ]
+    }
+  },
+  "toast": {
+    "how": "页面里放一个 <dp-undo-toast>，操作生效后调用 show({ message, action })。提示从屏幕边缘升起，底部细线随剩余时间变短，鼠标停在上面或聚焦时暂停；点「撤销」发出 dp-action。多条叠成一摞，可甩出关闭；update() 可把同一条从「保存中」改成「已保存」。",
+    "params": {
+      "停留时间": "duration 默认 5000ms，loading 和 error 不自动消失",
+      "进场": "--ut-dur 默认 320ms，从下方 16px、scale 0.96",
+      "退场": "180ms",
+      "叠放": "每层上移 10px、缩小 5%，最多显示 3 条",
+      "甩出阈值": "投影位移超过 56px",
+      "速度投影": "最近 80ms 手速 × 160ms",
+      "行高": "44px"
+    },
+    "fit": "可以事后撤回的破坏性操作，以及后台任务的结果回报",
+    "avoid": "无法撤回或后果严重的操作（仍然需要事前确认）；需要用户必须看到并处理的错误（放在出错位置旁边）",
+    "status": "可参考",
+    "aliases": [
+      "撤销",
+      "undo",
+      "toast",
+      "提示条",
+      "snackbar",
+      "轻提示",
+      "保存状态",
+      "保存失败",
+      "重试",
+      "失败恢复",
+      "可撤销删除",
+      "撤销提示"
+    ],
+    "states": [
+      "进场",
+      "倒计时中",
+      "悬停暂停",
+      "多条叠放",
+      "展开",
+      "拖动中",
+      "甩出",
+      "弹回",
+      "加载",
+      "成功",
+      "失败"
+    ],
+    "a11y": {
+      "键盘": "操作按钮可 Tab 到达；焦点在提示上时 Esc 关闭；可配 hotkey（如 ⌘Z）触发最新一条的操作，输入框内不抢",
+      "读屏": "区域为 aria-live polite，每条为 status",
+      "时间": "悬停、聚焦或页面切到后台时暂停计时",
+      "减弱动效": "不位移不缩放，直接出现和消失"
+    },
+    "credit": "本机自有：按 living/_stage/README.md 的 V2 规范原创，无第三方素材。",
+    "code": "component/dp-undo-toast.js、stage/toast.html",
+    "stage": {
+      "page": "stage/toast.html",
+      "name": "撤销提示条",
+      "blurb": "删错归档不弹确认窗，先执行再留可悬停展开的撤销条。",
+      "pitch": "用「先执行、可反悔」替代打断节奏的二次确认弹窗。新提示从边缘升起并自带倒计时细线，连发多条自动叠成三层、悬停散开并暂停计时，也支持横向甩出关闭、⌘Z 撤回和原地更新保存状态。",
+      "contrast": {
+        "naive": "每次归档或删除都弹出「确定要这么做吗」，连续处理十封邮件得连点十次确认，反而更容易麻木误点。",
+        "better": "点击立刻生效不打断思路，浮出带倒计时细线的撤销条；多条自动叠放、悬停即散开并暂停倒计时，支持横向甩出和 ⌘Z 一键撤回。"
+      },
+      "tryIt": "把鼠标移到中央三层叠放的提示条上让它散开，点「撤销」或横向拖走任一条；再点下方「归档一条」与「模拟同步」看倒计时细线和原地更新。",
+      "sounds": [
+        "thud",
+        "toggle-off",
+        "success"
+      ],
+      "formula": "/* 同一套位置公式管叠放与展开：序号 --n 越大越靠后越小 */\nstacked:  translateY = (1 - n) * peek;          scale = 1 - n * 0.05;\nexpanded: translateY = (1 - n) * (height + gap); scale = 1;\n\n/* 后层不做脏投影，用微灰底 + 1px 发丝边拉开层次 */\n.toast:not([data-front=\"true\"]) {\n  background: color-mix(in srgb, var(--_ink) 3%, var(--_bg));\n  box-shadow: 0 0 0 1px rgba(23, 24, 26, 0.065);\n}\n\n/* 甩出判定：当前位移 + 最近手速投影超过 56px 即关闭 */\nconst projected = Math.abs(dx + vx * 160);\nif (projected > 56) dismiss(id, \"swipe\");",
+      "principles": "每条提示放在同一个网格单元，靠序号 --n 决定叠在第几层，越旧越靠后越小；居中模式按展开后总高度预留热区，悬停散开不会滑出指针。计时在悬停、聚焦、拖动和页面切到后台时暂停，剩余时间用 scaleX 细线表示。可横向或朝边缘甩出关闭，同一条可原地更新为加载或成功态。",
+      "scenarios": [
+        "归档、删除、移动这类想让用户少点一次确认的操作",
+        "保存中、已保存、保存失败并重试的原地状态回报",
+        "连续操作后的多条结果汇总，默认叠放不遮主内容"
+      ],
+      "verbs": [
+        "按压",
+        "加载"
+      ],
+      "height": 420,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-undo-toast",
+        "file": "component/dp-undo-toast.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-undo-toast.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-undo-toast.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-undo-toast.js';",
+        "usage": "<dp-undo-toast id=\"toast\" hotkey=\"mod+z\"{{attrs}}></dp-undo-toast>\n\n<script>\n  const toast = document.getElementById('toast');\n  const id = toast.show({\n    message: '已归档「设计评审纪要」',\n    detail: '点右侧按钮或按 ⌘Z 立即撤回',\n    action: '撤销',\n    dismissible: true,\n  });\n  toast.addEventListener('dp-action', (e) => {\n    if (e.detail.id === id) restore();\n  });\n\n  // 后台保存：同一条提示原地更新\n  toast.show({ id: 'sync', message: '正在同步…', tone: 'loading' });\n  toast.update('sync', { message: '已同步', tone: 'success', duration: 2800 });\n</script>",
+        "attrMap": {
+          "variant": "variant",
+          "position": "position",
+          "theme": "theme",
+          "peek": "peek",
+          "radius": "radius",
+          "life": "duration",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "样式",
+          "type": "select",
+          "value": "surface",
+          "options": [
+            {
+              "value": "surface",
+              "label": "白色叠卡"
+            },
+            {
+              "value": "inverse",
+              "label": "深色条"
+            }
+          ]
+        },
+        {
+          "name": "position",
+          "label": "位置",
+          "type": "select",
+          "value": "center",
+          "options": [
+            {
+              "value": "center",
+              "label": "居中展示"
+            },
+            {
+              "value": "bottom-center",
+              "label": "底部居中"
+            },
+            {
+              "value": "bottom-right",
+              "label": "右下角"
+            },
+            {
+              "value": "top-center",
+              "label": "顶部居中"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "peek",
+          "label": "露边高度",
+          "type": "range",
+          "min": 6,
+          "max": 24,
+          "step": 1,
+          "value": 13,
+          "unit": "px"
+        },
+        {
+          "name": "radius",
+          "label": "圆角",
+          "type": "range",
+          "min": 8,
+          "max": 26,
+          "step": 1,
+          "value": 18,
+          "unit": "px"
+        },
+        {
+          "name": "life",
+          "label": "停留时间",
+          "type": "range",
+          "min": 2000,
+          "max": 10000,
+          "step": 500,
+          "value": 5000,
+          "unit": "ms"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-undo-toast.js",
+        "stage/toast.html"
+      ]
+    }
+  }
+}

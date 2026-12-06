@@ -1,0 +1,110 @@
+{
+  "manage": {
+    "how": "面向具备跨会话记忆能力的 AI 助手管理卡：顶部总开关控制是否读写记忆（关闭时只提示暂停、不删已有条目）；每条记忆清晰标注来源与日期，支持原地行内改写、单条暂停、点「遗忘」并立刻在底栏提供「撤销遗忘」防误删。",
+    "params": {
+      "总开关": "关闭时显示暂停提示条并降低列表透明度，不删除已有记录",
+      "单条控制": "原地行内编辑 / 单条暂停恢复 / 遗忘后底栏可撤销",
+      "快速新增": "底栏输入框回车即按当前分类插入顶部"
+    },
+    "fit": "管理 5～30 条跨会话保存的用户偏好、项目背景与输出习惯",
+    "avoid": "海量知识库文档检索（改用文档列表或搜索面板）",
+    "status": "可参考",
+    "aliases": [
+      "记忆管理",
+      "长期偏好",
+      "memory panel",
+      "记忆开关",
+      "撤销遗忘"
+    ],
+    "states": [
+      "启用记忆态",
+      "总开关暂停读写态",
+      "行内编辑态",
+      "遗忘后可撤销态"
+    ],
+    "a11y": {
+      "键盘": "总开关带 role=switch，分类与行内动作按钮全部原生可达",
+      "读屏": "底栏撤销托盘绑定 role=status 与 aria-live=polite",
+      "减弱动效": "关闭按钮与列表透明度过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/memory-panel）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-memory-panel.js、stage/manage.html",
+    "stage": {
+      "page": "stage/manage.html",
+      "name": "长期记忆管理面板",
+      "problem": "AI 交互",
+      "blurb": "把助手记住的偏好透明摆出来：顶栏总开关一键暂停读写不删库，按分类筛选，逐条原地改写、暂停、遗忘并可撤销。",
+      "pitch": "面向具备跨会话记忆能力的 AI 助手管理卡：顶部总开关控制是否读写记忆（关闭时只提示暂停、不删已有条目）；每条记忆清晰标注来源与日期，支持原地行内改写、单条暂停、点「遗忘」并立刻在底栏提供「撤销遗忘」防误删。",
+      "contrast": {
+        "naive": "助手偷偷记住用户提过的一句临时偏好，后面每次回答都跑偏，用户既看不到记了什么也改不掉。",
+        "better": "每条记忆自带来源日期，支持逐条行内编辑、临时暂停与带撤销托盘的遗忘操作，加上底栏直接手动补充。"
+      },
+      "tryIt": "点右上总开关试暂停记忆；点某条的「改」「暂停」或「遗忘」，观察底部出现撤销条并点「撤销遗忘」找回；也可在底部新增一条偏好。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 遗忘时缓存原索引与条目对象，点击撤销按原位插回 */\nthis._lastDeleted = { idx, item: this._items.splice(idx, 1)[0] };\nthis._items.splice(this._lastDeleted.idx, 0, this._lastDeleted.item);",
+      "principles": "记忆系统让用户安心的前提是「看得见、改得了、停得住、删错能捡回」，绝不做黑盒写入。",
+      "scenarios": [
+        "AI 对话应用设置页中的用户偏好、写作习惯与长期事实管理",
+        "让用户手动校对和撤销模型自动提取记忆的透明面板"
+      ],
+      "verbs": [
+        "输入",
+        "选择",
+        "按压"
+      ],
+      "height": 450,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-memory-panel",
+        "file": "component/dp-memory-panel.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-memory-panel.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-memory-panel.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-memory-panel.js';",
+        "usage": "<dp-memory-panel{{attrs}} enabled=\"true\"></dp-memory-panel>",
+        "attrMap": {
+          "enabled": "enabled",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "enabled",
+          "label": "启用记忆",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

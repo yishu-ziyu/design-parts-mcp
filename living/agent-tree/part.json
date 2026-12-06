@@ -1,0 +1,113 @@
+{
+  "tree": {
+    "how": "以可折叠层级树呈现主协调器与多层并行子 Agent 的实时进度：左侧 1px 导轨线标明父子归属，四态圆点区分运行中、等待、完成与失败，右侧用等宽数字右对齐显示耗时，点击或用方向键选中节点时在底栏亮出详情并派发事件。",
+    "params": {
+      "行高与缩进": "默认行高 34px（紧凑 28px），每层缩进 16px 配 1px 层级导轨线",
+      "四态语义": "running（强调色脉动）/ waiting（琥珀空心环）/ done（绿色对勾）/ failed（红色叉号）",
+      "键盘导航": "ArrowUp/Down 切换可见行，ArrowRight 展开或进入子项，ArrowLeft 收起或返回父项"
+    },
+    "fit": "多 Agent 编排工作台、并行工具子调用与子代理状态树监控面板",
+    "avoid": "单条线性工具调用记录（改用 ai-trace-view#list），或执行前需要勾选跳过的计划卡（改用 plan-checklist#card）",
+    "status": "可参考",
+    "aliases": [
+      "多 Agent 树",
+      "子代理树",
+      "并发树",
+      "agent tree",
+      "subagent tree",
+      "协作树",
+      "层级进度"
+    ],
+    "states": [
+      "展开多层树态",
+      "分支折叠态",
+      "节点选中与底栏详情态",
+      "运行中 / 等待 / 完成 / 失败四态",
+      "紧凑密度态（compact）"
+    ],
+    "a11y": {
+      "键盘": "遵循 WAI-ARIA TreeView 规范，上下方向键移动行、左右方向键展开/收起或跳回父节点、回车或空格选中",
+      "读屏": "容器标 role=tree，行节点标 role=treeitem、aria-selected 与 aria-expanded，底栏摘要带 role=status",
+      "减弱动效": "支持 prefers-reduced-motion 与 reduced-motion 属性，停用运行中脉动与箭头旋转"
+    },
+    "credit": "视觉与层级排布参考 affectui.com（https://affectui.com）公开 Agent Tree 形态，结合本机视觉拆解零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-agent-tree.js、stage/tree.html",
+    "stage": {
+      "page": "stage/tree.html",
+      "name": "多 Agent 任务树",
+      "problem": "AI 交互",
+      "blurb": "主协调器带着多层并行子 Agent 一起跑时，用层级导轨、四态小点与等宽耗时一眼看清谁卡住了。",
+      "pitch": "当一个总请求分出多个子 Agent 并行干活时，平铺消息流很快会乱成一团。这棵轻量协作树把层级归属、运行/等待/完成/失败四态和单节点耗时收进紧凑行里，点哪行就在底栏亮出细节，键盘左右方向键即可收放分支。",
+      "contrast": {
+        "naive": "普通做法把所有子 Agent 的日志按时间混在同一条聊天流里，用户完全看不出谁是谁派出的、哪个分支失败了。",
+        "better": "1px 竖向导轨线直接表达父子归属，失败分支自动标红，右侧等宽耗时一眼扫出瓶颈节点。"
+      },
+      "tryIt": "点击节点行切换底部详情摘要，点「并行测试组」前的箭头折叠或展开子节点，也可以先点中一行再按键盘上下左右方向键体验树形导航。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* WAI-ARIA TreeView 键盘规则：右展开/进子项，左收起/回父项 */\nif (e.key === 'ArrowRight') { hasChildren && collapsed ? toggle(id) : focusNext(); }\nif (e.key === 'ArrowLeft')  { hasChildren && !collapsed ? toggle(id) : focusParent(parentId); }",
+      "principles": "树行本身只留「状态点 + 名字 + 一句短角色 + 右侧等宽耗时」四个信号，把冗长说明下放到点击选中的单行底栏，保证整棵树一眼可读且在 366px 窄屏不挤压换行。",
+      "scenarios": [
+        "多 Agent 协作编排器的主任务与子代理树形监控面板",
+        "并行工具调用、多路检索与分片构建任务的层级状态视图"
+      ],
+      "verbs": [
+        "按压",
+        "选择"
+      ],
+      "height": 370,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-agent-tree",
+        "file": "component/dp-agent-tree.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-agent-tree.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-agent-tree.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-agent-tree.js';",
+        "usage": "<dp-agent-tree id=\"tree\"{{attrs}} title=\"协作树\"></dp-agent-tree>\n\n<script>\n  const el = document.getElementById('tree');\n  el.nodes = [{ id: 'root', name: '主协调器', status: 'running', duration: '4.2s', children: [] }];\n  el.addEventListener('dp-select', (e) => console.log(e.detail));\n</script>",
+        "attrMap": {
+          "density": "density",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "density",
+          "label": "行高密度",
+          "type": "select",
+          "value": "comfortable",
+          "options": [
+            { "value": "comfortable", "label": "标准（34px）" },
+            { "value": "compact", "label": "紧凑（28px）" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-agent-tree.js",
+        "stage/tree.html"
+      ]
+    }
+  }
+}

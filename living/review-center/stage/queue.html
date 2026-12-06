@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>键盘快审风险工作台 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-review-center.js"></script>
+</head>
+<body>
+<dp-review-center id="rc"></dp-review-center>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-review-center");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("rc");
+  const sampleItems = () => [
+    {
+      id: "r1", kind: "客户回复", age: "2 分钟前", risk: "high", agent: "售后草稿助手",
+      title: "回应企业客户 SLA 赔付询问",
+      why: "涉及违约赔付比例承诺，超出自动回复权限阈值",
+      before: "本次故障共持续 28 分钟，依据标准企业协议我们将为您减免 ",
+      shaky: "本月 15% 的订阅费用",
+      after: "，明细将在下期账单自动抵扣。",
+      note: "模型从旧版模板推算 15%，但当前客户签约条款为 10%。",
+    },
+    {
+      id: "r2", kind: "外发公告", age: "6 分钟前", risk: "mid", agent: "更新日志助手",
+      title: "发布维护窗口停机通知",
+      why: "包含具体维护起止时间，需核对时区表述",
+      before: "系统将于本周六凌晨 ",
+      shaky: "02:00 – 03:30 (UTC)",
+      after: " 进行数据库升级，期间只读接口保持可用。",
+      note: "面向国内用户建议改写为北京时间 10:00 – 11:30。",
+    },
+    {
+      id: "r3", kind: "工单分派", age: "11 分钟前", risk: "low", agent: "分诊助手",
+      title: "将证书续期告警指派给基础架构组",
+      why: "常规抽检样本，低置信度阈值触发",
+      before: "网关证书将在 12 天后过期，建议由 ",
+      shaky: "基础架构值班组",
+      after: " 在本周三前完成轮换并回填验证记录。",
+      note: "已核对服务归属表，置信度 84%。",
+    },
+  ];
+  el.items = sampleItems();
+  el.addEventListener("dp-review", (e) => sfx(e.detail.verdict === "approved" ? "toggle-on" : "tick"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.items = sampleItems();
+    await wait(550);
+    el.skip();
+    await wait(550);
+    el.decide("approved");
+  });
+</script>
+</body>
+</html>

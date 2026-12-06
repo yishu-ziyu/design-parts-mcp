@@ -1,0 +1,101 @@
+{
+  "graph": {
+    "how": "把「为什么要拆成多 Agent 并行跑」一图讲透的可视化组件：顶部主控代理拆出三条彩色贝塞尔曲线分支并行作业，汇合节点标明已归队比例（如 2/3）；底部并排对比 200k 窗口下的各分支上下文占用（主控仅 7k，重阅读由子代理分担），点击任一分支可单独高亮该路径。",
+    "params": {
+      "阶段切换": "支持规划拆解 / 并行运行中 / 全部分支汇合三态演进",
+      "路径聚焦": "点击底部任一分支行，其余路径淡化至 0.28 突出当前轨",
+      "上下文条": "按 200k 窗口上限对比主控与各子代理的上下文消耗"
+    },
+    "fit": "1 个主控代理拆出 2～4 个并行子代理并等待汇总的运行视图",
+    "avoid": "常驻固定团队各自持续运行不同任务（改用 agent-lanes）",
+    "status": "可参考",
+    "aliases": [
+      "分支合流图",
+      "并行分叉图",
+      "agent branches",
+      "多代理上下文",
+      "fork join"
+    ],
+    "states": [
+      "规划拆解态",
+      "并行运行中（2/3）态",
+      "全部汇合定稿态",
+      "单分支高亮筛选态"
+    ],
+    "a11y": {
+      "键盘": "阶段切换与底部分支筛选行均为原生 button，键盘顺序可达",
+      "读屏": "SVG 附带 role=img 与中文 aria-label，占用数字等宽清晰",
+      "减弱动效": "关闭进度条宽度与行背景过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/agent-branches）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-agent-branches.js、stage/graph.html",
+    "stage": {
+      "page": "stage/graph.html",
+      "name": "多分支并行合流图",
+      "problem": "AI 交互",
+      "blurb": "Git 分支图式展示主控拆出多路子代理并行执行再合流：主控虚线等待最慢一路归队，底部对比主控与各分支的上下文窗口消耗。",
+      "pitch": "把「为什么要拆成多 Agent 并行跑」一图讲透的可视化组件：顶部主控代理拆出三条彩色贝塞尔曲线分支并行作业，汇合节点标明已归队比例（如 2/3）；底部并排对比 200k 窗口下的各分支上下文占用（主控仅 7k，重阅读由子代理分担），点击任一分支可单独高亮该路径。",
+      "contrast": {
+        "naive": "只用扁平日志列表输出多子代理并行调用，根本看不出哪几路在同时跑、主控在等谁，也看不出各分支省了多少主上下文。",
+        "better": "彩色分叉/合流轨 + 主控虚线等待 + 底部 200k 上下文占用条，点击分支即可聚焦整条路径。"
+      },
+      "tryIt": "点右上「切换阶段」观察从「规划拆解 → 并行运行 → 3/3 已汇合」的连线与上下文增长；点下方任一分支名单独高亮对应路径。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* SVG 三次贝塞尔曲线绘制 Git 风格分叉与汇合，底部按 usedK/200 编码各分支上下文占比 */\npath = `M ${forkX} ${leadY} C ${forkX+24} ${leadY}, ${forkX+16} ${y}, ${forkX+42} ${y}`;",
+      "principles": "多代理并行最有价值的信息只有两件：谁还在拖住汇合点，以及每个子代理各自消化了多少上下文。",
+      "scenarios": [
+        "深度报告生成、多模块代码分析等 Fan-out / Fan-in 并行 Agent 监控",
+        "向用户或开发者解释主控上下文为何保持轻量的可观测视图"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 410,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-agent-branches",
+        "file": "component/dp-agent-branches.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-agent-branches.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-agent-branches.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-agent-branches.js';",
+        "usage": "<dp-agent-branches{{attrs}} title=\"季度市场研报\"></dp-agent-branches>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "picker": {
+    "how": "放在对话输入框附近的紧凑按钮与锚定浮层：一处同时切换底层模型与三档推理强度（快速 / 标准 / 深度），入口按钮用三格信号条直白反映当前档位，面板内附简短耗时与适用提示，支持方向键选择、回车确认、Esc 关闭并把焦点返还原按钮。",
+    "params": {
+      "推理档位": "fast（1 格，约 1 秒）/ balanced（2 格，约 4 秒）/ deep（3 格，约 15 秒）",
+      "浮层入场": "170ms cubic-bezier(0.2, 0, 0, 1) 位移 -4px + scale(0.985) 展开",
+      "布局形态": "pill（入口胶囊 + 浮层）/ bar（模型按钮与内联三档分段并排）"
+    },
+    "fit": "AI 对话输入框工具栏、Agent 工作台模型与深度思考档位切换器",
+    "avoid": "包含数十个参数的后台配置表单，或不需要档位区分的普通下拉框",
+    "status": "可参考",
+    "aliases": [
+      "推理强度",
+      "思考档位",
+      "模型切换",
+      "reasoning effort",
+      "model selector",
+      "快速深度",
+      "模型选择器"
+    ],
+    "states": [
+      "收起紧凑胶囊态",
+      "展开锚定浮层态（open）",
+      "快速 / 标准 / 深度三档切换",
+      "内联条形态（bar）",
+      "键盘方向键选中与 Esc 焦点返还"
+    ],
+    "a11y": {
+      "键盘": "入口按钮按回车/空格/向下箭头打开，菜单内上下方向键移动选项，回车选中，Esc 关闭并返还焦点到原按钮",
+      "读屏": "入口按钮带 aria-haspopup=listbox 与 aria-expanded，模型项标 role=option 与 aria-selected，耗时提示带 role=status",
+      "减弱动效": "支持 prefers-reduced-motion 与 reduced-motion 属性，关闭浮层缩放位移与箭头旋转"
+    },
+    "credit": "开源移植自 kvnkld/aicss（https://github.com/kvnkld/aicss，packages/react/src/reasoning-effort/ReasoningEffort.tsx，MIT）与 vercel/ai-elements（https://github.com/vercel/ai-elements，packages/elements/src/model-selector.tsx，Copyright 2023 Vercel, Inc.，Apache-2.0），已零依赖重写为原生 Web Component。",
+    "code": "component/dp-reasoning-picker.js、stage/picker.html",
+    "stage": {
+      "page": "stage/picker.html",
+      "name": "推理强度与模型切换",
+      "problem": "AI 交互",
+      "blurb": "在一个锚定浮层里同时切模型与推理档位，并直接给出耗时与适用场景提示。",
+      "pitch": "用户发消息前常在「快一点」还是「想深一点」之间拿捏。把模型切换与快速 / 标准 / 深度三档强度收进同一个轻量浮层按钮里，顺手告诉用户大概等几秒，选完焦点自动回原位，不打断打字节奏。",
+      "contrast": {
+        "naive": "普通做法把模型下拉框和思考开关拆在设置页两处，只写抽象英文档位名，用户不知道调高后会慢多少。",
+        "better": "入口按钮用三格小条直接亮出当前档位，点开就在原地切强度和模型，每档配一句白话耗时提示，键盘方向键与 Esc 焦点返还完整可用。"
+      },
+      "tryIt": "在面板里切换「快速 / 标准 / 深度」看上方速度提示与三格信号条变化，点选不同模型自动收起浮层，再按方向键与 Esc 测试键盘焦点返还。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 关闭浮层后把焦点准确返还给触发按钮，保证键盘流不断线 */\ncloseMenu(returnFocus = false) {\n  this.removeAttribute('open');\n  if (returnFocus) requestAnimationFrame(() => this.shadowRoot.querySelector('.trigger')?.focus());\n}",
+      "principles": "遵循「算力花费在影响行为时要看得见」：把抽象的推理预算翻译成用户可感知的耗时与任务复杂度提示，同时保持入口按钮单行克制不抢输入框视觉重心。",
+      "scenarios": [
+        "AI 对话与写作应用的输入框底部模型与思考深度调节入口",
+        "编码 Agent 针对不同难度任务临时切换快速/深度推理档位"
+      ],
+      "verbs": [
+        "按压",
+        "选择"
+      ],
+      "height": 390,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-reasoning-picker",
+        "file": "component/dp-reasoning-picker.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-reasoning-picker.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-reasoning-picker.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-reasoning-picker.js';",
+        "usage": "<dp-reasoning-picker id=\"picker\"{{attrs}} effort=\"balanced\"></dp-reasoning-picker>\n\n<script>\n  const el = document.getElementById('picker');\n  el.models = [{ id: 'm-pro', name: '通用旗舰模型', note: '复杂规划与代码' }];\n  el.addEventListener('dp-change', (e) => console.log(e.detail));\n</script>",
+        "attrMap": {
+          "variant": "variant",
+          "effort": "effort",
+          "open": "open",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "展示形态",
+          "type": "select",
+          "value": "pill",
+          "options": [
+            { "value": "pill", "label": "紧凑胶囊" },
+            { "value": "bar", "label": "内联工具条" }
+          ]
+        },
+        {
+          "name": "effort",
+          "label": "推理强度",
+          "type": "select",
+          "value": "balanced",
+          "options": [
+            { "value": "fast", "label": "快速" },
+            { "value": "balanced", "label": "标准" },
+            { "value": "deep", "label": "深度" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "open",
+          "label": "展开浮层",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-reasoning-picker.js",
+        "stage/picker.html"
+      ]
+    }
+  }
+}

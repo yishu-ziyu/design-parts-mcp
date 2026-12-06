@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图标分段切换 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  :root {
+    --v-accent: #3c4f9e;
+    --v-icon-bg: #ffffff;
+  }
+  :root[data-theme="dark"] {
+    --v-accent: #7c98ff;
+    --v-icon-bg: #272932;
+  }
+
+  .card {
+    width: min(380px, calc(100vw - 40px));
+    padding: 20px 16px 16px;
+  }
+  .head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 4px 16px;
+  }
+  .head h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .head span {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .view {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: var(--radius-control);
+    background: var(--wash);
+  }
+  .view i {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--v-icon-bg);
+    flex: none;
+    display: grid;
+    place-items: center;
+    color: var(--v-accent);
+    box-shadow: 0 0 0 0.5px var(--hair);
+  }
+  .view i svg {
+    width: 19px;
+    height: 19px;
+    display: block;
+  }
+  .view b {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .view small {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-expanding-tabs.js"></script>
+</head>
+<body>
+  <article class="card stage-card" id="tabs-card">
+    <div class="head">
+      <h1>饮食手账</h1>
+      <span class="num">12 月 · 已记 23 餐</span>
+    </div>
+    <dp-expanding-tabs id="tabs" value="list" variant="pill" size="md"></dp-expanding-tabs>
+    <div class="view" aria-live="polite">
+      <i id="v-icon" aria-hidden="true"></i>
+      <div id="v-copy">
+        <b id="v-title"></b>
+        <small id="v-hint"></small>
+      </div>
+    </div>
+  </article>
+<script type="module">
+  await customElements.whenDefined("dp-expanding-tabs");
+  const tabsEl = document.getElementById("tabs");
+  const vIcon = document.getElementById("v-icon");
+  const vTitle = document.getElementById("v-title");
+  const vHint = document.getElementById("v-hint");
+  const vCopy = document.getElementById("v-copy");
+
+  const ITEMS = [
+    {
+      id: "moments",
+      label: "瞬间",
+      hint: "随手拍下的一口，按拍摄时刻排开",
+      icon: '<svg viewBox="0 0 21 21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="9" width="15" height="9" rx="2"/><path d="M4.5 6.5h12M6 3.8h9"/></svg>',
+    },
+    {
+      id: "calendar",
+      label: "月历",
+      hint: "一个月的餐桌，每天一格缩略图",
+      icon: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="3.5" width="15" height="14" rx="2"/><path d="M2.5 8h15M6.5 1.5v4M13.5 1.5v4"/></svg>',
+    },
+    {
+      id: "list",
+      label: "列表",
+      hint: "按日期串起每一餐，最近的在上面",
+      icon: '<svg viewBox="0 0 19 16" fill="currentColor"><path d="M0 2.5A2.5 2.5 0 0 1 2.5 0h14A2.5 2.5 0 0 1 19 2.5v11a2.5 2.5 0 0 1-2.5 2.5h-14A2.5 2.5 0 0 1 0 13.5Zm2.5.5v2h2V3Zm4 0v2h10V3Zm-4 4v2h2V7Zm4 0v2h10V7Zm-4 4v2h2v-2Zm4 0v2h10v-2Z" fill-rule="evenodd"/></svg>',
+    },
+    {
+      id: "places",
+      label: "地点",
+      hint: "在地图上看吃过的店",
+      icon: '<svg viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 18.5c3-3.2 6.5-6.5 6.5-10.5a6.5 6.5 0 0 0-13 0c0 4 3.5 7.3 6.5 10.5Z"/><circle cx="9" cy="8" r="2"/></svg>',
+    },
+    {
+      id: "friends",
+      label: "饭友",
+      hint: "和谁一起吃过，按次数排序",
+      icon: '<svg viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8.5" cy="5" r="3.7"/><path d="M1.5 17c.5-3.7 3.5-6 7-6s6.5 2.3 7 6M15 1.5a3.7 3.7 0 0 1 0 7.2M18 11.2c2.5.8 4 3 4.4 5.8"/></svg>',
+    },
+  ];
+
+  let isReduced = false;
+  const reducedMQ = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function paintSummary(item, animate = true) {
+    if (!item) return;
+    vIcon.innerHTML = item.icon;
+    vTitle.textContent = item.label;
+    vHint.textContent = item.hint;
+    if (animate && !isReduced && !reducedMQ.matches) {
+      vCopy.animate(
+        [
+          { opacity: 0, transform: "translateY(4px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+      );
+    }
+  }
+
+  tabsEl.items = ITEMS;
+  paintSummary(ITEMS[2], false);
+
+  let timers = [];
+  const stopIntro = () => {
+    timers.forEach(clearTimeout);
+    timers = [];
+  };
+
+  tabsEl.addEventListener("dp-tab-change", (e) => {
+    stopIntro();
+    paintSummary(e.detail.item, true);
+  });
+
+  function intro() {
+    stopIntro();
+    tabsEl.select("list", { emit: false });
+    paintSummary(ITEMS[2], false);
+    timers = [
+      setTimeout(() => {
+        tabsEl.select("places", { emit: false });
+        paintSummary(ITEMS[3], true);
+      }, 700),
+      setTimeout(() => {
+        tabsEl.select("calendar", { emit: false });
+        paintSummary(ITEMS[1], true);
+      }, 1500),
+      setTimeout(() => {
+        tabsEl.select("list", { emit: false });
+        paintSummary(ITEMS[2], true);
+      }, 2300),
+    ];
+  }
+
+  stage.on("variant", (v) => tabsEl.setAttribute("variant", v));
+  stage.on("size", (v) => tabsEl.setAttribute("size", v));
+  stage.on("--tab-w", () => {
+    const active = tabsEl.value;
+    tabsEl.measure();
+    requestAnimationFrame(() => tabsEl.select(active, { emit: false }));
+  });
+  stage.on("reduced", (v) => {
+    isReduced = v === "true";
+    tabsEl.toggleAttribute("reduced-motion", isReduced);
+  });
+  stage.onTheme((theme) => tabsEl.setAttribute("theme", theme));
+  stage.onReplay(intro);
+
+  intro();
+</script>
+</body>
+</html>

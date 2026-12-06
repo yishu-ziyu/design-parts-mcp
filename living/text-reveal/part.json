@@ -1,0 +1,118 @@
+{
+  "blur": {
+    "how": "面向品牌宣言、落地页标题与引导首句的文字入场效果：使用浏览器原生 Intl.Segmenter 准确切分中文词组与字素（不拆碎组合字符），依次以错峰延时从 blur(8px) 与 0.35em 低位上浮清晰；读屏层完整保留原句，开启减弱动效立即静止清晰呈现。",
+    "params": {
+      "拆解模式": "word（按中文词组/英文词）/ char（按字素逐字）",
+      "错峰节奏": "按词 46ms / 逐字 24ms，单段时长 680ms",
+      "深浅适配": "浅色 8px 柔焦，深色自动柔和至 6px 防止发灰"
+    },
+    "fit": "1～2 句短标题或开场宣言的入场强调",
+    "avoid": "大段正文说明或高频刷新的流式对话文本",
+    "status": "可参考",
+    "aliases": [
+      "文字入场",
+      "柔焦显字",
+      "text reveal",
+      "逐词显现",
+      "逐字模糊"
+    ],
+    "states": [
+      "按词显现态",
+      "逐字显现态",
+      "重播入场态",
+      "减弱动效即时清晰态"
+    ],
+    "a11y": {
+      "键盘": "模式切换与重播按钮原生可达",
+      "读屏": "视觉切片标 aria-hidden=true，sr-only 一次性完整呈现整句",
+      "减弱动效": "关闭所有模糊、位移与错峰动画，文字直接清晰落位"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，motion/text-reveal.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-text-reveal.js、stage/blur.html",
+    "stage": {
+      "page": "stage/blur.html",
+      "name": "柔焦文字入场",
+      "problem": "视觉与工具",
+      "blurb": "依托 Intl.Segmenter 按词或逐字拆分中英文，每一段从柔焦模糊轻轻上浮清晰落位，读屏器一次读全句。",
+      "pitch": "面向品牌宣言、落地页标题与引导首句的文字入场效果：使用浏览器原生 Intl.Segmenter 准确切分中文词组与字素（不拆碎组合字符），依次以错峰延时从 blur(8px) 与 0.35em 低位上浮清晰；读屏层完整保留原句，开启减弱动效立即静止清晰呈现。",
+      "contrast": {
+        "naive": "直接按空格切分中文会把整句话当成一大块毫无错峰，或者拆成几十个 span 导致屏幕阅读器逐字结巴朗读。",
+        "better": "原生 Intl.Segmenter 兼顾中英文按词/逐字切分 + sr-only 完整句无障碍隔离 + 柔焦上浮节奏自然不浮夸。"
+      },
+      "tryIt": "点左下「按词显现 / 逐字显现」对比两种错峰节奏，点右下「重播入场」随时再看一遍，也可切换深色模式观察减弱后的 6px 柔焦。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 原生 Intl.Segmenter 切词/切字，每片按 --i 错峰从 blur(8px) 上浮显现 */\nanimation: tr-in var(--tr-dur) cubic-bezier(0.2, 0.7, 0.2, 1) both;\nanimation-delay: calc(var(--i) * var(--tr-stagger));",
+      "principles": "好的文字入场让人感受到句子被轻轻放上纸面，既不拖慢阅读，也不伤害无障碍与正常换行。",
+      "scenarios": [
+        "落地页首屏主标题、产品宣言句与引导页欢迎语",
+        "需要克制、低干扰强调首句重点的展示卡片"
+      ],
+      "verbs": [
+        "按压",
+        "转场"
+      ],
+      "height": 270,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-text-reveal",
+        "file": "component/dp-text-reveal.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-text-reveal.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-text-reveal.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-text-reveal.js';",
+        "usage": "<dp-text-reveal{{attrs}} by=\"word\" text=\"把交互细节做到位，界面就会自己开口说话。\"></dp-text-reveal>",
+        "attrMap": {
+          "by": "by",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "by",
+          "label": "拆解粒度",
+          "type": "select",
+          "value": "word",
+          "options": [
+            {
+              "value": "word",
+              "label": "按词显现"
+            },
+            {
+              "value": "char",
+              "label": "逐字显现"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

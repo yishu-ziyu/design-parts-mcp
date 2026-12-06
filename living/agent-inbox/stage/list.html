@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>后台任务收件箱 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-agent-inbox.js"></script>
+</head>
+<body>
+<dp-agent-inbox id="ai" filter="all"></dp-agent-inbox>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-agent-inbox");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("ai");
+  const sampleTasks = () => [
+    {
+      id: "t1", title: "生成季度费用异常核对报告", summary: "检测到 3 笔超预算支出，待确认是否发给财务群",
+      status: "needs", model: "Opus 5.5", elapsed: "2 分 18 秒",
+      steps: [
+        { text: "拉取近 90 天云账单明细（1,420 条）", ago: "2 分钟前" },
+        { text: "比对各环境预算红线，标出 3 处异常峰值", ago: "1 分钟前" },
+        { text: "生成摘要草稿，等待确认群发范围", ago: "刚刚" },
+      ],
+    },
+    {
+      id: "t2", title: "批量检查 12 个页面移动端排版", summary: "已完成 8 / 12 页 366px 视口截图巡检",
+      status: "running", model: "Sonnet 5", elapsed: "46 秒",
+      steps: [
+        { text: "启动无头浏览器加载本地预览服务", ago: "46 秒前" },
+        { text: "正在比对后 4 页横向溢出指标", ago: "进行中" },
+      ],
+    },
+    {
+      id: "t3", title: "同步外部工单状态至项目周报", summary: "远端接口返回 429 限流，等待人工重试",
+      status: "failed", model: "Sonnet 5", elapsed: "1 分 04 秒",
+      steps: [
+        { text: "已读取 18 条已关闭工单标题", ago: "1 分钟前" },
+        { text: "拉取工单评论时触发 429 限流中断", ago: "30 秒前" },
+      ],
+    },
+    {
+      id: "t4", title: "清理失效静态资源引用", summary: "移除 5 处无用图标路径并验证构建通过",
+      status: "done", model: "Sonnet 5", elapsed: "38 秒",
+      steps: [
+        { text: "扫描组件模板与样式表引用", ago: "5 分钟前" },
+        { text: "构建检查全部通过", ago: "4 分钟前" },
+      ],
+    },
+  ];
+  el.tasks = sampleTasks();
+  el.addEventListener("dp-task-action", () => sfx("toggle-on"));
+  stage.on("filter", (v) => el.setAttribute("filter", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.tasks = sampleTasks();
+    await wait(550);
+    el.act("t1", "approve");
+    await wait(800);
+    el.tasks = sampleTasks();
+  });
+</script>
+</body>
+</html>

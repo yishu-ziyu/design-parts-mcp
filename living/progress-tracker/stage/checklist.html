@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自绘勾选进度清单 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-progress-tracker.js"></script>
+</head>
+<body>
+<dp-progress-tracker id="pt" title="快速开始清单"></dp-progress-tracker>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-progress-tracker");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("pt");
+  el.steps = [
+    { id: "s1", label: "创建首个项目空间", done: true, tag: "已完成" },
+    { id: "s2", label: "接入 Git 仓库与预览分支", done: true, tag: "2 分钟" },
+    { id: "s3", label: "配置构建告警通知", done: false, tag: "1 分钟" },
+    { id: "s4", label: "邀请首位协作伙伴", done: false, tag: "可选" },
+  ];
+  el.addEventListener("dp-change", (e) => sfx(e.detail.done ? "toggle-on" : "tick"));
+  stage.on("autoPlay", (v) => el.toggleAttribute("auto-play", v === "true"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.toggleStep("s3"); await wait(450);
+    el.toggleStep("s4"); await wait(850);
+    el.toggleStep("s3"); el.toggleStep("s4");
+  });
+</script>
+</body>
+</html>

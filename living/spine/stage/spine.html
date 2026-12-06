@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>树状侧栏导航 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  dp-spine-nav {
+    width: min(272px, calc(100vw - 40px));
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-spine-nav.js"></script>
+</head>
+<body>
+  <dp-spine-nav
+    id="spine"
+    brand="工作区"
+    action-label="新建会话"
+    value="running"
+    accent="blue"
+    sound="true"
+  ></dp-spine-nav>
+<script type="module">
+  await customElements.whenDefined("dp-spine-nav");
+  const nav = document.getElementById("spine");
+
+  nav.setAttribute(
+    "logo",
+    '<svg viewBox="0 0 40 40" fill="none"><rect x="4" y="4" width="32" height="32" rx="9" stroke="currentColor" stroke-width="2.4"/><path d="M12 20C12 15.5 17 15.5 20 20C23 24.5 28 24.5 28 20C28 15.5 23 15.5 20 20C17 24.5 12 24.5 12 20Z" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  );
+
+  nav.items = [
+    {
+      id: "home",
+      label: "主页",
+      icon: '<svg viewBox="0 0 18 18"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5L9 3.5L15 8.5V14.5C15 15.33 14.33 16 13.5 16H4.5C3.67 16 3 15.33 3 14.5V8.5Z"/><path d="M7.5 16V11H10.5V16"/></g></svg>',
+    },
+    {
+      id: "tasks",
+      label: "任务",
+      expanded: false,
+      icon: '<svg viewBox="0 0 18 18"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5H13.5C14.33 4.5 15 5.17 15 6V14.5C15 15.33 14.33 16 13.5 16H4.5C3.67 16 3 15.33 3 14.5V6C3 5.17 3.67 4.5 4.5 4.5H6"/><rect x="6" y="2.75" width="6" height="3.5" rx="1"/><path d="M6.5 10H11.5M6.5 13H11.5"/></g></svg>',
+      children: [
+        { id: "running", label: "进行中", count: 3 },
+        { id: "queued", label: "已排队", count: 12 },
+        { id: "done", label: "已完成", count: 48 },
+      ],
+    },
+    {
+      id: "skills",
+      label: "技能",
+      icon: '<svg viewBox="0 0 18 18"><path d="M9.5 2.5L4.5 10H8L7.5 15.5L13.5 8H10L9.5 2.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    },
+    {
+      id: "memory",
+      label: "记忆",
+      icon: '<svg viewBox="0 0 18 18"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.75L15.5 6L9 9.25L2.5 6L9 2.75Z"/><path d="M2.5 9.5L9 12.75L15.5 9.5M2.5 13L9 16.25L15.5 13"/></g></svg>',
+    },
+    {
+      id: "settings",
+      label: "设置",
+      icon: '<svg viewBox="0 0 18 18"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="9" r="2.75"/><circle cx="9" cy="9" r="5.5"/><path d="M9 1.75V3.5M9 14.5V16.25M1.75 9H3.5M14.5 9H16.25"/></g></svg>',
+    },
+  ];
+
+  stage.on("accent", (v) => nav.setAttribute("accent", v));
+  stage.on("sound", (v) => {
+    if (v === "false") nav.removeAttribute("sound");
+    else nav.setAttribute("sound", "true");
+  });
+  stage.on("reduced", (v) => nav.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => nav.setAttribute("theme", theme));
+  stage.onReplay(() => nav.replay());
+
+  nav.replay();
+</script>
+</body>
+</html>

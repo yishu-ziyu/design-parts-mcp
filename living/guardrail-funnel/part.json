@@ -1,0 +1,123 @@
+{
+  "stages": {
+    "how": "面向对外客服与自动化 Agent 的确定性安全护栏看板：上方居中收窄的漏斗条清晰量化每一道防线拦下多少流量、最终多少请求安全送达用户；点击任一层即可在底部检视最近命中的具体拦截样例，对允许人工介入的越限调用支持点击「仅本次放行」，硬性越权（如只读环境删表）标为硬性拦截。",
+    "params": {
+      "居中漏斗": "每层进度条按相对首层占比居中收窄，留存百分比清晰可读",
+      "周期切换": "1h / 24h / 7d 三套流量数据一键切换",
+      "样例放行": "可放行样例点击「仅本次放行」立即回写通过计数，硬性红线不开放放行"
+    },
+    "fit": "4～6 道顺序串联的确定性内容与工具安全检查漏斗监控",
+    "avoid": "面向终端用户单条确认某次本地命令执行（改用 tool-approval）",
+    "status": "可参考",
+    "aliases": [
+      "安全护栏",
+      "拦截漏斗",
+      "guardrail funnel",
+      "隐私脱敏",
+      "单次放行"
+    ],
+    "states": [
+      "24h 流量漏斗态",
+      "切换护栏层查看样例态",
+      "单次放行回写态",
+      "切换 1h/7d 周期态"
+    ],
+    "a11y": {
+      "键盘": "周期按钮、全部漏斗层与放行按钮均原生可达",
+      "读屏": "底部样例区绑定 aria-live=polite 播报当前选中护栏层与放行状态",
+      "减弱动效": "关闭漏斗条宽度与行底色过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/guardrail-funnel）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-guardrail-funnel.js、stage/stages.html",
+    "stage": {
+      "page": "stage/stages.html",
+      "name": "安全护栏拦截漏斗",
+      "problem": "AI 交互",
+      "blurb": "逐层漏斗统计请求经过输入检查、隐私脱敏、动作白名单与输出复检的留存比例，点选任一层核查真实拦截样例并支持单次放行。",
+      "pitch": "面向对外客服与自动化 Agent 的确定性安全护栏看板：上方居中收窄的漏斗条清晰量化每一道防线拦下多少流量、最终多少请求安全送达用户；点击任一层即可在底部检视最近命中的具体拦截样例，对允许人工介入的越限调用支持点击「仅本次放行」，硬性越权（如只读环境删表）标为硬性拦截。",
+      "contrast": {
+        "naive": "安全策略全写在网关配置里，平时看不出到底拦了多少异常请求，也分不清是误伤了正常业务还是真的挡住了攻击。",
+        "better": "漏斗量化各层损耗 + 实时真样例下挂 + 区分「可单次放行」与「硬性拦截」，兼顾安全透明与应急放行。"
+      },
+      "tryIt": "点右上「1h / 24h / 7d」切换周期；点中间不同护栏层查看该层命中的具体拦截样例；对超额退款样例点「仅本次放行」观察计数实时更新。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 每层漏斗宽度按 passed / totalRequests 居中收窄，单次放行实时递增该层通过数 */\nconst pct = ((stage.passed / total) * 100).toFixed(1);",
+      "principles": "安全护栏既要证明「真的拦住了坏事」，也要在误拦合法大额业务时给管理员留出可审计的单次放行口。",
+      "scenarios": [
+        "面向客户或内部员工的 AI 助手信任监控与合规审计后台",
+        "排查输入注入、隐私脱敏与越权调用拦截比例的安全仪表盘"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 450,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-guardrail-funnel",
+        "file": "component/dp-guardrail-funnel.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-guardrail-funnel.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-guardrail-funnel.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-guardrail-funnel.js';",
+        "usage": "<dp-guardrail-funnel{{attrs}} agent=\"客服助手\" period=\"24h\"></dp-guardrail-funnel>",
+        "attrMap": {
+          "period": "period",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "period",
+          "label": "统计周期",
+          "type": "select",
+          "value": "24h",
+          "options": [
+            {
+              "value": "1h",
+              "label": "近 1 小时"
+            },
+            {
+              "value": "24h",
+              "label": "近 24 小时"
+            },
+            {
+              "value": "7d",
+              "label": "近 7 天"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

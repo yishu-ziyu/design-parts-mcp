@@ -1,0 +1,153 @@
+{
+  "stage": {
+    "how": "真场景留在下面可交互；玻璃里放一份场景克隆，用 CSS filter 套 SVG feDisplacementMap。位移图在离屏 canvas 上按圆角矩形的有向距离场画出：边缘一圈沿法线向内推，内侧更宽更软，正中为 0，所以边上的字和线弯、中间几乎不变。拖动只改 left/top，并把克隆反向平移对齐；每帧换一个 filter id，防止 Safari 冻住第一帧。",
+    "params": {
+      "玻璃": "100×100px，圆角 16px",
+      "位移图外扩": "PAD 20px，位移图尺寸 (边长 + 40)²，1 倍采样",
+      "折射强度": "depth 60（feDisplacementMap scale，单位 px）",
+      "斜面": "splay 2、feather 24、curvature 2；smootherstep 后再取 curve 次幂",
+      "饱和度": "BOOST 0.8",
+      "高光": "glint 25 → 内阴影层透明度 .25",
+      "色散": "chroma 0；大于 0 时红通道位移 ×(1+chroma)，绿蓝 ×(1−chroma)",
+      "预设": "thick depth 120 / frosted blur 5 / cut splay 40 / plexi 橙色 tint .94",
+      "收成按钮": "边长 100→60、圆角 16→30，去 500ms、回 600ms，easeInOutCubic"
+    },
+    "code": "<div class=\"lens\"><div class=\"lens-clip\"><div class=\"lens-blur\"><div class=\"lens-refraction\"></div></div><div class=\"lens-tint\"></div><div class=\"lens-glint\"></div></div></div>\n<script>\n// 位移图：R/G = 127.5 − 法线 × 强度 × 127 × 0.8\n// 滤镜：<feImage href=map/> + <feDisplacementMap scale=depth xChannelSelector=R yChannelSelector=G/>\n// 每帧 applyFilter() 换新 id；克隆 left/top = −(玻璃位置 − PAD)\n</script>",
+    "fit": "想让一块浮层真的「弯」后面内容的地方：可拖动的放大镜、悬浮控制条、展示用的玻璃按钮",
+    "avoid": "不要用 backdrop-filter 冒充：Safari 不能把 SVG 滤镜接到 backdrop-filter 上。场景是克隆，改了真场景要重新 syncScene()；场景里用 CSS transform 动画的东西不会被折射（合成器绕过滤镜），要用 left/top 驱动。大面积或多块同时用会掉帧",
+    "replace": "场景内容、玻璃尺寸和圆角、预设",
+    "frames": [
+      "card.jpg"
+    ],
+    "credit": "CodePen mr-tipton / SVG Liquid Glass：https://codepen.io/mr-tipton/pen/YPqGgxa；每帧换 filter id 的办法来自 Aave：https://aave.com/design/building-glass-for-the-web",
+    "status": "复刻",
+    "aliases": [
+      "液态玻璃",
+      "折射玻璃",
+      "liquid glass",
+      "放大镜",
+      "feDisplacementMap",
+      "glass lens"
+    ],
+    "states": [
+      "静止",
+      "拖动中",
+      "惯性滑行回稳"
+    ],
+    "a11y": {
+      "键盘": "透镜支持 Tab 聚焦，方向键 8px 微调、Shift 加方向键 24px 加速、Home 键居中复位",
+      "减弱动效": "响应系统 prefers-reduced-motion 与 reduced-motion 属性，关闭载入滑行与惯性滑移，直接落位并保留实时折射",
+      "指针捕获": "拖拽使用 setPointerCapture 与越界橡胶阻尼，松手按速度弹簧滑停，途中可随时再抓打断"
+    },
+    "stage": {
+      "page": "stage/stage.html",
+      "name": "折射玻璃",
+      "blurb": "拖动一块真透镜：边缘沿法线把后面的字和色条弯折，正中平直不糊。",
+      "pitch": "做出真实玻璃那样的折射：透镜边缘把后面的文字和颜色弯折，还带一点红青色差，而不是用毛玻璃模糊冒充。",
+      "principles": "组件保留默认插槽中的真实场景，并自动向折射槽位同步一份轻 DOM 克隆以继承宿主样式；离屏 Canvas 按圆形、药丸或圆角矩形的有向距离场生成法线位移图，经 Shadow DOM 内 SVG feDisplacementMap 逐帧换 id 渲染折射与红青双通道色散，拖动配合 setPointerCapture 与弹簧惯性回稳。",
+      "scenarios": [
+        "设计检视放大镜与光学材质展示：拖过网格或色带即可看见真实的斜面弯折与色散",
+        "悬浮药丸控制条与标志性浮层：需要一眼区分于普通磨砂背景的高质感玻璃容器"
+      ],
+      "verbs": [
+        "拖动"
+      ],
+      "height": 400,
+      "supportsDark": true,
+      "tryIt": "按住圆形玻璃镜片在色带和网格上拖动，松手观察弹簧惯性回稳；再去右侧把「形状」切到药丸镜条、把「色散」拉到 0.14 观察红青棱边。",
+      "contrast": {
+        "naive": "普通做法只靠 backdrop-filter: blur 做毛玻璃，整块均匀发糊、边缘完全平直，既看不出物理厚度，也无法在 Safari 里套用光学折射。",
+        "better": "用离屏 Canvas 沿圆角矩形有向距离场画出法线位移图，再喂给 SVG feDisplacementMap，做到中心平直清晰、斜面真实弯折，并逐帧换滤镜 ID 避开 Safari 首帧冻结。"
+      },
+      "sounds": ["tap", "thud"],
+      "formula": "// 圆角矩形 SDF 斜面位移图（中心 0，边缘沿法线推入）\namt = Math.pow(smootherstep(1 - Math.abs(sdf) / span), curve);\nR = 127.5 - nx * amt * 127 * 0.8;\nG = 127.5 - ny * amt * 127 * 0.8;",
+      "component": {
+        "tag": "dp-liquid-glass",
+        "file": "component/dp-liquid-glass.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件；内置取自同目录 glass.js 的 SDF 位移图与 SVG 折射引擎）",
+        "install": "将 component/dp-liquid-glass.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-liquid-glass.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-liquid-glass.js';",
+        "usage": "<dp-liquid-glass{{attrs}}>\n  <div class=\"scene-content\">放置要被折射的页面内容</div>\n</dp-liquid-glass>",
+        "attrMap": {
+          "shape": "shape",
+          "theme": "theme",
+          "depth": "depth",
+          "size": "size",
+          "curve": "curve",
+          "chroma": "chroma",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "shape",
+          "label": "形状",
+          "type": "select",
+          "value": "lens",
+          "options": [
+            { "value": "lens", "label": "圆形镜片" },
+            { "value": "pill", "label": "药丸镜条" },
+            { "value": "card", "label": "圆角镜片" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "depth",
+          "label": "折射强度",
+          "type": "range",
+          "min": 0,
+          "max": 120,
+          "step": 1,
+          "value": 46
+        },
+        {
+          "name": "size",
+          "label": "玻璃大小",
+          "type": "range",
+          "min": 56,
+          "max": 150,
+          "step": 1,
+          "value": 104,
+          "unit": "px"
+        },
+        {
+          "name": "curve",
+          "label": "曲率",
+          "type": "range",
+          "min": 0.3,
+          "max": 3,
+          "step": 0.1,
+          "value": 2
+        },
+        {
+          "name": "chroma",
+          "label": "色散",
+          "type": "range",
+          "min": 0,
+          "max": 0.25,
+          "step": 0.01,
+          "value": 0.06
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-liquid-glass.js",
+        "glass.js",
+        "stage/stage.html"
+      ]
+    }
+  }
+}

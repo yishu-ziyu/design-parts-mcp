@@ -1,0 +1,196 @@
+{
+  "input": {
+    "how": "打字时原地把含糊词标橙、数值标蓝。字母依次跳 3 像素，背景淡入，新增高亮才动，光标位置不变。",
+    "params": {
+      "字母上跳": "3px",
+      "单字时长": "340ms",
+      "错峰": "18ms",
+      "背景淡入": "450ms",
+      "字号": "12.9px/21px",
+      "橙底/字": "#fbdcc8 / #d9541e",
+      "蓝底/字": "#dde7fb / #2a5bc4",
+      "绿底/字": "#def0e0 / #2d8a4a"
+    },
+    "code": ".hl.wave{animation:bgin .45s ease both}\n.hl.wave i{display:inline-block;animation:hop .34s cubic-bezier(.3,.6,.3,1) both;animation-delay:calc(var(--i)*18ms)}\n@keyframes hop{0%{translate:0 0}40%{translate:0 -3px}100%{translate:0 0}}\n@keyframes bgin{from{background-color:transparent}}",
+    "fit": "输入框里要实时标出系统听懂了什么",
+    "avoid": "长文写作：每次重绘会打断输入法和选区，要换成不改文字节点的方案",
+    "replace": "识别规则和三种颜色",
+    "frames": [
+      "typed.jpg",
+      "guess.jpg"
+    ],
+    "credit": "@eyexayuh 原帖 https://x.com/eyexayuh/status/2114163990318456864"
+  },
+  "drawer": {
+    "how": "识别齐了才让抽屉从输入卡内部长高，收起时高度回 0。用测量内容高度再写内联高度的办法过渡。",
+    "params": {
+      "过渡": "height 420ms cubic-bezier(.22,1.1,.36,1)",
+      "卡片圆角": "20px",
+      "卡片宽": "470.5px"
+    },
+    "code": "#drawer{height:0;overflow:hidden;transition:height .42s cubic-bezier(.22,1.1,.36,1)}\n/* JS */\nfunction measure(){const prev=drawer.style.height;drawer.style.height='auto';const h=dw.offsetHeight;drawer.style.height=prev;return h}\nfunction fitDrawer(){drawer.style.height=measure()+'px'}",
+    "fit": "输入框需要临时附加确认内容",
+    "avoid": "附加内容很高、要滚动时：改用独立面板",
+    "replace": "抽屉里的内容",
+    "frames": [
+      "guess.jpg"
+    ],
+    "credit": "@eyexayuh 原帖 https://x.com/eyexayuh/status/2114163990318456864",
+    "status": "复刻",
+    "aliases": [
+      "输入框内抽屉",
+      "inline confirm",
+      "确认区"
+    ],
+    "states": [
+      "收起（高度 0）",
+      "展开"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时直接切至目标高度与可见状态，取消弹性过渡",
+      "键盘": "收起时抽屉设置 aria-hidden 与 inert 阻止焦点落入不可见控件；演示支持回车发送与方向键翻候选",
+      "可打断": "收起中途再次展开会以当前实时像素高度为起点反向过渡，不从 0 闪跳"
+    },
+    "stage": {
+      "page": "stage/drawer.html",
+      "name": "输入框上方确认区",
+      "blurb": "识别齐了才从输入卡内部向上长高，内容变矮时自动重测，清空平滑收回 0。",
+      "pitch": "需要用户确认时，确认内容直接从输入框上方长出来，不弹窗打断输入。内容变多变少，高度自动跟着变。",
+      "contrast": {
+        "naive": "每次需要确认指代对象就弹一个居中模态框打断输入流，或者固定一块空白占位区，没内容时也干占着高度。",
+        "better": "识别齐了再从输入卡内部平滑长高，用 ResizeObserver 跟随内容自动重测高度，中途打断或清空都能顺滑收回到 0。"
+      },
+      "tryIt": "点重播看抽屉从输入卡上方长高，切换「内嵌浅灰槽」样式，再点确认或取消看高度平滑重测和收回。",
+      "formula": "识别齐才向上长高 · ResizeObserver 实时量高 · 可打断收回至 0px",
+      "principles": "Shadow DOM 内用 ResizeObserver 持续监听抽屉内容区真实高度，展开、内容切换与确认变矮时动态写回像素高度并走 420ms cubic-bezier(0.22, 1.1, 0.36, 1) 弹性过渡；插槽区分抽屉区与输入区，支持嵌入式底抽屉与内嵌浅灰槽两种形态，对外派发 dp-confirm 与 dp-clear 事件。",
+      "scenarios": [
+        "AI 指令框与自然语言编辑：识别到修改目标和数值后，先在原地让用户确认指代对象再执行",
+        "日程或待办快速录入：解析出时间与地点后原地展出一行结构化预览，清空即收起"
+      ],
+      "verbs": [
+        "输入"
+      ],
+      "height": 400,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-inline-drawer",
+        "file": "component/dp-inline-drawer.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-inline-drawer.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-inline-drawer.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-inline-drawer.js';",
+        "usage": "<dp-inline-drawer id=\"drawer\"{{attrs}}>\n  <div slot=\"drawer\">\n    <span>确认修改右侧面板内边距为 12px？</span>\n    <button type=\"button\" data-dp-confirm>确认</button>\n    <button type=\"button\" data-dp-clear>取消</button>\n  </div>\n  <textarea placeholder=\"描述一处界面改动\"></textarea>\n</dp-inline-drawer>\n<script>\n  const el = document.querySelector('#drawer');\n  el.open();\n  el.addEventListener('dp-confirm', () => el.remeasure());\n  el.addEventListener('dp-clear', () => el.close());\n</script>",
+        "attrMap": {
+          "variant": "variant",
+          "theme": "theme",
+          "--tp-dur": "duration",
+          "--tp-over": "overshoot",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "样式",
+          "type": "select",
+          "value": "attached",
+          "options": [
+            { "value": "attached", "label": "嵌入式底抽屉" },
+            { "value": "inset", "label": "内嵌浅灰槽" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "--tp-dur",
+          "label": "过渡时长",
+          "type": "range",
+          "min": 120,
+          "max": 1000,
+          "step": 10,
+          "value": 420,
+          "unit": "ms"
+        },
+        {
+          "name": "--tp-over",
+          "label": "回弹",
+          "type": "range",
+          "min": 1,
+          "max": 1.6,
+          "step": 0.01,
+          "value": 1.1
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-inline-drawer.js",
+        "stage/drawer.html"
+      ]
+    }
+  },
+  "yn": {
+    "how": "一次只问一个猜测。Yes 确认并把原词替换成绿色方括号对象；No 或左右方向键翻到下一个，并显示第几个。",
+    "params": {
+      "按钮高": "30px",
+      "间距": "7px",
+      "预览切换": "淡出 160ms，130ms 时换内容",
+      "猜测数": "4"
+    },
+    "code": "$('#yes').onclick=resolve;$('#no').onclick=()=>setGuess(guess+1,1);\naddEventListener('keydown',e=>{if(!opened||resolved)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();showKey();setGuess(guess+(e.key==='ArrowLeft'?-1:1))}});",
+    "fit": "歧义有几个候选、一个问题就能排除",
+    "avoid": "候选很多：改成可搜索列表",
+    "replace": "问句和候选来源",
+    "frames": [
+      "guess.jpg",
+      "guess2.jpg",
+      "resolved.jpg"
+    ],
+    "credit": "@eyexayuh 原帖 https://x.com/eyexayuh/status/2114163990318456864"
+  },
+  "prev": {
+    "how": "把会被改到的部分画成斜线带，外框随数值变宽变窄，内容宽度不变，所以一眼看出改的是哪里。",
+    "params": {
+      "缩放": "0.53（局部 0.82）",
+      "斜线": "-45deg，#a9b8f4 2.6px，#e9ecfd 3.6px",
+      "内容宽": "188px",
+      "过渡": "padding 和 width 250ms"
+    },
+    "code": ".panel{--pad:24px;background:repeating-linear-gradient(-45deg,#a9b8f4 0 2.6px,#e9ecfd 2.6px 6.2px);padding:var(--pad);width:calc(188px + var(--pad)*2);transition:padding .25s,width .25s}\n.pi{background:#fff;width:188px}",
+    "fit": "改间距、尺寸这类看不见的属性",
+    "avoid": "改颜色、文案：直接显示结果更清楚",
+    "replace": "小面板内容",
+    "frames": [
+      "guess2.jpg",
+      "scale.jpg"
+    ],
+    "credit": "@eyexayuh 原帖 https://x.com/eyexayuh/status/2114163990318456864"
+  },
+  "row": {
+    "how": "四个数字可以左右拖动调整，展开后是设计令牌色阶。两种操作都同步改消息里的文字。",
+    "params": {
+      "拖动比例": "每 3px 变 1",
+      "范围": "0–64",
+      "令牌": "4 xs，8 sm，12 md，16 lg，24 xl，32 2xl"
+    },
+    "code": "n.onpointermove=e=>{if(!drag)return;const v=Math.max(0,Math.min(64,Math.round(sv+(e.clientX-sx)/3)));if(v!==px)setPx(v,false)}",
+    "fit": "数值既能精调又要贴合令牌",
+    "avoid": "触屏小目标：要加大拖动区",
+    "replace": "令牌表",
+    "frames": [
+      "resolved.jpg",
+      "scale.jpg"
+    ],
+    "credit": "@eyexayuh 原帖 https://x.com/eyexayuh/status/2114163990318456864"
+  }
+}

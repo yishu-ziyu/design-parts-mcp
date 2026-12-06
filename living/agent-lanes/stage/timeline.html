@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实时并行泳道轴 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-agent-lanes.js"></script>
+</head>
+<body>
+<dp-agent-lanes id="al2"></dp-agent-lanes>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-agent-lanes");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("al2");
+  const initData = () => ({
+    agents: [
+      { id: "res", name: "调研助手", model: "Opus 5.5" },
+      { id: "wri", name: "写作助手", model: "Sonnet 5.5" },
+      { id: "rev", name: "审校助手", model: "GPT-5" },
+      { id: "ops", name: "运维助手", model: "Gemini Flash" },
+    ],
+    tasks: [
+      { id: "t1", agentId: "res", title: "竞品定价盘点", start: 6, width: 34, status: "done", handoff: true },
+      { id: "t2", agentId: "res", title: "访谈要点整理", start: 68, width: 31, status: "running" },
+      { id: "t3", agentId: "wri", title: "起草新版定价页", start: 44, width: 55, status: "running" },
+      { id: "t4", agentId: "rev", title: "PR #482 账单校验", start: 4, width: 30, status: "done" },
+      { id: "t5", agentId: "ops", title: "同步客户台账", start: 10, width: 22, status: "failed" },
+      { id: "t6", agentId: "ops", title: "轮换生产接口密钥", start: 54, width: 44, status: "waiting", note: "涉及线上密钥替换，执行前需确认" },
+    ],
+  });
+  el.laneData = initData();
+  el.addEventListener("dp-lane-decision", () => sfx("toggle-on"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.laneData = initData();
+    await wait(600);
+    el.resolveTask("t6", "approve");
+  });
+</script>
+</body>
+</html>

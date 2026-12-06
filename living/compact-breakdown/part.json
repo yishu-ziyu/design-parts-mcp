@@ -1,0 +1,122 @@
+{
+  "card": {
+    "how": "适合并排放入仪表盘的轻量构成卡：顶部展示周期切换与大字总额，中间分段横条编码各分项比例，下方自动按占比从高到低排序；切换 7d / 30d / 90d 时排名实时变化，底栏高亮最大来源。",
+    "params": {
+      "比例条": "7px 高分段条，320ms flex-grow 过渡",
+      "联动高亮": "条段与排行行共享 data-id 双向聚焦",
+      "自动排序": "每次切换周期自动按降序重排并更新底栏最大项"
+    },
+    "fit": "3～6 个分项组成的单总量占比与周期排行对比",
+    "avoid": "超过 7 个细碎分项（需先合并长尾为「其他」）",
+    "status": "可参考",
+    "aliases": [
+      "占比卡",
+      "构成排行",
+      "compact breakdown",
+      "分段比例条",
+      "渠道分布"
+    ],
+    "states": [
+      "7d 周期态",
+      "30d 重排态",
+      "90d 重排态",
+      "单项聚焦高亮态"
+    ],
+    "a11y": {
+      "键盘": "周期切换按钮键盘可达并同步 aria-pressed",
+      "读屏": "清晰可读的金额与百分比配对文案",
+      "减弱动效": "关闭条段与行底色过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/compact-breakdown）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-compact-breakdown.js、stage/card.html",
+    "stage": {
+      "page": "stage/card.html",
+      "name": "紧凑占比排行卡",
+      "problem": "视觉与工具",
+      "blurb": "单张小卡汇总总额、分段比例条与自动重排排行行，切周期时顺滑重算且条与行双向高亮。",
+      "pitch": "适合并排放入仪表盘的轻量构成卡：顶部展示周期切换与大字总额，中间分段横条编码各分项比例，下方自动按占比从高到低排序；切换 7d / 30d / 90d 时排名实时变化，底栏高亮最大来源。",
+      "contrast": {
+        "naive": "为了看 5 个渠道占比放一张巨大的饼图，占满半屏却还要扭头对照右侧图例才能读出数值。",
+        "better": "7px 分段横条 + 对齐的数值/百分比排行表收进 360px 紧凑卡，悬停色段或行双向聚焦，切周期自动重排。"
+      },
+      "tryIt": "点右上「7d / 30d / 90d」看最大来源与排行次序动态变化；将鼠标划过分段横条或下方任意一行看双向高亮。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 切周期后自动按数值降序重排，并更新分段条 flex-grow */\nconst sorted = [...items].sort((a, b) => b.value - a.value);\nseg.style.flexGrow = String(item.value);",
+      "principles": "构成对比无需饼图：细横条给出整体比例感知，下方等宽排行表直接给出精确数值与百分比，扫读效率高得多。",
+      "scenarios": [
+        "营收渠道构成、功能使用占比、流量来源与模型分布小卡",
+        "多卡并排的首页数据概览面板"
+      ],
+      "verbs": [
+        "选择",
+        "悬停"
+      ],
+      "height": 360,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-compact-breakdown",
+        "file": "component/dp-compact-breakdown.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-compact-breakdown.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-compact-breakdown.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-compact-breakdown.js';",
+        "usage": "<dp-compact-breakdown{{attrs}} title=\"渠道营收占比\" subtitle=\"周期实收总额\" period=\"7d\"></dp-compact-breakdown>",
+        "attrMap": {
+          "period": "period",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "period",
+          "label": "统计周期",
+          "type": "select",
+          "value": "7d",
+          "options": [
+            {
+              "value": "7d",
+              "label": "近 7 天"
+            },
+            {
+              "value": "30d",
+              "label": "近 30 天"
+            },
+            {
+              "value": "90d",
+              "label": "近 90 天"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,285 @@
+{
+  "toolbar": {
+    "how": "没勾选时只有主复选框。勾任意一行，操作图标从主框右侧错峰升起；行变成深色胶囊；主框变成半选；全部取消就收回。",
+    "params": {
+      "行": "高 36px 胶囊，列宽 14 / 18 / 130 / 200，间距 12px",
+      "颜色": "未读白底描边 #EAECF0，已读 #E9EAEE，选中 #202124 白字",
+      "字体": "Geist Mono 13/19.5",
+      "图标入场": "rise .4s ease-spring，错峰 50ms",
+      "主框": "三态：空、半选（一横）、全选"
+    },
+    "code": "#actions{display:none;align-items:center}#actions.show{display:flex}#actions>*{animation:rise .4s var(--ease-spring) both}#actions>:nth-child(2){animation-delay:.05s}#actions>:nth-child(3){animation-delay:.1s}#actions>:nth-child(4){animation-delay:.15s}#actions>:nth-child(5){animation-delay:.2s}\n@keyframes rise{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}\nli{height:36px;border-radius:99px;display:grid;grid-template-columns:14px 18px 130px 200px;column-gap:12px;align-items:center;padding:0 14px;box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap;overflow:hidden;cursor:default;transition:background .15s,color .15s;transform-origin:left center}\nli.read{background:var(--read);box-shadow:none;color:var(--low)}li:hover{background:var(--soft)}li.sel{background:var(--high);color:#fff;box-shadow:none}li.sel .flag{color:var(--low)}.flag{background:none;border:0;padding:0;color:var(--low);cursor:pointer;display:flex}.flag.on svg path:first-child{fill:currentColor}\n/* JS */\nfunction sync(){const a=items(),n=a.filter(i=>i.checked).length;all.checked=n>0&&n===a.length;all.indeterminate=n>0&&n<a.length;actions.classList.toggle('show',n>0);a.forEach(i=>i.closest('li').classList.toggle('sel',i.checked))}",
+    "fit": "列表要先选后操作",
+    "avoid": "只有一个操作时：直接把按钮放在行上更简单",
+    "replace": "操作项、图标和文案",
+    "frames": [
+      "replica-selected.jpg"
+    ],
+    "credit": "机制来自 lab01.dev UI Experiment #02",
+    "page": "replica.html",
+    "status": "复刻",
+    "aliases": [
+      "批量操作条",
+      "bulk actions",
+      "multi-select toolbar",
+      "先选后操作"
+    ],
+    "states": [
+      "无勾选",
+      "部分勾选（主框半选）",
+      "全选",
+      "全部取消后收回"
+    ],
+    "a11y": {
+      "键盘": "j/k 移动焦点、x 勾选、esc 清空，工具栏内按钮支持 Tab 聚焦与提示浮层",
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时直接显隐操作区，取消弹簧与淡出延迟",
+      "可打断": "退场过程中再次勾选可立即取消收起并重新弹起"
+    },
+    "stage": {
+      "page": "stage/toolbar.html",
+      "name": "批量操作条",
+      "blurb": "勾选任意项时操作按钮错峰弹簧升起，全取消自动收回。",
+      "pitch": "平时只留一个低调的主复选框，一旦有选中项，批量操作才在手边弹出来。",
+      "contrast": {
+        "naive": "把删除、归档、标已读一整排按钮常驻灰显在表头，不仅占地方增加视觉噪音，勾选瞬间全排生硬闪现也很突兀。",
+        "better": "未选时只保留主复选框，勾选后操作图标按 50ms 错峰弹簧升起 6px，退场 140ms 干脆收起且退场中途再勾选可立刻打断重开。"
+      },
+      "tryIt": "勾选下方列表里的 1–2 行观察主框变为半选、操作图标错峰弹起，再点全选或全部取消看快速收回；把右侧样式切到「悬浮胶囊」体验底栏模式。",
+      "formula": "/* 按序号错峰 50ms 走线性弹簧进场，退场 0 延迟 140ms 快速下沉 */\n.tray.in  ::slotted(*) { animation: tb-rise var(--tb-rise-dur, 400ms) var(--_spring) both; animation-delay: calc(var(--dp-i) * var(--tb-stagger, 50ms)); }\n.tray.out ::slotted(*) { animation: tb-sink 140ms var(--_ease-out) both; animation-delay: 0ms; }",
+      "principles": "组件只封装三态主复选框与可插槽化的操作托盘，通过 selected 与 total 自动推导空、半选、全选三态；首次展开时子项按 50ms 错峰走 400ms 线性弹簧升起 6px，退场 140ms 快速下沉且中途可被打断重开。",
+      "scenarios": [
+        "收件箱、通知流与待办清单：行内表头模式贴在列表顶部，不遮挡内容",
+        "素材库与后台数据表：悬浮胶囊模式在多选时浮起，操作完一键归位"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 420,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-bulk-toolbar",
+        "file": "component/dp-bulk-toolbar.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-bulk-toolbar.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-bulk-toolbar.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-bulk-toolbar.js';",
+        "usage": "<dp-bulk-toolbar selected=\"2\" total=\"5\"{{attrs}}>\n  <button type=\"button\" data-action=\"read\" aria-label=\"标为已读\">已读</button>\n  <button type=\"button\" data-action=\"star\" aria-label=\"加星标\">星标</button>\n</dp-bulk-toolbar>\n<script>\n  const tb = document.querySelector('dp-bulk-toolbar');\n  tb.addEventListener('dp-toggle-all', (e) => console.log('全选:', e.detail.checked));\n  tb.addEventListener('dp-action', (e) => console.log('执行:', e.detail.action));\n</script>",
+        "attrMap": {
+          "variant": "variant",
+          "size": "size",
+          "theme": "theme",
+          "--tb-rise-dur": "rise-duration",
+          "--tb-stagger": "stagger",
+          "--tb-rise": "rise",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "样式",
+          "type": "select",
+          "value": "inline",
+          "options": [
+            { "value": "inline", "label": "行内表头" },
+            { "value": "floating", "label": "悬浮胶囊" }
+          ]
+        },
+        {
+          "name": "size",
+          "label": "尺寸",
+          "type": "select",
+          "value": "md",
+          "options": [
+            { "value": "sm", "label": "紧凑 (28px)" },
+            { "value": "md", "label": "标准 (32px)" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "--tb-rise-dur",
+          "label": "弹起时长",
+          "type": "range",
+          "min": 150,
+          "max": 900,
+          "step": 10,
+          "value": 400,
+          "unit": "ms"
+        },
+        {
+          "name": "--tb-stagger",
+          "label": "错峰间隔",
+          "type": "range",
+          "min": 0,
+          "max": 150,
+          "step": 5,
+          "value": 50,
+          "unit": "ms"
+        },
+        {
+          "name": "--tb-rise",
+          "label": "弹起距离",
+          "type": "range",
+          "min": 0,
+          "max": 16,
+          "step": 1,
+          "value": 6,
+          "unit": "px"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-bulk-toolbar.js",
+        "stage/toolbar.html"
+      ]
+    }
+  },
+  "archive-collapse": {
+    "how": "归档时先量出行高写成内联，再把高度收到 0，同时右移淡出，结束后移除节点，计数同步减一。这样下面的行是平滑补位。",
+    "params": {
+      "步骤": "写内联高度 → 读 offsetHeight → 加 leaving 类 → 结束后移除",
+      "过渡": "height 和 translate 280ms cubic-bezier(.4,0,.2,1)，opacity 200ms，右移 24px",
+      "减弱动效": "直接移除"
+    },
+    "code": "li.leaving{transition:height .28s cubic-bezier(.4,0,.2,1),opacity .2s,translate .28s cubic-bezier(.4,0,.2,1),margin .28s;opacity:0;translate:24px 0;height:0!important;margin-top:-2px}\n/* JS */\nfunction collapse(li){const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;if(reduce){li.remove();sync();return}li.style.height=li.offsetHeight+'px';li.offsetHeight;li.classList.add('leaving');li.addEventListener('transitionend',ev=>{if(ev.propertyName==='height'){li.remove();sync()}},{once:false})}",
+    "fit": "列表删除、归档后下面的项要补位",
+    "avoid": "虚拟列表：节点高度和移除要交给列表库",
+    "replace": "位移方向和计数逻辑",
+    "frames": [
+      "replica-selected.jpg"
+    ],
+    "credit": "机制来自 lab01.dev UI Experiment #02",
+    "page": "replica.html",
+    "status": "复刻",
+    "aliases": [
+      "归档补位",
+      "删除后补位",
+      "remove animation",
+      "collapse row",
+      "归档动画"
+    ],
+    "states": [
+      "在列表中",
+      "离开中（高度收起+右移淡出）",
+      "已移除"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时跳过高度与位移过渡，立即进入收起态并派发 dp-collapsed",
+      "键盘": "支持 j/k 移动焦点与 e 键归档，行收起时自动将焦点移交至补位上来的相邻行",
+      "可打断": "收起或 restore() 恢复中途再次切换会采集当前实时高度与透明度无缝转向，不闪回起点"
+    },
+    "stage": {
+      "page": "stage/archive-collapse.html",
+      "name": "归档后列表补位",
+      "blurb": "归档时先量行高再收零，同时水平移出淡出，下面的行严丝合缝补位。",
+      "pitch": "归档一项时，它先收起高度再离开，下面的行平滑补上来，不会一下闪没，让人看丢读到的那一行。",
+      "contrast": {
+        "naive": "点击归档直接把 DOM 节点 remove()，整张列表瞬间向上跳一格，眼睛瞬间看丢下一行；或者只做 height:0 却忘了设 inert，键盘 Tab 还会掉进隐藏行。",
+        "better": "先量实测行高写内联再 280ms 收零并行移淡出，收起态立即设 inert 与 aria-hidden 阻断误聚焦，且调用 restore() 可在收起中途无缝反向恢复。"
+      },
+      "tryIt": "点任意一行右侧归档按钮（或按 e 键）观察下方列表平滑补位，归档中途或完成后点「撤销恢复」测试可打断回弹；把右侧移出方向切到「向左移出」再试。",
+      "formula": "/* 实测高度 → 强制重排 → 高度与行距同步收零，并设 inert 保护键盘焦点 */\nshell.inert = true; shell.setAttribute(\"aria-hidden\", \"true\");\nshell.style.height = `${shell.offsetHeight}px`; void shell.offsetHeight;\nshell.classList.add(\"is-leaving\"); // height: 0, translate3d(±24px, 0, 0), opacity: 0",
+      "principles": "包裹任意插槽行并自带可一同收零的上下留白；调用 collapse() 时测量当前 offsetHeight 写为内联高度并强制重排，280ms cubic-bezier(0.4, 0, 0.2, 1) 收至 0 且同步水平位移与 200ms 线性淡出，结束后派发 dp-collapsed 通知宿主移除。",
+      "scenarios": [
+        "收件箱、通知流与待办清单：归档或标为已处理后，下一条顺滑补到视线位置",
+        "购物车与队列管理：支持向左移出与可打断的 restore() 撤销恢复，不重绘整张列表"
+      ],
+      "verbs": [
+        "转场",
+        "按压"
+      ],
+      "height": 380,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-collapsible-item",
+        "file": "component/dp-collapsible-item.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-collapsible-item.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-collapsible-item.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-collapsible-item.js';",
+        "usage": "<dp-collapsible-item id=\"row-1\"{{attrs}}>\n  <div class=\"mail-row\">设计评审纪要和待办</div>\n</dp-collapsible-item>\n<script>\n  const item = document.querySelector('#row-1');\n  item.addEventListener('dp-collapsed', () => item.remove());\n  // 归档时调用 item.collapse()，撤销时可调用 item.restore()\n</script>",
+        "attrMap": {
+          "direction": "direction",
+          "theme": "theme",
+          "--ac-dur": "duration",
+          "--ac-shift": "shift",
+          "--ac-fade": "fade",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "direction",
+          "label": "移出方向",
+          "type": "select",
+          "value": "right",
+          "options": [
+            { "value": "right", "label": "向右归档" },
+            { "value": "left", "label": "向左移出" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "--ac-dur",
+          "label": "收起时长",
+          "type": "range",
+          "min": 100,
+          "max": 900,
+          "step": 10,
+          "value": 280,
+          "unit": "ms"
+        },
+        {
+          "name": "--ac-shift",
+          "label": "移出距离",
+          "type": "range",
+          "min": 0,
+          "max": 64,
+          "step": 1,
+          "value": 24,
+          "unit": "px"
+        },
+        {
+          "name": "--ac-fade",
+          "label": "淡出时长",
+          "type": "range",
+          "min": 60,
+          "max": 600,
+          "step": 10,
+          "value": 200,
+          "unit": "ms"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-collapsible-item.js",
+        "stage/archive-collapse.html"
+      ]
+    }
+  }
+}

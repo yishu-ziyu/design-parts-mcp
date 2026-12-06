@@ -1,0 +1,116 @@
+{
+  "view": {
+    "how": "解析标准 unified diff 补丁文本，按 hunk 计数剔除文件头、保留精确旧/新行号与增删行统计，支持在统一视图与并排视图之间切换，并在每个补丁块顶部提供原地接受、拒绝与撤销操作；窄屏容器下并排视图自动折叠为单列，绝不溢出宿主宽度。",
+    "params": {
+      "视图模式": "unified（统一单列）/ split（宽屏并排，容器 ≤480px 自动堆栈）",
+      "行号与统计": "tabular-nums 等宽对齐，+N 绿色 / −M 红色语义回退",
+      "解析边界": "跟踪每个 hunk 剩余行数，避免把正文里的 +++ / --- 误判为文件头"
+    },
+    "fit": "AI 编程助手代码改写预览、补丁应用前逐块接受或拒绝确认卡片",
+    "avoid": "千行级完整代码仓库 PR 评审页（改用专用编辑器），或带原文引用批注的文章阅读器（改用 highlight-ask-landing#margin）",
+    "status": "可参考",
+    "aliases": [
+      "改动对比",
+      "代码补丁",
+      "diff 预览",
+      "增删行",
+      "逐块接受",
+      "unified diff",
+      "patch view"
+    ],
+    "states": [
+      "空补丁占位态",
+      "统一视图（unified）",
+      "并排视图（split，窄屏自适应单列）",
+      "单块已接受（accepted）",
+      "单块已拒绝（rejected，淡化划线）",
+      "逐块撤销重置"
+    ],
+    "a11y": {
+      "键盘": "视图切换分段与每个补丁块的接受 / 拒绝 / 撤销按钮均可 Tab 到达、空格回车触发",
+      "读屏": "增删统计带中文 aria-label，每个补丁块独立标记 region 与 aria-pressed",
+      "减弱动效": "支持 prefers-reduced-motion 与 reduced-motion 属性，关闭淡化与按压过渡"
+    },
+    "credit": "开源移植自 deeplethe/solid-glass（https://github.com/deeplethe/solid-glass，src/components/ui/diff-view.tsx，MIT），已零依赖重写为原生 Web Component 并扩展逐块接受/拒绝与窄屏自适应。",
+    "code": "component/dp-diff-preview.js、stage/view.html",
+    "stage": {
+      "page": "stage/view.html",
+      "name": "改动对比预览",
+      "problem": "AI 交互",
+      "blurb": "AI 提议改代码时展示文件名与增删行，支持统一/并排切换与逐块接受或拒绝。",
+      "pitch": "把模型输出的代码补丁变成可交互的确认卡片：不必整份全收或全拒，直接在对话流里按块点接受或拒绝，宽屏可并排比对，366px 手机屏自动叠成单列不撑破版面。",
+      "contrast": {
+        "naive": "普通做法直接把原始 diff 文本塞进等宽代码块，既不能分块取舍，窄屏里又常横向撑破对话框。",
+        "better": "头部一眼报出文件名与 +/− 行数，每个改动块独立带接受/拒绝与撤销，并排模式通过容器查询在窄屏自动降级。"
+      },
+      "tryIt": "先点右上角「统一 / 并排」切换排布，再分别对第一块点「接受」、第二块点「拒绝」，观察已拒块的划线淡化与一键撤销。",
+      "sounds": [
+        "toggle-on",
+        "thud",
+        "tick"
+      ],
+      "formula": "/* 按 hunk 剩余行数状态机过滤文件头，避免误伤正文中 +++ / --- */\nif (line.startsWith('-')) { oldRem--; }\nif (line.startsWith('+')) { newRem--; }\nif (oldRem <= 0 && newRem <= 0) inHunk = false;\n\n/* 窄容器自动折叠并排两列为单列，保证 366px 零水平溢出 */\n@container (max-width: 480px) { .s-row { grid-template-columns: minmax(0, 1fr); } }",
+      "principles": "用轻量状态机直接解析 unified diff 而非引入重型语法高亮库；通过 CSS container query 让组件依据自身被嵌入的卡片宽度而非整页视口自适应排布。",
+      "scenarios": [
+        "AI 编程 Agent 提案改文件前的逐块确认预览卡",
+        "配置或 Prompt 自动修改前向用户展示最小增量变更"
+      ],
+      "verbs": [
+        "按压",
+        "选择"
+      ],
+      "height": 390,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-diff-preview",
+        "file": "component/dp-diff-preview.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-diff-preview.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-diff-preview.js\"></script>\n\n// React / Vue / Vite 中直接导入即自动注册标签\nimport './dp-diff-preview.js';",
+        "usage": "<dp-diff-preview id=\"diff\"{{attrs}} filename=\"server/rate-limit.js\"></dp-diff-preview>\n\n<script>\n  const el = document.getElementById('diff');\n  el.patch = '@@ -1,2 +1,2 @@\\n-old\\n+new';\n  el.addEventListener('dp-hunk-decision', (e) => console.log(e.detail));\n</script>",
+        "attrMap": {
+          "layout": "layout",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "layout",
+          "label": "视图排布",
+          "type": "select",
+          "value": "unified",
+          "options": [
+            { "value": "unified", "label": "统一视图" },
+            { "value": "split", "label": "并排视图" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-diff-preview.js",
+        "stage/view.html"
+      ]
+    }
+  }
+}

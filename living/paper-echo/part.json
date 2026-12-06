@@ -1,0 +1,256 @@
+{
+  "pop": {
+    "how": "标题拆成单个字母，每个字母从压扁的状态弹起，略微过冲后落定，只播一次。副标题在字母快结束时从遮罩下方升上来。",
+    "params": {
+      "单字时长": "560ms",
+      "字母间隔": "55ms",
+      "缓动": "cubic-bezier(0.34, 1.35, 0.64, 1)",
+      "变形原点": "50% 80%",
+      "关键帧": "0% opacity 0, translateY(42%) scale(.72,1.18)；62% opacity 1, translateY(-6%) scale(1.05,.94)；100% 无变形",
+      "副标题": "translateY(110%)→0，520ms，cubic-bezier(0.05,0.7,0.1,1)，延迟 420ms",
+      "减弱动效": "动画关闭，直接显示；实测字母 opacity 为 1"
+    },
+    "code": "<h2 class=\"wordmark\" aria-label=\"PAPER ECHO\"><span class=\"line\" data-word=\"PAPER\"></span></h2>\n<style>\n.ch{display:inline-block;transform-origin:50% 80%;opacity:0}\n.play-title .ch{animation:letter-pop 560ms cubic-bezier(.34,1.35,.64,1) both;animation-delay:calc(var(--i)*55ms)}\n@keyframes letter-pop{0%{opacity:0;transform:translateY(42%) scale(.72,1.18)}62%{opacity:1;transform:translateY(-6%) scale(1.05,.94)}100%{opacity:1;transform:none}}\n@media (prefers-reduced-motion:reduce){.play-title .ch{animation:none!important;opacity:1;transform:none}}\n</style>\n<script>\nfunction letters(el,word,start){el.textContent='';[...word].forEach((ch,i)=>{const s=document.createElement('span');s.className='ch';s.style.setProperty('--i',start+i);s.textContent=ch;el.appendChild(s)})}\n</script>",
+    "fit": "品牌字、短标题的进场，只播一次",
+    "avoid": "长标题和正文：字越多等得越久；循环播放当装饰。给标题写 aria-label，否则读屏会逐字读",
+    "replace": "文字和字体换成自己的；字数多时减小间隔",
+    "frames": [
+      "replica-pop-160ms.jpg",
+      "replica-pop-320ms.jpg",
+      "replica-pop-1200ms.jpg"
+    ],
+    "credit": "原创笔记，无原版，未复刻。页面自述来源是黑客松项目 AI PING / paper-echo"
+  },
+  "compose": {
+    "how": "按住碎片时，一个跟手的替身离开原位。松手点在纸的范围内才算提交：替身飞向纸心缩小消失，纸上弹出标记，原碎片变暗不可再选。落在外面就直接取消。",
+    "params": {
+      "跟手偏移": "translate(-50%,-120%)，碎片停在手指上方",
+      "命中容差": "纸的矩形外扩 12px",
+      "吞入": "飞到纸心，scale(.15)；transform 280ms cubic-bezier(.75,.01,.24,.98)，opacity 200ms ease-out",
+      "落地": "280ms 后插入标记；scale .2→1.1→1，420ms cubic-bezier(.34,1.35,.64,1)",
+      "已用碎片": "opacity .28，pointer-events none",
+      "落空": "实测 data-used 未写入，纸上数量不变"
+    },
+    "code": "<style>\n.ghost-chip{position:fixed;left:0;top:0;z-index:40;pointer-events:none;opacity:0}\n.ghost-chip.eat{transition:transform 280ms cubic-bezier(.75,.01,.24,.98),opacity 200ms ease-out}\n.landed{animation:chip-land 420ms cubic-bezier(.34,1.35,.64,1) both}\n@keyframes chip-land{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}\n</style>\n<script>\nfunction hit(e,r){return e.clientX>=r.left-12&&e.clientX<=r.right+12&&e.clientY>=r.top-12&&e.clientY<=r.bottom+12}\nfunction eat(text){const r=well.getBoundingClientRect();ghost.classList.add('eat');\n  ghost.style.transform=`translate3d(${r.left+r.width/2}px,${r.top+r.height/2}px,0) translate(-50%,-50%) scale(.15)`;\n  setTimeout(()=>{hideGhost();const c=document.createElement('span');c.className='chip landed';c.textContent=text;landed.appendChild(c)},280)}\n</script>",
+    "fit": "把标签、素材收进一个容器，松手才算提交",
+    "avoid": "拖放是唯一入口的场景：本页没有键盘替代，复用时要补点击或键盘操作；容器很小且候选很多时",
+    "replace": "碎片文案、纸的外观换成自己的；容差按触控目标调大",
+    "frames": [
+      "replica-compose-held.jpg",
+      "replica-compose-landed.jpg"
+    ],
+    "credit": "原创笔记，无原版，未复刻。页面自述来源是黑客松项目 AI PING / paper-echo"
+  },
+  "fold": {
+    "how": "纸角是一个绕对角线转的 3D 铰链，正反两面都存在。拖动距离连续映射成角度，手一直控制着纸。过 0.42 松手才折住，不够就退回。翻过约 90° 后，飞起的纸片换成贴在纸面上的折痕和纸背。两角都折完，纸变成飞机。",
+    "params": {
+      "角的边长": "round(min(w,h) * 0.46)",
+      "拉力": "pull = clamp((toward*0.7 + dy)/110, 0, 1)，角度 = pull*180",
+      "提交阈值": "pull > 0.42，补间 180ms；否则退回 220ms；实测 pull .30 松手后折数仍为 0",
+      "铰链": "rotate3d(1,1,0,-deg)，透视 720px",
+      "显隐": "正面 8°<deg<92°；背面 8°<deg<88°；落地纸背从 88° 起，到 140° 全显；折痕从 100° 起",
+      "闲置呼吸": "12°–24°，每帧 ±0.12°，提示可以拉",
+      "投影": "偏移 -10k, 8+14k，模糊 6+20k，alpha .1+.32k，k = sin(deg)"
+    },
+    "code": "<style>\n.fold-stage{perspective:720px}\n.fold-sheet{position:relative;transform-style:preserve-3d;touch-action:none}\n.fold-hinge{position:absolute;top:0;transform-style:preserve-3d;pointer-events:none}\n.fold-hinge-tr{right:0;transform-origin:0 0}\n.fold-flap{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 100%)}\n.fold-flap-back{transform:rotate3d(1,1,0,180deg);background:linear-gradient(45deg,#d4c4a4,#c4b394 48%,#e8dcc4)}\n</style>\n<script>\nfunction setFlap(deg){\n  hinge.style.transform=`rotate3d(1,1,0,${-deg}deg)`;\n  const lifting=deg>8;\n  front.style.opacity=lifting&&deg<92?1:0;\n  back.style.opacity=lifting&&deg<88?1:0;\n  land.style.opacity=deg<88?0:Math.min(1,(deg-88)/52);\n  crease.style.opacity=Math.max(0,(deg-100)/80);\n  cast.style.opacity=Math.sin(Math.min(deg,180)*Math.PI/180);\n}\n// move: pull=clamp(((startX-e.clientX)*.7+(e.clientY-startY))/110,0,1); setFlap(pull*180)\n// up: pull>.42 ? tween(pull,1,180) : tween(pull,0,220)\n</script>",
+    "fit": "折起、翻开、收纳这类可逆手势；手势本身就是内容的页面",
+    "avoid": "频繁的日常操作：太慢。文件夹翻皮走 living/mosby。翻到 90° 附近纸片会消失、换成贴面的纸背，弱设备上要留意这一下的切换",
+    "replace": "纸色、字和两折后的结果换成自己的，飞机可以换成信封或徽章",
+    "frames": [
+      "replica-fold-idle.jpg",
+      "replica-fold-pull30.jpg",
+      "replica-fold-pull45.jpg",
+      "replica-fold-pull80.jpg",
+      "replica-fold-one.jpg",
+      "replica-fold-second.jpg",
+      "replica-fold-plane.jpg"
+    ],
+    "credit": "原创笔记，无原版，未复刻。页面自述来源是黑客松项目 AI PING / paper-echo"
+  },
+  "dive": {
+    "how": "卡片、折形、标枪三个形状都用 10 个点描述，点的顺序一一对应，所以能直接插值变形。圆角半径随进度收到 0。变形结束后，沿中脊把形状切成两半向两边拉开，露出下面的内容。",
+    "params": {
+      "变形时长": "1120ms",
+      "撕开时长": "560ms，ease-out cubic",
+      "分段": "u≤0.4 卡片→折形；之后折形→标枪；每段 smoothstep",
+      "全程缓动": "前半 0.4*(x/.5)^1.25，后半 0.4+0.6*(1-(1-(x-.5)/.5)^1.55)",
+      "圆角": "lerp(22,0,min(1,u*1.2))；半径小于 .85 时改直线",
+      "标枪": "翼宽 min(view.w*.26, h*.28)；上缘 .07h，下缘 .78h",
+      "撕开位移": "每边 view.w * 0.14 * e",
+      "减弱动效": "时长为 0，直接到终态"
+    },
+    "code": "<script>\nconst mix=(a,b,t)=>a.map((p,i)=>({x:p.x+(b[i].x-p.x)*t,y:p.y+(b[i].y-p.y)*t}));\nconst smooth=t=>{const x=Math.min(1,Math.max(0,t));return x*x*(3-2*x)};\nfunction flowEase(t){const x=Math.min(1,Math.max(0,t));\n  return x<.5?.4*Math.pow(x/.5,1.25):.4+.6*(1-Math.pow(1-(x-.5)/.5,1.55))}\n// cardPts、foldPts、dartPts 都返回 10 个点，顺序相同\nfunction flowPoints(u,card,fold,dart){\n  return u<=.4?mix(card,fold,smooth(u/.4)):mix(fold,dart,smooth((u-.4)/.6))}\nfunction pointsToPath(pts,radius){ /* 每个角用 Q 倒圆，rad=min(radius,d1*.4,d2*.4) */ }\n</script>",
+    "fit": "把一张卡变成转场的动作：发送、投递、从卡片进入下一页",
+    "avoid": "形状之间点数不同的情况要先补点；放在高频的小操作上太长（全程 1.68 秒）。源码每帧重写 innerHTML，长时间动画要改成只更新 d 属性",
+    "replace": "终点形状换成自己的 10 点轮廓；撕开后露出的页面接在下层",
+    "frames": [
+      "replica-dive-200ms.jpg",
+      "replica-dive-560ms.jpg",
+      "replica-dive-1120ms.jpg",
+      "replica-dive-split-end.jpg"
+    ],
+    "credit": "原创笔记，无原版，未复刻。页面自述来源是黑客松项目 AI PING / paper-echo"
+  },
+  "return": {
+    "how": "内容在同一个槽位里交接：旧层缩小消失，新层从中心放大。下拉有两档，过 28px 松手拆开正文，过 108px 松手吞进下方的抽屉；不够就退回。",
+    "params": {
+      "拆开阈值": "28px，松手后停在 36px",
+      "吞入阈值": "108px；最大跟手 170px",
+      "吞入": "再下移 80px，scale 1→.62，280ms，然后 opacity 0",
+      "退回": "220ms ease-out cubic；实测拉 20px 松手回到 0",
+      "进场": "slot-in 520ms，scale .22→1.08→1，cubic-bezier(.34,1.35,.64,1)",
+      "退场": "slot-out 280ms，scale 1→.18，cubic-bezier(.75,.01,.24,.98)；160ms 后换面",
+      "划线": "底线 background-size 0→100%，700ms，延迟 80ms",
+      "自动换面": "第一面停 720ms 后换到封皮"
+    },
+    "code": "<style>\n.slot{position:relative;overflow:hidden;touch-action:none}\n.slot-layer{position:absolute;inset:0;transform:scale(.2);opacity:0;pointer-events:none}\n.slot[data-face=\"seal\"] .layer-seal,.slot[data-face=\"open\"] .layer-open{animation:slot-in 520ms cubic-bezier(.34,1.35,.64,1) both}\n.slot.leaving .slot-layer.is-out{animation:slot-out 280ms cubic-bezier(.75,.01,.24,.98) both}\n@keyframes slot-in{0%{opacity:0;transform:scale(.22)}72%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}\n@keyframes slot-out{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.18)}}\n</style>\n<script>\n// 松手判定\nif(y>108&&face>=1) swallow();\nelse if(y>28&&face===1){setFace(2);tween(y,36,220,setY)}\nelse tween(y,face>=2?36:0,220,setY);\n</script>",
+    "fit": "同一个物件有几个状态：封面、正文、归档，不想换页也不想换容器",
+    "avoid": "源码有两处不要照抄：一是再次按下时从 0 起算，实测从 36px 跳到 1px，复用时要加上当前位移；二是过 108px 时卡片盖住了抽屉和提示字（见 replica-return-hot.jpg），要把目标留在可见处。文案「抽屉」和「信柜」也混用了",
+    "replace": "三层内容和阈值换成自己的；移动端保证拖动距离放得下 108px",
+    "frames": [
+      "replica-return-wing.jpg",
+      "replica-return-seal.jpg",
+      "replica-return-open.jpg",
+      "replica-return-hot.jpg",
+      "replica-return-swallowed.jpg"
+    ],
+    "credit": "原创笔记，无原版，未复刻。页面自述来源是黑客松项目 AI PING / paper-echo"
+  },
+  "sling": {
+    "how": "先把远处的窗灯一盏盏点亮，亮完才能拉。向下拉时皮筋跟手，飞机按体积守恒拉长变窄，地球微微退后，力度条增长。超过蓄满距离后用橡胶阻尼；力度过线才发射，不够就弹回。",
+    "params": {
+      "蓄满距离": "CHARGE 72px",
+      "发射阈值": "p > 0.22",
+      "橡胶阻尼": "limit + extra*36*0.55/(36+0.55*extra)；纵向上限 118px；实测拉 100px 得 82.79px",
+      "横向": "raw*0.62，限制 ±64px",
+      "拉伸": "scaleY = 1+p*.24；scaleX = 1/max(.72,scaleY)",
+      "皮筋": "线宽 1.6+p*1.8；透明度 p<.06 时 .15，否则 .7+p*.3；未就绪 .12",
+      "地球": "scale(1-p*.055) translateY(p*8px)",
+      "飞行": "520ms，飞向地球 42% 高度，透明度降到 .15；弹回 280ms",
+      "窗灯": "6 盏，每盏 220ms，间隔 100ms；比例 0→.38→1.28→1，分界 .34 和 .68，颜色 #ffe7a8"
+    },
+    "code": "<script>\nfunction rubber(raw,limit){const d=Math.max(0,raw);if(d<=limit)return d;\n  const extra=d-limit;return limit+(extra*36*.55)/(36+.55*extra)}\nconst squashX=s=>1/Math.max(.72,s);\nfunction bloomPulse(u){if(u<=0)return 0;if(u<.34)return u/.34*.38;\n  if(u<.68)return .38+(u-.34)/.34*.9;return 1.28-(u-.68)/.32*.28}\nfunction onMove(rawX,rawY){\n  sling.y=Math.min(118,rubber(rawY,72));sling.x=Math.max(-64,Math.min(64,rawX*.62));sling.p=Math.min(1,sling.y/72);\n  const s=1+sling.p*.24;\n  craft.style.transform=`translate(${sling.x}px,${sling.y}px) rotate(${-sling.x*.18-sling.p*8}deg) scale(${squashX(s)},${s})`}\n// 松手：sling.p>.22 ? 发射 520ms : 弹回 280ms\n</script>",
+    "fit": "有仪式感的发送、投掷、发布动作，用力的手势值得占屏幕",
+    "avoid": "日常的提交按钮；必须提供非拖动的替代入口，本页只有拖动。拉满时飞机压住了力度条和提示字（见 replica-sling-full.jpg），要留够下方空间",
+    "replace": "飞机和地球换成自己的物件和目标，窗灯换成目标上的状态点",
+    "frames": [
+      "replica-sling-bloom-mid.jpg",
+      "replica-sling-ready.jpg",
+      "replica-sling-full.jpg",
+      "replica-sling-fire.jpg",
+      "replica-sling-end.jpg"
+    ],
+    "credit": "原创笔记，无原版，未复刻。页面自述来源是黑客松项目 AI PING / paper-echo",
+    "states": [
+      "信标点亮就绪中",
+      "待命可拉弓",
+      "蓄力中（过蓄满渐增阻尼）",
+      "未过线松手回弹取消",
+      "过线松手发射"
+    ],
+    "a11y": {
+      "键盘": "飞机按钮可 Tab 聚焦，按空格或回车即可直接蓄力并发射；也支持 ↓/↑/←/→ 逐步拉弓瞄准、Esc 取消回弹",
+      "减弱动效": "响应系统 prefers-reduced-motion 与 reduced-motion 属性，信标直接点亮，发射改用轻淡出并正常触发 dp-launch",
+      "指针捕获": "拉弓区使用 setPointerCapture 捕获，拉满时为下方力度条与提示留足净空，未过线回弹中途可再次抓住"
+    },
+    "aliases": ["弹弓发射"],
+    "stage": {
+      "page": "stage/sling.html",
+      "name": "拉弓确认发送",
+      "blurb": "拉弓时皮筋跟手、纸飞机拉长变窄，过蓄满距离渐增阻尼，过线松手即发射。",
+      "pitch": "发布、寄信这类重要操作，要往回拉过一条线才会发出。没拉过线就松手，等于取消，不会误发。",
+      "principles": "待 6 盏目标信标以 220ms 过冲脉冲依次就绪后开启拉弓；指针位移经 setPointerCapture 捕获，超过蓄满距离 CHARGE 后套用双曲橡胶阻尼并按体积守恒做纵向拉伸与横向收窄；松手过阈值以 520ms ease-out cubic 飞向目标并抛出 dp-launch，未过线则由刚度 460、阻尼 28 弹簧回位，同时提供空格/回车一键发射替代。",
+      "scenarios": [
+        "定时信件投递、社区发布与彩蛋发送：用一次有阻力的拉弓手势建立确认感与仪式感",
+        "需要防误触的重要触发动作：只有拉过明确阈值才会提交，不够力度松手自动弹回"
+      ],
+      "verbs": [
+        "拖动"
+      ],
+      "height": 520,
+      "supportsDark": true,
+      "tryIt": "等顶部同心标靶上的 6 颗钴蓝信标依次亮起后，向下拉住纸飞机：未过发射线松手会弹簧回弹取消，拉过阈值松手即发射；也可以聚焦飞机直接按空格。",
+      "contrast": {
+        "naive": "重要发送直接做普通按钮容易手滑误触，加二次弹窗确认又打断手势连贯性，用户连点两下依然容易误发。",
+        "better": "用物理蓄力门槛取代弹窗：超过蓄满距离后渐增橡胶阻尼、按体积守恒纵向拉长横向收窄，不够力度松手自动弹回取消。"
+      },
+      "sounds": ["tick", "thud", "success"],
+      "formula": "// 双曲橡胶阻尼 + 体积守恒形变\nconst extra = Math.max(0, rawY - CHARGE);\nconst y = rawY <= CHARGE ? rawY : CHARGE + (extra * 36 * 0.55) / (36 + 0.55 * extra);\nconst scaleY = 1 + power * stretch, scaleX = 1 / Math.max(0.72, scaleY);",
+      "component": {
+        "tag": "dp-slingshot",
+        "file": "component/dp-slingshot.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-slingshot.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-slingshot.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-slingshot.js';",
+        "usage": "<dp-slingshot{{attrs}}></dp-slingshot>\n<script>\n  document.querySelector('dp-slingshot')\n    .addEventListener('dp-launch', (e) => console.log('已发射:', e.detail));\n</script>",
+        "attrMap": {
+          "scene": "scene",
+          "theme": "theme",
+          "charge": "charge",
+          "fire": "fire",
+          "stretch": "stretch",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "scene",
+          "label": "场景",
+          "type": "select",
+          "value": "studio",
+          "options": [
+            { "value": "studio", "label": "极简画布" },
+            { "value": "dusk", "label": "暮色窗景" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "charge",
+          "label": "蓄满距离",
+          "type": "range",
+          "min": 40,
+          "max": 120,
+          "step": 1,
+          "value": 72,
+          "unit": "px"
+        },
+        {
+          "name": "fire",
+          "label": "发射阈值",
+          "type": "range",
+          "min": 0.05,
+          "max": 0.6,
+          "step": 0.01,
+          "value": 0.22
+        },
+        {
+          "name": "stretch",
+          "label": "拉伸",
+          "type": "range",
+          "min": 0,
+          "max": 0.5,
+          "step": 0.01,
+          "value": 0.24
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-slingshot.js",
+        "stage/sling.html"
+      ]
+    }
+  }
+}

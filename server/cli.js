@@ -31,8 +31,7 @@ const HELP = `design-parts — 本地设计零件库 CLI
   design-parts open [--port N]       在浏览器打开零件库网站（需要时自动起本机服务，默认端口 ${DEFAULT_PORT}）
   design-parts serve [--port N]      只起本机服务，不打开浏览器（前台运行，Ctrl+C 停）
 
-数据源: DESIGN_NOTES_PATH（未设置时用仓库内置 library/ 快照；build / open / serve 例外，
-        先找本机活资料 ~/Desktop/AI工作资料/Design note，找不到再用快照）
+数据源: 仓库内置 living/ 为全部可复用组件唯一真源；本机存在 ~/Desktop/AI工作资料/Design note 时自动只读挂载历史研究笔记与媒体素材（设 DESIGN_NOTES_PATH=none 可强制纯独立模式）
 调用记录: DESIGN_PARTS_LOG（默认 ~/.local/state/design-parts/calls.jsonl，设为 off 关闭）`;
 
 const warn = (msg) => console.error(`[design-parts] warning: ${msg}`);
@@ -75,18 +74,9 @@ if (!cmd || cmd === "-h" || cmd === "--help" || cmd === "help") {
   process.exit(cmd ? 0 : 2);
 }
 
-// Studio 网站（living/index.html）只在活资料里有，library/ 快照里没有；
-// 所以网站相关命令在未设 DESIGN_NOTES_PATH 时优先读本机活资料，查询命令仍用快照。
-const LOCAL_NOTES = path.join(os.homedir(), "Desktop", "AI工作资料", "Design note");
-const STUDIO_CMDS = new Set(["build", "open", "serve"]);
-const studioDefault =
-  STUDIO_CMDS.has(cmd) && !process.env.DESIGN_NOTES_PATH && fs.existsSync(path.join(LOCAL_NOTES, "living", "INDEX.md"))
-    ? LOCAL_NOTES
-    : undefined;
-
 let resolved;
 try {
-  resolved = resolveRoot(studioDefault);
+  resolved = resolveRoot();
 } catch (e) {
   fail(e.message);
 }
@@ -197,12 +187,14 @@ switch (cmd) {
     break;
   }
   case "serve": {
+    if (!fs.existsSync(path.join(resolved.livingDir, "index.html"))) buildGallery(resolved);
     const port = rest[0] === "--port" ? Number(rest[1]) : DEFAULT_PORT;
-    await startServer(resolved.root, port);
+    await startServer(resolved, port);
     console.log(`Studio 本机服务已启动：http://127.0.0.1:${port}/living/index.html（Ctrl+C 停止）`);
     break;
   }
   case "open": {
+    if (!fs.existsSync(path.join(resolved.livingDir, "index.html"))) buildGallery(resolved);
     const port = rest[0] === "--port" ? Number(rest[1]) : DEFAULT_PORT;
     const url = `http://127.0.0.1:${port}/living/index.html`;
     if (!(await isServing(port))) {
@@ -210,7 +202,7 @@ switch (cmd) {
       const child = spawn(process.execPath, [fileURLToPath(import.meta.url), "serve", "--port", String(port)], {
         detached: true,
         stdio: "ignore",
-        env: { ...process.env, DESIGN_NOTES_PATH: resolved.root, DESIGN_PARTS_LOG: "off" },
+        env: { ...process.env, DESIGN_PARTS_LOG: "off" },
       });
       child.unref();
       for (let i = 0; i < 30 && !(await isServing(port)); i++) await new Promise((r) => setTimeout(r, 100));

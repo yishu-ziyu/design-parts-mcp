@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>速率限制排期器 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-rate-limit-planner.js"></script>
+</head>
+<body>
+<dp-rate-limit-planner id="rlp" limit="120"></dp-rate-limit-planner>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-rate-limit-planner");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("rlp");
+  const initRuns = () => [
+    { id: "r1", name: "收件箱分诊", start: 8, duration: 4, tpm: 48, color: "#64748b", soft: "rgba(100,116,139,0.16)" },
+    { id: "r2", name: "线索深度调研", start: 10, duration: 4, tpm: 82, color: "#7c3aed", soft: "rgba(124,58,237,0.15)" },
+    { id: "r3", name: "周报草稿撰写", start: 11, duration: 4, tpm: 68, color: "#0d9488", soft: "rgba(13,148,136,0.15)" },
+    { id: "r4", name: "夜间代码复核", start: 18, duration: 4, tpm: 44, color: "#db2777", soft: "rgba(219,39,119,0.15)" },
+  ];
+  el.runs = initRuns();
+  el.addEventListener("dp-schedule-change", () => sfx("tick"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.runs = initRuns();
+    await wait(650);
+    el.spreadOut();
+  });
+</script>
+</body>
+</html>

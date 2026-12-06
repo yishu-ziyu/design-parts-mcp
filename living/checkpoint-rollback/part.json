@@ -1,0 +1,125 @@
+{
+  "bar": {
+    "how": "插在多轮 AI 对话或代码改写记录中的检查点分割条，显示节点标题、时间与将受影响的文件/消息数；点「回退到此」原地展开二次确认带（不弹窗遮挡对话），确认后切换为已回退回执并提供「撤销回退」反悔入口。",
+    "params": {
+      "状态流转": "idle → confirming（原地展开危险确认带，Esc 取消）→ restored（可撤销）",
+      "密度形态": "card（圆角卡片条）/ inline（紧凑胶囊条）",
+      "展开动效": "170ms cubic-bezier(0.2, 0, 0, 1) 微位移淡入"
+    },
+    "fit": "AI 编程会话、多步 Agent 工作流中的版本存档点与可撤销回退分割条",
+    "avoid": "单次消息删除或普通底部 toast 撤销提示（改用 essentials#toast）",
+    "status": "可参考",
+    "aliases": [
+      "检查点",
+      "会话回退",
+      "存档点",
+      "节点恢复",
+      "checkpoint",
+      "rollback",
+      "时光机"
+    ],
+    "states": [
+      "默认节点态（idle）",
+      "原地二次确认态（confirming）",
+      "已回退带撤销态（restored）",
+      "紧凑胶囊态（inline）"
+    ],
+    "a11y": {
+      "键盘": "回退、取消、确认回退与撤销按钮均可 Tab 到达，确认态按 Esc 立即取消",
+      "读屏": "确认条标记 role=alertdialog，状态说明行带 role=status 与 aria-live=polite",
+      "减弱动效": "支持 prefers-reduced-motion 与 reduced-motion 属性，关闭展开位移与缩放"
+    },
+    "credit": "开源移植自 vercel/ai-elements（https://github.com/vercel/ai-elements，packages/elements/src/checkpoint.tsx，Copyright 2023 Vercel, Inc.，Apache-2.0），已零依赖重写为原生 Web Component 并补齐原地确认与撤销回退。",
+    "code": "component/dp-checkpoint-bar.js、stage/bar.html",
+    "stage": {
+      "page": "stage/bar.html",
+      "name": "会话检查点回退",
+      "problem": "AI 交互",
+      "blurb": "嵌在对话时间线里的存档点：先看清受影响的文件与消息数，原地二次确认并随时可撤销。",
+      "pitch": "当多轮改代码跑偏时，用户需要一条低风险的退路：检查点直接贴在对话流里，点「回退到此」先原地展开影响范围确认，执行后仍保留「撤销回退」，让人敢于大胆试错。",
+      "contrast": {
+        "naive": "普通做法要么不提供节点回退、让用户手动删消息和 git checkout，要么一点就不可逆地清空后续记录。",
+        "better": "清楚标出将还原的文件数与消息数，原地展开轻量确认条不弹全屏框，回退完还留一键撤销。"
+      },
+      "tryIt": "点右侧「回退到此」看原地确认带展开，再点「确认回退」进入已恢复状态，最后点「撤销回退」或按 Esc 取消确认。",
+      "sounds": [
+        "thud",
+        "toggle-on"
+      ],
+      "formula": "/* 三态单向可控循环：idle -> confirming -> restored -> idle */\nopenConfirm()    { this.setAttribute('state', 'confirming'); }\nconfirmRestore() { this.setAttribute('state', 'restored'); /* dispatch dp-restore */ }\nundoRestore()    { this.setAttribute('state', 'idle');     /* dispatch dp-undo */ }",
+      "principles": "遵循「出错时把损失圈住」：把影响范围量化在按钮下方，避免盲目点击；通过原地确认 + 执行后可撤销两层保险，既防误触又不增加模态框打断。",
+      "scenarios": [
+        "AI 编程工具在每轮改文件前自动打下的快照回退条",
+        "长对话分支探索时一键回到某个讨论节点继续分叉"
+      ],
+      "verbs": [
+        "按压",
+        "转场"
+      ],
+      "height": 260,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-checkpoint-bar",
+        "file": "component/dp-checkpoint-bar.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-checkpoint-bar.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-checkpoint-bar.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-checkpoint-bar.js';",
+        "usage": "<dp-checkpoint-bar id=\"cp\"{{attrs}} label=\"重构路由前的快照\" time=\"14:22\" files=\"3\" messages=\"5\"></dp-checkpoint-bar>\n\n<script>\n  const cp = document.getElementById('cp');\n  cp.addEventListener('dp-restore', (e) => console.log('restore', e.detail));\n  cp.addEventListener('dp-undo', (e) => console.log('undo', e.detail));\n</script>",
+        "attrMap": {
+          "variant": "variant",
+          "state": "state",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "展示形态",
+          "type": "select",
+          "value": "card",
+          "options": [
+            { "value": "card", "label": "卡片条" },
+            { "value": "inline", "label": "紧凑胶囊" }
+          ]
+        },
+        {
+          "name": "state",
+          "label": "节点状态",
+          "type": "select",
+          "value": "idle",
+          "options": [
+            { "value": "idle", "label": "默认节点" },
+            { "value": "confirming", "label": "确认回退中" },
+            { "value": "restored", "label": "已回退（可撤销）" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-checkpoint-bar.js",
+        "stage/bar.html"
+      ]
+    }
+  }
+}

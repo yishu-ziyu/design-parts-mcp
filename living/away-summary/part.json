@@ -1,0 +1,102 @@
+{
+  "recap": {
+    "how": "面向异步长程对话的「离开期间发生了什么」摘要卡：自动把最需要人工介入的「待拍板」排最前，其次「失败待重试」，最后「已完成」，每行仅放一个直达按钮；处理完毕后点右下「知道了」整张卡立刻折叠为单行时间线分割符，不占后续聊天空间。",
+    "params": {
+      "自动排序": "待拍板置顶 → 失败次之 → 已完成垫底，默认展示前 5 条",
+      "原地动作": "待拍板与失败行点击即处理并实时刷新顶栏红/橙/蓝计数",
+      "折叠收尾": "点「知道了」收为一行可重新展开的会话分割线"
+    },
+    "fit": "离开数十分钟至数小时后回到同一对话线程时的 4～10 条动态汇总",
+    "avoid": "跨多个项目与多天的完整复盘报表（需独立看板页面）",
+    "status": "可参考",
+    "aliases": [
+      "离线摘要",
+      "离开期间动态",
+      "away summary",
+      "回归简报",
+      "折叠分割线"
+    ],
+    "states": [
+      "分组摘要态",
+      "展开全部动态态",
+      "单行就地处理更新态",
+      "单行分割线收起态"
+    ],
+    "a11y": {
+      "键盘": "每行动作键、展开更多与「知道了」按钮全部原生可达",
+      "读屏": "顶栏状态计数绑定 aria-live=polite 实时播报剩余待处理数",
+      "减弱动效": "关闭行悬停底色过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/away-summary）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-away-summary.js、stage/recap.html",
+    "stage": {
+      "page": "stage/recap.html",
+      "name": "离线期间动态摘要",
+      "problem": "AI 交互",
+      "blurb": "回到持续运转的对话时插入的一张汇总卡：标明离开时长，按待拍板→失败→完成排序配单行快捷动作，点「知道了」收成一行分割线。",
+      "pitch": "面向异步长程对话的「离开期间发生了什么」摘要卡：自动把最需要人工介入的「待拍板」排最前，其次「失败待重试」，最后「已完成」，每行仅放一个直达按钮；处理完毕后点右下「知道了」整张卡立刻折叠为单行时间线分割符，不占后续聊天空间。",
+      "contrast": {
+        "naive": "用户离开两小时回来，聊天窗里堆了十几条零散的后台消息，必须翻半天才能挑出哪两条卡住了、哪一条报错了。",
+        "better": "自动按紧急度归组（待拍板 → 失败 → 完成），多出的已完成项默认折叠，阅毕一键收成一行极简分割线且随时可再展开。"
+      },
+      "tryIt": "点「拍板」或「重试」看行状态实时转完成、顶栏计数刷新；点「展开其余 2 项」查看完整清单；点「知道了」体验整卡收成一行分割线。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 严格按 待拍板(0) → 失败(1) → 已完成(2) 排序，点「知道了」折叠为单行分割线 */\nconst order = { needs: 0, failed: 1, done: 2 };\nsorted.sort((a, b) => order[a.status] - order[b.status]);",
+      "principles": "把离线期间的噪音压成一张按优先级排好的行动摘要，看完后主动退场变成分割线，对话流才清爽。",
+      "scenarios": [
+        "用户离开几小时后重返后台 Agent 聊天线程时的开场摘要卡",
+        "异步自动化任务批量跑完后的轻量回看与快速收尾卡片"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 440,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-away-summary",
+        "file": "component/dp-away-summary.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-away-summary.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-away-summary.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-away-summary.js';",
+        "usage": "<dp-away-summary{{attrs}} away=\"2 小时 14 分\"></dp-away-summary>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

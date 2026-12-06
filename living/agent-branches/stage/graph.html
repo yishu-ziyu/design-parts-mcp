@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多分支并行合流图 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-agent-branches.js"></script>
+</head>
+<body>
+<dp-agent-branches id="ab" title="季度市场研报"></dp-agent-branches>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-agent-branches");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("ab");
+  el.runData = {
+    title: "季度市场研报",
+    leadName: "研报主控",
+    leadK: 7,
+    branches: [
+      { id: "mkt", name: "市场调研", color: "#7c3aed", soft: "rgba(124,58,237,0.12)", k: 116, steps: ["检索行业数据", "研读 12 份来源"] },
+      { id: "cmp", name: "竞品定价", color: "#0d9488", soft: "rgba(13,148,136,0.12)", k: 66, steps: ["抓取 5 家定价", "对比计费档位"] },
+      { id: "voc", name: "客户原声", color: "#d97706", soft: "rgba(217,119,6,0.12)", k: 53, steps: ["拉取工单记录", "聚类 1,284 条反馈"] },
+    ],
+  };
+  el.addEventListener("dp-phase-change", () => sfx("tick"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.nextPhase(); await wait(700);
+    el.nextPhase(); await wait(700);
+    el.nextPhase();
+  });
+</script>
+</body>
+</html>

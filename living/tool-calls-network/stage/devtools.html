@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DevTools 调用请求详情表 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-tool-calls-network.js"></script>
+</head>
+<body>
+<dp-tool-calls-network id="tcn" filter="all"></dp-tool-calls-network>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-tool-calls-network");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("tcn");
+  el.calls = [
+    { id: "n1", kind: "llm", name: "claude-opus-5.5", arg: "规划发布步骤", agent: "规划代理", size: "6.1k tok", startMs: 0, ms: 4200, request: '{"model":"opus-5.5","task":"plan_release","max_tokens":1200}', response: '{"steps":4,"priority":"high"}' },
+    { id: "n2", kind: "action", name: "github.search", arg: "taxRate in billing/", agent: "调研代理", size: "18.4 KB", startMs: 4200, ms: 1300, request: '{"repo":"acme/web","query":"taxRate"}', response: '{"hits":7,"files":["totals.ts","tax.ts"]}' },
+    { id: "n3", kind: "action", name: "stripe.invoices", arg: "拉取账单样本", agent: "调研代理", size: "420 B", startMs: 5500, ms: 1800, error: true, request: '{"limit":200,"status":"paid"}', response: '{"error":429,"message":"rate_limit_exceeded","retried":true}' },
+    { id: "n4", kind: "llm", name: "gpt-5.5-codex", arg: "编写修复补丁", agent: "编码代理", size: "16.3k tok", startMs: 7300, ms: 6400, request: '{"model":"gpt-5.5-codex","files":["totals.ts"]}', response: '{"patch_lines":24,"tests_updated":2}' },
+    { id: "n5", kind: "action", name: "shell.run", arg: "npm test -- billing", agent: "测试代理", size: "2.1 KB", startMs: 13700, ms: 3100, request: '{"cmd":"npm test -- billing"}', response: '{"passed":42,"failed":0,"exitCode":0}' },
+  ];
+  stage.on("filter", (v) => el.setAttribute("filter", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.setAttribute("filter", "error"); await wait(700);
+    el.setAttribute("filter", "all");
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>调用链瀑布图 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-trace-waterfall.js"></script>
+</head>
+<body>
+<dp-trace-waterfall id="tw" title="周五前上线新版定价页"></dp-trace-waterfall>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-trace-waterfall");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("tw");
+  el.traceData = [
+    { id: "t0", depth: 0, name: "主控编排器", model: "Opus 5.5", startMs: 0, ms: 8600, tokensK: 28.4, cost: 0.142, color: "rgba(100,116,139,0.42)", note: "统筹拆分、并行调研与终稿拼装全过程" },
+    { id: "t1", depth: 1, name: "拆解发布计划", model: "Opus 5.5", startMs: 0, ms: 1400, tokensK: 4.1, cost: 0.032, color: "#2558e8", note: "输出 4 项并行子任务与验收标准" },
+    { id: "t2", depth: 1, name: "并行采集阶段", model: "Subagent ×2", startMs: 1400, ms: 4400, tokensK: 14.2, cost: 0.056, color: "rgba(124,58,237,0.35)", note: "同时派发竞品抓取与页面文案起草" },
+    { id: "t3", depth: 2, name: "抓取 5 家定价页", model: "web.fetch", startMs: 1400, ms: 1900, tokensK: 5.4, cost: 0.008, color: "#0ea5e9", note: "并发拉取 5 份公开计费说明文档" },
+    { id: "t4", depth: 2, name: "生成新版定价文案", model: "Sonnet 5.5", startMs: 1800, ms: 4000, tokensK: 8.8, cost: 0.048, color: "#d97706", note: "耗时最长叶节点：输出三档套餐对比表与常见问答" },
+    { id: "t5", depth: 1, name: "无障碍与移动端复核", model: "Sonnet 5.5", startMs: 5800, ms: 2800, tokensK: 6.0, cost: 0.022, color: "#15803d", note: "核查深浅主题对比度与 366px 窄屏排版" },
+  ];
+  el.addEventListener("dp-fold", () => sfx("tick"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.toggleFold(); await wait(750);
+    el.toggleFold();
+  });
+</script>
+</body>
+</html>

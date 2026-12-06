@@ -1,0 +1,108 @@
+{
+  "bar": {
+    "how": "面向长列表与数据表的稳重分页条：无论翻到第 1 页还是第 10,000 页，页码区始终维持固定 7 个等宽槽位，左右箭头绝不来回跳动；切换每页条数时自动折算页码，让你正在看的第一条记录留在视野内。",
+    "params": {
+      "固定槽位": "超过 7 页恒定 7 槽位（含省略号）",
+      "窄屏断点": "≤460px 自动切为紧凑「当前 / 总页」",
+      "每页可选": "10 / 20 / 50 / 100 条"
+    },
+    "fit": "超过一屏的结构化表格、搜索结果或后台列表翻页",
+    "avoid": "社交信息流或只需要顺序下滑阅读的长图文（改用流式加载）",
+    "status": "可参考",
+    "aliases": [
+      "分页器",
+      "翻页条",
+      "pagination",
+      "页码导航",
+      "每页条数"
+    ],
+    "states": [
+      "首页（上一页禁用）",
+      "中间双省略号态",
+      "末页（下一页禁用）",
+      "紧凑窄屏态"
+    ],
+    "a11y": {
+      "键盘": "全部页码、翻页键与条数下拉均支持 Tab 与回车操作",
+      "读屏": "nav aria-label=分页导航，当前页标 aria-current=page",
+      "减弱动效": "关闭按钮过渡时长"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/pagination.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-pagination.js、stage/bar.html",
+    "stage": {
+      "page": "stage/bar.html",
+      "name": "防抖动分页器",
+      "problem": "基础控件",
+      "blurb": "固定 7 槽位与等宽数字防翻页跳动，带当前区间读数、省略号折叠及保留当前首行的每页条数切换。",
+      "pitch": "面向长列表与数据表的稳重分页条：无论翻到第 1 页还是第 10,000 页，页码区始终维持固定 7 个等宽槽位，左右箭头绝不来回跳动；切换每页条数时自动折算页码，让你正在看的第一条记录留在视野内。",
+      "contrast": {
+        "naive": "普通分页条从第 1 页点到第 5 页时，省略号突然多出来把「下一页」按钮向右顶偏，连续点击极易点空。",
+        "better": "固定 7 槽位 + 等宽数字 + 窄屏自动折叠为紧凑「当前/总页」模式，每页条数切换保持当前阅读锚点不迷路。"
+      },
+      "tryIt": "连续点击下一页或跳去第 65 页，观察「下一页」按钮横向位置稳如磐石；切换右侧「每页条数」看当前行区间自动保持连续。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 无论页码多大始终返回恰好 7 个槽位，防左右按钮跳位 */\nif (page <= 4) return [1, 2, 3, 4, 5, \"…\", totalPages];\nif (page >= totalPages - 3) return [1, \"…\", totalPages-4, ..., totalPages];\nreturn [1, \"…\", page - 1, page, page + 1, \"…\", totalPages];",
+      "principles": "分页按钮最忌讳「点一下按钮自己跑偏」；锁定总槽位数并在切换每页条数时按首行索引重算页码，是专业表格的隐形分水岭。",
+      "scenarios": [
+        "数据表格、订单台账、日志检索结果底部的翻页栏",
+        "需要兼顾桌面页码与手机紧凑模式的分页导航"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 220,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-pagination",
+        "file": "component/dp-pagination.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-pagination.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-pagination.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-pagination.js';",
+        "usage": "<dp-pagination{{attrs}} page=\"4\" total=\"1284\" page-size=\"20\"></dp-pagination>",
+        "attrMap": {
+          "compact": "compact",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "compact",
+          "label": "紧凑模式",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

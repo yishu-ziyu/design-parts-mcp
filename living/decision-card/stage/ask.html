@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>单题决策选项卡 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-decision-card.js"></script>
+</head>
+<body>
+<dp-decision-card id="dc" task="接口迁移" question="缓存失效策略你想采用哪一种？"></dp-decision-card>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-decision-card");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("dc");
+  el.options = [
+    { value: "ttl", label: "按 5 分钟短周期自动过期", description: "改动最小、不依赖消息队列，适合读多写少页面。", recommended: true },
+    { value: "event", label: "写入时同步广播清除对应键", description: "一致性最强，但需新增一条变更订阅通道。" },
+    { value: "etag", label: "改用条件请求 ETag 协商缓存", description: "省带宽且兼容现有网关，首次改造成本略高。" },
+  ];
+  el.addEventListener("dp-choose", () => sfx("toggle-on"));
+  el.addEventListener("dp-defer", () => sfx("tick"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.choose(el._options[0]);
+    await wait(950);
+    el.shadowRoot.querySelector(".undo")?.click();
+  });
+</script>
+</body>
+</html>

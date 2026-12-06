@@ -1,0 +1,108 @@
+{
+  "glare": {
+    "how": "面向会员卡、通行证与重点产品展示单卡的实体手感容器：将指针相对坐标按帧写入 CSS 变量（--rx / --ry / --gx / --gy），仅动 transform 与 opacity 保证满帧流畅；移出卡片时经微过冲曲线柔和回正，触屏设备自动跳过倾斜避免滚动错乱，支持 <slot> 放入任意内容。",
+    "params": {
+      "倾角上限": "默认 max-tilt=10（度），透视距 900px，悬停缩放 1.02",
+      "回正曲线": "520ms cubic-bezier(0.22, 1.32, 0.36, 1) 轻过冲回正",
+      "设备隔离": "pointerType === touch 与减弱动效均自动关闭倾斜和高光"
+    },
+    "fit": "页面中的单个重点展示卡（会员卡、定价主卡、荣誉徽章卡）",
+    "avoid": "多卡网格列表或含大量表单输入控件的操作卡（晃动影响点击）",
+    "status": "可参考",
+    "aliases": [
+      "3D 倾斜卡",
+      "反光卡片",
+      "tilt card",
+      "透视倾斜",
+      "高光跟随"
+    ],
+    "states": [
+      "静置平放态",
+      "指针 3D 倾斜与高光跟随态",
+      "离场轻过冲回正态",
+      "减弱动效无晃动态"
+    ],
+    "a11y": {
+      "键盘": "卡片容器可 Tab 聚焦并提升阴影，无多余角色噪声",
+      "读屏": "高光层与装饰芯片均标 aria-hidden=true",
+      "减弱动效": "强制关闭 transform 倾斜与高光层，仅保留柔和阴影"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/motion/tilt-card）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-tilt-card.js、stage/glare.html",
+    "stage": {
+      "page": "stage/glare.html",
+      "name": "3D 倾斜反光卡",
+      "problem": "视觉与工具",
+      "blurb": "鼠标划过卡片时以 rAF 驱动 3D 透视倾斜并跟随一束柔和高光，移开后带轻微过冲平滑回正，触屏与减弱动效自动停用。",
+      "pitch": "面向会员卡、通行证与重点产品展示单卡的实体手感容器：将指针相对坐标按帧写入 CSS 变量（--rx / --ry / --gx / --gy），仅动 transform 与 opacity 保证满帧流畅；移出卡片时经微过冲曲线柔和回正，触屏设备自动跳过倾斜避免滚动错乱，支持 <slot> 放入任意内容。",
+      "contrast": {
+        "naive": "在 mousemove 里直接拼字符串反复改样式导致掉帧，或者把网格里 20 张卡全加 3D 倾斜晃得人眼花。",
+        "better": "单帧 rAF 批写 CSS 变量 + 仅动画合成属性 + 自动忽略触屏指针 + 减弱动效保留投影不晃动，专注单一重点展示卡。"
+      },
+      "tryIt": "把鼠标在卡片四角缓缓划过，观察卡片朝指针方向立体倾斜与柔光游走，移出卡片感受微过冲回正；点「重播」自动演练一圈倾斜。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 指针归一化坐标 (0..1) 映射至 ±maxTilt 角度与高光中心，每帧 rAF 写 CSS 变量 */\nrx = (0.5 - ny) * 2 * maxTilt;\nry = (nx - 0.5) * 2 * maxTilt;",
+      "principles": "3D 倾斜只在「一屏只有一张主角展示卡」时成立；克制在 10° 以内配柔光，既有实物重量又不显浮夸。",
+      "scenarios": [
+        "会员通行证、订阅权益卡与落地页单一核心展示物件",
+        "需要实体卡片手感与指针光影反馈的产品卡片"
+      ],
+      "verbs": [
+        "悬停",
+        "转场"
+      ],
+      "height": 340,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-tilt-card",
+        "file": "component/dp-tilt-card.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-tilt-card.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-tilt-card.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-tilt-card.js';",
+        "usage": "<dp-tilt-card{{attrs}} brand=\"Studio Pass\" member=\"设计工程团队\" since=\"2026 / 12\"></dp-tilt-card>",
+        "attrMap": {
+          "glare": "glare",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "glare",
+          "label": "柔光跟随",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

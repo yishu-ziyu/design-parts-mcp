@@ -1,0 +1,115 @@
+{
+  "bar": {
+    "how": "在 Agent 正在执行多步操作时提供原地打断与人工接管入口：默认运行条展示当前动作、步骤计数及「插话纠偏」「手动接管」双出口；点「插话纠偏」原地展开输入框提交新方向，点「手动接管」带着停下前的上下文把控制权交给人，完成后可一键交回助手从原地续跑。",
+    "params": {
+      "四态流转": "running → redirecting（原地纠偏输入框） / manual（琥珀接管带） → resumed（绿色续跑回执）",
+      "展开动效": "170ms cubic-bezier(0.2, 0, 0, 1) 位移 -3px 淡入",
+      "键盘交互": "纠偏输入框支持回车提交，Esc 立即取消并切回运行态"
+    },
+    "fit": "浏览器自动化 Agent、桌面操作代理与长程多步助手的实时纠偏与人机接管控制条",
+    "avoid": "单文件上传或下载进度条（改用 flood#card），或执行前权限确认卡（改用 tool-approval#card）",
+    "status": "可参考",
+    "aliases": [
+      "运行中打断",
+      "手动接管",
+      "插话纠偏",
+      "人机交接",
+      "interrupt",
+      "handoff",
+      "takeover"
+    ],
+    "states": [
+      "助手执行中（running）",
+      "原地插话纠偏输入态（redirecting）",
+      "人工接管中（manual）",
+      "按新指令续跑回执态（resumed）"
+    ],
+    "a11y": {
+      "键盘": "插话纠偏、手动接管、输入框与交回按钮均可 Tab 到达，纠偏态按 Esc 取消、回车提交",
+      "读屏": "手动接管与续跑回执带 role=status 与 aria-live=polite 及时播报",
+      "减弱动效": "支持 prefers-reduced-motion 与 reduced-motion 属性，停用脉动与展开位移"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://affectui.com）人机交接形态与本机 AI 助手书签笔记第 15 条人机协作原则，零依赖独立重写。",
+    "code": "component/dp-interrupt-handoff.js、stage/bar.html",
+    "stage": {
+      "page": "stage/bar.html",
+      "name": "运行中打断与接管",
+      "problem": "AI 交互",
+      "blurb": "助手干活跑偏时不用暴力中止：原地插话纠偏或直接接管操作，弄完再无缝交回续跑。",
+      "pitch": "长程 Agent 执行到一半发现方向不对，用户最不想要的是「一刀切停掉、前面全白干」。这条控制条把「插话改方向」和「我来接手点几下」做进同一行：接管时亮出停下前的上下文，提交新指令或交回后平滑切回续跑并给出回执。",
+      "contrast": {
+        "naive": "普通做法只放一个红色的「停止」按钮，点完直接销毁上下文，用户得把整段需求重打一遍。",
+        "better": "把纠偏和人工接管分成两个轻动作原地切换，保留停下时的上下文并给出明确续跑回执。"
+      },
+      "tryIt": "点「插话纠偏」输入一句新指令按回车看绿色续跑回执，再点「手动接管」看琥珀接管带和上下文说明，最后点「交回助手继续」。",
+      "sounds": [
+        "thud",
+        "toggle-on"
+      ],
+      "formula": "/* 双路径接入：插话纠偏直接派发新指令，手动接管保留上下文等待交回 */\nsubmitRedirect(text) { this.setAttribute('receipt', text); this.setAttribute('state', 'resumed'); }\nreturnToAgent(note)  { this.setAttribute('receipt', note); this.setAttribute('state', 'resumed'); }",
+      "principles": "遵循「转人工时带上上下文」与「把控制权留在原地」：状态条不遮挡主工作区，用颜色语义清晰区分运行中（强调色）、人工接管（琥珀色）与续跑回执（绿色）。",
+      "scenarios": [
+        "浏览器或桌面 Agent 自动填表、发消息中途需要人工介入登录或纠偏的控制带",
+        "长耗时编码或调研代理运行中允许用户中途插话改方向的交互条"
+      ],
+      "verbs": [
+        "按压",
+        "输入"
+      ],
+      "height": 270,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-interrupt-handoff",
+        "file": "component/dp-interrupt-handoff.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-interrupt-handoff.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-interrupt-handoff.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-interrupt-handoff.js';",
+        "usage": "<dp-interrupt-handoff id=\"handoff\"{{attrs}} task=\"正在处理报销单\" step=\"步骤 3 / 6\"></dp-interrupt-handoff>\n\n<script>\n  const el = document.getElementById('handoff');\n  el.addEventListener('dp-redirect', (e) => console.log(e.detail.instruction));\n  el.addEventListener('dp-handoff-return', () => console.log('returned'));\n</script>",
+        "attrMap": {
+          "state": "state",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "state",
+          "label": "交接状态",
+          "type": "select",
+          "value": "running",
+          "options": [
+            { "value": "running", "label": "运行中" },
+            { "value": "redirecting", "label": "插话纠偏中" },
+            { "value": "manual", "label": "手动接管中" },
+            { "value": "resumed", "label": "已按新指令续跑" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-interrupt-handoff.js",
+        "stage/bar.html"
+      ]
+    }
+  }
+}

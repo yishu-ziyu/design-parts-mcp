@@ -1,0 +1,138 @@
+{
+  "cutoff": {
+    "how": "面向 RAG 检索调优的可视化诊断卡：直观回答「为什么向量最相似的那条没被引用，反而是原本排第 5 的片段进了回答」；切换「向量初筛 / 重排精排」即可看见名次跳动（绿 ↑ / 红 ↓）与分数条更新，并可现场调节 Top 2 / 3 / 4 截断线观察哪些片段被拦在线下变灰。",
+    "params": {
+      "双阶段切换": "向量初筛（余弦相似度）/ 重排精排（交叉编码相关性）一键切换",
+      "升降标尺": "重排态在名次下方标绿 ↑N 或红 ↓N 提示位次跃迁",
+      "可调截断": "支持在 Top 2 / 3 / 4 间切换，线下片段自动降透明至 0.44"
+    },
+    "fit": "4～10 条召回候选片段在向量初筛与重排精排之间的排序对比和 Top-K 截断",
+    "avoid": "最终带正文上标引用的面向终端用户回答区（改用 rag-flow#docs）",
+    "status": "可参考",
+    "aliases": [
+      "检索重排",
+      "截断线",
+      "rerank list",
+      "RAG 调试",
+      "Top K 截断"
+    ],
+    "states": [
+      "重排精排态（默认）",
+      "向量初筛对照态",
+      "调整 Top-K 截断线态"
+    ],
+    "a11y": {
+      "键盘": "阶段切换与 Top-K 下拉框均原生键盘可达",
+      "读屏": "阶段按钮同步 aria-pressed，截断分隔带明文播报送入条数",
+      "减弱动效": "关闭分数条与透明度过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/rerank-list）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-rerank-list.js、stage/cutoff.html",
+    "stage": {
+      "page": "stage/cutoff.html",
+      "name": "检索重排与截断线",
+      "problem": "AI 交互",
+      "blurb": "一键对比向量初筛与交叉编码重排的名次升降（↑/↓），并用醒目蓝虚线标出送入提示词与被截断丢弃的清晰边界。",
+      "pitch": "面向 RAG 检索调优的可视化诊断卡：直观回答「为什么向量最相似的那条没被引用，反而是原本排第 5 的片段进了回答」；切换「向量初筛 / 重排精排」即可看见名次跳动（绿 ↑ / 红 ↓）与分数条更新，并可现场调节 Top 2 / 3 / 4 截断线观察哪些片段被拦在线下变灰。",
+      "contrast": {
+        "naive": "RAG 回答答非所问时，开发者只能对着一长串召回分数猜重排到底起没起作用、Top-K 设得够不够。",
+        "better": "把名次变化（↑/↓）和「送入提示词截断线」画在同一列表里，初筛与精排一键切换对比，截断阈值当场可调。"
+      },
+      "tryIt": "点右上「向量初筛 / 重排精排」对比各片段名次升降（注意原本排第 1 的「创建密钥」被降到截断线以下）；切换「截断 Top 2 / 3 / 4」看蓝虚线上下移动。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 计算重排后相对向量初筛的名次变化，并在索引等于 topK 处插入蓝色虚线截断标 */\nconst delta = vecRank - rerankIdx; // >0 上升，<0 下降",
+      "principles": "把重排前后的名次差和截断线可视化出来，RAG 检索质量调优就不再是盲人摸象。",
+      "scenarios": [
+        "知识库问答与 RAG 检索管线的召回/重排/Top-K 调试工具",
+        "向团队演示为何引入交叉编码重排能显著减少答偏现象"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 430,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-rerank-list",
+        "file": "component/dp-rerank-list.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-rerank-list.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-rerank-list.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-rerank-list.js';",
+        "usage": "<dp-rerank-list{{attrs}} query=\"如何在不停服的情况下轮换 API 密钥？\" mode=\"rerank\" topk=\"3\"></dp-rerank-list>",
+        "attrMap": {
+          "mode": "mode",
+          "topk": "topk",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "排序阶段",
+          "type": "select",
+          "value": "rerank",
+          "options": [
+            {
+              "value": "rerank",
+              "label": "重排精排"
+            },
+            {
+              "value": "vector",
+              "label": "向量初筛"
+            }
+          ]
+        },
+        {
+          "name": "topk",
+          "label": "截断条数",
+          "type": "select",
+          "value": "3",
+          "options": [
+            {
+              "value": "2",
+              "label": "Top 2"
+            },
+            {
+              "value": "3",
+              "label": "Top 3"
+            },
+            {
+              "value": "4",
+              "label": "Top 4"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

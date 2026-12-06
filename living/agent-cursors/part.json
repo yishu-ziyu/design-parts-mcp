@@ -1,0 +1,102 @@
+{
+  "collab": {
+    "how": "面向文档与规格书多人协作场景的具名 Agent 光标卡：顶部在线栏展示当前参与的几位助手与累计费用，正文内以各自色标标出正在润色或核对的句子并挂上具名状态标签，底部附带代码片段的页边批注；点击任意彩色片段即可逐条采纳，或点右上「全部采纳」一次合入。",
+    "params": {
+      "具名光标": "按 Agent 色标在行内展示姓名与当前动作标签",
+      "颗粒采纳": "支持键盘/鼠标逐条采纳单处建议，或一键全部采纳",
+      "批注应用": "页边批注点「应用批注」直接替换上方代码块内容"
+    },
+    "fit": "2～4 位不同分工的 Agent 同步协助润色、核数与批注同一篇短文档",
+    "avoid": "大段源码文件的逐行补丁对比（改用 diff-preview）",
+    "status": "可参考",
+    "aliases": [
+      "文档多光标",
+      "协同光标",
+      "agent cursors",
+      "行内建议采纳",
+      "页边批注"
+    ],
+    "states": [
+      "多 Agent 在线建议态",
+      "部分采纳态",
+      "批注已应用态",
+      "全部采纳洁净定稿态"
+    ],
+    "a11y": {
+      "键盘": "每处彩色建议片段设 role=button 与 tabindex=0，支持回车/空格采纳",
+      "读屏": "底栏绑定 aria-live=polite 实时汇报剩余待采纳处数",
+      "减弱动效": "关闭按钮过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/agent-cursors）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-agent-cursors.js、stage/collab.html",
+    "stage": {
+      "page": "stage/collab.html",
+      "name": "文档多 Agent 光标",
+      "problem": "AI 交互",
+      "blurb": "像多人在线文档一样同屏看见多位 Agent 正在修改哪一段：带彩色具名光标标签、点选逐条采纳建议、页边代码批注与全部采纳。",
+      "pitch": "面向文档与规格书多人协作场景的具名 Agent 光标卡：顶部在线栏展示当前参与的几位助手与累计费用，正文内以各自色标标出正在润色或核对的句子并挂上具名状态标签，底部附带代码片段的页边批注；点击任意彩色片段即可逐条采纳，或点右上「全部采纳」一次合入。",
+      "contrast": {
+        "naive": "后台多个 Agent 同时改同一篇文档却看不到谁动了哪里，改完直接覆盖正文让人既心慌又难逐条挑拣。",
+        "better": "借用大家最熟悉的多人协作具名光标与彩色建议块，每一处改动都保留待采纳态直到用户点选确认。"
+      },
+      "tryIt": "分别点击正文里带彩色标签的建议片段逐条采纳，或点底部代码批注的「应用批注」看代码块日期格式实时统一；也可点右上「全部采纳」。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 每条建议按 Agent 色标独立保持 pending/accepted 状态，支持逐条或批量合入 */\nsug.accepted = true;\nif (comment.fixedCode) doc.code = comment.fixedCode;",
+      "principles": "把多 Agent 改文档做成看得见的协作光标与可拒绝建议，而不是静默覆写，用户始终握着文档最终定稿权。",
+      "scenarios": [
+        "发布简报、产品方案与技术规格书的多 Agent 协同编辑界面",
+        "需要同时呈现文案润色、数据核对与代码格式批注的文档审阅区"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 450,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-agent-cursors",
+        "file": "component/dp-agent-cursors.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-agent-cursors.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-agent-cursors.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-agent-cursors.js';",
+        "usage": "<dp-agent-cursors{{attrs}} path=\"产品 / 发布简报\"></dp-agent-cursors>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

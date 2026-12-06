@@ -1,0 +1,135 @@
+{
+  "picker": {
+    "how": "解决长列表选人、选标签与多维指派的高频组件：在输入框内实时检索分组选项并高亮命中字符，已选项以带首字头像的胶囊呈现、超出上限自动折叠为 +N，开启「允许新建」后输入新词可直接回车创建。",
+    "params": {
+      "下拉展开": "170ms cubic-bezier(0.22, 1, 0.36, 1)",
+      "胶囊折叠": "max-visible-tags 默认 3 枚，超出显 +N",
+      "键盘": "↑↓ 移动 / ↵ 切换或新建 / ⌫ 两步移除 / Esc 收起"
+    },
+    "fit": "候选项超过 8 条、需要搜索过滤、分组浏览或多选新建的字段",
+    "avoid": "只有 2～5 个固定短选项（改用分段或复选框）或执行命令操作（改用命令面板）",
+    "status": "可参考",
+    "aliases": [
+      "多选下拉",
+      "搜索选择",
+      "combobox",
+      "autocomplete",
+      "选人框",
+      "分组下拉"
+    ],
+    "states": [
+      "分组展开态",
+      "搜索高亮过滤态",
+      "即时新建提示行",
+      "多选 +N 折叠态",
+      "单选模式"
+    ],
+    "a11y": {
+      "键盘": "完整 ARIA combobox 导航，点击选项与移除胶囊时焦点始终留在输入框",
+      "读屏": "aria-multiselectable 与 aria-selected 同步，增删数量由 polite live region 播报",
+      "减弱动效": "关闭面板与胶囊弹入动画"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/combobox）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-combobox.js、stage/picker.html",
+    "stage": {
+      "page": "stage/picker.html",
+      "name": "可搜索多选下拉框",
+      "problem": "基础控件",
+      "blurb": "分组搜索列表 + 匹配高亮 + 头像胶囊 + 超限折叠为 +N，支持无匹配时即时新建选项。",
+      "pitch": "解决长列表选人、选标签与多维指派的高频组件：在输入框内实时检索分组选项并高亮命中字符，已选项以带首字头像的胶囊呈现、超出上限自动折叠为 +N，开启「允许新建」后输入新词可直接回车创建。",
+      "contrast": {
+        "naive": "普通多选下拉没有分组与关键词高亮，选多后把表单撑成好几行，找不到目标时还得跳去别的页面新建。",
+        "better": "单框搜索 + 命中标亮 + 超限 +N 折叠 + 即时创建行 + 两步 Backspace 删胶囊，底栏实时报告已选数与键盘提示。"
+      },
+      "tryIt": "在框内键入「设计」或「工程」看匹配高亮；点选超过 3 人看自动折叠成 +N 胶囊；键入一个新名字按回车直接创建。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 超出 maxVisibleTags 时将多余胶囊收进单枚 +N 胶囊 */\nconst visible = chosen.slice(0, maxTags);\nconst hiddenCount = Math.max(0, chosen.length - maxTags);",
+      "principles": "把筛选、多选、新建收在同一个输入焦点里，点击选项或胶囊 × 时不丢失输入框焦点，连续挑多人一气呵成。",
+      "scenarios": [
+        "指派多名审阅人、负责人或项目协作者",
+        "支持搜索和即时新增的标签、分类与筛选字段"
+      ],
+      "verbs": [
+        "输入",
+        "选择"
+      ],
+      "height": 410,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-combobox",
+        "file": "component/dp-combobox.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-combobox.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-combobox.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-combobox.js';",
+        "usage": "<dp-combobox{{attrs}} label=\"指定审阅人\" placeholder=\"搜索姓名或岗位…\"></dp-combobox>",
+        "attrMap": {
+          "multiple": "multiple",
+          "creatable": "creatable",
+          "open": "open",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "multiple",
+          "label": "选择模式",
+          "type": "select",
+          "value": "true",
+          "options": [
+            {
+              "value": "true",
+              "label": "多选（胶囊）"
+            },
+            {
+              "value": "false",
+              "label": "单选"
+            }
+          ]
+        },
+        {
+          "name": "creatable",
+          "label": "允许即时新建",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "open",
+          "label": "保持展开",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

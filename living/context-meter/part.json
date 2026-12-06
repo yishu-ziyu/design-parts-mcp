@@ -1,0 +1,139 @@
+{
+  "meter": {
+    "how": "把 AI 对话的 200K token 窗口分成对话、文件、工具、系统、记忆 5 块，可在堆叠色条与 160 格彩色点阵之间无缝切换；悬停分类胶囊局部点亮并显示精确占比，点「压缩对话」时数字滚动下降、色条压扁回弹或点阵扫过色波，并切换成「撤销压缩」。",
+    "params": {
+      "点阵规模": "20 列 × 8 行 = 160 格，按累计前缀和映射颜色归属",
+      "压缩波纹": "740ms 纵缩回弹（38% 处缩至 0.90，74% 处回弹至 1.045）",
+      "数字插值": "500ms 三次缓出，等宽数字 tabular-nums",
+      "悬停降噪": "非选中分类统一降至 opacity 0.18–0.20"
+    },
+    "fit": "AI 对话应用、Agent 工作台与上下文压缩控制条",
+    "avoid": "实时每秒变动几十次的底层监控指标（数字和波纹会过于频繁）",
+    "status": "可参考",
+    "aliases": [
+      "上下文用量仪",
+      "context meter",
+      "token 用量",
+      "上下文窗口",
+      "压缩对话",
+      "点阵占比",
+      "堆叠色条"
+    ],
+    "states": [
+      "默认饱满态",
+      "分类悬停聚焦",
+      "压缩动画与音效敲击",
+      "已压缩（可撤销）",
+      "点阵矩阵态",
+      "单色墨阶态"
+    ],
+    "a11y": {
+      "键盘": "压缩按钮与 5 个分类胶囊均可 Tab 到达、回车或空格触发",
+      "读屏": "压缩按钮同步 aria-pressed，色条与点阵带 role=img 中文描述",
+      "减弱动效": "响应系统 prefers-reduced-motion 与 reduced-motion，关闭数字插值与弹性波纹"
+    },
+    "credit": "机制灵感参考 bencho.dev（https://bencho.dev/blocks/context-meter），零依赖 Web Component 源码、点阵扫波与中文示例均为本机重写自研。",
+    "code": "component/dp-context-meter.js、stage/meter.html",
+    "stage": {
+      "page": "stage/meter.html",
+      "name": "上下文用量仪",
+      "problem": "AI 交互",
+      "blurb": "一眼看清 AI 记忆被谁占满，点压缩看色条或 160 格点阵当场瘦身。",
+      "pitch": "在长对话快触顶前，把抽象的 token 占比变成能摸得着的视觉仪表：既能用堆叠色条看大块头，也能一键切到 160 格点阵细看分布，点一下「压缩对话」立刻滚降并支持随时撤销。",
+      "contrast": {
+        "naive": "普通产品只在角落写一行小灰字「175,600 / 200,000」，用户根本不知道是文件还是历史对话占了大头，点压缩也没手感反馈。",
+        "better": "五色分类占比一眼分明，鼠标扫过任一标签立刻只亮对应区域并报精确数额；压缩时数字滚动回落、色条压扁弹起，点阵模式还能看见色波逐列扫过。"
+      },
+      "tryIt": "先把鼠标移到下方「对话 / 文件 / 工具」胶囊上观察高亮，再点右上「压缩对话」看数字与弹性波纹，最后在右侧把「展示形态」切到「点阵矩阵」再压一次。",
+      "sounds": [
+        "thud",
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 点阵每个格子位置不动，只按前缀和改颜色归属，逐列延迟形成色波 */\nconst thresholds = items.map((x) => ({ key: x.key, end: Math.round((sum += x.k) / 200 * 160) }));\ndot.dataset.key = thresholds.find((t) => i < t.end)?.key ?? \"free\";\ndot.style.setProperty(\"--cd\", `${Math.floor(i / 8) * 12}ms`);\n\n/* 条形压缩：flex-grow 收缩的同时叠加一次 740ms 弹性压扁回弹，卡在音效敲击点 */\n@keyframes cm-give { 38% { transform: scaleY(0.90); } 74% { transform: scaleY(1.045); } }",
+      "principles": "点阵模式不挪动任何格子坐标，仅重新计算每格落在哪个分类的前缀和区间并配 12ms/列的过渡延迟，用极低开销做出流动感；条形模式在过渡 flex-grow 时触发一次 740ms 纵缩回弹动画并与低频敲击音效对齐。",
+      "scenarios": [
+        "AI 编程助手、长文对话工具的上下文窗口仪表与手动压缩入口",
+        "需要直观解释「为什么满了、压缩省了多少」的多分类配额卡片"
+      ],
+      "verbs": [
+        "悬停",
+        "按压"
+      ],
+      "height": 380,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-context-meter",
+        "file": "component/dp-context-meter.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-context-meter.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-context-meter.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-context-meter.js';",
+        "usage": "<dp-context-meter id=\"meter\"{{attrs}}></dp-context-meter>\n\n<script>\n  const meter = document.getElementById('meter');\n  meter.addEventListener('dp-compact', (e) => {\n    console.log(e.detail.compacted, e.detail.totalK);\n  });\n</script>",
+        "attrMap": {
+          "mode": "mode",
+          "palette": "palette",
+          "stroke": "stroke",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "展示形态",
+          "type": "select",
+          "value": "bar",
+          "options": [
+            { "value": "bar", "label": "堆叠色条" },
+            { "value": "field", "label": "点阵矩阵" }
+          ]
+        },
+        {
+          "name": "palette",
+          "label": "配色",
+          "type": "select",
+          "value": "color",
+          "options": [
+            { "value": "color", "label": "多彩语义" },
+            { "value": "mono", "label": "单色墨阶" }
+          ]
+        },
+        {
+          "name": "stroke",
+          "label": "外框描边",
+          "type": "select",
+          "value": "off",
+          "options": [
+            { "value": "off", "label": "关闭" },
+            { "value": "on", "label": "开启" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-context-meter.js",
+        "stage/meter.html"
+      ]
+    }
+  }
+}

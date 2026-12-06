@@ -1,0 +1,125 @@
+{
+  "score": {
+    "how": "把星级打分与 AI 回答赞踩统一收进同一套单选无障碍模型：星级悬停实时预览对应评价词，再次点击当前星数即可清除评分，只读态自动按半星精度展示（如 4.5 / 5），键盘用左右方向键无缝调节。",
+    "params": {
+      "选中弹跳": "240ms cubic-bezier(0.34, 1.56, 0.64, 1)",
+      "形态": "stars（星级） / thumbs（赞踩） / read-only（半星只读）",
+      "反悔机制": "再点已选项或按 Delete/Backspace 清除"
+    },
+    "fit": "1～5 星打分、只读综合得分展示或二元有帮助/需改进反馈",
+    "avoid": "多维细项问卷（改用表单单选或滑块）",
+    "status": "可参考",
+    "aliases": [
+      "评分",
+      "星级",
+      "赞踩",
+      "rating",
+      "stars",
+      "thumbs",
+      "满意度"
+    ],
+    "states": [
+      "未评分态",
+      "悬停预览态",
+      "已评分弹跳态",
+      "半星只读展示态（4.5/5）",
+      "赞踩反馈态"
+    ],
+    "a11y": {
+      "键盘": "role=radiogroup 单一 Tab 停靠，↑↓←→ 调整分值，Backspace/Delete 清零",
+      "读屏": "每个星级带「X 分（满分 5 分）」标签，读数区经 aria-live=polite 播报",
+      "减弱动效": "关闭选中弹跳与悬停缩放"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/rating.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-rating.js、stage/score.html",
+    "stage": {
+      "page": "stage/score.html",
+      "name": "星级与赞踩评分",
+      "problem": "基础控件",
+      "blurb": "支持星级评分、半星只读展示与 AI 回答赞踩三种形态，悬停预览、再点清除且单一 Tab 焦点位。",
+      "pitch": "把星级打分与 AI 回答赞踩统一收进同一套单选无障碍模型：星级悬停实时预览对应评价词，再次点击当前星数即可清除评分，只读态自动按半星精度展示（如 4.5 / 5），键盘用左右方向键无缝调节。",
+      "contrast": {
+        "naive": "普通星级控件把 5 颗星做成 5 个独立 Tab 站占满键盘焦点，且点错后无法再次点击清零，也不支持半星只读。",
+        "better": "遵循 radiogroup 漫游焦点（只占 1 个 Tab 位）+ 选中短促弹跳 + 再次点击/Delete 清零 + 一键切赞踩模式。"
+      },
+      "tryIt": "鼠标划过星星看实时预览与语义文案，点击打分后再点同一颗星清零；在右侧切换「赞踩模式」或「半星只读」查看其他形态。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 再次点击已选星数即清零，单 Tab 站配左右方向键调节 */\nconst next = current === clicked ? 0 : clicked;\n// 半星只读通过 SVG clipPath 裁出左半实心星",
+      "principles": "评分是单选组而非 5 个无关按钮：把 Tab 停靠收敛为 1 处并允许再次点击反悔清零，让键盘与鼠标操作都轻快无负担。",
+      "scenarios": [
+        "AI 回答质量赞踩反馈、服务满意度与内容星级评分",
+        "卡片与详情页中 4.5 / 5 精度的只读星级展示"
+      ],
+      "verbs": [
+        "悬停",
+        "选择"
+      ],
+      "height": 230,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-rating",
+        "file": "component/dp-rating.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-rating.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-rating.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-rating.js';",
+        "usage": "<dp-rating{{attrs}} variant=\"stars\" value=\"4\" label=\"本次体验满意度\"></dp-rating>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "展示形态",
+          "type": "select",
+          "value": "stars",
+          "options": [
+            {
+              "value": "stars",
+              "label": "交互星级"
+            },
+            {
+              "value": "readonly",
+              "label": "半星只读（4.5）"
+            },
+            {
+              "value": "thumbs",
+              "label": "AI 回答赞踩"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

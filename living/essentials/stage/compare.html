@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方案对比切换 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  .card { width: min(360px, calc(100vw - 40px)); padding: 16px 16px 14px; }
+  .head { padding: 0 2px 12px; }
+  .head h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.015em; }
+  .head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  dp-option-compare section { font-size: 14px; line-height: 1.65; color: var(--ink-2); }
+  dp-option-compare section p { margin: 0 0 8px; }
+  dp-option-compare section p:last-child { margin-bottom: 0; }
+  dp-option-compare[mode="split"] section { font-size: 13px; line-height: 1.6; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-option-compare.js"></script>
+</head>
+<body>
+  <article class="card stage-card">
+    <header class="head">
+      <h1>回复林夏</h1>
+      <p>助手按三种详略各写了一版，挑一个再改</p>
+    </header>
+    <dp-option-compare id="oc" value="a" aria-label="回复草稿的三个版本">
+      <section data-value="a" data-label="简短" data-tone="语气直接">
+        <p>收到。两处都按你的方案来：评审挪到周四，上线顺延到 12 号。我今天把新版排期同步到项目频道。</p>
+      </section>
+      <section data-value="b" data-label="稳妥" data-tone="先确认再给安排">
+        <p>林夏你好，排期初稿我看过了。评审可以挪到周四下午，设计稿能多留一天；上线我建议顺延到 12 号，避开周五发布。</p>
+        <p>如果没有异议，我今天下班前把确认后的版本同步到项目频道。</p>
+      </section>
+      <section data-value="c" data-label="详细" data-tone="写明理由和风险">
+        <p>林夏你好，排期初稿我逐项看过了，两处疑问回复如下。</p>
+        <p>评审挪到周四下午：设计稿还差两个空状态，多留一天可以一次评完，不用再约第二场。</p>
+        <p>上线顺延到 12 号：原定的 9 号是周五，出了问题周末没人值守。顺延的代价是活动页要晚三天，我已经和运营确认可以接受。</p>
+      </section>
+    </dp-option-compare>
+  </article>
+
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-option-compare");
+
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) addEventListener(t, () => (armed = true), { capture: true, once: true });
+  const sfx = (id) => armed && kit.play(id);
+
+  const oc = document.getElementById("oc");
+  // 字数按正文实际长度算，不手写
+  for (const pane of oc.querySelectorAll("section")) {
+    const count = pane.textContent.replace(/\s+/g, "").length;
+    pane.dataset.note = `${count} 字 · ${pane.dataset.tone}`;
+  }
+  oc.setAttribute("value", "a");
+
+  oc.addEventListener("dp-change", () => { stopDemo(); sfx("tab-switch"); });
+  oc.addEventListener("dp-choose", () => { stopDemo(); sfx("success"); });
+
+  let timers = [];
+  const stopDemo = () => { timers.forEach(clearTimeout); timers = []; };
+  function play() {
+    stopDemo();
+    oc.chosen = "";
+    oc.value = "a";
+    timers.push(setTimeout(() => (oc.value = "b"), 900));
+  }
+  addEventListener("pointerdown", stopDemo, true);
+
+  stage.on("mode", (v) => oc.setAttribute("mode", v));
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.on("reduced", (v) => oc.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => oc.setAttribute("theme", theme));
+  stage.onReplay(play);
+  play();
+</script>
+</body>
+</html>

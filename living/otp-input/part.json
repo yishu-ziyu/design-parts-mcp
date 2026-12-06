@@ -1,0 +1,137 @@
+{
+  "code": {
+    "how": "用单个真实输入框承载全部格子的交互：原生兼容退格、粘贴与系统短信自动填充，焦点蓝框在格子间平滑滑动，粘贴整段数字时逐格错峰弹出，验证通过后平滑收束成通过胶囊。",
+    "params": {
+      "焦点环滑动": "200ms cubic-bezier(0.22, 1, 0.36, 1)",
+      "粘贴错峰": "45ms / 格",
+      "报错抖动": "380ms 水平衰减位移"
+    },
+    "fit": "4～8 位一次性数字或字母验证码输入与在线校验",
+    "avoid": "长密码或任意长度密钥输入（改用密码框）",
+    "status": "可参考",
+    "aliases": [
+      "验证码",
+      "动态码",
+      "otp",
+      "verification code",
+      "2FA",
+      "短信验证码"
+    ],
+    "states": [
+      "待输入（idle）",
+      "输入聚焦滑动",
+      "校验中扫光（verifying）",
+      "错码轻抖（error）",
+      "已通过胶囊（success）"
+    ],
+    "a11y": {
+      "键盘": "原生单 input 完整支持左右键、退格、粘贴与 Esc",
+      "读屏": "状态文案区绑定 role=status 与 aria-live=polite",
+      "减弱动效": "关闭扫光、抖动与弹入过渡"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/otp-input.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-otp-input.js、stage/code.html",
+    "stage": {
+      "page": "stage/code.html",
+      "name": "验证码输入框",
+      "problem": "基础控件",
+      "blurb": "单输入承载 SMS 自动填充与整段粘贴，焦点环顺滑跟格，支持校验扫光、报错抖动与已验证变形。",
+      "pitch": "用单个真实输入框承载全部格子的交互：原生兼容退格、粘贴与系统短信自动填充，焦点蓝框在格子间平滑滑动，粘贴整段数字时逐格错峰弹出，验证通过后平滑收束成通过胶囊。",
+      "contrast": {
+        "naive": "常见做法拼 6 个独立 input，粘贴整段码经常错位、iOS 短信自动填充失效，退格跳格卡顿且没有校验反馈。",
+        "better": "底层单 input + 顶层视觉槽分离：全角与带空格的粘贴内容自动清洗，错码轻抖清空，过检原地变为绿色已验证胶囊。"
+      },
+      "tryIt": "点输入框键入 6 位数字（或粘贴 482 913），观察焦点环跟格滑动；输入 123456 触发验证通过，输入其他 6 位数字触发错码轻抖。",
+      "sounds": [
+        "tick",
+        "toggle-on",
+        "thud"
+      ],
+      "formula": "/* 焦点环按目标格 offsetLeft 平滑跟随 */\nring.style.transform = `translateX(${box.offsetLeft}px)`;\n/* 粘贴整段码时逐格 45ms 错峰弹出 */\nspan.style.animationDelay = `${i * 45}ms`;",
+      "principles": "永远让一个原生 input 负责输入与剪贴板语义，把视觉分格、焦点滑动与状态变形留在展示层，既不破坏短信自动填充，又能精细控制每一步反馈。",
+      "scenarios": [
+        "登录与支付场景的 6 位短信或邮箱一次性验证码",
+        "双因素认证（2FA）动态口令输入与校验状态流转"
+      ],
+      "verbs": [
+        "输入",
+        "加载"
+      ],
+      "height": 260,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-otp-input",
+        "file": "component/dp-otp-input.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-otp-input.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-otp-input.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-otp-input.js';",
+        "usage": "<dp-otp-input{{attrs}} length=\"6\" label=\"输入 6 位安全验证码\"></dp-otp-input>",
+        "attrMap": {
+          "status": "status",
+          "separator": "separator",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "status",
+          "label": "当前状态",
+          "type": "select",
+          "value": "idle",
+          "options": [
+            {
+              "value": "idle",
+              "label": "待输入"
+            },
+            {
+              "value": "verifying",
+              "label": "校验中"
+            },
+            {
+              "value": "error",
+              "label": "验证码错误"
+            },
+            {
+              "value": "success",
+              "label": "已通过"
+            }
+          ]
+        },
+        {
+          "name": "separator",
+          "label": "中间分隔符",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

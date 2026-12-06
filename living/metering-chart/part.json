@@ -1,0 +1,107 @@
+{
+  "daily": {
+    "how": "面向按量计费与 API 计量页的日常柱状图：历史日期从柔蓝自然过渡至淡紫，最右端「今日」柱以高饱和强调色实时递增并带粉色「实时」脉动徽章，悬停任一天底栏立即展示当日总量与各服务占比。",
+    "params": {
+      "色相漂移": "HSL 212°（蓝）→ 254°（淡紫）线性过渡",
+      "实时刷新": "开启 live 时每 1.8 秒为今日柱递增模拟事件并更新总量",
+      "无障碍": "减弱动效时自动暂停脉动与定时递增"
+    },
+    "fit": "10～30 天的每日按量计费、API 调用或事件消耗实时监控",
+    "avoid": "多序列趋势对比（改用 trend-chart）或超过百天的数据",
+    "status": "可参考",
+    "aliases": [
+      "计量柱图",
+      "实时用量",
+      "metering chart",
+      "按日计费",
+      "渐变柱状图"
+    ],
+    "states": [
+      "实时增长态",
+      "历史柱悬停明细态",
+      "静态暂停态（live=false）"
+    ],
+    "a11y": {
+      "键盘": "状态清晰，减弱动效自动停止定时器与脉冲",
+      "读屏": "累计费用、累计调用与当前关注日期均以明文呈现",
+      "减弱动效": "关闭柱体脉冲与高度过渡并暂停实时递增"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/metering-chart）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-metering-chart.js、stage/daily.html",
+    "stage": {
+      "page": "stage/daily.html",
+      "name": "实时计量渐变柱图",
+      "problem": "视觉与工具",
+      "blurb": "按日蓝紫柔光渐变柱配最右侧持续增长的今日脉冲柱，悬停任一天查看调用总量与来源百分比。",
+      "pitch": "面向按量计费与 API 计量页的日常柱状图：历史日期从柔蓝自然过渡至淡紫，最右端「今日」柱以高饱和强调色实时递增并带粉色「实时」脉动徽章，悬停任一天底栏立即展示当日总量与各服务占比。",
+      "contrast": {
+        "naive": "所有日期画成一模一样的死板柱子，既看不出今天仍在持续计量，也没有悬停来源拆解。",
+        "better": "横跨 18 天的蓝紫柔和渐变 + 实时递增的今日高亮柱 + 底栏即时来源占比，开减弱动效时自动暂停跳动。"
+      },
+      "tryIt": "观察最右侧深蓝色「今日」柱每 1.8 秒自动向上微增并更新顶部累计总量；将鼠标滑过历史柱体查看当日明细与各服务占比。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 按日期序号从 212° 柔蓝平滑过渡至 254° 淡紫，末柱使用强调色实时递增 */\nconst hue = Math.round(212 + (i / (count - 1)) * 42);\nbar.style.background = isLast ? accentGradient : `linear-gradient(180deg, hsla(${hue},82%,72%,.72), hsla(${hue},76%,80%,.28))`;",
+      "principles": "把「正在发生的今天」和「已经封账的历史」在色彩饱和度上拉开层次，一眼就知道这张账单图是活的。",
+      "scenarios": [
+        "按量计费（Usage-based billing）页的每日接口调用与费用柱图",
+        "事件吞吐与实时配额消耗监控面板"
+      ],
+      "verbs": [
+        "悬停",
+        "加载"
+      ],
+      "height": 350,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-metering-chart",
+        "file": "component/dp-metering-chart.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-metering-chart.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-metering-chart.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-metering-chart.js';",
+        "usage": "<dp-metering-chart{{attrs}} title=\"每日 API 计量\" span=\"11月19日 – 12月6日\"></dp-metering-chart>",
+        "attrMap": {
+          "live": "live",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "live",
+          "label": "实时增长模拟",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

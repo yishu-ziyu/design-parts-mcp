@@ -1,0 +1,162 @@
+{
+  "copy": {
+    "how": "标题固定，只轮换最后一个词，并给每个词换一种颜色。新词拆成单个字母，每个字母从上方 0.5em、模糊 5px、透明进场，用弹簧落定，字母之间错开 18ms。约 6 秒换一次。",
+    "params": {
+      "标题": "46px / 行高 48.76px / 字重 500 / 字距 −0.92px",
+      "词与色": "tune #2231dd、bench #b8431c、share #7c3aed、take #17181a",
+      "逐字错峰": "18ms",
+      "进场": "y −0.5em → 0，blur(5px) → 0，opacity 0 → 1",
+      "弹簧": "stiffness 420 / damping 30 / mass 0.9",
+      "周期": "约 6s",
+      "胶囊": "14px / 500，padding 12px 18px，圆角 999，底 rgba(23,24,26,.06)",
+      "副文": "15px / 22.5px，#a3a29c"
+    },
+    "code": ".verb{display:inline-block;text-align:left}\n.verb span{display:inline-block}\n<script>\n// 每个字母：WAAPI 播放由弹簧积分出的关键帧，delay = n × 18ms\n// 位移可过冲；模糊和透明度按 min(1, x) 走，不过冲\n</script>",
+    "fit": "首页或落地页的主标题，要用一个词说出产品能做的几件事",
+    "avoid": "轮换词长短差太多时整行会跳，要么选等长的词，要么给词位加宽度过渡；不要轮换整句；读屏要给标题写完整的 aria-label，动的部分 aria-hidden",
+    "replace": "词表、颜色、周期",
+    "frames": [
+      "source-hero.png"
+    ],
+    "credit": "bencho.dev：https://bencho.dev/，2026-09-14 从计算样式与打包脚本测量",
+    "status": "复刻",
+    "aliases": [
+      "轮换词标题",
+      "rotating word",
+      "标题换词",
+      "word rotate",
+      "逐字进场"
+    ],
+    "states": [
+      "新词逐字进场",
+      "停留",
+      "旧词淡出"
+    ],
+    "a11y": {
+      "读屏": "标题容器自动拼接完整 aria-label，逐字动画节点设 aria-hidden 避免重复朗读",
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时仅做 180ms 淡入，去除位移与模糊",
+      "键盘": "底部切换点为原生 button，支持 Tab 聚焦与回车即时切换"
+    },
+    "stage": {
+      "page": "stage/copy.html",
+      "name": "关键词轮换标题",
+      "blurb": "标题骨架不动，只让关键词逐字去模糊弹簧落定并切换强调色。",
+      "pitch": "在首屏有限字数里依次交代产品的几项核心能力，视觉焦点稳在一处不乱跳。",
+      "contrast": {
+        "naive": "把整句主标题来回轮播，读者刚读一半字就全换了；或者直接硬切词语，词宽变化导致整行左右剧烈抖动。",
+        "better": "固定前缀与句尾骨架，只把关键动词拆字错峰 18ms 弹簧落定并做平滑词宽过渡，同时给读屏提供完整静态 aria-label。"
+      },
+      "tryIt": "直接点击彩色关键词或底下的进度点立即切词，再去右侧试调错峰间隔、弹簧刚度与入场模糊。",
+      "formula": "仅换末尾动词 · 二阶弹簧逐字错峰 18ms · 词宽 220ms 平滑过渡防跳行",
+      "principles": "通过二阶弹簧离散积分（刚度 420、阻尼 30、质量 0.9）生成 WAAPI 逐帧关键帧，按 18ms 逐字错峰落位；位移允许轻微过冲，模糊与透明度单调收敛到 1，词宽变化时补平滑宽度过渡避免整行跳动。",
+      "scenarios": [
+        "产品官网首屏主标题：一句定调，把三四个核心动词放进同一个视觉落点",
+        "功能发布卡片与引导页：用克制色相区分能力维度的同时保持排版稳定"
+      ],
+      "verbs": [
+        "转场"
+      ],
+      "height": 360,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-word-rotator",
+        "file": "component/dp-word-rotator.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-word-rotator.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-word-rotator.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-word-rotator.js';",
+        "usage": "<dp-word-rotator id=\"hero\" line1=\"一套界面零件，\" prefix=\"随手就能\" suffix=\"。\"{{attrs}}></dp-word-rotator>\n<script type=\"module\">\n  const el = document.querySelector('#hero');\n  el.words = [\n    { text: '调校', color: '#2231dd', darkColor: '#6d8bff' },\n    { text: '试玩', color: '#b8431c', darkColor: '#f08558' },\n    { text: '分享', color: '#7c3aed', darkColor: '#b287ff' },\n    { text: '带走', color: '#17181a', darkColor: '#f2f2f0' }\n  ];\n</script>",
+        "attrMap": {
+          "palette": "palette",
+          "align": "align",
+          "theme": "theme",
+          "stagger": "stagger",
+          "stiffness": "stiffness",
+          "blur": "blur",
+          "period": "period",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "palette",
+          "label": "配色",
+          "type": "select",
+          "value": "vivid",
+          "options": [
+            { "value": "vivid", "label": "经典四色" },
+            { "value": "editorial", "label": "沉稳暖色" },
+            { "value": "mono", "label": "单色墨韵" }
+          ]
+        },
+        {
+          "name": "align",
+          "label": "对齐",
+          "type": "select",
+          "value": "center",
+          "options": [
+            { "value": "center", "label": "居中" },
+            { "value": "left", "label": "左对齐" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "stagger",
+          "label": "错峰间隔",
+          "type": "range",
+          "min": 0,
+          "max": 80,
+          "step": 1,
+          "value": 18,
+          "unit": "ms"
+        },
+        {
+          "name": "stiffness",
+          "label": "弹簧刚度",
+          "type": "range",
+          "min": 120,
+          "max": 900,
+          "step": 10,
+          "value": 420
+        },
+        {
+          "name": "blur",
+          "label": "入场模糊",
+          "type": "range",
+          "min": 0,
+          "max": 12,
+          "step": 0.5,
+          "value": 5,
+          "unit": "px"
+        },
+        {
+          "name": "period",
+          "label": "轮换周期",
+          "type": "range",
+          "min": 2,
+          "max": 8,
+          "step": 0.5,
+          "value": 6,
+          "unit": "s"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-word-rotator.js",
+        "stage/copy.html"
+      ]
+    }
+  }
+}

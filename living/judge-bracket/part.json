@@ -1,0 +1,102 @@
+{
+  "match": {
+    "how": "面向 LLM-as-a-Judge 评测与 Best-of-N 编程修复择优的淘汰赛卡片：上方三栏直观串联两场半决赛、决赛与最终冠军位；下方并排展示当前选中场次两位候选方案的模型、改动规模、测试通过数、核心代码片段以及评委判胜理由，点「评判下一场」逐轮决出优胜方案。",
+    "params": {
+      "三轮对阵": "两场半决赛 → 决赛 → 最终胜出，窄屏自动单列排布",
+      "双答并排": "每场同时呈现模型、改动行数、测试通过率与关键代码行",
+      "评委理由": "判胜后底部高亮标出具体胜出依据，支持点「重新评判」复演"
+    },
+    "fit": "4 份候选答案按两两淘汰制比拼、需并排核对方案与判胜理由的评测场景",
+    "avoid": "多文件分支重叠冲突需要人工合入（改用 conflict-radar）",
+    "status": "可参考",
+    "aliases": [
+      "评测淘汰赛",
+      "两两对决",
+      "judge bracket",
+      "Best of N",
+      "LLM 评委"
+    ],
+    "states": [
+      "待评判对阵态",
+      "半决赛晋级态",
+      "决赛决出冠军态",
+      "回看历史场次对照态"
+    ],
+    "a11y": {
+      "键盘": "评判按钮与每张对阵卡均为原生 button，键盘可达",
+      "读屏": "下方并排对照区绑定 aria-live=polite 播报当前场次与胜出方",
+      "减弱动效": "关闭边框高亮过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/judge-bracket）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-judge-bracket.js、stage/match.html",
+    "stage": {
+      "page": "stage/match.html",
+      "name": "评测两两淘汰赛",
+      "problem": "AI 交互",
+      "blurb": "把多模型 Best-of-N 评比画成半决赛→决赛对阵图：点任一场并排看两份方案与代码，逐步评判晋级直至决出冠军。",
+      "pitch": "面向 LLM-as-a-Judge 评测与 Best-of-N 编程修复择优的淘汰赛卡片：上方三栏直观串联两场半决赛、决赛与最终冠军位；下方并排展示当前选中场次两位候选方案的模型、改动规模、测试通过数、核心代码片段以及评委判胜理由，点「评判下一场」逐轮决出优胜方案。",
+      "contrast": {
+        "naive": "把 4 个模型给同一道 Bug 的 4 份修复方案堆成一列长卡片，不仅难以两两比较，更看不出评委到底为什么选了第 1 份。",
+        "better": "用淘汰赛对阵图把多人盲评拆成两两清晰对决，每场给出并排代码与一句话评委理由，逐场点开透明可查。"
+      },
+      "tryIt": "连点右上「评判下一场」看两场半决赛优胜者自动晋级决赛并决出最终胜出方案；也可随时点击上方任意对阵卡回看该场并排对比与评委理由。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 半决赛判胜后自动填入决赛席位，三场全评完点亮最终胜出徽章 */\nif (next.round === \"semi\") { if (!fin.a) fin.a = next.winner; else fin.b = next.winner; }",
+      "principles": "两两对决比一次性给 N 份答案打绝对分稳定得多；把对决图和双答对照合在一起，评测结论才立得住。",
+      "scenarios": [
+        "编程 Agent 生成多份 Bug 修复补丁后的自动测试与 LLM 评委择优",
+        "提示词/模型离线评测平台的两两盲测（Pairwise Eval）结果展示"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 450,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-judge-bracket",
+        "file": "component/dp-judge-bracket.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-judge-bracket.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-judge-bracket.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-judge-bracket.js';",
+        "usage": "<dp-judge-bracket{{attrs}} task=\"修复重复扣款缺陷\"></dp-judge-bracket>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

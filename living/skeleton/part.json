@@ -1,0 +1,106 @@
+{
+  "loader": {
+    "how": "解决加载态跳动与割裂感的统一骨架屏：通过固定背景坐标系让头像圆块与各行长条共享同一束扫光波，同时用与正文一致的 20px 行盒包住每条灰杠，数据就绪替换时卡片高度零跳动。",
+    "params": {
+      "扫光周期": "1650ms 统一相干扫光",
+      "行盒锁高": "20px 行盒包裹 11px 骨架条，与正文行高 1:1 匹配",
+      "入场": "数据就绪 220ms translateY(3px→0) 淡入"
+    },
+    "fit": "结构已知、耗时约 200ms～2s 的卡片或列表加载占位",
+    "avoid": "可预估确切百分比的上传/下载进度（改用进度条）",
+    "status": "可参考",
+    "aliases": [
+      "骨架屏",
+      "加载占位",
+      "skeleton",
+      "shimmer",
+      "防布局抖动"
+    ],
+    "states": [
+      "骨架扫光加载态",
+      "真实内容就绪态"
+    ],
+    "a11y": {
+      "键盘": "切换演示按钮支持键盘操作",
+      "读屏": "加载中容器设 aria-busy=true",
+      "减弱动效": "关闭扫光与入场位移，保留静态灰块占位"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/skeleton.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-skeleton.js、stage/loader.html",
+    "stage": {
+      "page": "stage/loader.html",
+      "name": "防闪烁骨架屏",
+      "problem": "反馈与手势",
+      "blurb": "全卡灰块共享同一束平滑扫光，骨架行盒与真实文字等高，切入真内容时高度纹丝不动。",
+      "pitch": "解决加载态跳动与割裂感的统一骨架屏：通过固定背景坐标系让头像圆块与各行长条共享同一束扫光波，同时用与正文一致的 20px 行盒包住每条灰杠，数据就绪替换时卡片高度零跳动。",
+      "contrast": {
+        "naive": "每块骨架各闪各的节奏杂乱，且骨架高度比真实行高矮几像素，加载完毕整页跟着向下猛跳一下。",
+        "better": "全卡统一扫光相干同步 + 20px 真实行盒锁死高度 + aria-busy 告知读屏，一键切换加载态与就绪态可肉眼对比零跳动。"
+      },
+      "tryIt": "点右下「模拟加载完成」与「重看骨架态」来回切换，紧盯卡片底边位置验证高度零跳动。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* background-attachment: fixed 让分散在卡片各处的骨架块共享同一束扫光 */\n.bone { background-size: 220% 100%; background-attachment: fixed; animation: sk-sweep 1650ms cubic-bezier(0.22, 1, 0.36, 1) infinite; }",
+      "principles": "好的骨架屏不是「随便画几条灰杠」，而是精确复刻真实内容的盒模型尺寸，保证切换瞬间像素级零位移。",
+      "scenarios": [
+        "卡片列表、个人资料卡与面板数据的异步加载占位",
+        "需要消除加载前后页面布局抖动（CLS）的区域"
+      ],
+      "verbs": [
+        "加载",
+        "转场"
+      ],
+      "height": 240,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-skeleton",
+        "file": "component/dp-skeleton.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-skeleton.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-skeleton.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-skeleton.js';",
+        "usage": "<dp-skeleton{{attrs}}></dp-skeleton>",
+        "attrMap": {
+          "loading": "loading",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "loading",
+          "label": "加载中状态",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

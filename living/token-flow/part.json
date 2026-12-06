@@ -1,0 +1,117 @@
+{
+  "sankey": {
+    "how": "把「Token 从哪来、流给哪个模型、有多少白白浪费在重试和取消上」一屏讲透的流向卡：左列拆解输入占比、中列对比所走模型、右列区分成功交付与无效损耗；支持在「Tokens / 费用 $」间切换口径，点击任一卡片立即淡化无关节点、只留关联上下游路径。",
+    "params": {
+      "三列联动": "点击任意一列的卡片高亮与之连通的上下游卡片，再点取消筛选",
+      "双单位": "Tokens（k）与费用（$）一键切换，进度条实时重算占比",
+      "损耗提示": "底栏自动汇总重试与取消占总消耗的比例"
+    },
+    "fit": "3 列（输入构成 × 模型路由 × 交付/损耗结果）的流量与费用归因分析",
+    "avoid": "按执行先后顺序一步步查看每步耗时（改用 cost-waterfall 或 trace-waterfall）",
+    "status": "可参考",
+    "aliases": [
+      "Token 流向",
+      "桑基流向图",
+      "token flow",
+      "损耗分析",
+      "费用去向"
+    ],
+    "states": [
+      "全量 Tokens 态",
+      "费用 $ 口径态",
+      "点选节点追溯上下游态"
+    ],
+    "a11y": {
+      "键盘": "单位切换与全部三列卡片均为原生 button，键盘可达",
+      "读屏": "单位按钮同步 aria-pressed，底栏明文汇报损耗比例",
+      "减弱动效": "关闭卡片淡化与边框过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/token-flow）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-token-flow.js、stage/sankey.html",
+    "stage": {
+      "page": "stage/sankey.html",
+      "name": "Token 桑基流向图",
+      "problem": "AI 交互",
+      "blurb": "三列卡片梳理 Token 与费用流向（输入构成 → 路由模型 → 交付/重试/取消），点选任意卡片联动追溯上下游并亮出重试损耗。",
+      "pitch": "把「Token 从哪来、流给哪个模型、有多少白白浪费在重试和取消上」一屏讲透的流向卡：左列拆解输入占比、中列对比所走模型、右列区分成功交付与无效损耗；支持在「Tokens / 费用 $」间切换口径，点击任一卡片立即淡化无关节点、只留关联上下游路径。",
+      "contrast": {
+        "naive": "只看总计花了 381k tokens，完全不知道其中将近 20% 都消耗在了反复重试和被用户中途取消的调用上。",
+        "better": "三列联动高亮 + 底栏显眼标出「重试与取消损耗」比例，把隐形浪费摆到台面上，方便针对性降本。"
+      },
+      "tryIt": "点右列「重试损耗」或中列某模型卡片，看三列间关联的上下游节点自动亮起、无关项淡出；切右上「Tokens / 费用 $」对比两套口径。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 维护 links 邻接表，点选任一列卡片即时收集其上下游节点集合并淡化无关项 */\nconst linked = new Set([selectedId, ...neighbors(selectedId)]);",
+      "principles": "省钱的第一步是看见浪费：把「交付给用户的有效消耗」和「重试/取消的无效损耗」拆成独立结果卡片。",
+      "scenarios": [
+        "单次复杂运行或每日聚合的 Token 来源、模型去向与损耗复盘",
+        "排查为何某任务费用异常偏高（定位是哪类输入或哪路重试拖累）"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 410,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-token-flow",
+        "file": "component/dp-token-flow.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-token-flow.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-token-flow.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-token-flow.js';",
+        "usage": "<dp-token-flow{{attrs}} title=\"退款咨询全链路分析\" mode=\"tokens\"></dp-token-flow>",
+        "attrMap": {
+          "mode": "mode",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "计量单位",
+          "type": "select",
+          "value": "tokens",
+          "options": [
+            {
+              "value": "tokens",
+              "label": "Tokens (k)"
+            },
+            {
+              "value": "cost",
+              "label": "费用 ($)"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

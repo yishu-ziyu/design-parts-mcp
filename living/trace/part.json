@@ -1,0 +1,414 @@
+{
+  "sweep": {
+    "how": "正在跑的那一行，在 .lbl 上加 mask-image：一道 28% 不透明的淡带，mask-size 260%，mask-position 从 100% 线性移到 0，1.5s 一轮无限循环。字色本身不变，变淡的是整段，所以 chip 里的图标和名字会一起被扫淡；background-clip:text 做不到。这一步跑完就去掉 run 类，扫光停下，等于无声的完成信号。",
+    "params": {
+      "淡带不透明度": "0.28",
+      "淡带范围": "38% → 50% → 62%（中心 50%）",
+      "mask 宽度": "260%",
+      "一轮": "1.5s linear infinite",
+      "作用范围": ".run>.hd .lbl（顶行和当前子步骤同时扫）",
+      "子步骤进场": "透明度 0→1 + 上移 4px，260ms cubic-bezier(.2,.8,.2,1)"
+    },
+    "code": ".run>.hd .lbl{mask-image:linear-gradient(90deg,#000 0,#000 38%,rgba(0,0,0,.28) 50%,#000 62%,#000 100%);mask-size:260% 100%;animation:sweep 1.5s linear infinite}\n@keyframes sweep{from{mask-position:100% 0}to{mask-position:0 0}}",
+    "fit": "Agent / AI 助手里表示「这一行还在跑」，不需要再加 spinner",
+    "avoid": "不能动画的场合（减弱动效）要改用图标或文字表示进行中；整页很多行同时扫会吵，只给正在跑的那一行",
+    "replace": "淡带不透明度、宽度和一轮时长",
+    "credit": "Dimitar（@dimitroweb）\"Iterating on AI traces\"：https://x.com/dimitroweb/status/2112281659093504201 。作者未公开代码，机制来自逐帧观察，时长和曲线按帧间变化估出。",
+    "status": "复刻",
+    "aliases": [
+      "扫光",
+      "shimmer text",
+      "运行中的一行",
+      "正在运行",
+      "mask 淡带"
+    ],
+    "states": [
+      "运行中（淡带循环扫过）",
+      "完成（去掉 run 类，扫光停）"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时去掉 mask 扫光与换字模糊，由橙色运行图标继续标明进行中",
+      "读屏": "带 live 属性时挂载 role=status 与 aria-live=polite，active 状态同步映射到 aria-busy"
+    },
+    "stage": {
+      "page": "stage/sweep.html",
+      "name": "运行中扫光",
+      "blurb": "半透明淡带匀速扫过正在跑的那一行，芯片与图标同步变淡，结束即停。",
+      "pitch": "一道浅色光带扫过正在运行的那一行，表示还在跑，不用另放转圈图标。光带停下，就表示完成了。",
+      "contrast": {
+        "naive": "每一行前面都挂一个转圈加载图标，或者只用 background-clip:text 给纯文字扫光，旁边的来源图标和标签根本不跟着动。",
+        "better": "用线性 mask-image 扫过整段容器，文字、芯片和图标同步明暗；执行结束即移除遮罩，静止本身就是完成信号。"
+      },
+      "tryIt": "切换底下的「运行中」开关，观察光带立刻停下；再试着调淡带透明度和一轮时长。",
+      "formula": "260% 宽 mask 淡带 · 1.5s 匀速扫过整行 · 停扫即完成",
+      "principles": "在运行态对整段内容容器施加 260% 宽的线性 mask-image，使 28% 不透明淡带以 1.5s 匀速右向左扫过文字与内嵌芯片；移除 active 即立刻清除遮罩，无声宣告该步结束。",
+      "scenarios": [
+        "Agent 工具调用与多步轨迹：只点亮当前正在执行的那一行，已完成的步骤静止退后",
+        "顶栏与输入区状态胶囊：切到 pill 变体即可承接单行后台检索或同步进度"
+      ],
+      "verbs": [
+        "加载"
+      ],
+      "height": 320,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-shimmer-row",
+        "file": "component/dp-shimmer-row.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-shimmer-row.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-shimmer-row.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-shimmer-row.js';",
+        "usage": "<dp-shimmer-row icon=\"search\"{{attrs}}>\n  <span>搜索</span>\n  <span class=\"chip\">群聊</span>\n  <span>里昨天以来的消息</span>\n</dp-shimmer-row>",
+        "attrMap": {
+          "variant": "variant",
+          "theme": "theme",
+          "--sweep-dur": "duration",
+          "--sweep-depth": "depth",
+          "--sweep-band": "band",
+          "active": "active",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "样式",
+          "type": "select",
+          "value": "row",
+          "options": [
+            { "value": "row", "label": "步骤行" },
+            { "value": "pill", "label": "状态胶囊" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "--sweep-dur",
+          "label": "一轮时长",
+          "type": "range",
+          "min": 600,
+          "max": 4000,
+          "step": 50,
+          "value": 1500,
+          "unit": "ms"
+        },
+        {
+          "name": "--sweep-depth",
+          "label": "淡带透明度",
+          "type": "range",
+          "min": 0,
+          "max": 0.8,
+          "step": 0.01,
+          "value": 0.28
+        },
+        {
+          "name": "--sweep-band",
+          "label": "淡带半宽",
+          "type": "range",
+          "min": 4,
+          "max": 30,
+          "step": 1,
+          "value": 12,
+          "unit": "%"
+        },
+        {
+          "name": "active",
+          "label": "运行中",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-shimmer-row.js",
+        "stage/sweep.html"
+      ]
+    }
+  },
+  "stream": {
+    "how": "步骤全部跑完先把卡片都收起，答案按词切成 .tok，按时间均匀给每个词加 on 类，靠 opacity 过渡淡入；chip、code、链接整块算一个词一次出现；标题或列表项里第一个词到了才占位（:has(.tok.on)）。写完后顶行去掉 open，步骤列表用 grid-template-rows 收起，顶行换成「Ran 2 searches and read 3 sources」加来源图标叠片，从 5px 模糊淡入。",
+    "params": {
+      "每词淡入": "opacity .18s linear",
+      "整段时长": "1.4s 内均匀出完",
+      "开始": "8.05s 全部收起，8.15s 开始流",
+      "收成摘要": "9.7s，500ms cubic-bezier(.2,.8,.2,1)，从 blur(5px)、透明度 0 开始",
+      "列表收起": "grid-template-rows 1fr→0fr，340ms cubic-bezier(.2,.8,.2,1)，同时淡出",
+      "底部按钮": "透明度 .3s 淡入"
+    },
+    "code": ".tok{opacity:0;transition:opacity .18s linear}.tok.on{opacity:1}\n#answer li:not(:has(.tok.on)){display:none}\n.blurin{animation:blurin .5s cubic-bezier(.2,.8,.2,1)}\n@keyframes blurin{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:none}}",
+    "fit": "AI 回答流式输出，过程要留着可查但不能和答案抢位置",
+    "avoid": "很长的回答：按词逐个建 span 太重，改成按 token 批量追加；用户正在展开查看步骤时不要自动收起",
+    "replace": "拆词方式（中文用 Intl.Segmenter）、整段时长和摘要文案",
+    "credit": "Dimitar（@dimitroweb）\"Iterating on AI traces\"：https://x.com/dimitroweb/status/2112281659093504201 。作者未公开代码，机制来自逐帧观察，时长和曲线按帧间变化估出。",
+    "status": "复刻",
+    "aliases": [
+      "逐词流出",
+      "答案逐词出现",
+      "流式输出",
+      "streaming text",
+      "过程收成摘要",
+      "collapse to summary"
+    ],
+    "states": [
+      "步骤列表展开、答案流出中",
+      "写完：步骤收成一行摘要，点摘要可重新展开"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时关闭扫光、波浪描边与 5px 模糊，改为克制的纯透明度淡入",
+      "键盘": "摘要折叠头与底部复制、反馈按钮均为原生 button，带 aria-expanded、aria-pressed 与清晰焦点轮廓"
+    },
+    "stage": {
+      "page": "stage/stream.html",
+      "name": "回答逐词淡入",
+      "blurb": "正文按词淡入，芯片与代码整块现身；写完后步骤折叠成一行模糊淡入的摘要。",
+      "pitch": "AI 回答一个词一个词地淡入。写完后，中间的执行步骤自动收成一行摘要，不干扰阅读。",
+      "contrast": {
+        "naive": "流式输出像打字机一样硬蹦字，标点把行内引用标签挤到下一行；答完后一大串调用步骤依然摊在上面抢占首屏。",
+        "better": "按词 180ms 柔化淡入，芯片和前一个标点绑成原子块不折断；答完自动把步骤折叠成带来源叠片的单行摘要，点一下还能展开核对。"
+      },
+      "tryIt": "点重播看正文逐词淡入，写完后点顶部摘要行重新展开和收起执行步骤。",
+      "formula": "按词 180ms 淡入 · 芯片绑标点防孤行 · 写完 340ms 折成模糊淡入摘要",
+      "principles": "用 Intl.Segmenter 拆词并给行内芯片、代码、链接做原子化包装，靠 :has(.tok.on) 与 @starting-style 实现首词到达才占位；写完 150ms 后以 grid-template-rows 340ms 收起步骤，并以 500ms 去模糊淡入摘要。",
+      "scenarios": [
+        "带工具调用轨迹的 AI 问答：完整卡片自带步骤折叠头与复制反馈栏，随时重展核对过程",
+        "已有气泡外壳的聊天流：切到极简流式版式去掉外框与底栏，直接嵌入现有消息列表"
+      ],
+      "verbs": [
+        "加载",
+        "转场"
+      ],
+      "height": 400,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-stream-text",
+        "file": "component/dp-stream-text.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-stream-text.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-stream-text.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-stream-text.js';",
+        "usage": "<dp-stream-text id=\"stream\"{{attrs}}></dp-stream-text>\n<script type=\"module\">\n  const el = document.querySelector('#stream');\n  el.steps = [{ kind: 'search', verb: '搜索', source: { icon: 'chat', label: '群聊' }, tail: '里的最新消息' }];\n  el.summary = '搜索了 1 处资料';\n  el.sources = ['chat'];\n  el.blocks = [\n    { type: 'heading', text: '进展' },\n    { type: 'item', parts: ['上传重试已上线。', { type: 'chip', icon: 'code', label: '提交' }] }\n  ];\n</script>",
+        "attrMap": {
+          "layout": "layout",
+          "theme": "theme",
+          "--tok-fade": "token-fade",
+          "streamDur": "stream-duration",
+          "--sum-blur": "summary-blur",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "layout",
+          "label": "版式",
+          "type": "select",
+          "value": "card",
+          "options": [
+            { "value": "card", "label": "完整回答卡" },
+            { "value": "minimal", "label": "极简流式" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "--tok-fade",
+          "label": "每词淡入",
+          "type": "range",
+          "min": 0,
+          "max": 600,
+          "step": 10,
+          "value": 180,
+          "unit": "ms"
+        },
+        {
+          "name": "streamDur",
+          "label": "整段时长（重播生效）",
+          "type": "range",
+          "min": 600,
+          "max": 4000,
+          "step": 100,
+          "value": 1400,
+          "unit": "ms"
+        },
+        {
+          "name": "--sum-blur",
+          "label": "摘要模糊",
+          "type": "range",
+          "min": 0,
+          "max": 12,
+          "step": 0.5,
+          "value": 5,
+          "unit": "px"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-stream-text.js",
+        "stage/stream.html"
+      ]
+    }
+  },
+  "chip": {
+    "how": "来源标签：3.5% 黑底、圆角 6、12px 图标 + 500 字重名字，行内 flex 居中。步骤行里用 12px 字；正文里同一个 chip 缩一号（11px 字、11px 图标、上下内边距 1px），vertical-align 1px 夹在句末当引用。",
+    "params": {
+      "底色": "rgba(0,0,0,.035)",
+      "圆角": "6px",
+      "步骤行": "12px / 500，内边距 3px 6px 3px 4px，间距 4px，图标 12px",
+      "正文里": "11px，内边距 1px 5px 1px 3px，图标 11px，vertical-align 1px"
+    },
+    "code": ".chip{display:inline-flex;align-items:center;gap:4px;padding:3px 6px 3px 4px;border-radius:6px;background:rgba(0,0,0,.035);font-weight:500;font-size:12px}\n#answer .chip{font-size:11px;padding:1px 5px 1px 3px;vertical-align:1px}",
+    "fit": "AI 回答里标出处，步骤行里标数据来源",
+    "avoid": "一句话挂三个以上 chip 会把正文切碎，改成句末编号加来源列表",
+    "replace": "图标、名字和底色深浅",
+    "credit": "Dimitar（@dimitroweb）\"Iterating on AI traces\"：https://x.com/dimitroweb/status/2112281659093504201 。作者未公开代码，机制来自逐帧观察，时长和曲线按帧间变化估出。",
+    "status": "复刻",
+    "aliases": [
+      "来源标签",
+      "引用 chip",
+      "citation chip",
+      "source tag",
+      "正文里的出处"
+    ],
+    "states": [
+      "默认",
+      "悬停（舞台页加：底色加深到 7%）",
+      "按下（舞台页加：缩到 0.97）",
+      "键盘焦点（舞台页加）"
+    ],
+    "a11y": {
+      "键盘": "传入 href 时渲染原生 <a>，否则渲染 <button>，开启 delegatesFocus，支持 Tab 聚焦与回车空格触发 dp-chip-select",
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时关闭按下微缩，仅保留悬停底色加深"
+    },
+    "stage": {
+      "page": "stage/chip.html",
+      "name": "来源标签",
+      "blurb": "图标加短名的轻量出处标签，行内模式缩一号跟在句末，悬停底色轻度加深。",
+      "pitch": "步骤里和回答句末用同一种小标签标出处，点一下就打开来源，不打断阅读。",
+      "contrast": {
+        "naive": "句末只放一个孤零零的 [1] 数字链接，不知道出自哪份资料；或者放一个大号按钮标签，把正文行高撑得参差不齐。",
+        "better": "图标加短名一眼认出数据源，行内模式自动缩一号并微抬基线，不撑破行高；鼠标悬停和键盘聚焦都有清晰反馈。"
+      },
+      "tryIt": "悬停或点击任意来源标签，再切到「行内小号」和「描边」看句末与步骤行两种尺度。",
+      "formula": "步骤行 12px / 行内 11px · 12px 来源图标 · 悬停底色加深不跳动",
+      "principles": "步骤行默认高 20px 与 12px 图标，开启 inline 或行内小号变体后收至 18px 与 11px 图标并上提 1px 对齐基线；悬停加深隔离在精确指针设备内，按下以 100ms 强 ease-out 微缩至 0.97。",
+      "scenarios": [
+        "AI 回答句末引用：加 inline 属性与句号绑在一起防孤行，点开即跳转原文档",
+        "工具调用步骤行：默认浅底或描边标明数据源，配合可选 meta 展示页码或编号"
+      ],
+      "verbs": [
+        "悬停"
+      ],
+      "height": 320,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-source-chip",
+        "file": "component/dp-source-chip.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-source-chip.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-source-chip.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-source-chip.js';",
+        "usage": "<dp-source-chip icon=\"notes\" label=\"会议纪要\" href=\"#notes\"{{attrs}}></dp-source-chip>\n\n<!-- 句末行内引用 -->\n<dp-source-chip inline icon=\"code\" label=\"代码库\" meta=\"#128\"></dp-source-chip>",
+        "attrMap": {
+          "variant": "variant",
+          "tone": "tone",
+          "theme": "theme",
+          "--chip-alpha": "alpha",
+          "--chip-hover": "hover-alpha",
+          "--chip-radius": "radius",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "样式",
+          "type": "select",
+          "value": "subtle",
+          "options": [
+            { "value": "subtle", "label": "浅底" },
+            { "value": "outline", "label": "描边" },
+            { "value": "inline", "label": "行内小号" }
+          ]
+        },
+        {
+          "name": "tone",
+          "label": "配色",
+          "type": "select",
+          "value": "neutral",
+          "options": [
+            { "value": "neutral", "label": "墨灰" },
+            { "value": "accent", "label": "主题强调" },
+            { "value": "brand", "label": "靛蓝" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "--chip-alpha",
+          "label": "底色深浅",
+          "type": "range",
+          "min": 0,
+          "max": 0.12,
+          "step": 0.005,
+          "value": 0.035
+        },
+        {
+          "name": "--chip-hover",
+          "label": "悬停底色",
+          "type": "range",
+          "min": 0,
+          "max": 0.16,
+          "step": 0.005,
+          "value": 0.07
+        },
+        {
+          "name": "--chip-radius",
+          "label": "圆角",
+          "type": "range",
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "value": 6,
+          "unit": "px"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-source-chip.js",
+        "stage/chip.html"
+      ]
+    }
+  }
+}

@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 阅读工作台 · Studio 组合样板</title>
+<script>
+try { if (localStorage.getItem("dp-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch {}
+</script>
+<style>
+  @font-face { font-family: Inter; src: url(../_stage/fonts/inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Geist Mono"; src: url(../_stage/fonts/geist-mono.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: Newsreader; src: url(../highlight-ask-landing/fonts/newsreader-opsz.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+
+  :root {
+    --bg: #f6f6f3;
+    --surface: #ffffff;
+    --surface-glass: rgba(246, 246, 243, 0.86);
+    --ink: #17181a;
+    --ink-2: #3d3d3a;
+    --muted: #7f7f7a;
+    --line: rgba(23, 24, 26, 0.085);
+    --line-strong: rgba(23, 24, 26, 0.16);
+    --wash: rgba(23, 24, 26, 0.048);
+    --wash-strong: rgba(23, 24, 26, 0.09);
+    --accent: #2558e8;
+    --accent-soft: rgba(37, 88, 232, 0.10);
+    --xray: #2563eb;
+    --xray-soft: rgba(37, 99, 235, 0.08);
+    --shadow: 0 0 0 0.5px rgba(23, 24, 26, 0.10), 0 6px 18px -10px rgba(23, 24, 26, 0.12);
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --sans: Inter, -apple-system, "PingFang SC", system-ui, sans-serif;
+    --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+    --dp-font: var(--sans);
+    --dp-mono: var(--mono);
+    --dp-surface: var(--surface);
+    --dp-surface-subtle: var(--wash);
+    --dp-ink: var(--ink);
+    --dp-ink-2: var(--ink-2);
+    --dp-muted: var(--muted);
+    --dp-line: var(--line);
+    --dp-accent: var(--accent);
+    --dp-accent-soft: var(--accent-soft);
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #111215;
+    --surface: #1b1c20;
+    --surface-glass: rgba(17, 18, 21, 0.86);
+    --ink: #f1f1ed;
+    --ink-2: #c8c8c2;
+    --muted: #868680;
+    --line: rgba(255, 255, 255, 0.095);
+    --line-strong: rgba(255, 255, 255, 0.18);
+    --wash: rgba(255, 255, 255, 0.06);
+    --wash-strong: rgba(255, 255, 255, 0.11);
+    --accent: #5b8cff;
+    --accent-soft: rgba(91, 140, 255, 0.16);
+    --xray: #60a5fa;
+    --xray-soft: rgba(96, 165, 250, 0.13);
+    --shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.10), 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font: 400 14px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; }
+
+  /* ---------- 应用壳 ---------- */
+  .app {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 276px minmax(0, 1fr);
+  }
+
+  .rail {
+    position: sticky; top: 0; height: 100vh; padding: 14px 12px 18px;
+    border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 12px;
+    overflow-y: auto;
+  }
+  .rail dp-spine-nav { width: 100%; max-width: none; }
+  .rail-meta {
+    margin-top: auto; padding: 12px 14px; border-radius: 16px;
+    background: var(--surface); box-shadow: 0 0 0 1px var(--line);
+    font-size: 12px; color: var(--muted); line-height: 1.6;
+  }
+  .rail-meta-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 6px;
+  }
+  .rail-meta-title { font-size: 12px; font-weight: 600; color: var(--ink); }
+  .rail-back {
+    font-size: 11.5px; color: var(--accent); text-decoration: none; font-weight: 500; white-space: nowrap;
+  }
+  .rail-back:hover { text-decoration: underline; }
+  .rail-meta b { color: var(--ink); font-weight: 550; }
+  .rail-meta .mono { font-family: var(--mono); color: var(--accent); }
+
+  .workspace { min-width: 0; display: flex; flex-direction: column; }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 20; min-height: 60px;
+    padding: 10px 24px; border-bottom: 1px solid var(--line);
+    background: var(--surface-glass); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .top-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 180px; }
+  .brand-pill {
+    display: none; align-items: center; gap: 7px; font-weight: 600; font-size: 13.5px; letter-spacing: -.015em; white-space: nowrap;
+  }
+  .brand-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .doc-crumb {
+    display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+    font-size: 13.5px; color: var(--muted); white-space: nowrap;
+  }
+  .doc-crumb strong {
+    color: var(--ink); font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .top-mid { flex: none; }
+  .top-mid dp-segmented { min-width: 280px; }
+  .top-right { flex: none; display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; }
+
+  .tool-btn {
+    height: 32px; padding: 0 10px; border: 0; border-radius: 999px;
+    background: var(--wash); color: var(--ink-2); font-size: 12.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap;
+    transition: background-color 120ms ease, color 120ms ease, transform 100ms var(--ease-out);
+  }
+  .tool-btn:hover { background: var(--wash-strong); color: var(--ink); }
+  .tool-btn:active { transform: scale(.97); }
+  .tool-btn[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+  .tool-btn svg { width: 14px; height: 14px; flex: none; }
+  .tool-btn kbd {
+    font: 500 11px/1 var(--mono); opacity: .72;
+  }
+  .icon-trigger {
+    width: 32px; height: 32px; border: 0; border-radius: 50%; padding: 0;
+    display: inline-grid; place-items: center; background: var(--wash); color: var(--ink-2); cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease, transform 100ms var(--ease-out);
+  }
+  .icon-trigger:hover { background: var(--wash-strong); color: var(--ink); }
+  .icon-trigger:active { transform: scale(.95); }
+  .icon-trigger svg { width: 15px; height: 15px; }
+
+  /* ---------- 主舞台 ---------- */
+  .stage {
+    flex: 1; width: 100%; max-width: 1060px; margin: 0 auto;
+    padding: 24px 24px 72px; min-width: 0;
+  }
+
+  .view-head {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+    margin-bottom: 18px;
+  }
+  .view-head h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }
+  .view-head p { margin: 4px 0 0; font-size: 13.5px; color: var(--muted); }
+  .view-stat { font: 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* 视图 1：深度阅读与追问 */
+  .read-grid {
+    display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    gap: 18px; align-items: start;
+  }
+  .panel-card {
+    background: var(--surface); border-radius: 22px; box-shadow: var(--shadow);
+    padding: 18px; min-width: 0;
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 14px;
+  }
+  .panel-head h2 { margin: 0; font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; }
+  .panel-head span { font: 11.5px var(--mono); color: var(--muted); }
+
+  .read-grid dp-margin-answer { width: 100%; max-width: none; }
+  .ask-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .quick-asks { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .qchip {
+    border: 0; border-radius: 999px; padding: 5px 11px; background: var(--wash);
+    color: var(--ink-2); font-size: 12px; font-weight: 500; cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease, transform 100ms var(--ease-out);
+  }
+  .qchip:hover { background: var(--wash-strong); color: var(--ink); }
+  .qchip:active { transform: scale(.97); }
+  .ask-col dp-action-input { width: 100%; }
+  .ticker-wrap {
+    margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: var(--wash);
+    min-height: 46px; display: flex; align-items: center;
+  }
+  .ticker-wrap dp-step-ticker { width: 100%; }
+  .stream-wrap dp-stream-text { width: 100%; max-width: none; }
+
+  /* 视图 2：证据核对 */
+  .ev-grid {
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 18px; align-items: start;
+  }
+  .ev-left { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .ev-left dp-citation-glow { width: 100%; max-width: none; }
+  .excerpt-box {
+    padding: 16px 18px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow);
+  }
+  .excerpt-kicker { font: 11.5px var(--mono); color: var(--accent); margin-bottom: 6px; }
+  .excerpt-box h3 { margin: 0 0 6px; font-size: 14.5px; font-weight: 600; }
+  .excerpt-box p { margin: 0; font-size: 13.5px; line-height: 1.68; color: var(--ink-2); }
+
+  .ev-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .audit-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .audit-log li {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border-radius: 12px; background: var(--wash); font-size: 13px;
+  }
+  .audit-log li small { font: 11.5px var(--mono); color: var(--muted); flex: none; }
+  .drawer-host { margin-top: 4px; }
+  .drawer-host dp-inline-drawer { width: 100%; }
+  .dr-body { font-size: 13px; color: var(--ink-2); }
+  .dr-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .dr-row b { color: var(--ink); font-weight: 600; }
+  .dr-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dr-btn {
+    height: 32px; border: 0; border-radius: 10px; background: var(--wash); color: var(--ink);
+    font-size: 13px; font-weight: 500; cursor: pointer;
+  }
+  .dr-btn:hover { background: var(--wash-strong); }
+  .dr-btn.primary { background: var(--ink); color: var(--surface); }
+  .dr-composer {
+    display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+  }
+  .dr-composer input {
+    flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; outline: none;
+  }
+  .dr-composer input::placeholder { color: var(--muted); }
+
+  /* 视图 3：自查清单 */
+  .check-layout {
+    display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    gap: 18px; align-items: start;
+  }
+  .prog-bar {
+    height: 3px; border-radius: 99px; background: var(--wash); overflow: hidden; margin-bottom: 12px;
+  }
+  .prog-bar i {
+    display: block; height: 100%; border-radius: 99px; background: var(--accent);
+    transform-origin: 0 50%; transform: scaleX(0); transition: transform 300ms var(--ease-out);
+  }
+  .task-list { display: flex; flex-direction: column; gap: 2px; }
+  .task-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px;
+    border-radius: 12px; padding-right: 4px;
+  }
+  .task-row dp-check-item { width: 100%; }
+  .arch-btn {
+    width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent;
+    color: var(--muted); display: inline-grid; place-items: center; cursor: pointer;
+    opacity: .65; transition: opacity 120ms ease, background-color 120ms ease, color 120ms ease;
+  }
+  .arch-btn:hover { opacity: 1; background: var(--wash); color: var(--ink); }
+  .arch-btn svg { width: 15px; height: 15px; }
+  .add-task-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+  .summary-card { display: flex; flex-direction: column; gap: 12px; }
+  .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .metric {
+    padding: 12px 14px; border-radius: 14px; background: var(--wash);
+  }
+  .metric .n { font: 600 22px/1.15 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .metric .l { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .summary-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .summary-actions dp-press-button { flex: 1; }
+
+  /* ---------- 查看组件（标记模式） ---------- */
+  [data-xray] { position: relative; }
+  body.xray [data-xray] {
+    outline: 1.5px dashed var(--xray);
+    outline-offset: 4px;
+    border-radius: 14px;
+  }
+  body.xray [data-xray]::after {
+    content: attr(data-xray);
+    position: absolute; top: -11px; right: 10px; z-index: 15;
+    padding: 1px 7px; border-radius: 999px;
+    background: var(--xray); color: #ffffff;
+    font: 500 10.5px/1.5 var(--mono);
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+  }
+
+  .xray-banner {
+    display: none; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 16px; padding: 10px 14px; border-radius: 14px;
+    background: var(--xray-soft); color: var(--ink); font-size: 12.5px;
+    box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.22);
+  }
+  body.xray .xray-banner { display: flex; }
+  .xray-banner code { font: 11.5px var(--mono); color: var(--xray); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .prog-bar i, .tool-btn, .icon-trigger { transition: none; }
+  }
+
+  @media (max-width: 1020px) {
+    .app { grid-template-columns: minmax(0, 1fr); }
+    .rail { display: none; }
+    .brand-pill { display: inline-flex; }
+    .topbar { padding: 10px 16px; }
+    .doc-crumb { display: none; }
+    .read-grid, .ev-grid, .check-layout { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  @media (max-width: 680px) {
+    .topbar {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas: "left right" "mid mid";
+      gap: 8px 10px; padding: 10px 12px;
+    }
+    .top-left { grid-area: left; }
+    .top-right { grid-area: right; justify-self: end; }
+    .top-mid { grid-area: mid; width: 100%; justify-self: stretch; }
+    .top-mid dp-segmented { min-width: 0; width: 100%; }
+    .tool-btn span.hide-sm, .tool-btn kbd { display: none; }
+    .stage { padding: 16px 12px 64px; }
+    .panel-card { padding: 14px; border-radius: 18px; }
+    .view-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+  }
+</style>
+
+<script type="module" src="../spine/component/dp-spine-nav.js"></script>
+<script type="module" src="../essentials/component/dp-segmented.js"></script>
+<script type="module" src="../essentials/component/dp-popover-menu.js"></script>
+<script type="module" src="../essentials/component/dp-command-palette.js"></script>
+<script type="module" src="../essentials/component/dp-check-item.js"></script>
+<script type="module" src="../essentials/component/dp-undo-toast.js"></script>
+<script type="module" src="../press-feedback/component/dp-press-button.js"></script>
+<script type="module" src="../highlight-ask-landing/component/dp-margin-answer.js"></script>
+<script type="module" src="../highlight-ask-landing/component/dp-action-input.js"></script>
+<script type="module" src="../ai-trace-view/component/dp-step-ticker.js"></script>
+<script type="module" src="../trace/component/dp-stream-text.js"></script>
+<script type="module" src="../rag-flow/component/dp-citation-glow.js"></script>
+<script type="module" src="../thought-preview/component/dp-inline-drawer.js"></script>
+</head>
+<body>
+
+<div class="app">
+  <aside class="rail" aria-label="研究工作区导航">
+    <div data-xray="&lt;dp-spine-nav&gt;">
+      <dp-spine-nav id="spineNav" brand="Studio 组合样板" action-label="发起追问" value="reading" accent="blue" sound="true"></dp-spine-nav>
+    </div>
+    <div class="rail-meta">
+      <div class="rail-meta-head">
+        <span class="rail-meta-title">关于这个样板</span>
+        <a class="rail-back" href="../index.html#/">← 返回 Studio</a>
+      </div>
+      <div>用本库 <span class="mono">13</span> 个交互组件与内置界面音效直接拼出的阅读工作台，用来演示组件组合成完整产品时的手感。</div>
+      <div style="margin-top:6px">按 <b>⌘K</b> 打开命令面板，或点顶栏「查看组件」标出每块对应的组件名。</div>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="top-left">
+        <span class="brand-pill"><i class="brand-dot"></i>Studio 样板</span>
+        <span class="doc-crumb">当前资料 <strong id="activeDocTitle">弹簧物理与可打断手势</strong></span>
+      </div>
+
+      <div class="top-mid" data-xray="&lt;dp-segmented&gt;">
+        <dp-segmented id="viewSeg" value="reading" full aria-label="切换工作视图">
+          <option value="reading">深度阅读</option>
+          <option value="evidence" data-count="3">证据核对</option>
+          <option value="checklist" data-count="6">自查清单</option>
+        </dp-segmented>
+      </div>
+
+      <div class="top-right">
+        <button class="tool-btn" id="openCmd" type="button" aria-label="打开命令面板">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14" stroke-linecap="round"/></svg>
+          <span class="hide-sm">命令</span><kbd>⌘K</kbd>
+        </button>
+        <button class="tool-btn" id="toggleXray" type="button" aria-pressed="false" title="标出页面里每一块对应的组件标签（快捷键 X）">
+          <span>查看组件</span>
+        </button>
+        <button class="tool-btn" id="toggleSound" type="button" aria-pressed="true" aria-label="开关交互音效" title="开关交互音效">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2h2.6L8.5 3.5v9L5.1 9.8H2.5Z"/><path d="M11 5.6a3.5 3.5 0 0 1 0 4.8M12.9 3.8a6 6 0 0 1 0 8.4"/></svg>
+          <span class="hide-sm" id="soundLabel">音效开</span>
+        </button>
+        <button class="icon-trigger" id="toggleTheme" type="button" aria-label="切换深浅色模式" title="切换深浅色模式">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" aria-hidden="true"><path d="M12.8 9.8A5.3 5.3 0 0 1 6.2 3.2a5.5 5.5 0 1 0 6.6 6.6Z"/></svg>
+        </button>
+        <div data-xray="&lt;dp-popover-menu&gt;">
+          <dp-popover-menu id="moreMenu" placement="bottom-end" aria-label="工作台操作">
+            <button class="icon-trigger" slot="trigger" type="button" aria-label="更多操作">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3.5" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="12.5" cy="8" r="1.25"/></svg>
+            </button>
+            <option value="replay" data-kbd="R">重播当前回答</option>
+            <option value="copy">复制本篇摘要</option>
+            <option value="xray" data-kbd="X">显示或隐藏组件标记</option>
+            <hr>
+            <option value="reset-tasks" data-tone="danger">重置自查清单</option>
+          </dp-popover-menu>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="xray-banner" role="status">
+        <span>组件视图已开启：蓝色虚线框内均为可直接复用的原生组件（共 <code>13</code> 个，另配内置合成音效）。</span>
+        <button class="tool-btn" id="closeXray" type="button">关闭标记</button>
+      </div>
+
+      <!-- 视图 1：深度阅读与追问 -->
+      <section id="view-reading">
+        <header class="view-head">
+          <div>
+            <h1 id="readHeading">弹簧物理与可打断手势</h1>
+            <p>点左侧高亮句查看页边批注，或在右侧针对本篇资料追问。</p>
+          </div>
+          <span class="view-stat" id="readMeta">交互研究系列 · 共 3 篇</span>
+        </header>
+
+        <div class="read-grid">
+          <div class="panel-card" data-xray="&lt;dp-margin-answer&gt;">
+            <div class="panel-head">
+              <h2>原文与页边批注</h2>
+              <span>点高亮句展开</span>
+            </div>
+            <dp-margin-answer id="marginReader" kicker="交互研究 · 01" heading="弹簧物理与可打断手势" hint="点任意一句查看展开解释。" tone="amber" layout="split" active-id="1"></dp-margin-answer>
+          </div>
+
+          <div class="ask-col">
+            <div class="panel-card" data-xray="&lt;dp-action-input&gt; + &lt;dp-step-ticker&gt;">
+              <div class="panel-head">
+                <h2>向本篇资料追问</h2>
+                <span>点快捷问题或输入后回车</span>
+              </div>
+              <div class="quick-asks" id="quickAsks"></div>
+              <dp-action-input id="askInput" variant="card" size="md" placeholder="输入问题，例如：高频操作该用弹簧吗？" submit-label="追问" aria-label="向本篇资料追问"></dp-action-input>
+              <div class="ticker-wrap">
+                <dp-step-ticker id="stepTicker" variant="inline" tone="neutral"></dp-step-ticker>
+              </div>
+            </div>
+
+            <div class="stream-wrap" data-xray="&lt;dp-stream-text&gt;">
+              <dp-stream-text id="streamAnswer" layout="card" working-label="正在整理资料要点"></dp-stream-text>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图 2：证据核对 -->
+      <section id="view-evidence" hidden>
+        <header class="view-head">
+          <div>
+            <h1>跨篇证据核对</h1>
+            <p>对照前面三篇交互研究原文核查综合结论，点编号可双向定位出处，右侧可将核对结果记入笔记。</p>
+          </div>
+          <span class="view-stat">对应 3 篇研究原文</span>
+        </header>
+
+        <div class="ev-grid">
+          <div class="ev-left">
+            <div data-xray="&lt;dp-citation-glow&gt;">
+              <dp-citation-glow id="citationBox" question="做一款跟手又不打扰人的 AI 界面，最核心的三条判断是什么？" palette="multi" layout="card"></dp-citation-glow>
+            </div>
+            <article class="excerpt-box" id="excerptBox" aria-live="polite">
+              <div class="excerpt-kicker" id="excerptKicker">出处 [1] · 原文摘录</div>
+              <h3 id="excerptTitle">01 弹簧物理与可打断手势</h3>
+              <p id="excerptText">弹簧把松手瞬间的初速度带入积分，即使在回弹中途再次抓取，轨迹也从当前位移与速度连续过渡，不会跳回起点；而高频键盘操作更适合直接零延迟到位。</p>
+            </article>
+          </div>
+
+          <div class="ev-right">
+            <div class="panel-card">
+              <div class="panel-head">
+                <h2>核对笔记</h2>
+                <span id="auditCount">2 条已记录</span>
+              </div>
+              <ul class="audit-log" id="auditLog">
+                <li><span>核对 [1]：抽屉与面板保留速度继承，方向键和命令面板保持零延迟</span><small>已确认</small></li>
+                <li><span>核对 [2]：用户向上回看历史回答时立刻让出滚动权</span><small>已确认</small></li>
+              </ul>
+            </div>
+
+            <div class="drawer-host" data-xray="&lt;dp-inline-drawer&gt;">
+              <dp-inline-drawer id="reviewDrawer" variant="attached">
+                <div slot="drawer" class="dr-body">
+                  <div class="dr-row">
+                    <span>确认将「<b id="drDraftText">核对 [3]：所有交互音效配显眼静音开关</b>」写入核对笔记？</span>
+                  </div>
+                  <div class="dr-btns">
+                    <button class="dr-btn primary" id="drConfirm" type="button" data-dp-confirm>确认写入</button>
+                    <button class="dr-btn" id="drCancel" type="button" data-dp-clear>先取消</button>
+                  </div>
+                </div>
+                <div class="dr-composer">
+                  <input id="drInput" type="text" placeholder="记一条核对结论，回车后确认入档" aria-label="输入核对结论" />
+                  <dp-press-button id="drOpenBtn" variant="solid" tone="ink" size="sm">记入</dp-press-button>
+                </div>
+              </dp-inline-drawer>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 视图 3：自查清单 -->
+      <section id="view-checklist" hidden>
+        <header class="view-head">
+          <div>
+            <h1>交互设计自查清单</h1>
+            <p>把三篇研究结论沉淀为做界面时的逐项检查；点击右侧按钮归档某一条，可随时按 ⌘Z 撤销。</p>
+          </div>
+          <span class="view-stat" id="checkStat">2 / 6 已完成</span>
+        </header>
+
+        <div class="check-layout">
+          <div class="panel-card" data-xray="&lt;dp-check-item&gt;">
+            <div class="prog-bar" aria-hidden="true"><i id="checkProg"></i></div>
+            <div class="task-list" id="taskList" role="group" aria-label="交互设计自查清单"></div>
+            <div class="add-task-box">
+              <dp-action-input id="addTaskInput" variant="card" size="sm" placeholder="新增一条设计自查项，回车加入清单" submit-label="添加" aria-label="新增自查项"></dp-action-input>
+            </div>
+          </div>
+
+          <aside class="panel-card summary-card" data-xray="&lt;dp-press-button&gt;">
+            <div class="panel-head">
+              <h2>完成进度</h2>
+              <span>归档后支持 ⌘Z 撤销</span>
+            </div>
+            <div class="metric-grid">
+              <div class="metric"><div class="n" id="mDone">2</div><div class="l">已完成</div></div>
+              <div class="metric"><div class="n" id="mLeft">4</div><div class="l">待核查</div></div>
+            </div>
+            <div class="summary-actions">
+              <dp-press-button id="copyChecklist" variant="solid" tone="ink" size="md">复制清单</dp-press-button>
+              <dp-press-button id="resetChecklist" variant="soft" tone="ink" size="md">恢复默认</dp-press-button>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- 全局命令面板与撤销提示条 -->
+<dp-command-palette id="cmdPalette" variant="modal" placeholder="搜索资料、切换视图或执行操作…" aria-label="工作台命令面板">
+  <option value="view:reading" data-group="切换视图" data-kbd="1" data-keywords="yuedu reading 深度阅读">打开「深度阅读」视图</option>
+  <option value="view:evidence" data-group="切换视图" data-kbd="2" data-keywords="zhengju hedui evidence 证据核对 引用">打开「证据核对」视图</option>
+  <option value="view:checklist" data-group="切换视图" data-kbd="3" data-keywords="qingdan zicha checklist 自查清单 任务">打开「自查清单」视图</option>
+  <option value="doc:spring" data-group="研究资料" data-keywords="tanhuang spring 弹簧 手势">切到 01：弹簧物理与可打断手势</option>
+  <option value="doc:stream" data-group="研究资料" data-keywords="liushi stream 流式 闪烁">切到 02：流式回答为什么不该闪烁</option>
+  <option value="doc:sound" data-group="研究资料" data-keywords="shengyin sound 音效 声音">切到 03：界面声音为什么要克制</option>
+  <option value="act:replay" data-group="工作台操作" data-kbd="R" data-keywords="chongbo replay 重播">重播当前流式回答</option>
+  <option value="act:xray" data-group="工作台操作" data-kbd="X" data-keywords="chakan zujian xray 查看组件 透视">显示或隐藏组件标记</option>
+  <option value="act:theme" data-group="工作台操作" data-keywords="shense qianse dark light 主题">切换深浅色模式</option>
+  <option value="act:sound" data-group="工作台操作" data-keywords="jingyin mute 音效">开关交互音效</option>
+</dp-command-palette>
+
+<dp-undo-toast id="undoToast" position="bottom-center" hotkey="mod+z"></dp-undo-toast>
+
+<script type="module">
+  import { createSoundKit } from "../_stage/dp-ui-sounds.js";
+
+  await Promise.all([
+    "dp-spine-nav", "dp-segmented", "dp-popover-menu", "dp-command-palette",
+    "dp-check-item", "dp-undo-toast", "dp-press-button", "dp-margin-answer",
+    "dp-action-input", "dp-step-ticker", "dp-stream-text", "dp-citation-glow",
+    "dp-inline-drawer",
+  ].map((t) => customElements.whenDefined(t)));
+
+  const $ = (id) => document.getElementById(id);
+  const sfxKit = createSoundKit({ volume: 0.42, brightness: "balanced" });
+  let soundEnabled = true;
+  let userArmed = false;
+  for (const ev of ["pointerdown", "keydown"]) {
+    addEventListener(ev, () => { userArmed = true; }, { capture: true, once: true });
+  }
+  const sfx = (id) => { if (soundEnabled && userArmed) sfxKit.play(id); };
+
+  // ---------- 三篇交互研究资料与对题追问库 ----------
+  const DOCS = {
+    spring: {
+      id: "spring",
+      title: "弹簧物理与可打断手势",
+      kicker: "交互研究 · 01",
+      quickAsks: ["高频操作该用弹簧吗？", "时长和弹性怎么配？", "减弱动效时怎么降级？"],
+      paragraphs: [
+        [
+          { id: "0", paragraph: 1, text: "固定时长缓动只关心起点和终点，松手时的瞬时速度会被直接丢弃。", lead: "固定时长过渡会丢失|松手初速度。", rest: "手指快速甩动抽屉时，|界面仍按固定毫秒匀速滑行，|跟手感立刻断开。" },
+          { id: "1", paragraph: 1, text: "弹簧按当前位置和速度继续积分，中途转向也不会跳回起点。", lead: "速度继承与|随时可打断，|是跟手的关键。", rest: "用户在回弹途中反手再抓或取消，|弹簧从当前位移和速度平滑衔接，|画面绝不跳帧。" },
+          { id: "2", paragraph: 1, text: "界面弹簧通常把弹性压在 0 到 0.15，重在利落减速而非反复晃动。", lead: "界面弹簧追求|利落落位，|不是为了明显回弹。", rest: "只有卡片拖拽吸边|适合给轻微过冲，|日常按钮和菜单保持零弹跳更稳。" },
+        ],
+        [
+          { id: "3", paragraph: 2, text: "每天触发几十次的键盘列表导航，零动画永远比慢弹簧更干脆。", lead: "使用频率决定|该不该动。", rest: "方向键上下移动与命令面板筛选，|每多 150ms 过渡都会被放大成操作延迟。" },
+        ],
+      ],
+      defaultAnswer: {
+        summary: "已梳理「01 弹簧物理与可打断手势」的 2 条核心判断",
+        sources: ["notes", "code"],
+        steps: [
+          { kind: "search", verb: "检索", source: { icon: "notes", label: "研究 01" }, tail: "速度继承与中断过渡段落" },
+          { kind: "read", verb: "核对", source: { icon: "code", label: "频率边界" }, tail: "区分拖拽面板与高频键盘列表" },
+        ],
+        tickerSteps: [
+          { at: 100, verb: "检索", chip: { icon: "notes", label: "研究 01" }, tail: "提取弹簧与频率约束" },
+          { at: 720, verb: "整理", chip: { icon: "code", label: "落地建议" }, tail: "区分可打断手势与零延迟交互" },
+        ],
+        blocks: [
+          { type: "heading", text: "核心判断" },
+          { type: "item", parts: ["跟手拖拽与抽屉用弹簧（时长 0.28s、弹性 0.05），保证中途反向抓取平滑衔接。", { type: "chip", icon: "notes", label: "研究 01" }] },
+          { type: "item", parts: ["每天反复按的方向键列表与命令面板直接瞬时切换，不加过渡动画。", { type: "chip", icon: "code", label: "频率原则" }] },
+        ],
+      },
+      qa: {
+        "高频操作该用弹簧吗？": {
+          summary: "高频键盘操作不该加弹簧，瞬时到位比动画更跟手",
+          sources: ["notes", "code"],
+          steps: [
+            { kind: "search", verb: "检索", source: { icon: "notes", label: "研究 01" }, tail: "定位使用频率与延迟感知段落" },
+            { kind: "read", verb: "比对", source: { icon: "code", label: "交互边界" }, tail: "命令面板、方向键与手势面板差异" },
+          ],
+          tickerSteps: [
+            { at: 80, verb: "定位", chip: { icon: "notes", label: "研究 01" }, tail: "查找高频交互与动画耗时约束" },
+            { at: 580, verb: "提炼", chip: { icon: "code", label: "落地建议" }, tail: "整理零延迟与弹簧分工" },
+          ],
+          blocks: [
+            { type: "heading", text: "高频操作该省去过渡" },
+            { type: "item", parts: ["方向键切项、标签热键和命令面板每天会触发几十次，哪怕 150ms 过渡都会攒成明显迟滞。", { type: "chip", icon: "notes", label: "研究 01" }] },
+            { type: "item", parts: ["把弹簧留给低频、需要交代空间去向的抽屉、弹窗和拖拽卡片即可。", { type: "chip", icon: "code", label: "分工原则" }] },
+          ],
+        },
+        "时长和弹性怎么配？": {
+          summary: "界面弹簧重在利落减速，常用时长 0.25s–0.35s、弹性 0–0.15",
+          sources: ["notes", "code"],
+          steps: [
+            { kind: "search", verb: "检索", source: { icon: "notes", label: "研究 01" }, tail: "提取界面弹性区间与过冲约束" },
+            { kind: "read", verb: "核对", source: { icon: "code", label: "参数建议" }, tail: "常规控件与拖拽吸边的差异" },
+          ],
+          tickerSteps: [
+            { at: 80, verb: "定位", chip: { icon: "notes", label: "研究 01" }, tail: "读取弹性上限 0.15 说明" },
+            { at: 580, verb: "整理", chip: { icon: "code", label: "参数建议" }, tail: "汇总菜单与拖拽推荐范围" },
+          ],
+          blocks: [
+            { type: "heading", text: "克制的弹簧区间" },
+            { type: "item", parts: ["按钮、菜单和分段滑块把弹性压在 0 到 0.05，做到利落停住不晃眼。", { type: "chip", icon: "notes", label: "研究 01" }] },
+            { type: "item", parts: ["只有卡片拖放吸边等物理感强的动作，才适合给到 0.1 到 0.15 的轻微过冲。", { type: "chip", icon: "code", label: "参数建议" }] },
+          ],
+        },
+        "减弱动效时怎么降级？": {
+          summary: "尊重系统减弱动效设置：去掉位移与缩放，保留短促淡入与清晰状态",
+          sources: ["notes", "code"],
+          steps: [
+            { kind: "search", verb: "检索", source: { icon: "notes", label: "无障碍" }, tail: "检查减弱动态效果降级策略" },
+            { kind: "read", verb: "核对", source: { icon: "code", label: "焦点规则" }, tail: "确认状态切换后焦点不丢失" },
+          ],
+          tickerSteps: [
+            { at: 80, verb: "检索", chip: { icon: "notes", label: "无障碍" }, tail: "核对减弱动效降级方式" },
+            { at: 580, verb: "整理", chip: { icon: "code", label: "落地建议" }, tail: "确认焦点与信息层级不变" },
+          ],
+          blocks: [
+            { type: "heading", text: "安全降级原则" },
+            { type: "item", parts: ["系统开启减弱动态效果时，取消大范围位移和缩放，改为 80ms 内淡入或直接切换。", { type: "chip", icon: "notes", label: "无障碍" }] },
+            { type: "item", parts: ["降级的是视觉运动方式，展开状态、语义属性和键盘焦点必须保持完全一致。", { type: "chip", icon: "code", label: "焦点规则" }] },
+          ],
+        },
+      },
+    },
+    stream: {
+      id: "stream",
+      title: "流式回答为什么不该闪烁",
+      kicker: "交互研究 · 02",
+      quickAsks: ["怎么避免边生成边重排？", "滚动时怎么不抢用户手？", "生成完成后怎么收尾？"],
+      paragraphs: [
+        [
+          { id: "0", paragraph: 1, text: "流式回答每来一个字就重解析整篇 Markdown，会让整块布局不断跳动。", lead: "全量重解析是|流式闪烁的元凶。", rest: "把已经闭合的段落与代码块冻结，|只增量解析最后仍在生长的尾块，|选区和滚动位置就稳住了。" },
+          { id: "1", paragraph: 1, text: "用户往上翻看前文时，自动滚到底部是最打断阅读的反模式。", lead: "用户一旦向上滚动，|立刻让出滚动权。", rest: "只在距底 24px 以内自动跟随，|离开底部后改为安静的回底提示芯片。" },
+        ],
+        [
+          { id: "2", paragraph: 2, text: "生成结束后把冗长思考步骤收成一行摘要，正文才成为真正主角。", lead: "过程要可见，|结果要清爽。", rest: "推理中滚动展示当前步骤，|生成结束折叠为来源叠片与摘要，|需要核查时再一键展开。" },
+        ],
+      ],
+      defaultAnswer: {
+        summary: "已梳理「02 流式回答为什么不该闪烁」的 2 条防跳动做法",
+        sources: ["notes", "code"],
+        steps: [
+          { kind: "search", verb: "检索", source: { icon: "notes", label: "研究 02" }, tail: "块冻结与滚底避让策略" },
+          { kind: "read", verb: "整理", source: { icon: "code", label: "收尾节奏" }, tail: "步骤区在生成结束后折叠成单行" },
+        ],
+        tickerSteps: [
+          { at: 100, verb: "检索", chip: { icon: "notes", label: "研究 02" }, tail: "提取流式防重排不变量" },
+          { at: 700, verb: "整理", chip: { icon: "code", label: "落地建议" }, tail: "总结滚动礼让与收尾折叠" },
+        ],
+        blocks: [
+          { type: "heading", text: "防闪烁关键做法" },
+          { type: "item", parts: ["已闭合段落和代码块只渲染一次，仅最后正在增长的尾块走增量解析。", { type: "chip", icon: "notes", label: "研究 02" }] },
+          { type: "item", parts: ["生成结束后把过程步骤折叠为一行带来源标记的摘要，正文保持完整焦点。", { type: "chip", icon: "code", label: "收尾规范" }] },
+        ],
+      },
+      qa: {
+        "怎么避免边生成边重排？": {
+          summary: "核心是「已闭合块冻结 + 仅尾块增量解析」，绝不整篇重建 DOM",
+          sources: ["notes", "code"],
+          steps: [
+            { kind: "search", verb: "检索", source: { icon: "notes", label: "研究 02" }, tail: "定位块冻结与选区稳定说明" },
+            { kind: "read", verb: "整理", source: { icon: "code", label: "渲染策略" }, tail: "区分完整段落与生长中尾块" },
+          ],
+          tickerSteps: [
+            { at: 80, verb: "定位", chip: { icon: "notes", label: "研究 02" }, tail: "查找全量重解析根因" },
+            { at: 580, verb: "提炼", chip: { icon: "code", label: "渲染策略" }, tail: "整理块冻结实现要点" },
+          ],
+          blocks: [
+            { type: "heading", text: "块冻结稳住布局与选区" },
+            { type: "item", parts: ["每当段落或代码块闭合，就固定对应节点不再重渲染，这样用户边看边复制文字也不会被清掉选区。", { type: "chip", icon: "notes", label: "研究 02" }] },
+            { type: "item", parts: ["只有最后一块仍在追加的文本增量更新，重排范围被锁死在屏幕最底几行。", { type: "chip", icon: "code", label: "渲染策略" }] },
+          ],
+        },
+        "滚动时怎么不抢用户手？": {
+          summary: "只在距底 24px 以内自动跟随，一旦检测到向上滚动立即停手",
+          sources: ["notes", "code"],
+          steps: [
+            { kind: "search", verb: "检索", source: { icon: "notes", label: "研究 02" }, tail: "读取自动滚底阈值与退出条件" },
+            { kind: "read", verb: "核对", source: { icon: "code", label: "滚动控制" }, tail: "确认回底提示芯片出现时机" },
+          ],
+          tickerSteps: [
+            { at: 80, verb: "定位", chip: { icon: "notes", label: "研究 02" }, tail: "查找滚底跟随阈值 24px" },
+            { at: 580, verb: "整理", chip: { icon: "code", label: "滚动控制" }, tail: "汇总退出自动跟随规则" },
+          ],
+          blocks: [
+            { type: "heading", text: "把滚动权还给读者" },
+            { type: "item", parts: ["只有当阅读位置停留在底部 24px 以内时，新内容进来才平滑跟随。", { type: "chip", icon: "notes", label: "研究 02" }] },
+            { type: "item", parts: ["只要用户主动往上滑，立刻解除跟随并浮出一个安静的「回到底部」按钮，不强行拉回。", { type: "chip", icon: "code", label: "滚动控制" }] },
+          ],
+        },
+        "生成完成后怎么收尾？": {
+          summary: "过程日志自动折成一行摘要，正文与操作按钮保持在视线中心",
+          sources: ["notes", "code"],
+          steps: [
+            { kind: "search", verb: "检索", source: { icon: "notes", label: "研究 02" }, tail: "读取思考步骤折叠节奏" },
+            { kind: "read", verb: "整理", source: { icon: "code", label: "阅读层级" }, tail: "平衡过程透明与结果清爽" },
+          ],
+          tickerSteps: [
+            { at: 80, verb: "定位", chip: { icon: "notes", label: "研究 02" }, tail: "查找完成态收起方式" },
+            { at: 580, verb: "提炼", chip: { icon: "code", label: "阅读层级" }, tail: "整理摘要与展开交互" },
+          ],
+          blocks: [
+            { type: "heading", text: "过程可见，结果清爽" },
+            { type: "item", parts: ["生成中用单行步进条交代正在查什么，安抚等待感而不堆满半屏日志。", { type: "chip", icon: "notes", label: "研究 02" }] },
+            { type: "item", parts: ["回答落盘后自动收成「核对了 N 处来源」一行摘要，需要复查时再一键展开。", { type: "chip", icon: "code", label: "阅读层级" }] },
+          ],
+        },
+      },
+    },
+    sound: {
+      id: "sound",
+      title: "界面声音为什么要克制",
+      kicker: "交互研究 · 03",
+      quickAsks: ["为什么不用音频文件而用合成？", "哪些地方绝对别加声音？", "连续快点怎么防止爆音？"],
+      paragraphs: [
+        [
+          { id: "0", paragraph: 1, text: "好的触觉音效通常短于 50 毫秒，像物理微动而不是提示铃声。", lead: "触觉声音重在|质感与短促。", rest: "用滤波噪声瞬态模拟按压音头，|配合指数衰减的正弦共鸣体，|不用下载任何外部音频文件。" },
+          { id: "1", paragraph: 1, text: "直接切断振荡器会产生刺耳的咔哒爆音，必须走软起软落包络。", lead: "零爆音靠|2ms 起音与指数衰减。", rest: "再经过一层柔和限幅器，|即使连续快点十下，|响度也始终克制不破音。" },
+        ],
+        [
+          { id: "2", paragraph: 2, text: "只在真实用户动作后发声，并且随时提供一眼可见的静音开关。", lead: "克制比炫技|耐听得多。", rest: "打字、自动轮询和后台刷新都不该出声；|长任务完成时才给一记轻柔的五度收尾音。" },
+        ],
+      ],
+      defaultAnswer: {
+        summary: "已梳理「03 界面声音为什么要克制」的 2 条声学原则",
+        sources: ["notes", "code"],
+        steps: [
+          { kind: "search", verb: "检索", source: { icon: "notes", label: "研究 03" }, tail: "触觉音头时长与包络防爆音" },
+          { kind: "read", verb: "核对", source: { icon: "code", label: "静音规范" }, tail: "区分主动确认与后台静默边界" },
+        ],
+        tickerSteps: [
+          { at: 100, verb: "检索", chip: { icon: "notes", label: "研究 03" }, tail: "提取包络与限幅防爆音要点" },
+          { at: 700, verb: "整理", chip: { icon: "code", label: "声学边界" }, tail: "汇总克制触发与静音开关要求" },
+        ],
+        blocks: [
+          { type: "heading", text: "界面声音克制要点" },
+          { type: "item", parts: ["日常点击压在 50ms 以内，走 2ms 软起音与柔和限幅，连点也不刺耳。", { type: "chip", icon: "notes", label: "研究 03" }] },
+          { type: "item", parts: ["只响应用户主动点击和长任务完成，同时在顶栏保留一眼可见的静音开关。", { type: "chip", icon: "code", label: "静音规范" }] },
+        ],
+      },
+      qa: {
+        "为什么不用音频文件而用合成？": {
+          summary: "实时合成零文件下载、零首播延迟，还能随交互细调明暗与音高",
+          sources: ["notes", "code"],
+          steps: [
+            { kind: "search", verb: "检索", source: { icon: "notes", label: "研究 03" }, tail: "查找滤波噪声与正弦共鸣合成原理" },
+            { kind: "read", verb: "对比", source: { icon: "code", label: "加载成本" }, tail: "比较外部音频文件与实时合成延迟" },
+          ],
+          tickerSteps: [
+            { at: 80, verb: "定位", chip: { icon: "notes", label: "研究 03" }, tail: "读取实时合成原理段落" },
+            { at: 580, verb: "对比", chip: { icon: "code", label: "落地优势" }, tail: "总结体积、延迟与调参优势" },
+          ],
+          blocks: [
+            { type: "heading", text: "实时合成的优势" },
+            { type: "item", parts: ["不到 50ms 的微触觉声靠噪声瞬态加短正弦就能合成，省去十几个音频文件的加载和解码开销。", { type: "chip", icon: "notes", label: "研究 03" }] },
+            { type: "item", parts: ["同一套逻辑可以按场景调亮暗、音量或略微错开音高，连续操作也不会显得机械重复。", { type: "chip", icon: "code", label: "落地优势" }] },
+          ],
+        },
+        "哪些地方绝对别加声音？": {
+          summary: "高频打字、鼠标悬停、自动轮询和后台刷新一律保持静默",
+          sources: ["notes", "code"],
+          steps: [
+            { kind: "search", verb: "检索", source: { icon: "notes", label: "研究 03" }, tail: "定位声音克制边界与禁区" },
+            { kind: "read", verb: "梳理", source: { icon: "code", label: "使用场景" }, tail: "区分主动触发与被动状态变化" },
+          ],
+          tickerSteps: [
+            { at: 80, verb: "定位", chip: { icon: "notes", label: "研究 03" }, tail: "查找静默边界说明" },
+            { at: 580, verb: "整理", chip: { icon: "code", label: "触发原则" }, tail: "列出应静默与可轻响场景" },
+          ],
+          blocks: [
+            { type: "heading", text: "四类场景保持静默" },
+            { type: "item", parts: ["打字输入、鼠标经过、后台轮询和自动保存都别发声，否则几分钟就会让人烦躁。", { type: "chip", icon: "notes", label: "研究 03" }] },
+            { type: "item", parts: ["把声音留给开关切换、归档确认和长任务结束，并把静音键放在显眼位置。", { type: "chip", icon: "code", label: "触发原则" }] },
+          ],
+        },
+        "连续快点怎么防止爆音？": {
+          summary: "每段声音走 2ms 软起音与指数衰减包络，出口再串一层柔和限幅",
+          sources: ["notes", "code"],
+          steps: [
+            { kind: "search", verb: "检索", source: { icon: "notes", label: "研究 03" }, tail: "读取防咔哒爆音包络与限幅方案" },
+            { kind: "read", verb: "核对", source: { icon: "code", label: "音频链路" }, tail: "确认高频连点叠加不削波" },
+          ],
+          tickerSteps: [
+            { at: 80, verb: "定位", chip: { icon: "notes", label: "研究 03" }, tail: "查找包络起音与衰减说明" },
+            { at: 580, verb: "提炼", chip: { icon: "code", label: "音频链路" }, tail: "汇总零爆音两道防线" },
+          ],
+          blocks: [
+            { type: "heading", text: "防爆音两道防线" },
+            { type: "item", parts: ["声波起止不硬切零，固定留出 2ms 软起音并按指数曲线平滑落回静音，消除咔哒杂音。", { type: "chip", icon: "notes", label: "研究 03" }] },
+            { type: "item", parts: ["所有音效汇总到一层温和的动态限幅器，连续猛点十次响度也始终克制不破音。", { type: "chip", icon: "code", label: "音频链路" }] },
+          ],
+        },
+      },
+    },
+  };
+
+  const EXCERPTS = {
+    1: {
+      title: "01 弹簧物理与可打断手势",
+      text: "弹簧把松手瞬间的初速度带入积分，即使在回弹中途再次抓取，轨迹也从当前位移与速度连续过渡，不会跳回起点；而高频键盘操作更适合直接零延迟到位。",
+    },
+    2: {
+      title: "02 流式回答为什么不该闪烁",
+      text: "把已经闭合的段落与代码块冻结，仅增量解析最后生长的尾块，能同时稳住布局和选区；读者一旦向上翻看历史，自动滚底应立刻让权。",
+    },
+    3: {
+      title: "03 界面声音为什么要克制",
+      text: "用 2ms 软起音与指数衰减合成短促微触觉声，经限幅防止连点破音；只响应主动操作与长任务结束，并随时提供一眼可见的静音开关。",
+    },
+  };
+
+  const INITIAL_TASKS = [
+    { id: "t1", text: "高频键盘列表与命令面板去掉多余过渡延迟", meta: "动效 · 已落地", done: true },
+    { id: "t2", text: "流式回答只增量更新尾部段落，避免整篇重排", meta: "流式 · 已落地", done: true },
+    { id: "t3", text: "抽屉与弹出层支持在回弹中途反向打断", meta: "手势 · 待核查", done: false },
+    { id: "t4", text: "用户向上翻看记录时立刻停止自动滚到底部", meta: "流式 · 待核查", done: false },
+    { id: "t5", text: "开启系统减弱动效后，位移切换平滑降级为淡入", meta: "无障碍 · 待核查", done: false },
+    { id: "t6", text: "交互音效保持短促克制，并提供显眼静音开关", meta: "声音 · 待核查", done: false },
+  ];
+
+  // ---------- 全局状态 ----------
+  let activeView = "reading";
+  let activeDocId = "spring";
+  let tasks = INITIAL_TASKS.map((t) => ({ ...t }));
+  const pendingUndo = new Map();
+  let askBusy = false;
+
+  // ---------- 左侧脊柱导航 ----------
+  const spineNav = $("spineNav");
+  spineNav.setAttribute(
+    "logo",
+    '<svg viewBox="0 0 32 32" fill="none"><rect x="3" y="3" width="26" height="26" rx="8" stroke="currentColor" stroke-width="2.2"/><rect x="9" y="9" width="6" height="6" rx="1.6" fill="currentColor"/><rect x="17" y="17" width="6" height="6" rx="1.6" fill="currentColor"/><rect x="17" y="9" width="6" height="6" rx="1.6" fill="currentColor" opacity=".35"/><rect x="9" y="17" width="6" height="6" rx="1.6" fill="currentColor" opacity=".35"/></svg>'
+  );
+  spineNav.items = [
+    { id: "reading", label: "深度阅读", icon: '<svg viewBox="0 0 18 18"><path d="M3.5 3.5h5a2.5 2.5 0 0 1 2.5 2.5v8.5H6a2.5 2.5 0 0 0-2.5 2.5V3.5Zm11 0h-5a2.5 2.5 0 0 0-2.5 2.5v8.5h5a2.5 2.5 0 0 1 2.5 2.5V3.5Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>' },
+    { id: "evidence", label: "证据核对", icon: '<svg viewBox="0 0 18 18"><circle cx="8" cy="8" r="4.8" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="M11.6 11.6 15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>' },
+    { id: "checklist", label: "自查清单", icon: '<svg viewBox="0 0 18 18"><rect x="3" y="3" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.45"/><path d="m6.2 9.2 2 2 3.8-4.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    {
+      id: "docs",
+      label: "研究资料",
+      expanded: true,
+      icon: '<svg viewBox="0 0 18 18"><path d="M4.5 2.8h6l3 3v9.4a1 1 0 0 1-1 1h-8a1 1 0 0 1-1-1V3.8a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
+      children: [
+        { id: "doc-spring", label: "01 弹簧与手势", count: 4 },
+        { id: "doc-stream", label: "02 流式防闪烁", count: 3 },
+        { id: "doc-sound", label: "03 界面声音", count: 3 },
+      ],
+    },
+  ];
+
+  // ---------- 主题同步（同步页面内全部 13 类组件） ----------
+  const ALL_DP_TAGS = [
+    "dp-spine-nav", "dp-segmented", "dp-popover-menu", "dp-command-palette",
+    "dp-check-item", "dp-undo-toast", "dp-press-button", "dp-margin-answer",
+    "dp-action-input", "dp-step-ticker", "dp-stream-text", "dp-citation-glow",
+    "dp-inline-drawer",
+  ];
+  let theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  function syncTheme(next) {
+    theme = next === "dark" ? "dark" : "light";
+    if (theme === "dark") document.documentElement.dataset.theme = "dark";
+    else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem("dp-theme", theme); } catch {}
+    document.querySelectorAll(ALL_DP_TAGS.join(",")).forEach((el) => el.setAttribute("theme", theme));
+  }
+
+  // ---------- 视图切换 ----------
+  function switchView(next, playSfx = true) {
+    if (!["reading", "evidence", "checklist"].includes(next)) return;
+    activeView = next;
+    for (const v of ["reading", "evidence", "checklist"]) {
+      $(`view-${v}`).hidden = v !== next;
+    }
+    $("viewSeg").setAttribute("value", next);
+    spineNav.value = next;
+    if (playSfx) sfx("tab-switch");
+  }
+
+  // ---------- 渲染研究资料与流式回答 ----------
+  const marginReader = $("marginReader");
+  const stepTicker = $("stepTicker");
+  const streamAnswer = $("streamAnswer");
+  const askInput = $("askInput");
+
+  function runStreamPayload(payload, triggerSound = false) {
+    if (triggerSound) sfx("ai-start");
+    stepTicker.summary = payload.summary;
+    stepTicker.sources = payload.sources;
+    stepTicker.steps = payload.tickerSteps;
+    stepTicker.replay();
+
+    streamAnswer.summary = payload.summary;
+    streamAnswer.sources = payload.sources;
+    streamAnswer.steps = payload.steps;
+    streamAnswer.blocks = payload.blocks;
+    streamAnswer.streamDuration = 1100;
+    streamAnswer.replay();
+  }
+
+  function loadDoc(docId, withSound = false) {
+    const doc = DOCS[docId];
+    if (!doc) return;
+    activeDocId = docId;
+    $("activeDocTitle").textContent = doc.title;
+    $("readHeading").textContent = doc.title;
+    marginReader.setAttribute("kicker", doc.kicker);
+    marginReader.setAttribute("heading", doc.title);
+    marginReader.paragraphs = doc.paragraphs;
+    marginReader.replay("0");
+
+    const box = $("quickAsks");
+    box.replaceChildren();
+    for (const q of doc.quickAsks) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "qchip";
+      b.textContent = q;
+      b.addEventListener("click", () => submitQuestion(q));
+      box.append(b);
+    }
+    runStreamPayload(doc.defaultAnswer, withSound);
+  }
+
+  function submitQuestion(raw) {
+    const q = String(raw ?? "").trim();
+    if (!q || askBusy) return;
+    askBusy = true;
+    askInput.setLoading(true);
+    const doc = DOCS[activeDocId];
+    const preset = doc.qa?.[q];
+
+    const firstLeads = doc.paragraphs
+      .flat()
+      .slice(0, 2)
+      .map((s) => s.text);
+
+    const payload = preset ?? {
+      summary: `已结合「${doc.title}」定位 2 条相关正文`,
+      sources: ["notes", "code"],
+      steps: [
+        { kind: "search", verb: "检索", source: { icon: "notes", label: doc.kicker }, tail: `查找与「${q.slice(0, 14)}」相关的段落` },
+        { kind: "read", verb: "整理", source: { icon: "code", label: "正文依据" }, tail: "对照当前资料的核心结论" },
+      ],
+      tickerSteps: [
+        { at: 80, verb: "检索", chip: { icon: "notes", label: doc.kicker }, tail: `定位「${q.slice(0, 12)}」` },
+        { at: 580, verb: "整理", chip: { icon: "code", label: "正文依据" }, tail: "提炼可对照的要点" },
+      ],
+      blocks: [
+        { type: "heading", text: `关于「${q}」` },
+        { type: "item", parts: [firstLeads[0] || doc.defaultAnswer.summary, { type: "chip", icon: "notes", label: doc.kicker }] },
+        { type: "item", parts: [firstLeads[1] || "可切换到「证据核对」查看三篇研究原文的交叉对照。", { type: "chip", icon: "code", label: "正文依据" }] },
+      ],
+    };
+    runStreamPayload(payload, true);
+    setTimeout(() => {
+      askBusy = false;
+      askInput.setLoading(false);
+    }, 1180);
+  }
+
+  askInput.addEventListener("dp-submit", (e) => submitQuestion(e.detail?.value));
+  streamAnswer.addEventListener("dp-stream-done", () => sfx("ai-done"));
+  marginReader.addEventListener("dp-highlight-select", () => sfx("tap"));
+
+  // ---------- 视图 2：跨篇证据核对 + 内嵌确认抽屉 ----------
+  const citationBox = $("citationBox");
+  citationBox.sources = [
+    { id: 1, title: "01 弹簧物理与可打断手势", score: 0.94 },
+    { id: 2, title: "02 流式回答为什么不该闪烁", score: 0.91 },
+    { id: 3, title: "03 界面声音为什么要克制", score: 0.88 },
+  ];
+  citationBox.answer = "跟手面板要继承松手速度并支持中途打断，高频键盘列表则省去过渡延迟 [1]；流式回答需冻结已闭合段落并在用户上滑时让出滚动权 [2]；界面音效只响应主动操作，用短促包络并配随时可见的静音开关 [3]。";
+
+  citationBox.addEventListener("dp-citation-select", (e) => {
+    const id = Number(e.detail?.id ?? 1);
+    const ex = EXCERPTS[id];
+    if (!ex) return;
+    $("excerptKicker").textContent = `出处 [${id}] · 原文摘录`;
+    $("excerptTitle").textContent = ex.title;
+    $("excerptText").textContent = ex.text;
+    sfx("select");
+  });
+
+  const reviewDrawer = $("reviewDrawer");
+  const drInput = $("drInput");
+  let draftText = "";
+  function openReviewConfirm() {
+    draftText = drInput.value.trim() || "核对 [3]：所有交互音效配显眼静音开关";
+    $("drDraftText").textContent = draftText;
+    reviewDrawer.open();
+    sfx("pop-open");
+  }
+  $("drOpenBtn").addEventListener("click", openReviewConfirm);
+  drInput.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); openReviewConfirm(); } });
+  $("drConfirm").addEventListener("click", () => {
+    const li = document.createElement("li");
+    li.innerHTML = `<span>${draftText.replace(/[<>&"]/g, "")}</span><small>刚刚记录</small>`;
+    $("auditLog").prepend(li);
+    $("auditCount").textContent = `${$("auditLog").children.length} 条已记录`;
+    drInput.value = "";
+    reviewDrawer.close();
+    sfx("success");
+    $("undoToast").show({ message: `已写入核对笔记「${draftText.slice(0, 14)}」` });
+  });
+  $("drCancel").addEventListener("click", () => {
+    reviewDrawer.close();
+    sfx("pop-close");
+  });
+
+  // ---------- 视图 3：自查清单 + 归档撤销 ----------
+  const ARCH_SVG = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.75 4.25h12.5v3H2.75ZM4 7.25v6a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5v-6M7.25 10.25h3.5"/></svg>';
+  const taskList = $("taskList");
+  const undoToast = $("undoToast");
+
+  function updateTaskStats() {
+    const done = tasks.filter((t) => t.done).length;
+    const total = tasks.length;
+    $("checkStat").textContent = total ? `${done} / ${total} 已完成` : "清单已清空";
+    $("mDone").textContent = String(done);
+    $("mLeft").textContent = String(total - done);
+    $("checkProg").style.transform = `scaleX(${total ? done / total : 0})`;
+    const segOpt = $("viewSeg").querySelector('option[value="checklist"]');
+    if (segOpt) segOpt.dataset.count = String(total);
+  }
+
+  function renderTasks() {
+    taskList.replaceChildren();
+    for (const item of tasks) {
+      const row = document.createElement("div");
+      row.className = "task-row";
+      const chk = document.createElement("dp-check-item");
+      chk.setAttribute("value", item.id);
+      chk.setAttribute("theme", theme);
+      chk.checked = item.done;
+      chk.innerHTML = `${item.text.replace(/[<>&"]/g, "")}<span slot="meta">${item.meta.replace(/[<>&"]/g, "")}</span>`;
+      chk.addEventListener("dp-change", (e) => {
+        item.done = Boolean(e.detail?.checked);
+        updateTaskStats();
+        const allDone = tasks.length > 0 && tasks.every((t) => t.done);
+        sfx(item.done ? (allDone ? "success" : "toggle-on") : "toggle-off");
+      });
+
+      const arch = document.createElement("button");
+      arch.type = "button";
+      arch.className = "arch-btn";
+      arch.setAttribute("aria-label", `归档：${item.text}`);
+      arch.title = "归档该条（可撤销）";
+      arch.innerHTML = ARCH_SVG;
+      arch.addEventListener("click", () => {
+        const idx = tasks.findIndex((t) => t.id === item.id);
+        if (idx < 0) return;
+        const [removed] = tasks.splice(idx, 1);
+        renderTasks();
+        sfx("thud");
+        const tid = undoToast.show({ message: `已归档「${removed.text.slice(0, 14)}」`, action: "撤销" });
+        pendingUndo.set(tid, { item: removed, idx });
+      });
+
+      row.append(chk, arch);
+      taskList.append(row);
+    }
+    updateTaskStats();
+  }
+
+  undoToast.addEventListener("dp-action", (e) => {
+    const rec = pendingUndo.get(e.detail?.id);
+    if (!rec) return;
+    pendingUndo.delete(e.detail.id);
+    tasks.splice(Math.min(rec.idx, tasks.length), 0, rec.item);
+    renderTasks();
+    sfx("toggle-on");
+  });
+  undoToast.addEventListener("dp-dismiss", (e) => pendingUndo.delete(e.detail?.id));
+
+  $("addTaskInput").addEventListener("dp-submit", (e) => {
+    const text = String(e.detail?.value ?? "").trim();
+    if (!text) return;
+    tasks.push({ id: `t-${Date.now()}`, text, meta: "新增", done: false });
+    renderTasks();
+    sfx("select");
+  });
+
+  $("copyChecklist").addEventListener("click", async () => {
+    const md = tasks.map((t) => `- [${t.done ? "x" : " "}] ${t.text}`).join("\n");
+    try { await navigator.clipboard.writeText(md); } catch {}
+    sfx("success");
+    undoToast.show({ message: "已复制 Markdown 自查清单" });
+  });
+  $("resetChecklist").addEventListener("click", () => {
+    tasks = INITIAL_TASKS.map((t) => ({ ...t }));
+    renderTasks();
+    sfx("click");
+    undoToast.show({ message: "已恢复默认 6 条清单" });
+  });
+
+  // ---------- 顶栏、导航、命令面板与真实快捷键 ----------
+  $("viewSeg").addEventListener("dp-change", (e) => switchView(e.detail?.value));
+  spineNav.addEventListener("dp-nav-select", (e) => {
+    const id = e.detail?.id;
+    if (["reading", "evidence", "checklist"].includes(id)) {
+      switchView(id);
+    } else if (id?.startsWith("doc-")) {
+      switchView("reading", false);
+      loadDoc(id.slice(4), true);
+    }
+  });
+  spineNav.addEventListener("dp-nav-action", () => {
+    switchView("reading", false);
+    askInput.focus();
+    sfx("click");
+  });
+
+  function setXray(on) {
+    document.body.classList.toggle("xray", on);
+    $("toggleXray").setAttribute("aria-pressed", String(on));
+    sfx(on ? "toggle-on" : "toggle-off");
+  }
+  $("toggleXray").addEventListener("click", () => setXray(!document.body.classList.contains("xray")));
+  $("closeXray").addEventListener("click", () => setXray(false));
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    sfxKit.setMuted(!soundEnabled);
+    spineNav.sound = soundEnabled;
+    $("toggleSound").setAttribute("aria-pressed", String(soundEnabled));
+    $("soundLabel").textContent = soundEnabled ? "音效开" : "静音";
+    if (soundEnabled) sfxKit.play("toggle-on");
+  }
+  $("toggleSound").addEventListener("click", toggleSound);
+  $("toggleTheme").addEventListener("click", () => {
+    syncTheme(theme === "dark" ? "light" : "dark");
+    sfx("click");
+  });
+
+  const cmdPalette = $("cmdPalette");
+  $("openCmd").addEventListener("click", () => { cmdPalette.show(); sfx("pop-open"); });
+
+  function isTypingEvent(e) {
+    return e.composedPath().some((node) => {
+      if (!(node instanceof Element)) return false;
+      const tag = node.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || node.isContentEditable;
+    });
+  }
+
+  addEventListener("keydown", (e) => {
+    const key = e.key.toLowerCase();
+    if ((e.metaKey || e.ctrlKey) && key === "k") {
+      e.preventDefault();
+      cmdPalette.toggle();
+      sfx("pop-open");
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey || cmdPalette.hasAttribute("open") || isTypingEvent(e)) return;
+    if (key === "1") switchView("reading");
+    else if (key === "2") switchView("evidence");
+    else if (key === "3") switchView("checklist");
+    else if (key === "r") { switchView("reading", false); runStreamPayload(DOCS[activeDocId].defaultAnswer, true); }
+    else if (key === "x") setXray(!document.body.classList.contains("xray"));
+  });
+
+  cmdPalette.addEventListener("dp-run", (e) => {
+    const v = e.detail?.value ?? "";
+    sfx("select");
+    if (v.startsWith("view:")) switchView(v.slice(5), false);
+    else if (v.startsWith("doc:")) { switchView("reading", false); loadDoc(v.slice(4), true); }
+    else if (v === "act:replay") { switchView("reading", false); runStreamPayload(DOCS[activeDocId].defaultAnswer, true); }
+    else if (v === "act:xray") setXray(!document.body.classList.contains("xray"));
+    else if (v === "act:theme") syncTheme(theme === "dark" ? "light" : "dark");
+    else if (v === "act:sound") toggleSound();
+  });
+
+  $("moreMenu").addEventListener("dp-select", async (e) => {
+    const v = e.detail?.value;
+    if (v === "replay") { switchView("reading", false); runStreamPayload(DOCS[activeDocId].defaultAnswer, true); }
+    else if (v === "copy") {
+      const doc = DOCS[activeDocId];
+      try { await navigator.clipboard.writeText(`# ${doc.title}\n\n${doc.defaultAnswer.summary}`); } catch {}
+      sfx("success");
+      undoToast.show({ message: `已复制「${doc.title}」摘要` });
+    } else if (v === "xray") setXray(!document.body.classList.contains("xray"));
+    else if (v === "reset-tasks") {
+      tasks = INITIAL_TASKS.map((t) => ({ ...t }));
+      renderTasks();
+      sfx("click");
+      undoToast.show({ message: "已重置自查清单" });
+    }
+  });
+
+  // ---------- 初始化 ----------
+  syncTheme(theme);
+  loadDoc("spring", false);
+  renderTasks();
+  switchView("reading", false);
+</script>
+</body>
+</html>

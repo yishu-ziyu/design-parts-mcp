@@ -1,0 +1,119 @@
+{
+  "kpi": {
+    "how": "面向仪表盘顶行的 KPI 卡片组：支持同时展示正向增长（如调用量上升为绿）与反向指标（如平均延迟下降为绿、错误率上升为红），底部可嵌面积折线或迷你柱状图，并支持 7D / 30D 周期一键切换。",
+    "params": {
+      "极性规则": "lowerBetter=true 时下降标绿、上升标红",
+      "微图形态": "sparkline 面积线 / mini bars 迷你柱",
+      "窄屏断点": "≤460px 自动转单列"
+    },
+    "fit": "仪表盘顶部 2～4 个核心指标的概览、环比与微趋势展示",
+    "avoid": "需要精确坐标轴与多序列悬停对比的分析图（改用 trend-chart）",
+    "status": "可参考",
+    "aliases": [
+      "指标卡",
+      "KPI 卡",
+      "stat card",
+      "数据卡片",
+      "涨跌徽章",
+      "迷你趋势图"
+    ],
+    "states": [
+      "7D 周期态",
+      "30D 周期态",
+      "越低越好反向标色态",
+      "柱体悬停读数态"
+    ],
+    "a11y": {
+      "键盘": "周期切换按钮支持键盘 Tab 与回车操作",
+      "读屏": "按钮标 aria-pressed，等宽数字清晰可读",
+      "减弱动效": "关闭柱高与边框过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/stat-card）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-stat-card.js、stage/kpi.html",
+    "stage": {
+      "page": "stage/kpi.html",
+      "name": "数字滚动指标卡",
+      "problem": "视觉与工具",
+      "blurb": "大字核心读数配涨跌徽章（支持「越低越好」极性翻转）与底部微图，一键切换 7D / 30D 周期。",
+      "pitch": "面向仪表盘顶行的 KPI 卡片组：支持同时展示正向增长（如调用量上升为绿）与反向指标（如平均延迟下降为绿、错误率上升为红），底部可嵌面积折线或迷你柱状图，并支持 7D / 30D 周期一键切换。",
+      "contrast": {
+        "naive": "所有涨幅一律标绿、跌幅一律标红，导致「错误率飙升 +12.3%」竟然亮出绿灯误导判断。",
+        "better": "显式支持 lowerBetter 极性开关 + 面积/柱状双微图形态 + 等宽大字与单柱悬停读数，窄屏自动切单列。"
+      },
+      "tryIt": "点右上「7D / 30D」观察四张指标卡数值、涨跌绿红极性与底部微图同步切换，鼠标划过柱状微图查看单日数值。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 支持「越低越好」极性翻转：延迟下降为好，错误率上升为坏 */\nconst good = card.lowerBetter ? card.delta <= 0 : card.delta >= 0;",
+      "principles": "仪表盘顶行卡片要做到「0.5 秒扫清好坏」：把数字、极性颜色与趋势微图压在最小视觉面积内，不做冗长坐标轴。",
+      "scenarios": [
+        "运营看板、AI 用量面板与系统监控顶部的核心指标卡组",
+        "需要区分「越高越好」与「越低越好」的对比指标"
+      ],
+      "verbs": [
+        "选择",
+        "悬停"
+      ],
+      "height": 390,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-stat-card",
+        "file": "component/dp-stat-card.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-stat-card.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-stat-card.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-stat-card.js';",
+        "usage": "<dp-stat-card{{attrs}} title=\"运行概览\" period=\"7D\"></dp-stat-card>",
+        "attrMap": {
+          "period": "period",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "period",
+          "label": "统计周期",
+          "type": "select",
+          "value": "7D",
+          "options": [
+            {
+              "value": "7D",
+              "label": "近 7 天"
+            },
+            {
+              "value": "30D",
+              "label": "近 30 天"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

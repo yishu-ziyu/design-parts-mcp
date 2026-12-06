@@ -1,0 +1,103 @@
+{
+  "reply": {
+    "how": "面向文档批注与代码评审的人机混合评论串：人类成员与协作助手在同一讨论串内往来，助手完成操作后以绿色对勾摘要一行展示并支持展开 L 形树状明细，底部输入框输入 /edit 或普通提问后自动切入思考态并返回新消息。",
+    "params": {
+      "命令高亮": "以 /edit 开头的消息自动高亮命令前缀",
+      "树状明细": "点击绿勾状态行以 260ms 网格行高平滑展开/收起",
+      "异步应答": "支持外部挂载 onReply 异步返回助手消息并自动展示思考态"
+    },
+    "fit": "文档、设计稿或代码评审页边由人类与 AI 交替回复的轻量评论串",
+    "avoid": "多轮长对话主聊天窗（改用 chat-composer 配消息流）",
+    "status": "可参考",
+    "aliases": [
+      "协同评论串",
+      "AI 评论",
+      "comment thread",
+      "评论回复",
+      "折叠执行明细"
+    ],
+    "states": [
+      "初始折叠明细态",
+      "树状明细展开态",
+      "助手思考中态",
+      "异步新回复落位态"
+    ],
+    "a11y": {
+      "键盘": "状态展开按钮、输入框与发送键均为原生控件，回车提交",
+      "读屏": "消息滚动区设 aria-live=polite，展开按钮同步 aria-expanded",
+      "减弱动效": "关闭入场位移、思考脉冲与展开过渡"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/comment-thread.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-comment-thread.js、stage/reply.html",
+    "stage": {
+      "page": "stage/reply.html",
+      "name": "AI 协同评论串",
+      "problem": "AI 交互",
+      "blurb": "灰底托盘承托协同评论流：支持 /edit 命令着标、助手执行回执带树状折叠明细，发送回复即展示思考态与异步应答。",
+      "pitch": "面向文档批注与代码评审的人机混合评论串：人类成员与协作助手在同一讨论串内往来，助手完成操作后以绿色对勾摘要一行展示并支持展开 L 形树状明细，底部输入框输入 /edit 或普通提问后自动切入思考态并返回新消息。",
+      "contrast": {
+        "naive": "把 AI 的改动日志全铺在评论区占满屏幕，或者只回复一句「改好了」让人无从核对到底动了哪些地方。",
+        "better": "助手执行结果默认收成一行绿勾摘要，点击才展开树状改动清单；既保持讨论串干净，又留住完整审计依据。"
+      },
+      "tryIt": "点助手消息下的绿勾状态行展开树状修改明细；在底部输入一条回复（如「/edit 补充深色对比说明」）按回车看助手思考并自动回帖。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* CSS grid-template-rows 0fr→1fr 展开树状明细，每项以左底边框绘出 L 形折线 */\n.details { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 260ms var(--ct-ease); }\n.details[data-open] { grid-template-rows: 1fr; }",
+      "principles": "把人机协作留在原有的评论语境里，把长长的执行清单折进一行可展开回执，讨论才不会淹没在日志里。",
+      "scenarios": [
+        "在线文档页边评论与 AI 协同改稿串",
+        "合并请求或设计评审里 @ 助手执行小修改并留痕"
+      ],
+      "verbs": [
+        "输入",
+        "选择",
+        "按压"
+      ],
+      "height": 390,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-comment-thread",
+        "file": "component/dp-comment-thread.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-comment-thread.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-comment-thread.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-comment-thread.js';",
+        "usage": "<dp-comment-thread{{attrs}} title=\"定价页首屏审校\"></dp-comment-thread>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "treemap": {
+    "how": "面向多编程代理并行改仓库的足迹地图：按目录分组呈现各核心文件，方块大小反映代码行数，被编辑的文件自动染上对应代理的主题色并标注增删行数；点击顶部任一代理胶囊即可只聚焦该代理的改动轨迹，点击任意方块在底栏确认是否出现双代理同时改动。",
+    "params": {
+      "按行映射": "文件块宽度与代码行数成比例，一眼区分大文件与轻文件",
+      "代理筛选": "点击顶部代理胶囊淡化无关文件、聚焦该代理轨迹",
+      "双人碰撞": "同一文件被多个代理同时修改时显示多色点并在底栏标警"
+    },
+    "fit": "展示 10～30 个核心文件在 3～5 个目录下被多个编程代理改动的分布情况",
+    "avoid": "裁决冲突并挑选保留哪一分支方案（改用 conflict-radar）",
+    "status": "可参考",
+    "aliases": [
+      "代码库热图",
+      "仓库树图",
+      "repo map",
+      "代理足迹",
+      "编辑碰撞"
+    ],
+    "states": [
+      "全仓库足迹总览态",
+      "按单代理筛选聚焦态",
+      "选中双代理碰撞文件态"
+    ],
+    "a11y": {
+      "键盘": "代理筛选胶囊与全部文件方块均为原生 button，键盘可达",
+      "读屏": "底栏选中详情绑定 aria-live=polite 播报路径、行数与修改代理",
+      "减弱动效": "关闭方块淡化与微抬过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/repo-map）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-repo-map.js、stage/treemap.html",
+    "stage": {
+      "page": "stage/treemap.html",
+      "name": "代码库热力矩形图",
+      "problem": "AI 交互",
+      "blurb": "按文件行数比例画出目录矩形图，并用各编程 Agent 色标着色其正在编辑的文件，多人同时碰同一文件立即亮出双色点预警。",
+      "pitch": "面向多编程代理并行改仓库的足迹地图：按目录分组呈现各核心文件，方块大小反映代码行数，被编辑的文件自动染上对应代理的主题色并标注增删行数；点击顶部任一代理胶囊即可只聚焦该代理的改动轨迹，点击任意方块在底栏确认是否出现双代理同时改动。",
+      "contrast": {
+        "naive": "三个编程 Agent 在同一个代码库里并行改了十几个文件，只在终端滚出一长串路径日志，完全看不到改动分布和潜在碰撞点。",
+        "better": "把整个仓库折成一张按目录分区的热力地图，谁改了哪一块、哪一份文件被两个代理同时碰了，一眼就扫出来。"
+      },
+      "tryIt": "点顶部「鉴权代理 / 界面代理 / 测试代理」胶囊单独筛选各代理改过的文件；点标有双色点的 `auth.ts` 看底栏双代理碰撞提示。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 方块 flex 权重与代码行数成正比，文件含多位 editors 时叠加多枚代理色点预警 */\nbtn.style.flex = `${Math.max(1, Math.round(f.lines / 60))} 1 92px`;",
+      "principles": "空间分布比纯路径列表快十倍传达改动范围：看一眼就能判断这次修改是否波及核心目录或产生碰撞。",
+      "scenarios": [
+        "多编程 Agent 协同修改代码仓库时的实时足迹监控面板",
+        "合并前快速评估改动集中度与跨模块影响面的架构热图"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 440,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-repo-map",
+        "file": "component/dp-repo-map.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-repo-map.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-repo-map.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-repo-map.js';",
+        "usage": "<dp-repo-map{{attrs}} repo=\"acme/web\" branch=\"feat/token-refresh\"></dp-repo-map>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

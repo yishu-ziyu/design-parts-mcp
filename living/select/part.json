@@ -1,0 +1,130 @@
+{
+  "field": {
+    "how": "替代原生粗糙 select 的精致单选控件：每条选项可配状态色点与安静的第二行说明，指针移动或按方向键时浅底高亮块顺滑滑向目标行，选定项亮出对勾。",
+    "params": {
+      "高亮条滑动": "170ms cubic-bezier(0.22, 1, 0.36, 1)",
+      "菜单展开": "180ms translateY(-4px→0) scale(0.98→1)",
+      "尺寸": "sm 32px / md 38px / lg 44px"
+    },
+    "fit": "6～15 项之间、需要带说明文案或状态标识的单选字段",
+    "avoid": "只有 2～4 个固定短选项时（改用分段控制器）或超过 30 项时（改用 combobox）",
+    "status": "可参考",
+    "aliases": [
+      "单选框",
+      "下拉选择",
+      "select",
+      "dropdown select",
+      "副文案选项"
+    ],
+    "states": [
+      "收起未选态",
+      "收起已选态",
+      "展开跟随态",
+      "禁用选项跳过态"
+    ],
+    "a11y": {
+      "键盘": "Space/Enter/方向键展开，↑↓/Home/End 移动，首字母跳转，Esc 关闭并返还焦点",
+      "读屏": "role=combobox + listbox + option + aria-selected",
+      "减弱动效": "关闭展开与高亮条滑动过渡"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/select.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-select.js、stage/field.html",
+    "stage": {
+      "page": "stage/field.html",
+      "name": "带副文案单选框",
+      "problem": "基础控件",
+      "blurb": "色点与双行说明选项、悬停与方向键顺滑跟随高亮条、支持首字母直达。",
+      "pitch": "替代原生粗糙 select 的精致单选控件：每条选项可配状态色点与安静的第二行说明，指针移动或按方向键时浅底高亮块顺滑滑向目标行，选定项亮出对勾。",
+      "contrast": {
+        "naive": "浏览器原生 select 无法展示第二行说明与状态色点，自定义下拉又常做成逐行生硬切换、缺失键盘首字母跳转。",
+        "better": "单独一层背景高亮片随指针与方向键连续滑动，支持 Home/End 与键入首字直达，禁用项自动跳过。"
+      },
+      "tryIt": "点击展开列表，上下移动指针或按方向键感受顺滑跟随的高亮条；点选任一项收起后查看触发栏更新。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 高亮条按目标项的 offsetTop 与 offsetHeight 连续滑动 */\nglow.style.transform = `translateY(${el.offsetTop}px)`;\nglow.style.height = `${el.offsetHeight}px`;",
+      "principles": "把「悬停背景」从每个按钮拆成一块独立滑动层，视觉连续性立刻超过逐行开关底色，且零重排开销。",
+      "scenarios": [
+        "配置表单中的环境、权限角色、通知频率单选",
+        "需要给选项附带一句简短说明的参数选择框"
+      ],
+      "verbs": [
+        "选择",
+        "悬停"
+      ],
+      "height": 360,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-select",
+        "file": "component/dp-select.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-select.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-select.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-select.js';",
+        "usage": "<dp-select{{attrs}} label=\"发布环境\" value=\"staging\"></dp-select>",
+        "attrMap": {
+          "size": "size",
+          "open": "open",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "size",
+          "label": "输入框高度",
+          "type": "select",
+          "value": "md",
+          "options": [
+            {
+              "value": "sm",
+              "label": "紧凑 32px"
+            },
+            {
+              "value": "md",
+              "label": "标准 38px"
+            },
+            {
+              "value": "lg",
+              "label": "宽松 44px"
+            }
+          ]
+        },
+        {
+          "name": "open",
+          "label": "默认展开",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

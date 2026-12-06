@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>通用控件 · 八个高频交互组件</title>
+<link rel="stylesheet" href="../_stage/stage.css">
+<style>
+  html, body { height: auto; }
+  body { display: block; padding: 48px 24px 80px; background: #f1f1f0; }
+  :root[data-theme="dark"] body { background: #131417; }
+  main { max-width: 920px; margin: 0 auto; }
+  h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .lead { max-width: 560px; margin: 8px 0 36px; font-size: 15px; line-height: 1.7; color: var(--ink-2); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 28px 24px; }
+  section h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.015em; }
+  section p { margin: 4px 0 10px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+  section code { font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; color: var(--ink-2); }
+  iframe { display: block; width: 100%; border: 0; border-radius: 16px; background: rgba(23, 24, 26, .035); }
+  :root[data-theme="dark"] iframe { background: rgba(255, 255, 255, .04); }
+  .take { margin-top: 56px; }
+  .take h3 { margin: 0 0 12px; font-size: 15px; font-weight: 600; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; margin: 0; font-size: 13px; line-height: 1.6; }
+  dt { font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; color: var(--ink-2); }
+  dd { margin: 0; color: var(--muted); }
+  @media (max-width: 420px) { body { padding: 32px 12px 56px; } .grid { grid-template-columns: 1fr; } dl { grid-template-columns: 1fr; gap: 2px 0; } dd { margin-bottom: 8px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>通用控件</h1>
+  <p class="lead">产品界面里最常缺的八块：分段、弹出菜单、命令面板、勾选项、日程轴、方案对比、列表详情、撤销提示。每个都是单文件、零依赖的原生自定义组件，下面的每一格都可以直接操作。</p>
+
+  <div class="grid">
+    <section id="segmented">
+      <h2>滑块分段控件</h2>
+      <p>点选，或按住滑块拖到另一格。<code>dp-segmented</code></p>
+      <iframe data-stage="segmented" height="460" title="滑块分段控件" loading="lazy"></iframe>
+    </section>
+    <section id="popover">
+      <h2>锚定弹出菜单</h2>
+      <p>从按钮那个角长出来，放不下自动翻转。<code>dp-popover-menu</code></p>
+      <iframe data-stage="popover" height="460" title="锚定弹出菜单" loading="lazy"></iframe>
+    </section>
+    <section id="palette">
+      <h2>命令面板</h2>
+      <p>⌘K 唤起，边打边筛，回车执行。<code>dp-command-palette</code></p>
+      <iframe data-stage="palette" height="480" title="命令面板" loading="lazy"></iframe>
+    </section>
+    <section id="check">
+      <h2>勾选任务项</h2>
+      <p>填框、画勾、划线三步首尾相接。<code>dp-check-item</code></p>
+      <iframe data-stage="check" height="480" title="勾选任务项" loading="lazy"></iframe>
+    </section>
+    <section id="timeline">
+      <h2>日程时间轴</h2>
+      <p>拖动改时间，虚线框标出落点。<code>dp-day-timeline</code></p>
+      <iframe data-stage="timeline" height="500" title="日程时间轴" loading="lazy"></iframe>
+    </section>
+    <section id="compare">
+      <h2>方案对比切换</h2>
+      <p>几个备选叠在同一处，页签或左右拖着换。<code>dp-option-compare</code></p>
+      <iframe data-stage="compare" height="500" title="方案对比切换" loading="lazy"></iframe>
+    </section>
+    <section id="detail">
+      <h2>列表推入详情</h2>
+      <p>点一行推入详情，按住往右拖返回。<code>dp-list-detail</code></p>
+      <iframe data-stage="detail" height="480" title="列表推入详情" loading="lazy"></iframe>
+    </section>
+    <section id="toast">
+      <h2>撤销提示条</h2>
+      <p>先做、可撤销，细线随剩余时间变短。<code>dp-undo-toast</code></p>
+      <iframe data-stage="toast" height="480" title="撤销提示条" loading="lazy"></iframe>
+    </section>
+  </div>
+
+  <div class="take">
+    <h3>可拆</h3>
+    <dl>
+      <dt>#segmented</dt><dd>滑块按选中项的位置和宽度平移，240ms；按住可拖，越界阻尼，松手按速度投影吸附。</dd>
+      <dt>#popover</dt><dd>菜单从贴着按钮的角以 0.95 进场，160ms；放不下自动换边；方向键、首字母、Esc。</dd>
+      <dt>#palette</dt><dd>模糊筛选并标出命中的字；高亮行不加过渡；输入法拼写途中不筛选不执行。</dd>
+      <dt>#check</dt><dd>填框 140ms、画勾 200ms、划线 280ms 依次错开；多行文字逐行划完。</dd>
+      <dt>#timeline</dt><dd>日程块跟手，落点框按 15 分钟一格跳；落位 260ms 且途中可再次抓住；重叠自动并排。</dd>
+      <dt>#compare</dt><dd>方案叠在同一格，高度取最高者；按序号差横向滑动 320ms；可拖，首尾阻尼。</dd>
+      <dt>#detail</dt><dd>推入 380ms，列表后退 28% 并压暗；拖动返回过 40% 才生效；宽度 560px 起变双栏。</dd>
+      <dt>#toast</dt><dd>默认停留 5000ms，悬停暂停；多条叠放，每层上移 10px 缩小 5%；甩出 56px 关闭。</dd>
+    </dl>
+  </div>
+</main>
+<script>
+  // 舞台页跟随系统深浅色
+  const mq = matchMedia("(prefers-color-scheme: dark)");
+  const apply = () => {
+    const theme = mq.matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", theme);
+    for (const f of document.querySelectorAll("iframe[data-stage]")) {
+      const src = `stage/${f.dataset.stage}.html?theme=${theme}`;
+      if (f.getAttribute("src") !== src) f.setAttribute("src", src);
+    }
+  };
+  mq.addEventListener("change", apply);
+  apply();
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+{
+  "fault": {
+    "how": "面向 AI 排障与事故复盘的故障假设树：顶层固定失败事实，中间用 OR（任一成立）与 AND（共同触发）逻辑门组织多条候选假设；点「排查下一假设」按真实排查顺序逐一排除假象（淡化划线），直至命中真根因标红点亮逻辑门，点任意节点都能在底栏阅读具体日志或源码证据。",
+    "params": {
+      "逻辑门": "区分 OR（任一成立触发）与 AND（多子条件同时成立触发）",
+      "状态推进": "支持逐步演练排查过程：待核查 → 已排除 / 确认为根因",
+      "证据面板": "点击树中任意节点在底栏展示关联文件名与实测证据"
+    },
+    "fit": "1 项顶层故障配 3～6 条分层 OR/AND 假设的排障过程与证据展示",
+    "avoid": "展示多代理组织层级或运行调用关系（改用 agent-tree）",
+    "status": "可参考",
+    "aliases": [
+      "根因假设树",
+      "故障排查树",
+      "root cause tree",
+      "逻辑门排障",
+      "事故复盘"
+    ],
+    "states": [
+      "初始待查态",
+      "排查中已排除干扰项态",
+      "根因确认因果链亮红态",
+      "点选节点读证据态"
+    ],
+    "a11y": {
+      "键盘": "排查步进键与树中全部节点卡片均为原生 button，键盘可达",
+      "读屏": "底栏证据区绑定 aria-live=polite 实时朗读当前节点结论",
+      "减弱动效": "关闭卡片淡化与边框过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/root-cause-tree）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-root-cause-tree.js、stage/fault.html",
+    "stage": {
+      "page": "stage/fault.html",
+      "name": "故障根因假设树",
+      "problem": "AI 交互",
+      "blurb": "自顶向下展开故障现象与 OR / AND 逻辑假设，逐项排查排除非根因并画删除线，定位真凶后整条因果链路亮红可查证。",
+      "pitch": "面向 AI 排障与事故复盘的故障假设树：顶层固定失败事实，中间用 OR（任一成立）与 AND（共同触发）逻辑门组织多条候选假设；点「排查下一假设」按真实排查顺序逐一排除假象（淡化划线），直至命中真根因标红点亮逻辑门，点任意节点都能在底栏阅读具体日志或源码证据。",
+      "contrast": {
+        "naive": "排障 Agent 查完只甩出一句结论，用户既不知道它排除过哪些干扰项，也不敢确定是不是漏查了关键条件。",
+        "better": "把所有想过的假设、排除的证据和命中的逻辑门（OR/AND）画成一棵可交互树，每一步推理经得起复查。"
+      },
+      "tryIt": "连点右上「排查下一假设」看 5 条假设逐条被排除或确认为根因、OR/AND 门依次亮红；随时点击任意卡片在底栏核查对应文件证据。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 按排查顺序逐项推进状态：非根因淡化划线标「已排除」，真根因亮红并点亮上方逻辑门 */\nstate = pos >= checked ? \"pending\" : h.isCause ? \"confirmed\" : \"ruled\";",
+      "principles": "好的故障排查展示不只给出最终凶手，还要清清楚楚亮出「为什么另外几条嫌疑被排除了」。",
+      "scenarios": [
+        "自动化测试失败、线上告警定位与 AI 运维排障的复盘视图",
+        "需要表达 OR/AND 组合触发条件的复杂故障根因分析"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 450,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-root-cause-tree",
+        "file": "component/dp-root-cause-tree.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-root-cause-tree.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-root-cause-tree.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-root-cause-tree.js';",
+        "usage": "<dp-root-cause-tree{{attrs}}></dp-root-cause-tree>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

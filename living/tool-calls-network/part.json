@@ -1,0 +1,127 @@
+{
+  "devtools": {
+    "how": "面向工程师排障的 DevTools 风格调用详情表：顶部按「全部 / 模型 / 动作 / 异常」计件过滤并支持关键字检索，表格每行带相对时间偏移迷你瀑布条并支持点「耗时 ↕」降序挑出慢请求；点击任一行即可在底部切换「请求 JSON / 返回 JSON」原样检视报文。",
+    "params": {
+      "四类筛选": "全部 / 模型 / 动作 / 异常（带动态计数）+ 关键字过滤",
+      "耗时排序": "点击「耗时」表头在原始时序与最慢优先间切换",
+      "报文检视": "点击行在底部切换「请求 JSON / 返回 JSON」，窄屏表内横滚零溢出"
+    },
+    "fit": "5～30 条模型与外部工具调用的筛选、排序与原始 JSON 报文排查",
+    "avoid": "面向非技术用户的简洁进度展示（改用 ai-trace-view）",
+    "status": "可参考",
+    "aliases": [
+      "调用请求表",
+      "DevTools 网络表",
+      "tool calls network",
+      "JSON 检视",
+      "调用排障"
+    ],
+    "states": [
+      "全部调用时序态",
+      "异常调用筛选态",
+      "按耗时降序态",
+      "底部切换请求/返回 JSON 态"
+    ],
+    "a11y": {
+      "键盘": "筛选标签、搜索框、排序按钮与底部页签均为原生控件",
+      "读屏": "筛选与报文页签同步 aria-pressed，表头语义完整",
+      "减弱动效": "关闭行悬停底色过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/tool-calls-network）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-tool-calls-network.js、stage/devtools.html",
+    "stage": {
+      "page": "stage/devtools.html",
+      "name": "DevTools 调用请求详情表",
+      "problem": "AI 交互",
+      "blurb": "仿浏览器开发者工具 Network 面板逐条列出模型与外部动作调用：按类别筛选、搜索、按耗时排序，点行检视请求与返回 JSON。",
+      "pitch": "面向工程师排障的 DevTools 风格调用详情表：顶部按「全部 / 模型 / 动作 / 异常」计件过滤并支持关键字检索，表格每行带相对时间偏移迷你瀑布条并支持点「耗时 ↕」降序挑出慢请求；点击任一行即可在底部切换「请求 JSON / 返回 JSON」原样检视报文。",
+      "contrast": {
+        "naive": "排查某次外部接口报 429 或参数拼错时，只能在无格式的控制台日志里上下翻几百行找对应 JSON。",
+        "better": "直接沿用前端最熟悉的 Network 面板结构：筛选 + 排序 + 迷你瀑布 + 底部请求/返回双页签 JSON 检视。"
+      },
+      "tryIt": "点顶部「模型 / 动作 / 异常」切换过滤，点表头「耗时 ↕」按慢到快排序，点击表格任意一行并在底部切换「请求 JSON / 返回 JSON」。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 每行迷你瀑布条按 startMs / maxEnd 偏移定位，点击表头即时切换耗时降序 */\nlPct = (call.startMs / maxEnd) * 100;\nwPct = Math.max(4, (call.ms / maxEnd) * 100);",
+      "principles": "把 Agent 调试器做成开发者每天都在用的 Network 面板，挑慢请求、查报错报文、看入参出参全部零学习成本。",
+      "scenarios": [
+        "Agent 开发者控制台的调用明细表与请求/响应 JSON 排障面板",
+        "需要按报错筛选、按耗时排序并检视原始接口载荷的调试工具"
+      ],
+      "verbs": [
+        "选择",
+        "输入",
+        "按压"
+      ],
+      "height": 450,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-tool-calls-network",
+        "file": "component/dp-tool-calls-network.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-tool-calls-network.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-tool-calls-network.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-tool-calls-network.js';",
+        "usage": "<dp-tool-calls-network{{attrs}} filter=\"all\"></dp-tool-calls-network>",
+        "attrMap": {
+          "filter": "filter",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "filter",
+          "label": "调用筛选",
+          "type": "select",
+          "value": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": "全部"
+            },
+            {
+              "value": "llm",
+              "label": "仅模型"
+            },
+            {
+              "value": "action",
+              "label": "仅动作"
+            },
+            {
+              "value": "error",
+              "label": "仅异常"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

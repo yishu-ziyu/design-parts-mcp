@@ -1,0 +1,103 @@
+{
+  "review": {
+    "how": "面向 AI 代写外发邮件的发前把关卡：灰底托盘标清关联单号、提醒状态与金额，内层白卡支持下拉切换收件人并自动替换称呼、移除或重新附上附件、在友好/简短/正式三套语气间切换或直接点正文改字；点击发送或放弃后原地收成一行状态回执并附「撤销」按钮。",
+    "params": {
+      "就地微调": "收件人下拉 + 附件移除/恢复 + 三档语气 + 点击正文改写",
+      "发送态": "480ms 发送中旋钮后折为一行绿勾回执并附撤销",
+      "快捷提交": "编辑框内 ⌘/Ctrl + Enter 直接发送"
+    },
+    "fit": "AI 根据业务单据拟好草稿、等待人类核对微调后外发的单封邮件",
+    "avoid": "多封待审邮件批量流式审批（改用 review-center）",
+    "status": "可参考",
+    "aliases": [
+      "邮件草稿",
+      "发前审校",
+      "email draft",
+      "语气切换",
+      "发送回执"
+    ],
+    "states": [
+      "待审核草稿态",
+      "收件人下拉选择态",
+      "正文原地改写态",
+      "已发送/已放弃可撤销回执态"
+    ],
+    "a11y": {
+      "键盘": "收件人菜单、语气组、改写框与发送按钮均原生键盘可达",
+      "读屏": "收件人菜单标 role=listbox，发送回执设 role=status",
+      "减弱动效": "关闭旋转动画并缩短发送停顿至 80ms"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/email-draft.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-email-draft.js、stage/review.html",
+    "stage": {
+      "page": "stage/review.html",
+      "name": "邮件草稿审校卡",
+      "problem": "AI 交互",
+      "blurb": "托盘交代业务单号与金额，白卡内支持切换收件人、删改附件、切三种语气、点正文原地改写，发送或放弃折成可撤销回执。",
+      "pitch": "面向 AI 代写外发邮件的发前把关卡：灰底托盘标清关联单号、提醒状态与金额，内层白卡支持下拉切换收件人并自动替换称呼、移除或重新附上附件、在友好/简短/正式三套语气间切换或直接点正文改字；点击发送或放弃后原地收成一行状态回执并附「撤销」按钮。",
+      "contrast": {
+        "naive": "Agent 直接静默发掉外部客户邮件风险太高，而只给纯文本预览框又不能在发前换收件人或微调两句话。",
+        "better": "把业务背景和邮件草稿合进一张发前审校卡，所有常见微调（收件人/附件/语气/改字）原地一步完成，发出后仍可撤销复原。"
+      },
+      "tryIt": "点收件人胶囊换联系人、点附件 × 移除再点「+ 附上」恢复、切换「友好 / 简短 / 正式」或直接点击正文改写，最后试「发送邮件」或「放弃」再点「撤销」。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 切换联系人自动替换模板称呼，发送/放弃折叠成单行可撤销回执 */\nbody = edited ?? tone.template.replace(/\\{name\\}/g, contact.name);",
+      "principles": "凡是发给外部客户的动作都该有低摩擦的最后一眼审校；让用户改几个字比重写一封信省力十倍。",
+      "scenarios": [
+        "续约提醒、催款跟进与客户回访等 AI 代拟邮件的发前核对",
+        "任何涉及外部收件人与附件的外发草稿把关卡片"
+      ],
+      "verbs": [
+        "选择",
+        "输入",
+        "按压"
+      ],
+      "height": 410,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-email-draft",
+        "file": "component/dp-email-draft.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-email-draft.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-email-draft.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-email-draft.js';",
+        "usage": "<dp-email-draft{{attrs}}></dp-email-draft>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

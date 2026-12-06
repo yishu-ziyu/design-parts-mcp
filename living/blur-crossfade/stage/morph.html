@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模糊过渡自适应盒 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-blur-crossfade.js"></script>
+</head>
+<body>
+<dp-blur-crossfade id="bc" title="版本 2.4 发布" subtitle="3 项变更 · 待发布"></dp-blur-crossfade>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-blur-crossfade");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("bc");
+  el.slides = [
+    { id: "s1", badge: "已上线", tone: "ok", body: "深浅双主题现已向全部工作区开放。" },
+    { id: "s2", badge: "性能改进", tone: "info", body: "首屏脚本体积缩减 38%，并移除了全部外部图标库依赖，366px 移动视口加载时间降至 420ms 以内。" },
+    { id: "s3", badge: "迁移提醒", tone: "info", body: "旧版单色变量将在下月下线，建议统一改用 --dp-surface、--dp-ink 与 --dp-accent 语义变量；现存项目只需在根节点映射 7 个令牌即可完成换肤，无需修改组件源码。" },
+  ];
+  el.addEventListener("dp-swap", () => sfx("tick"));
+  el.addEventListener("dp-publish", () => sfx("toggle-on"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.goTo(1); await wait(700);
+    el.goTo(2); await wait(850);
+    el.goTo(0);
+  });
+</script>
+</body>
+</html>

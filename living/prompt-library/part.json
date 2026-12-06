@@ -1,0 +1,103 @@
+{
+  "vars": {
+    "how": "把团队高频复用提示词变成零门槛填空句：左侧按标题和分类即时过滤模板，右侧把每个 `{variable}` 槽位直接嵌在通顺句子里填值，底部预览框加粗高亮已填内容、红字标出未填项，全部填齐后点亮「使用此提示词」按钮并支持一键复制。",
+    "params": {
+      "行内填空": "将 {key} 解析为带标签和宽度自适应的行内输入框",
+      "实时预览": "已填变量加粗、未填变量标红，并动态估算 Token 数",
+      "安全闸门": "存在未填变量时禁用「使用此提示词」，避免把占位符直接发出"
+    },
+    "fit": "含 2～5 个可替换变量、需要高频复用和实时预览的团队提示词模板",
+    "avoid": "十几个复杂嵌套字段的长表单（改用分步表单 stepper-form）",
+    "status": "可参考",
+    "aliases": [
+      "提示词库",
+      "模板变量",
+      "prompt library",
+      "填空模板",
+      "Prompt 模板"
+    ],
+    "states": [
+      "部分已填禁用态",
+      "全部填齐就绪态",
+      "搜索筛选模板态",
+      "复制/填入回执态"
+    ],
+    "a11y": {
+      "键盘": "搜索框、模板列表、行内变量输入框与操作按钮均按阅读顺序 Tab 可达",
+      "读屏": "每个行内输入框按变量中文标签设置 aria-label",
+      "减弱动效": "关闭模板切换与按钮过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/prompt-library）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-prompt-library.js、stage/vars.html",
+    "stage": {
+      "page": "stage/vars.html",
+      "name": "行内变量提示词库",
+      "problem": "AI 交互",
+      "blurb": "左栏搜索挑选团队提示词模板，右栏直接在自然句子里填空变量，底部实时预览拼装结果并估算 Token。",
+      "pitch": "把团队高频复用提示词变成零门槛填空句：左侧按标题和分类即时过滤模板，右侧把每个 `{variable}` 槽位直接嵌在通顺句子里填值，底部预览框加粗高亮已填内容、红字标出未填项，全部填齐后点亮「使用此提示词」按钮并支持一键复制。",
+      "contrast": {
+        "naive": "把模板存成一堆带 `{{placeholder}}` 的纯文本，用之前得先粘贴到聊天框里再一个个手动删花括号替换。",
+        "better": "把变量变成句子里的行内输入框 + 底部实时成句预览与 Token 估算，少漏一个必填项且填完即可一键带入。"
+      },
+      "tryIt": "在左侧搜索或切换模板，在右侧句子里的蓝色虚线空格直接输入文字，看底部实时拼装预览与 Token 估算同步更新，填满后点「使用此提示词」。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 按 {var} 拆分模板为静态文本与行内输入槽，全部填齐才启用提交按钮 */\nconst filled = keys.filter((k) => Boolean(vals[k]?.trim())).length;\nthis._useBtn.disabled = filled < keys.length;",
+      "principles": "把表单融进自然语言句子里填，用户既看得见最终发给模型的真实语境，也不会填完一堆字段却不知道拼出来长什么样。",
+      "scenarios": [
+        "团队共享提示词库、客服/运营/研发常用指令模板工作台",
+        "支持实时预览与 Token 估算的可参数化 Prompt 选择器"
+      ],
+      "verbs": [
+        "输入",
+        "选择",
+        "按压"
+      ],
+      "height": 430,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-prompt-library",
+        "file": "component/dp-prompt-library.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-prompt-library.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-prompt-library.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-prompt-library.js';",
+        "usage": "<dp-prompt-library{{attrs}}></dp-prompt-library>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

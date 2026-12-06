@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>轻着色代码块 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-code-block.js"></script>
+</head>
+<body>
+<dp-code-block id="cbk" filename="agent.config.ts" language="ts" line-numbers highlight="4-6"></dp-code-block>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-code-block");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("cbk");
+  el.code = `// 定义单步执行策略与超时保护
+import { createRunner } from "@studio/runtime";
+
+export const runner = createRunner({
+  maxRetries: 3,
+  timeoutMs: 12000,
+  requireApproval: ["shell.exec", "fs.write"],
+});
+
+await runner.start("nightly-audit");`;
+  el.addEventListener("dp-copy", () => sfx("toggle-on"));
+  stage.on("lineNumbers", (v) => el.toggleAttribute("line-numbers", v === "true"));
+  stage.on("wrap", (v) => el.toggleAttribute("wrap", v === "true"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.setAttribute("highlight", "4-6");
+    await wait(550);
+    el.setAttribute("highlight", "9");
+    await wait(650);
+    el.setAttribute("highlight", "4-6");
+  });
+</script>
+</body>
+</html>

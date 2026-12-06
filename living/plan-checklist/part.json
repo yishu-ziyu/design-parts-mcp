@@ -1,0 +1,122 @@
+{
+  "card": {
+    "how": "在多步 AI 任务开工前呈现可折叠的计划卡片：顶部显示标题、完成计数与细进度条，列表内区分待办、进行中、完成与已跳过四态，点击步骤可展开实施说明，执行前可直接勾选跳过不需要的环节并确认启动。",
+    "params": {
+      "四态图标": "todo（空心圆）/ running（脉动强调点）/ done（绿色对勾）/ skipped（虚线圆+划线）",
+      "生成微光": "streaming 属性启用标题 1.8s 线性扫光，reduced-motion 自动停用",
+      "进度过渡": "顶部 2px 进度条 260ms cubic-bezier(0.2, 0, 0, 1) 平滑伸展"
+    },
+    "fit": "多步 Agent 任务开工前的规划预览、步骤增删与执行进度追踪卡",
+    "avoid": "已经执行完毕的工具调用回放记录（改用 ai-trace-view#list），或后台表格批量选择工具条（改用 triage#toolbar）",
+    "status": "可参考",
+    "aliases": [
+      "执行计划",
+      "计划卡",
+      "步骤规划",
+      "任务编排",
+      "plan card",
+      "pre-run plan",
+      "步骤跳过"
+    ],
+    "states": [
+      "展开编排态（editable）",
+      "生成中扫光态（streaming）",
+      "只读进度态（readonly）",
+      "折叠摘要态（collapsed）",
+      "步骤展开详情",
+      "单项跳过与恢复"
+    ],
+    "a11y": {
+      "键盘": "折叠头部、步骤详情展开与跳过/确认按钮均可 Tab 到达，回车空格操作",
+      "读屏": "折叠按钮与每步详情同步 aria-expanded，底部状态行带 role=status 与 aria-live=polite",
+      "减弱动效": "支持 prefers-reduced-motion 与 reduced-motion 属性，停用脉动、微光与进度过渡"
+    },
+    "credit": "开源移植自 vercel/ai-elements（https://github.com/vercel/ai-elements，packages/elements/src/plan.tsx，Copyright 2023 Vercel, Inc.，Apache-2.0），已零依赖重写为原生 Web Component 并补齐四态步骤与执行前跳过。",
+    "code": "component/dp-plan-card.js、stage/card.html",
+    "stage": {
+      "page": "stage/card.html",
+      "name": "执行计划卡",
+      "problem": "AI 交互",
+      "blurb": "开工前先把步骤摆出来：看得见总进度与四态节点，还能直接跳过不需要的环节。",
+      "pitch": "多步任务最怕 Agent 闷头跑偏。这张可折叠计划卡把开工前的步骤与说明摆在台面上，让用户点开细看、跳过多余环节后再放行，运行中同步推进顶部进度条与当前步骤点。",
+      "contrast": {
+        "naive": "普通做法在对话里输出一段纯文本编号列表，用户既没法勾选跳过，执行到哪一步也只能靠翻新消息猜。",
+        "better": "每步自带四态指示与按需展开的说明，开工前可一键跳过单项，顶部实时汇总已完成步数与比例。"
+      },
+      "tryIt": "先点任一步骤标题展开详细说明，再点第 3 或第 4 步右侧的「跳过」，观察底部将执行步数变化，最后点「按此计划执行」或顶部折叠卡头。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 跳过项自动不计入分母，确保进度条与已完成比值始终真实 */\nconst active = steps.filter((s) => s.status !== 'skipped');\nconst pct = active.length ? Math.round((done / active.length) * 100) : 0;",
+      "principles": "区分「开工前的可控计划」与「执行后的过程回放」：把跳过权前移到计划卡内，同时把跳过项移出分母，让进度读数始终诚实准确。",
+      "scenarios": [
+        "AI 编程或调研 Agent 在正式改文件前请用户确认的多步规划卡",
+        "支持按需跳过某些子步骤的自动化工作流任务卡片"
+      ],
+      "verbs": [
+        "按压",
+        "选择"
+      ],
+      "height": 390,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-plan-card",
+        "file": "component/dp-plan-card.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-plan-card.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-plan-card.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-plan-card.js';",
+        "usage": "<dp-plan-card id=\"plan\"{{attrs}} title=\"迁移支付回调\"></dp-plan-card>\n\n<script>\n  const el = document.getElementById('plan');\n  el.steps = [{ id: 's1', title: '核对旧接口', detail: '检查签名头', status: 'todo' }];\n  el.addEventListener('dp-plan-confirm', (e) => console.log(e.detail));\n</script>",
+        "attrMap": {
+          "collapsed": "collapsed",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "交互模式",
+          "type": "select",
+          "value": "editable",
+          "options": [
+            { "value": "editable", "label": "执行前可编辑" },
+            { "value": "streaming", "label": "规划生成中" },
+            { "value": "readonly", "label": "运行中只读" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "collapsed",
+          "label": "折叠计划体",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-plan-card.js",
+        "stage/card.html"
+      ]
+    }
+  }
+}

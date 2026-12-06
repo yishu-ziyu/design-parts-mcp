@@ -28,12 +28,18 @@ export function collectEssays(resolved, onWarn = () => {}) {
     }
     let absPath = null;
     if (item.sourceFile) {
-      const candidate = path.resolve(resolved.root, item.sourceFile);
-      if (!candidate.startsWith(resolved.root + path.sep) || !fs.existsSync(candidate)) {
+      const roots = [resolved.root, resolved.notesRoot].filter(Boolean);
+      for (const r of roots) {
+        const candidate = path.resolve(r, item.sourceFile);
+        if (candidate.startsWith(r + path.sep) && fs.existsSync(candidate)) {
+          absPath = candidate;
+          break;
+        }
+      }
+      if (!absPath) {
         onWarn(`文章源文件不存在，已跳过: ${item.id} (${item.sourceFile})`);
         continue;
       }
-      absPath = candidate;
     } else if (item.kind === "route") {
       absPath = path.join(resolved.livingDir, "index.html");
     }

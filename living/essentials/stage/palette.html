@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>命令面板 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  .app {
+    position: relative; overflow: hidden;
+    width: min(380px, calc(100vw - 40px)); height: 404px; padding: 14px 14px 0;
+  }
+  .bar { display: flex; align-items: center; gap: 10px; padding: 0 2px 12px; }
+  .bar h1 { flex: 1; margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.015em; }
+  .open {
+    display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 6px 0 10px;
+    border: 0; border-radius: 9px; background: var(--wash); color: var(--muted); font-size: 13px; cursor: pointer;
+    transition: scale 100ms var(--ease-out), color 120ms ease;
+  }
+  .open:active { scale: .97; }
+  @media (hover: hover) and (pointer: fine) { .open:hover { color: var(--ink-2); } }
+  .open kbd, .said kbd {
+    font: 500 12px/1 "Geist Mono", ui-monospace, monospace; color: var(--muted);
+    min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; display: inline-grid; place-items: center;
+    background: var(--surface); box-shadow: 0 0 0 .5px var(--hair), 0 1px 0 var(--hair);
+  }
+  .docs { list-style: none; margin: 0; padding: 0; }
+  .docs li { display: flex; align-items: baseline; gap: 12px; height: 46px; padding: 14px 2px 0; box-shadow: inset 0 -1px 0 var(--hair); }
+  .docs .t { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .docs .m { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .said { position: absolute; left: 16px; right: 16px; bottom: 14px; font-size: 12px; color: var(--muted); }
+  .said b { font-weight: 500; color: var(--ink-2); }
+  dp-command-palette { border-radius: 20px; --cp-list-height: 228px; }
+
+  /* 内嵌变体：去掉假应用外壳，只留面板本身 */
+  body.is-inline .app { height: auto; padding: 0; overflow: visible; background: none; box-shadow: none; }
+  body.is-inline .bar, body.is-inline .docs { display: none; }
+  body.is-inline .said { position: static; padding: 12px 4px 0; }
+  :root[data-reduced] .open { transition: none; scale: 1; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-command-palette.js"></script>
+</head>
+<body>
+  <article class="app stage-card">
+    <div class="bar">
+      <h1>研究笔记</h1>
+      <button class="open" id="open" type="button">搜索或输入命令<kbd>⌘K</kbd></button>
+    </div>
+    <ul class="docs" aria-hidden="true">
+      <li><span class="t">访谈结论：用户为什么放弃导入</span><span class="m">今天</span></li>
+      <li><span class="t">检索排序改版的三组对照</span><span class="m">昨天</span></li>
+      <li><span class="t">阅读器批注功能的边界</span><span class="m">周一</span></li>
+      <li><span class="t">第四季度排期初稿</span><span class="m">上周</span></li>
+      <li><span class="t">命名规范讨论记录</span><span class="m">11 月 20 日</span></li>
+    </ul>
+    <p class="said" id="said" aria-live="polite">按 <kbd>⌘K</kbd> 唤起，输入「笔记」试试</p>
+
+    <dp-command-palette id="cp" variant="modal" contained placeholder="搜索或输入命令" aria-label="命令面板">
+      <option value="inbox" data-group="导航" data-kbd="G I" data-keywords="shoujianxiang inbox">打开收件箱</option>
+      <option value="today" data-group="导航" data-kbd="G T" data-keywords="jinri today">打开今日计划</option>
+      <option value="recent" data-group="导航" data-kbd="⌘ P" data-keywords="zuijin recent">跳到最近打开的文档</option>
+      <option value="new" data-group="操作" data-kbd="⌘ N" data-keywords="xinjian new">新建研究笔记</option>
+      <option value="summary" data-group="操作" data-kbd="⌘ J" data-keywords="zongjie summary ai">把这篇笔记交给助手总结</option>
+      <option value="export" data-group="操作" data-hint="Markdown" data-keywords="daochu export">导出当前笔记</option>
+      <option value="link" data-group="操作" data-kbd="⌘ L" data-keywords="lianjie link copy">复制当前页链接</option>
+      <option value="theme" data-group="设置" data-keywords="shense dark theme">切换深色外观</option>
+      <option value="keys" data-group="设置" data-kbd="?" data-keywords="kuaijiejian shortcut">查看全部快捷键</option>
+    </dp-command-palette>
+  </article>
+
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-command-palette");
+
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) addEventListener(t, () => (armed = true), { capture: true, once: true });
+  const sfx = (id) => armed && kit.play(id);
+
+  const cp = document.getElementById("cp");
+  const said = document.getElementById("said");
+  let ran = false;
+
+  document.getElementById("open").addEventListener("click", () => cp.show());
+  cp.addEventListener("dp-run", (e) => {
+    ran = true;
+    sfx("select");
+    said.innerHTML = "已执行：<b></b>";
+    said.querySelector("b").textContent = e.detail.label;
+  });
+  cp.addEventListener("dp-open", () => sfx("pop-open"));
+  cp.addEventListener("dp-close", () => {
+    if (!ran) sfx("pop-close");
+    ran = false;
+  });
+
+  let timers = [];
+  const stopDemo = () => { timers.forEach(clearTimeout); timers = []; };
+  function play() {
+    stopDemo();
+    if (cp.getAttribute("variant") !== "modal") {
+      cp.query = "";
+      timers.push(setTimeout(() => (cp.query = "笔"), 600));
+      timers.push(setTimeout(() => (cp.query = "笔记"), 850));
+      return;
+    }
+    cp.hide();
+    timers.push(setTimeout(() => cp.show({ focus: false }), 500));
+    timers.push(setTimeout(() => (cp.query = "笔"), 1150));
+    timers.push(setTimeout(() => (cp.query = "笔记"), 1400));
+  }
+  addEventListener("pointerdown", stopDemo, true);
+  addEventListener("keydown", stopDemo, true);
+
+  stage.on("variant", (v) => {
+    stopDemo();
+    const inline = v === "inline";
+    document.body.classList.toggle("is-inline", inline);
+    cp.removeAttribute("open");
+    cp.toggleAttribute("contained", !inline);
+    cp.setAttribute("variant", inline ? "inline" : "modal");
+    if (!inline) cp.show({ focus: false });
+  });
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.on("reduced", (v) => {
+    const on = v === "true";
+    document.documentElement.toggleAttribute("data-reduced", on);
+    cp.toggleAttribute("reduced-motion", on);
+  });
+  stage.onTheme((theme) => cp.setAttribute("theme", theme));
+  stage.onReplay(play);
+  play();
+</script>
+</body>
+</html>

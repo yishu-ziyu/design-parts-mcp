@@ -1,0 +1,102 @@
+{
+  "undo": {
+    "how": "面向自主执行文件、接口与消息操作的 Agent 审计账本：显式建模每笔动作之间的前后依赖关系，悬停任一「撤销」按钮时，所有依赖它的下游动作立即亮出连带提示，已对外部发出的不可逆动作标红警示且点击撤销时自动跳过保留诚实边界。",
+    "params": {
+      "传递预览": "悬停「撤销」即时高亮全部依赖该步的下游变更",
+      "不可逆护栏": "irreversible=true 标红警示并在撤销时自动跳过",
+      "底栏播报": "动态统计将撤销项数与无法撤回项数"
+    },
+    "fit": "存在前后依赖关系且混有可逆本地动作与不可逆外部动作的 Agent 操作日志",
+    "avoid": "按时间点整段回退对话历史（改用 checkpoint-rollback）",
+    "status": "可参考",
+    "aliases": [
+      "变更账本",
+      "级联撤销",
+      "agent ledger",
+      "副作用回滚",
+      "不可逆标注"
+    ],
+    "states": [
+      "正常账本态",
+      "悬停级联预览态（含不可逆警告）",
+      "已部分撤销态",
+      "恢复初始态"
+    ],
+    "a11y": {
+      "键盘": "撤销与恢复按钮均为原生 button，键盘顺序可达",
+      "读屏": "底栏影响提示绑定 role=status 与 aria-live=polite",
+      "减弱动效": "关闭行底色与边框过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/agent-ledger）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-agent-ledger.js、stage/undo.html",
+    "stage": {
+      "page": "stage/undo.html",
+      "name": "可级联撤销账本",
+      "problem": "AI 交互",
+      "blurb": "按时间记录 Agent 做过的每一笔副作用；悬停「撤销」实时高亮将被连带回滚的下游项，外部已发出项标为不可撤回。",
+      "pitch": "面向自主执行文件、接口与消息操作的 Agent 审计账本：显式建模每笔动作之间的前后依赖关系，悬停任一「撤销」按钮时，所有依赖它的下游动作立即亮出连带提示，已对外部发出的不可逆动作标红警示且点击撤销时自动跳过保留诚实边界。",
+      "contrast": {
+        "naive": "只给一条简单的「已执行 4 项操作」日志，既看不清撤回第 1 步会影响哪几步，也没标出哪一步发出去就收不回来了。",
+        "better": "悬停撤销先看连带范围再动手：可回滚的级联标蓝一并撤销，已外发不可逆的标红并明确提示无法撤回。"
+      },
+      "tryIt": "把鼠标移到第一行的「撤销」按钮上先看下方 2、3、4 行的连带高亮与警示提示，再点击执行级联撤销；之后点右下「恢复账本」。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 沿 dependsOn 传递闭包找出全部下游项，撤销时严格跳过 irreversible 项 */\nfor (const e of entries) {\n  if (affected.has(e.id) && !e.irreversible && !e.undone) e.undone = true;\n}",
+      "principles": "事后追悔机制越诚实，用户越敢放手让 Agent 干活：能连带撤回的替用户一并撤干净，不能撤回的绝不伪装成已撤销。",
+      "scenarios": [
+        "自动化办公、代码批量改动与外部连接器执行后的副作用账本",
+        "需要支持选择性撤销并如实区分可逆/不可逆动作的审计面板"
+      ],
+      "verbs": [
+        "悬停",
+        "按压"
+      ],
+      "height": 410,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-agent-ledger",
+        "file": "component/dp-agent-ledger.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-agent-ledger.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-agent-ledger.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-agent-ledger.js';",
+        "usage": "<dp-agent-ledger{{attrs}} agent=\"发布整理助手\"></dp-agent-ledger>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

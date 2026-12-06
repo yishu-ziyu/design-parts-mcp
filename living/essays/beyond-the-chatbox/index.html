@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23C8432B'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' font-weight='700' fill='%23FAF9F6'%3E记%3C/text%3E%3C/svg%3E">
+<title>别把 Agent 做成聊天框：让人放心交出控制权的四个界面细节 · Studio 设计手记</title>
+<link rel="stylesheet" href="essay.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">跳到正文</a>
+
+<div class="progress-track" aria-hidden="true">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<header class="top-rail">
+  <div class="top-rail-inner">
+    <a class="brand-mark" href="../../index.html">
+      <span class="seal-dot" aria-hidden="true">记</span>
+      <span>Studio 设计手记</span>
+      <span class="brand-sub">/ NO. 01</span>
+    </a>
+    <div class="rail-right">
+      <span class="rail-chapter" id="railChapter">序 · 为什么聊天框不够</span>
+      <button class="rail-btn" id="btnTheme" type="button">暗房深色</button>
+    </div>
+  </div>
+</header>
+
+<div class="page-shell">
+  <nav class="toc-rail" aria-label="文章目录">
+    <div class="toc-heading">Contents</div>
+    <a class="toc-link is-active" href="#sec-intro" data-short="序 · 为什么聊天框不够"><span class="toc-num">00</span><span>聊天框的盲区</span></a>
+    <a class="toc-link" href="#sec-intent" data-short="01 · 意图预演"><span class="toc-num">01</span><span>动手前对齐理解</span></a>
+    <a class="toc-link" href="#sec-trace" data-short="02 · 过程显影"><span class="toc-num">02</span><span>让等待可核对</span></a>
+    <a class="toc-link" href="#sec-answer" data-short="03 · 分层与流式"><span class="toc-num">03</span><span>分层答案与放字</span></a>
+    <a class="toc-link" href="#sec-boundary" data-short="04 · 你动我退"><span class="toc-num">04</span><span>边界与控制权</span></a>
+    <a class="toc-link" href="#sec-checklist" data-short="05 · 检查清单"><span class="toc-num">05</span><span>四条自查边界</span></a>
+  </nav>
+
+  <main class="article" id="main-content">
+    <header class="essay-header" id="sec-intro">
+      <div class="issue-meta">
+        <span class="issue-pill">NO. 01</span>
+        <span>·</span>
+        <span lang="en">AI &amp; AGENT INTERACTION</span>
+        <span>·</span>
+        <span>阅读约 6 分钟</span>
+        <span>·</span>
+        <span>含 5 组可操作切片</span>
+      </div>
+      <h1 class="essay-title">别把 <span lang="en">Agent</span> 做成聊天框：让人放心交出控制权的四个界面细节</h1>
+      <p class="essay-deck">
+        用户不敢把真任务交给 AI，往往不是模型不够聪明，而是界面把「理解、执行、核对、撤回」全塞进了一个黑盒输入框。下面四个判断，全部来自真实浏览器助手的踩坑与 18 个交互样本的逐条拆解。
+      </p>
+    </header>
+
+    <p class="note-anchor">
+      过去一年里，绝大多数 AI 产品都长成了一个样子：底部一只输入框，上面一条不断往下滚的消息流。只要用户只是问个知识问题，聊天框够用；<strong>可一旦 AI 开始替你改网页、删数据、发消息，聊天框就成了最让人心里发虚的壳。</strong>
+      <span class="sidenote">
+        <span class="sidenote-tag">[注 1]</span>
+        本文里的反例与数字均来自我们构建浏览器助手 <span lang="en">By Your Side</span> 时的真实代码实测与 18 个交互样本对比记录。
+      </span>
+    </p>
+
+    <p>
+      不信你先试一次。下面左右两个窗口面对的是同一句非常日常、也非常模糊的指令：<em>「把这页里偏贵的两款删掉，再发给客户」</em>。点一下按钮，看看两边分别在第一秒做了什么。
+    </p>
+
+    <!-- Instrument 01: Blind Chatbox vs Intent Preview -->
+    <figure class="instrument" aria-label="盲盒聊天框与意图预演对照">
+      <div class="inst-head">
+        <div class="inst-title-group">
+          <span class="inst-badge">切片 01</span>
+          <span class="inst-title">同一句模糊指令，两种交接方式</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="act-btn is-vermilion" id="btnRunIntent" type="button">发送这句模糊指令</button>
+          <button class="act-btn" id="btnResetIntent" type="button">重置</button>
+        </div>
+      </div>
+      <div class="inst-body">
+        <div class="compare-grid">
+          <div class="pane-card">
+            <div class="pane-label">
+              <span>普通聊天框</span>
+              <span class="pane-tag is-bad">先猜再干</span>
+            </div>
+            <div class="prompt-pill">把这页里偏贵的两款删掉，再发给客户</div>
+            <div class="mini-items" id="blindItems">
+              <div class="mini-row"><span>A · 粗陶手冲壶</span><span class="price">¥320</span></div>
+              <div class="mini-row"><span>B · 玻璃分享壶</span><span class="price">¥145</span></div>
+              <div class="mini-row"><span>C · 陶瓷滤杯套装</span><span class="price">¥240</span></div>
+              <div class="mini-row"><span>D · 滤纸 100 张</span><span class="price">¥38</span></div>
+            </div>
+            <div class="status-line" id="blindStatus"><span>等待发送指令…</span></div>
+          </div>
+
+          <div class="pane-card">
+            <div class="pane-label">
+              <span>带意图预演的 Agent</span>
+              <span class="pane-tag is-good">先亮理解</span>
+            </div>
+            <div class="prompt-pill">把这页里<span class="hl-ambig">偏贵</span>的<span class="hl-ambig">两款</span>删掉，再<span class="hl-risk">发给客户</span></div>
+            <div class="mini-items" id="previewItems">
+              <div class="mini-row" data-price="320" data-name="粗陶手冲壶"><span>A · 粗陶手冲壶</span><span class="price">¥320</span></div>
+              <div class="mini-row" data-price="145" data-name="玻璃分享壶"><span>B · 玻璃分享壶</span><span class="price">¥145</span></div>
+              <div class="mini-row" data-price="240" data-name="陶瓷滤杯套装"><span>C · 陶瓷滤杯套装</span><span class="price">¥240</span></div>
+              <div class="mini-row" data-price="38" data-name="滤纸 100 张"><span>D · 滤纸 100 张</span><span class="price">¥38</span></div>
+            </div>
+            <div class="preview-drawer" id="previewDrawer" hidden>
+              <div id="drawerPlanText"></div>
+              <div class="drawer-actions">
+                <button class="act-btn is-primary" id="btnConfirmPreview" type="button" style="height:30px;font-size:12px;">只删这两款，发送前停下</button>
+                <button class="act-btn" id="btnAdjustPreview" type="button" style="height:30px;font-size:12px;">改条件：改为高于 ¥260</button>
+              </div>
+            </div>
+            <div class="status-line" id="previewStatus">发出去前先对齐理解，不对就改字。</div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="inst-caption">
+        <span>左边把「偏贵」自己猜了并顺手发了邮件；右边把模糊词和会改动的条目直接标在面前，不对可以立刻改条件。</span>
+        <span lang="en" style="font-family:var(--font-mono);font-size:11px;">Intent Preview</span>
+      </figcaption>
+    </figure>
+
+    <!-- Chapter 01 -->
+    <section class="chapter" id="sec-intent">
+      <div class="chapter-kicker">01 · INTENT PREVIEW</div>
+      <h2>动手之前，先亮出「你听懂了什么」</h2>
+
+      <p>
+        我们在日常说话时天生是含糊的。「偏贵」「上面那两段」「帮我发出去」在人际对话里完全自然，因为同事会先反问一句「你说的是这两款吗？」。但普通聊天框在按下回车的那一刻，没有任何中间层，模型要么自己硬猜，要么干完一大通再让你返工。
+      </p>
+
+      <div class="lead-judgment">
+        <span class="mark-dot" aria-hidden="true"></span>只读任务直接干；凡是会改动页面、删数据或耗时很长的任务，动手前先用一行预告亮出「我理解成了什么、准备改哪几处」。
+      </div>
+
+      <p class="note-anchor">
+        这里有一条很容易走偏的边界。有些概念演示喜欢在用户每敲一个字母时就把整个输入框变形，或者每打一个字就请求一次模型做实时猜测。在真实产品里，这么做既慢又费算力，而且预告条会跟着打字不停闪烁，反而打断思路。
+        <span class="sidenote">
+          <span class="sidenote-tag">[对照]</span>
+          我们在拆解 <span lang="en">Shapeshift</span>（实时变形输入框）与 <span lang="en">VoiceOS</span> 语音引导时定下的边界：只在停顿或发出前给一行克制的意图预告，绝不逐字调用模型。
+        </span>
+      </p>
+
+      <p>
+        更稳的做法是把「预演」分成两层：对固定指令（比如删改、填表、导出）用本地规则即时标出受影响范围；对开放任务，只在按下发送或松开说话键后，先吐出一句可修改的短计划，用户觉得没偏再真正动手。
+      </p>
+    </section>
+
+    <!-- Chapter 02 -->
+    <section class="chapter" id="sec-trace">
+      <div class="chapter-kicker">02 · LEGIBLE TRACE</div>
+      <h2>等待不是黑盒，也不是「做了 5 步」的假汇总</h2>
+
+      <p>
+        等一个多步 Agent 干活时，人焦虑的通常不是「慢了 3 秒」，而是不知道它有没有走偏。我们复盘过早期版本里的一行常见提示：<code>做了 7 步 · 2 步换了做法</code>。表面看很透明，细想全是废话：它既没说查了哪个来源，也没说哪两步撞了墙、换成了什么替代方案。
+      </p>
+
+      <p>
+        把下面这块轨迹台切换成三种展示方式，再拖一下底部的进度条，对比同一场 5.6 秒的检索任务给人的信任感差别。注意看<strong>「真实轨迹」在第 5.5 秒答完的那一瞬间发生了什么</strong>。
+      </p>
+
+      <!-- Instrument 02: Trace Timeline Scrubber -->
+      <figure class="instrument" aria-label="Agent 过程展示三种模式对比">
+        <div class="inst-head">
+          <div class="inst-title-group">
+            <span class="inst-badge">切片 02</span>
+            <span class="inst-title">同一场 5 步检索，三种等待界面</span>
+          </div>
+          <div class="seg" id="traceModeSeg" role="tablist" aria-label="过程展示模式">
+            <button class="seg-btn" type="button" data-tmode="blackbox">黑盒转圈</button>
+            <button class="seg-btn" type="button" data-tmode="vague">假汇总</button>
+            <button class="seg-btn is-active" type="button" data-tmode="legible">真实轨迹</button>
+          </div>
+        </div>
+        <div class="inst-body">
+          <div class="trace-stage">
+            <div class="trace-query">
+              <span>任务：核对中文流式回答该按词切分还是按字淡入</span>
+              <span class="trace-clock" id="traceClock">5.6s / 5.6s</span>
+            </div>
+            <div class="trace-content" id="traceContent"></div>
+            <div class="scrubber-bar">
+              <button class="act-btn is-primary" id="btnTracePlay" type="button" style="height:30px;font-size:12px;">从头回放</button>
+              <input id="traceRange" type="range" min="0" max="56" step="1" value="56" aria-label="拖动查看检索过程时间线">
+            </div>
+          </div>
+        </div>
+        <figcaption class="inst-caption">
+          <span>运行中如实亮出读到的数字与撞墙原因（403 超时已回退本地）；一旦得出结论，整串过程自动收折成单行摘要，把视觉主舞台还给答案。</span>
+          <span lang="en" style="font-family:var(--font-mono);font-size:11px;">Run Expanded · Fold on Done</span>
+        </figcaption>
+      </figure>
+
+      <p class="note-anchor">
+        这一步还有一个工程上的甜头：<strong>每一步显示的「命中 14 条」「403 超时」「定位 1 处缺陷」，直接来自工具返回值，根本不需要模型多写废话</strong>。成本几乎为零，却比模型自己编的「我正在深入思考您的问题……」可信十倍。
+        <span class="sidenote">
+          <span class="sidenote-tag">[出处]</span>
+          借鉴自 <span lang="en">Phil Pitus</span> 的思考轨迹概念与 <span lang="en">Inspora</span> 状态胶囊：把工具返回事实直接当状态文案，失败分支保留变灰打叉，不悄悄藏起来。
+        </span>
+      </p>
+    </section>
+
+    <!-- Chapter 03 -->
+    <section class="chapter" id="sec-answer">
+      <div class="chapter-kicker">03 · LAYERED ANSWER &amp; STREAMING</div>
+      <h2>把阅读速度还给读者：分层答案与不抖动的中文放字</h2>
+
+      <p>
+        很多 AI 界面把「详细」和「好用」混为一谈。用户其实只想先看一句能不能拍板的结论，想深究时再往下剥两层。如果每次嫌长都得再敲一句「帮我浓缩成三句话」，不仅要干等好几秒，模型重写时还经常偷偷改掉口径。
+      </p>
+
+      <p>
+        解法不在提示词里，而在数据结构里：<strong>首次生成时就按「一句结论 → 两句摘要 → 三条要点 → 完整论证」分层组织</strong>，界面给一根可拖动或可点选的把手，读者往上收、往下拉全部在本地瞬时完成。你可以直接抓着下面卡片底部的朱红拉手上下拖试试。
+      </p>
+
+      <!-- Instrument 03A: Answer Length Drag -->
+      <figure class="instrument" aria-label="拖动调节回答详略演示">
+        <div class="inst-head">
+          <div class="inst-title-group">
+            <span class="inst-badge">切片 03A</span>
+            <span class="inst-title">按住卡片底边拉手上下拖动，本地切换四层详略</span>
+          </div>
+          <span style="font-family:var(--font-mono);font-size:11.5px;color:var(--ink-3);">0ms · 不重问模型</span>
+        </div>
+        <div class="inst-body">
+          <div class="length-layout">
+            <div class="answer-card">
+              <div class="answer-card-head">
+                <span>评估：网页浮层要不要改液态玻璃？</span>
+                <span id="lengthTimeBadge" style="font-family:var(--font-mono);font-variant-numeric:tabular-nums;">结论 + 三条要点 · 约 18 秒</span>
+              </div>
+              <div class="answer-card-body" id="lengthBody"></div>
+              <button class="drag-handle-bar" id="lengthHandle" type="button" aria-label="上下拖动或按方向键调节回答详略">
+                <span>↑ 往上拉变短</span>
+                <span class="drag-grip" aria-hidden="true"></span>
+                <span>往下拉展开 ↓</span>
+              </button>
+            </div>
+
+            <div class="length-ladder" id="lengthLadder" role="radiogroup" aria-label="详略档位">
+              <button class="ladder-step" type="button" data-lvl="0">
+                <span class="ladder-step-top"><span>L1 · 一句结论</span><span class="ladder-step-time">3s</span></span>
+                <span class="ladder-step-desc">扫一眼直接拍板，带高亮判断句</span>
+              </button>
+              <button class="ladder-step" type="button" data-lvl="1">
+                <span class="ladder-step-top"><span>L2 · 两句摘要</span><span class="ladder-step-time">8s</span></span>
+                <span class="ladder-step-desc">补上最关键的一条硬约束</span>
+              </button>
+              <button class="ladder-step is-active" type="button" data-lvl="2">
+                <span class="ladder-step-top"><span>L3 · 三条要点</span><span class="ladder-step-time">18s</span></span>
+                <span class="ladder-step-desc">列出技术边界、可学部分与性能账</span>
+              </button>
+              <button class="ladder-step" type="button" data-lvl="3">
+                <span class="ladder-step-top"><span>L4 · 完整论证</span><span class="ladder-step-time">38s</span></span>
+                <span class="ladder-step-desc">附真实包名、提交记录与适用边界</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <figcaption class="inst-caption">
+          <span>不管怎么拖动，高亮的那句核心结论始终留在最前面，口径零漂移；比「再帮我总结一下」快了一个数量级。</span>
+          <span lang="en" style="font-family:var(--font-mono);font-size:11px;">Layered Disclosure</span>
+        </figcaption>
+      </figure>
+
+      <h3>一个容易踩的中文流式坑：别拿分词器硬切词</h3>
+
+      <p class="note-anchor">
+        文字怎样流进屏幕，同样决定阅读安不安静。英文产品流行按单词一块块弹出，但我们把中文放进浏览器自带的 <code>Intl.Segmenter</code> 实测后发现两件事：一是标点后面的字会粘在一起（切出「是：远程」），二是浏览器分词本身就会把「资深」「工程师」「被打断」拦腰斩断。
+        <span class="sidenote">
+          <span class="sidenote-tag">[实测 #358]</span>
+          我们在 <span lang="en">By Your Side</span> 的 <code>stream-reveal.ts</code> 修复中还踩过一个隐蔽坑：实时流式与历史回放共用入口，导致动画根本没触发，光标还掉到了下一行。
+        </span>
+      </p>
+
+      <!-- Instrument 03B: CJK Streaming Comparison -->
+      <figure class="instrument" aria-label="中文流式放字两种实现对照">
+        <div class="inst-head">
+          <div class="inst-title-group">
+            <span class="inst-badge">切片 03B</span>
+            <span class="inst-title">中文流式放字：硬切词跳动 vs 原位逐字淡入</span>
+          </div>
+          <button class="act-btn is-primary" id="btnReplayStream" type="button" style="height:30px;font-size:12px;">重播流式对照</button>
+        </div>
+        <div class="inst-body">
+          <div class="stream-grid">
+            <div class="stream-box">
+              <div class="pane-label">
+                <span>按分词器切词弹出</span>
+                <span class="pane-tag is-bad">断词粘连 + 位移</span>
+              </div>
+              <div class="stream-text" id="badStreamText"></div>
+              <div style="font-size:12px;color:var(--ink-3);">标点粘连（「是：远程」）与误切（「资｜深」「工程｜师」）叠加纵向上跳，眼睛一直在追字。</div>
+            </div>
+
+            <div class="stream-box">
+              <div class="pane-label">
+                <span>先定排版位置，再逐字匀速淡入</span>
+                <span class="pane-tag is-good">0 像素位移</span>
+              </div>
+              <div class="stream-text" id="goodStreamText"></div>
+              <div style="font-size:12px;color:var(--ink-3);">每个字在浏览器排好的原位由透明与 1.5px 轻雾渐显，行高不跳，历史回放不重播。</div>
+            </div>
+          </div>
+        </div>
+        <figcaption class="inst-caption">
+          <span>流式动效的原则只有一条：绝不让用户正在盯住的那一行发生位置跳动。</span>
+          <span lang="en" style="font-family:var(--font-mono);font-size:11px;">Zero-Shift Reveal</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- Chapter 04 -->
+    <section class="chapter" id="sec-boundary">
+      <div class="chapter-kicker">04 · CALIBRATED AUTONOMY</div>
+      <h2>把摩擦只留在「不可撤回」处，并且你动我退</h2>
+
+      <p>
+        最后这一个细节，决定用户敢不敢把浏览器和工作区真正交给 Agent。
+      </p>
+
+      <p class="note-anchor">
+        很多设计师喜欢给界面加「一直盯着鼠标转头的小角色」，觉得有生命力。但当 Agent 正在你的真实网页上代劳时，<strong>用户需要的恰恰相反：平时不抢戏，你一伸手碰鼠标，它立刻退后让位</strong>。实测里我们还发现，如果没有「不动区（<span lang="en">deadzone</span>）」，手腕哪怕轻抖 1 像素，Agent 光晕就会跟着忽明忽暗像在抽搐；加上 12px 不动区后，误触立刻消失。
+        <span class="sidenote">
+          <span class="sidenote-tag">[手势原则]</span>
+          与 <span lang="en">Rauno Freiberg</span> 对交互时机的判断一致：低风险预览可以在过程中立即发生，破坏性或不可撤回动作必须等明确松手与确认。
+        </span>
+      </p>
+
+      <p>
+        下面这块微型网页是活的。点「让 Agent 填写草稿」，然后试着在框内挪动鼠标感受它怎样瞬间退让；也可以切到 <code>0px</code> 体会手一抖就闪退的毛躁感。最后看它在碰到「发送邮件」按钮时会做什么。
+      </p>
+
+      <!-- Instrument 04: Deadzone Yield & Irreversible Gate Sandbox -->
+      <figure class="instrument" aria-label="你动我退不动区与不可撤回确认沙盒">
+        <div class="inst-head">
+          <div class="inst-title-group">
+            <span class="inst-badge">切片 04</span>
+            <span class="inst-title">实测「你动我退」不动区与发送前拦截</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="seg" id="deadzoneSeg" aria-label="不动区阈值">
+              <button class="seg-btn" type="button" data-dz="0">不动区 0px</button>
+              <button class="seg-btn is-active" type="button" data-dz="12">不动区 12px</button>
+            </div>
+            <button class="act-btn is-vermilion" id="btnStartAgent" type="button" style="height:30px;font-size:12px;">让 Agent 填写草稿</button>
+          </div>
+        </div>
+        <div class="inst-body">
+          <div class="sandbox-wrap" id="sandboxWrap">
+            <div class="sandbox-halo" aria-hidden="true"></div>
+            <div class="sandbox-bar">
+              <span class="sandbox-status">
+                <span class="status-led" aria-hidden="true"></span>
+                <span id="sandboxStatusText">待命：点「让 Agent 填写草稿」，并在框内晃动鼠标测试退让</span>
+              </span>
+              <span id="yieldCounter" style="font-family:var(--font-mono);font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums;">退让次数：0（不动区 12px）</span>
+            </div>
+
+            <div class="sandbox-page">
+              <div class="mock-form">
+                <div class="mock-field">
+                  <span>收件人</span>
+                  <div class="mock-input" id="fieldTo">（空）</div>
+                </div>
+                <div class="mock-field">
+                  <span>邮件正文</span>
+                  <div class="mock-input" id="fieldBody" style="min-height:66px;">（空）</div>
+                </div>
+                <div class="mock-send-row">
+                  <span style="font-size:12px;color:var(--ink-3);">写草稿可随时改，发送出去收不回</span>
+                  <button class="mock-send-btn" id="mockSendBtn" type="button">发送邮件</button>
+                </div>
+              </div>
+
+              <aside class="confirm-gate" id="confirmGate" aria-live="polite">
+                <div class="confirm-gate-title">发送前停下确认</div>
+                <div>Agent 可以替你填完收件人与正文，但<strong>绝不替你点最终发送或付款</strong>。</div>
+                <div class="confirm-kv">
+                  <span>站点：mail.studio.local</span>
+                  <span>动作：点击「发送邮件」</span>
+                  <span>对象：lin.chen@hokkaido-ceramics.jp</span>
+                </div>
+                <button class="act-btn is-vermilion" id="btnUserSend" type="button" disabled style="justify-content:center;height:32px;font-size:12px;">我来亲手点发送</button>
+              </aside>
+
+              <div class="agent-cursor" id="agentCursor" aria-hidden="true">
+                <svg width="16" height="18" viewBox="0 0 16 18" fill="none">
+                  <path d="M1.5 1.5L14 8.2L8.4 9.9L6.4 15.8L1.5 1.5Z" fill="#C8432B" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/>
+                </svg>
+                <span class="agent-cursor-tag" id="agentCursorTag">准备中</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <figcaption class="inst-caption">
+          <span>低风险步骤一路绿灯，用户一动鼠标即刻让权，不可撤回操作就地亮出「站点 · 按钮名 · 原文」由人拍板。</span>
+          <span lang="en" style="font-family:var(--font-mono);font-size:11px;">Deadzone &amp; Irreversible Gate</span>
+        </figcaption>
+      </figure>
+
+      <div class="lead-judgment">
+        <span class="mark-dot" aria-hidden="true"></span>好的摩擦不是挡路，而是把「确认成本」精准挪到真正收不回来的那一秒，其余时候彻底让开。
+      </div>
+    </section>
+
+    <!-- Chapter 05: Actionable Checklist + Real Colophon -->
+    <section class="chapter" id="sec-checklist">
+      <div class="chapter-kicker">05 · FIELD CHECKLIST</div>
+      <h2>上线前，用这四条边界反查你的 Agent 界面</h2>
+
+      <p>
+        不用背几十条抽象原则。每次做一个会替用户干活的 AI 界面，发版前逐条过一遍这四个动作就够了，哪一条答不上来，用户的犹豫就藏在哪里：
+      </p>
+
+      <div class="checklist">
+        <label class="check-item">
+          <input type="checkbox">
+          <span>
+            <span class="check-title">1. 会改数据的模糊指令，动手前能先看到理解结果吗？</span>
+            <span class="check-desc">只读查询直接执行；涉及删除、批量改写或发送外部消息，先亮出受影响条目与可修改条件，且不逐字请求模型造成闪烁。</span>
+          </span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox">
+          <span>
+            <span class="check-title">2. 过程轨迹说的是真实工具结果，答完后会主动退场吗？</span>
+            <span class="check-desc">运行中报出命中条数、失败原因与换路动作；一旦输出答案，整串过程收成单行可展开摘要，不占住阅读主位。</span>
+          </span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox">
+          <span>
+            <span class="check-title">3. 结论放在第一句，想看短一点不用让模型重写吗？</span>
+            <span class="check-desc">按「结论 → 要点 → 证据」分层组织，流式放字保持 0 像素行高位移，来源编号与原文片段可直接核对。</span>
+          </span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox">
+          <span>
+            <span class="check-title">4. 用户伸手接管会立刻退让，发出去收不回的按钮会停下吗？</span>
+            <span class="check-desc">带 10–14px 不动区防误触，人动即退；发送、删除、付款永远由人亲手点下，并就地写明对象与原文。</span>
+          </span>
+        </label>
+      </div>
+    </section>
+
+    <footer class="colophon">
+      <div><strong>出处与延伸标本</strong> · 本文所有互动机制与反例均对照真实参考与本机 Studio 实测记录，不引用未核验说法：</div>
+      <ul class="ref-list">
+        <li><span class="ref-num">[01]</span><span><a href="https://www.agentiquette.dev/designing" target="_blank" rel="noopener">Agentiquette</a> · 把制作过程与操作回放编进文章</span></li>
+        <li><span class="ref-num">[02]</span><span><a href="https://ciechanow.ski/mechanical-watch/" target="_blank" rel="noopener">Bartosz Ciechanowski</a> · 每次只引入一个可操作变量</span></li>
+        <li><span class="ref-num">[03]</span><span><a href="https://rauno.me/craft/interaction-design" target="_blank" rel="noopener">Rauno Freiberg</a> · 预览时机与破坏性操作确认边界</span></li>
+        <li><span class="ref-num">[04]</span><span><a href="https://interfacelineage.com/" target="_blank" rel="noopener">Interface Lineage</a> · 从真实案例到失效条件</span></li>
+        <li><span class="ref-num">[05]</span><span><a href="https://www.shapeof.ai/" target="_blank" rel="noopener">The Shape of AI</a> · AI 界面状态与人机交接模式</span></li>
+        <li><span class="ref-num">[06]</span><span><a href="https://maggieappleton.com/drawinginvisibles1" target="_blank" rel="noopener">Maggie Appleton</a> · 用具体视觉结构解释抽象机制</span></li>
+        <li><span class="ref-num">[07]</span><span><a href="https://www.designeer.xyz/" target="_blank" rel="noopener">Designeer</a> · AI 界面与微交互工具索引</span></li>
+        <li><span class="ref-num">[08]</span><span>Studio 本机实测 · <a href="../../trace/index.html">trace</a> / <a href="../../thought-preview/index.html">thought-preview</a> / <a href="../../answer-length-drag/index.html">answer-length-drag</a></span></li>
+      </ul>
+    </footer>
+  </main>
+</div>
+
+<script type="module" src="essay.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+{
+  "treemap": {
+    "how": "让开发者一眼看清「上下文窗口怎么突然爆了」的动态矩形树图：各类注入块按 Token 占用占满左侧面积，右侧以 45° 斜线虚框直观呈现剩余空闲容量；点击「模拟压缩」即时对比压缩前后旧轮次收成摘要、空闲区大幅扩张的效果，点任一色块可在底栏核对明细。",
+    "params": {
+      "面积编码": "每个色块面积与其 Token 占用成比例，剩余空间以斜线虚框标出",
+      "压缩对比": "一键切换压缩前/压缩后并计算净释放容量",
+      "明细核对": "点击任一色块在底栏交代该块具体内容构成"
+    },
+    "fit": "剖析 200k 级上下文窗口内部各项占用比例与压缩释放效果",
+    "avoid": "只需要一个极简数字或细条显示当前进度（改用 context-meter#meter）",
+    "status": "可参考",
+    "aliases": [
+      "上下文树图",
+      "矩形树图",
+      "context map",
+      "压缩对比",
+      "空闲窗口"
+    ],
+    "states": [
+      "高占用压缩前态",
+      "压缩后释放空闲态",
+      "点击色块查看构成态"
+    ],
+    "a11y": {
+      "键盘": "压缩切换按钮与全部矩形色块均为原生 button，键盘可达",
+      "读屏": "底栏绑定 aria-live=polite 播报当前选中块构成与释放量",
+      "减弱动效": "关闭面积伸缩与色块悬停过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/context-map）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-context-map.js、stage/treemap.html",
+    "stage": {
+      "page": "stage/treemap.html",
+      "name": "上下文动态矩形树图",
+      "problem": "AI 交互",
+      "blurb": "按面积比例实时画出上下文窗口里各类内容与斜线空闲区，一键模拟压缩把长历史轮次挤成紧凑摘要并直观亮出释放空间。",
+      "pitch": "让开发者一眼看清「上下文窗口怎么突然爆了」的动态矩形树图：各类注入块按 Token 占用占满左侧面积，右侧以 45° 斜线虚框直观呈现剩余空闲容量；点击「模拟压缩」即时对比压缩前后旧轮次收成摘要、空闲区大幅扩张的效果，点任一色块可在底栏核对明细。",
+      "contrast": {
+        "naive": "只显示一行冷冰冰的「78% 已用」，用户根本不知道是工具定义太长、贴入的日志太大还是历史轮次没压缩。",
+        "better": "二维面积直白呈现各类占比与斜线空闲区，一键对比压缩前后释放的具体容量，原因一目了然。"
+      },
+      "tryIt": "点右上「模拟压缩」看大块历史记录收成紧凑摘要、右侧斜线空闲区明显扩宽并提示释放容量；点击不同色块查看底栏构成说明。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 按已用百分比与空闲百分比动态驱动左右弹性伸缩，压缩时平滑释放空闲面积 */\nusedCol.style.flex = `${Math.max(18, pct)} 1 0`;\nfreeEl.style.flex = `${Math.max(15, 100 - pct)} 1 0`;",
+      "principles": "把不可见的 Token 配额画成实体空间面积，用户就能凭直觉决定该删附件、关多余定义还是执行压缩。",
+      "scenarios": [
+        "长会话调试面板中的上下文构成剖析与压缩前后对比",
+        "IDE 或 Agent 工作台排查上下文逼近上限根因的诊断卡"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 360,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-context-map",
+        "file": "component/dp-context-map.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-context-map.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-context-map.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-context-map.js';",
+        "usage": "<dp-context-map{{attrs}} session=\"结账修复任务\"></dp-context-map>",
+        "attrMap": {
+          "compacted": "compacted",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "compacted",
+          "label": "压缩后状态",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

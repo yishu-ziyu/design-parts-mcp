@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原地流程编排器 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-flow-builder.js"></script>
+</head>
+<body>
+<dp-flow-builder id="fb" title="新注册客户跟进流"></dp-flow-builder>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-flow-builder");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("fb");
+  const initFlow = () => ({
+    title: "新注册客户跟进流",
+    trunk: [
+      { id: "n1", title: "新用户完成注册", kind: "触发", desc: "官网表单提交并验证企业邮箱后触发" },
+      { id: "n2", title: "检索公司背景", kind: "Agent", desc: "读取官网公开资料，判断团队规模与行业" },
+      { id: "n3", title: "判断团队规模", kind: "条件", desc: "员工数 > 200 走大客户路径，否则走自助路径" },
+    ],
+    left: {
+      label: "大客户路径",
+      nodes: [
+        { id: "l1", title: "推送客户简报给销售", kind: "动作", desc: "将企业调研摘要同步至新客跟进群" },
+        { id: "l2", title: "自动建商机记录", kind: "动作", desc: "在客户系统创建跟进单并附背景材料" },
+      ],
+    },
+    right: {
+      label: "自助客户路径",
+      nodes: [
+        { id: "r1", title: "发送定制欢迎邮件", kind: "动作", desc: "按所属行业附 3 个上手范例" },
+        { id: "r2", title: "等待 2 天后回访", kind: "等待", desc: "根据首日激活情况决定是否补发提示" },
+      ],
+    },
+  });
+  el.flowData = initFlow();
+  el.addEventListener("dp-flow-change", () => sfx("tick"));
+  el.addEventListener("dp-test-done", () => sfx("toggle-on"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.flowData = initFlow();
+    await wait(450);
+    await el.runTest();
+  });
+</script>
+</body>
+</html>

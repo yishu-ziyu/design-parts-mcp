@@ -1,0 +1,140 @@
+{
+  "chart": {
+    "how": "不依赖任何重型图表库的零依赖 SVG 时序趋势图：内置折线、渐变面积、双柱三种渲染模式，同时用虚线或浅柱画出上一周期对比，指针滑过画布时垂直准星平滑吸附最近数据点并在底栏播报本期与上期数值。",
+    "params": {
+      "形态": "line（折线）/ area（渐变面积）/ bar（双柱）",
+      "对照基线": "上期数据以 4px 虚线或浅灰并排柱叠加",
+      "坐标刻度": "3 档自动对齐 Y 轴与首中尾 X 轴标签"
+    },
+    "fit": "7～30 个时间点的单指标时序趋势与上期对照展示",
+    "avoid": "超过 6 条重叠曲线或数百个高频点（改用带缩放的专业图表库）",
+    "status": "可参考",
+    "aliases": [
+      "趋势图",
+      "折线图",
+      "面积图",
+      "trend chart",
+      "环比对比图",
+      "时序图"
+    ],
+    "states": [
+      "面积对比态",
+      "纯折线态",
+      "双柱对比态",
+      "指针准星悬停态"
+    ],
+    "a11y": {
+      "键盘": "形态与周期分段按钮均支持 Tab 与回车切换",
+      "读屏": "按钮同步 aria-pressed，底栏实时展示当前日期与对比数值",
+      "减弱动效": "关闭按钮状态过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/trend-chart）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-trend-chart.js、stage/chart.html",
+    "stage": {
+      "page": "stage/chart.html",
+      "name": "多形态趋势图",
+      "problem": "视觉与工具",
+      "blurb": "同一组时序数据一键切换折线、面积与双柱对比，叠加虚线上期基线与随指针准星读数。",
+      "pitch": "不依赖任何重型图表库的零依赖 SVG 时序趋势图：内置折线、渐变面积、双柱三种渲染模式，同时用虚线或浅柱画出上一周期对比，指针滑过画布时垂直准星平滑吸附最近数据点并在底栏播报本期与上期数值。",
+      "contrast": {
+        "naive": "只画单条孤立曲线看不出相比上周期是涨是跌，且换一种图表展示就要重写整套组件。",
+        "better": "同一份数据三态自由切（折线/面积/柱状）+ 虚线上期基线 + 零抖动固定底栏准星读数。"
+      },
+      "tryIt": "点右上「折线 / 面积 / 柱状」与「7D / 30D」来回切换，把鼠标在图表上左右滑过观察准星与底部本期/上期明细联动。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 指针横坐标实时映射至最近数据点索引 */\nconst ratio = clamp((clientX - left - padL) / plotWidth, 0, 1);\nconst idx = Math.round(ratio * (series.length - 1));",
+      "principles": "把准星读数固定在底部安静的读数条上而不是到处遮挡曲线的浮窗，让用户在扫视趋势的同时始终看清精确数字。",
+      "scenarios": [
+        "费用、请求量、延迟等按日/按周时序指标的分析卡",
+        "需要同屏对照「本期 vs 上期」变化趋势的数据看板"
+      ],
+      "verbs": [
+        "悬停",
+        "选择"
+      ],
+      "height": 360,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-trend-chart",
+        "file": "component/dp-trend-chart.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-trend-chart.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-trend-chart.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-trend-chart.js';",
+        "usage": "<dp-trend-chart{{attrs}} title=\"AI 每日支出\" mode=\"area\" period=\"7D\"></dp-trend-chart>",
+        "attrMap": {
+          "mode": "mode",
+          "period": "period",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "图表形态",
+          "type": "select",
+          "value": "area",
+          "options": [
+            {
+              "value": "area",
+              "label": "面积图"
+            },
+            {
+              "value": "line",
+              "label": "折线图"
+            },
+            {
+              "value": "bar",
+              "label": "双柱图"
+            }
+          ]
+        },
+        {
+          "name": "period",
+          "label": "周期",
+          "type": "select",
+          "value": "7D",
+          "options": [
+            {
+              "value": "7D",
+              "label": "近 7 天"
+            },
+            {
+              "value": "30D",
+              "label": "近 30 天"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

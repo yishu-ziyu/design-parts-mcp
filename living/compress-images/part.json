@@ -1,0 +1,122 @@
+{
+  "compressor": {
+    "how": "以「纸本雕版 × 暗房印相台」为视觉骨架的纯本地三刀片图片工具箱（压缩 / 去底 / 装裱）。压缩阶段把编解码与 256 色 PNG-8 量化放进独立 Web Worker，同时以 Flat TypedArray 与单次 putImageData 在 1.1 秒内完成彩色微粒旋散、按压缩比淘汰与重组，完成后支持 1×/2× 暗房分屏滑块对比、Cmd+V/Cmd+C 剪贴板直通、白/黑底转透明与自动裁白边、以及社媒比例与流体光场/iPhone 16 Pro 真机框装裱。",
+    "params": {
+      "浮窗与刀片": "默认 396×538 暖白浮窗（#F8F7F4，圆角 18px），展开分屏对比、去底、装裱或批量队列时平滑加宽至 604px；顶部三段刀片切换「压缩 / 去底 / 装裱」",
+      "粒子解构": "Flat TypedArray SoA + 单次 putImageData 渲染（实测均值 < 0.3 ms/帧），1.1s 三段式旋散→淘汰→回聚，支持 prefers-reduced-motion 降级",
+      "压缩与量化": "Web Worker 离屏转码 JPEG / WebP / AVIF / PNG-8（4D RGBA 中位切分调色板 + tRNS 透明通道），保留防膨胀回退机制并自动剥离 EXIF 输出 sRGB",
+      "去底与裁边": "白底转透明 / 黑底转透明 / 仅裁白边，支持阈值、抗锯齿伽马柔边、墨色统一与自动紧贴裁切 + 安全留白（0/12/24/48px），拖动时 ≤1024px 实时预览、导出全分辨率",
+      "装裱与批量": "原比例留白 / 小红书 3:4（1200×1600）/ 竖屏 9:16（1080×1920）/ X 横卡 16:9（1600×900），支持暖棉纸、WebGL2 流体光场与 iPhone 16 Pro 真机框，多图拖入自动进入批量配方队列"
+    },
+    "fit": "日常本地图片瘦身、透明 PNG 量化、白底线稿/版画转透明裁边、社媒发图前统一装裱与多图按配方批量处理",
+    "avoid": "需要多层蒙版、复杂人像抠图或矢量文字排版的重型设计修图场景",
+    "replace": "可替换 assets/engraving.png 铜版画插图，并在 lib/frame-preset.js 中增删画幅比例、着色器色板与批量配方",
+    "frames": [
+      "frame-empty.jpg",
+      "frame-compare.jpg",
+      "frame-matting.jpg",
+      "frame-framing.jpg"
+    ],
+    "credit": "初始浮窗压缩动效灵感源自 @vanschneider 的 Compress Images 演示（https://x.com/vanschneider/status/2128514285886177657）；三刀片架构、Worker 编解码、PNG-8 量化、去底、流体装裱与铜版画均为本机原创实现",
+    "status": "可参考",
+    "aliases": [
+      "轻图台",
+      "图片压缩",
+      "图片工具箱",
+      "粒子压缩",
+      "粒子解构",
+      "PNG 量化",
+      "暗房对比",
+      "去底",
+      "白底转透明",
+      "自动裁白边",
+      "装裱",
+      "小红书 3:4",
+      "compress images",
+      "image compressor",
+      "image toolbox",
+      "van schneider"
+    ],
+    "states": [
+      "空态雕版拖放区与快捷配方",
+      "粒子解构压缩中",
+      "暗房 1×/2× 分屏对比与规格落款",
+      "白底/黑底去底与棋盘格预览",
+      "社媒装裱与流体光场 / 真机框",
+      "多图批量配方队列"
+    ],
+    "a11y": {
+      "减弱动效": "开启 prefers-reduced-motion 或 reduced 时跳过粒子旋散，直接显示真实压缩结果",
+      "键盘": "支持 Cmd+V 粘贴图片、Cmd+C 复制成图、Space 长按对比原图、Enter/Space 唤起选图、Escape 收起弹层与分屏对比",
+      "读屏": "体积读数与提示条设 aria-live=\"polite\"，参数摘要按钮同步 aria-expanded，开关控件使用 role=\"switch\""
+    },
+    "stage": {
+      "page": "stage/compressor.html",
+      "name": "轻图台 · 本地图片工具箱",
+      "blurb": "纯本地零上传三刀片图片工具：粒子解构压缩与暗房 2× 对比、白/黑底去底裁边、社媒流体光场与 iPhone 真机框装裱。",
+      "pitch": "把日常发图前的三件高频小事收进同一个轻巧浮窗：压缩时用微粒散落直观看到体积变轻，还能拉暗房滑块 2× 验画质、给白底版画去底裁边、套小红书 3:4 或真机框直接导出。",
+      "contrast": {
+        "naive": "压图、抠白底、套社媒框要在三个网页工具间来回传文件，不仅隐私外泄，压完还只能盲猜画质有没有糊。",
+        "better": "三套高频图片处理全部留在本地 Web Worker 执行，用 1.1s 微粒重组交代体积变化，展开暗房 1×/2× 分屏滑块即可原位验画质并 Cmd+C 直接拷走。"
+      },
+      "tryIt": "点底部蓝色「压缩」按钮看 1.1 秒微粒解构与体积对比，也可以在顶部切换「去底」「装裱」刀片或按住空格对比原图。",
+      "formula": "本地 Web Worker 编解码量化 · Flat TypedArray 粒子重组 · 1×/2× 暗房分屏对比",
+      "principles": "压缩、PNG-8 调色板量化与通道去底全部运行在独立 Web Worker，主线程以 Flat TypedArray 与单次 putImageData 维持 <0.3 ms/帧渲染；装裱直接复用 Studio 归档的 WebGL2 流体光场着色器与 Apple 官方 iPhone 16 Pro 模具。",
+      "scenarios": [
+        "个人桌面与创作工作台：随手压图、Cmd+V 粘贴截图处理后 Cmd+C 复制回文档",
+        "设计素材加工：把扫描线稿或 AI 生成白底插画一键去白底、自动裁边并继续压小 PNG 体积",
+        "社媒与独立开发交付：批量按配方瘦身或套小红书 3:4 / iPhone 真机框输出定稿图"
+      ],
+      "verbs": [
+        "拖动",
+        "加载",
+        "按压"
+      ],
+      "height": 600,
+      "supportsDark": true,
+      "controls": [
+        {
+          "name": "blade",
+          "label": "工具刀片",
+          "type": "select",
+          "value": "compress",
+          "options": [
+            { "value": "compress", "label": "压缩" },
+            { "value": "matting", "label": "去底" },
+            { "value": "frame", "label": "装裱" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "popover",
+          "label": "展开压缩参数卡",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "index.html",
+        "lib/particles.js",
+        "lib/compress-worker.js",
+        "lib/matting.js",
+        "lib/frame-preset.js",
+        "stage/compressor.html"
+      ]
+    }
+  }
+}

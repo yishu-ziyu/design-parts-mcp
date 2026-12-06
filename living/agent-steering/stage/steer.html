@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>运行中纠偏队列 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-agent-steering.js"></script>
+</head>
+<body>
+<dp-agent-steering id="as" title="整理版本发布说明" model="Opus 5.5"></dp-agent-steering>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-agent-steering");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("as");
+  const initSteps = () => [
+    { id: "s1", label: "扫描最近 14 天合并记录", state: "done", dur: "1.4s" },
+    { id: "s2", label: "归类用户可见功能与缺陷修复", state: "active", dur: "进行中" },
+    { id: "s3", label: "生成中文变更日志草稿", state: "todo", dur: "" },
+    { id: "s4", label: "校验链接与版本号一致性", state: "todo", dur: "" },
+  ];
+  el.steps = initSteps();
+  el.addEventListener("dp-steer", () => sfx("toggle-on"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.steps = initSteps();
+    await wait(500);
+    el.steer("优先突出性能改进数据", "next");
+    await wait(650);
+    el.steer("先排除实验分支的提交", "now");
+    await wait(800);
+    el.advance();
+  });
+</script>
+</body>
+</html>

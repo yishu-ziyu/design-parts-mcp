@@ -1,0 +1,101 @@
+{
+  "stacked": {
+    "how": "面向迭代任务、工单分布与订单结构的多维分析卡：在卡片内自由切换统计指标（任务数/估算工时）或单独抽出某优先级对比；悬停任一根堆叠柱，下方明细表对应行同步点亮，反之悬停表格行也立刻聚焦对应柱体。",
+    "params": {
+      "联动机制": "柱体 ↔ 明细行双向悬停高亮，其余柱淡化至 0.36",
+      "分项筛选": "支持全部堆叠或单独抽出任一分项对比",
+      "窄屏处理": "表格区卡片内横向滚动，366px 零溢出"
+    },
+    "fit": "4～8 个主分组 × 3～6 个堆叠分层的结构占比与明细查询",
+    "avoid": "按时间先后演变的数据（改用 trend-chart）或超过 12 个分组",
+    "status": "可参考",
+    "aliases": [
+      "堆叠柱图",
+      "多维拆解图",
+      "breakdown chart",
+      "图表联动",
+      "结构分析"
+    ],
+    "states": [
+      "全部堆叠态",
+      "单分项过滤态",
+      "柱体与表格行双向高亮态",
+      "切换统计指标重算态"
+    ],
+    "a11y": {
+      "键盘": "指标与分项选择器均为原生 select，键盘完整可用",
+      "读屏": "清晰的表头列与语义表格结构",
+      "减弱动效": "关闭柱高与行底色过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/breakdown-chart）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-breakdown-chart.js、stage/stacked.html",
+    "stage": {
+      "page": "stage/stacked.html",
+      "name": "交互堆叠拆解图",
+      "problem": "视觉与工具",
+      "blurb": "顶部切换统计指标与高亮分项，中间堆叠柱图与下方明细表双向悬停联动，窄屏表内横滚零溢出。",
+      "pitch": "面向迭代任务、工单分布与订单结构的多维分析卡：在卡片内自由切换统计指标（任务数/估算工时）或单独抽出某优先级对比；悬停任一根堆叠柱，下方明细表对应行同步点亮，反之悬停表格行也立刻聚焦对应柱体。",
+      "contrast": {
+        "naive": "图和表各摆各的互不联动，看清柱高之后还得在表格里逐行肉眼找数字，想单独对比某一分层更无从下手。",
+        "better": "堆叠柱与明细表双向悬停联动 + 下拉切换指标与单分项过滤 + 窄屏表格卡片内横滚保结构完整。"
+      },
+      "tryIt": "将鼠标分别移到柱体和下方表格行感受双向联动高亮；切换顶部「统计指标」或「高亮分项」查看柱高与汇总数字重算。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 柱体与表格行共享同一 hoverIdx 实现双向联动 */\nbars.forEach((c, i) => c.classList.toggle(\"active\", i === idx));\nrows.forEach((r, i) => r.classList.toggle(\"active\", i === idx));",
+      "principles": "图形负责传达宏观比例，表格负责提供精确数值；把二者用共享悬停索引绑在一起，才能同时满足扫视与查数两种阅读动作。",
+      "scenarios": [
+        "研发迭代按状态×优先级拆解、客服工单按团队×类型分析",
+        "需要用户自主切换维度查看细分明细的自助报表卡"
+      ],
+      "verbs": [
+        "悬停",
+        "选择"
+      ],
+      "height": 450,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-breakdown-chart",
+        "file": "component/dp-breakdown-chart.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-breakdown-chart.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-breakdown-chart.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-breakdown-chart.js';",
+        "usage": "<dp-breakdown-chart{{attrs}} title=\"迭代 24 任务分布\"></dp-breakdown-chart>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

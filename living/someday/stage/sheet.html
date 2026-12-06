@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>轻表单弹层 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  /* 宿主页色板与 <dp-paper-sheet> 的 paper × theme 严格同源，体现纸底延展 */
+  .screen {
+    --paper: #f1eadd;
+    --card: #fffefa;
+    --badge-bg: #ffffff;
+    --sd-ink: #333b30;
+    --sd-2: #6e7563;
+    --moss: #5e6e4f;
+    --add-hover: #ffffff;
+    --card-rim: transparent;
+    --badge-shadow: 0 4px 8px rgba(51, 59, 48, 0.06);
+
+    position: relative;
+    width: min(360px, calc(100vw - 40px));
+    height: 468px;
+    overflow: clip;
+    border-radius: 28px;
+    background: var(--paper);
+    color: var(--sd-ink);
+    box-shadow: var(--shadow-card);
+    font-family: "SF Pro Rounded", Inter, -apple-system, "PingFang SC", system-ui, sans-serif;
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+  }
+
+  .screen[data-paper="cool"] {
+    --paper: #eceff4;
+    --card: #ffffff;
+    --badge-bg: #f6f8fb;
+    --sd-ink: #1c232d;
+    --sd-2: #667080;
+    --moss: #3b67a8;
+    --badge-shadow: 0 4px 8px rgba(28, 35, 45, 0.06);
+  }
+
+  .screen[data-paper="pure"] {
+    --paper: #f3f3f1;
+    --card: #ffffff;
+    --badge-bg: #f7f7f5;
+    --sd-ink: #17181a;
+    --sd-2: #767672;
+    --moss: #2f6b4f;
+    --badge-shadow: 0 4px 8px rgba(23, 24, 26, 0.06);
+  }
+
+  :root[data-theme="dark"] .screen {
+    --paper: #24221d;
+    --card: #302d26;
+    --badge-bg: #3a372f;
+    --sd-ink: #efede6;
+    --sd-2: #9f9c90;
+    --moss: #8eb076;
+    --add-hover: #3a372f;
+    --card-rim: rgba(255, 255, 255, 0.08);
+    --badge-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
+  }
+
+  :root[data-theme="dark"] .screen[data-paper="cool"] {
+    --paper: #1a1d24;
+    --card: #252934;
+    --badge-bg: #2f3442;
+    --sd-ink: #eef1f6;
+    --sd-2: #8e97a8;
+    --moss: #73a0e6;
+    --add-hover: #2f3442;
+  }
+
+  :root[data-theme="dark"] .screen[data-paper="pure"] {
+    --paper: #1c1d21;
+    --card: #26282e;
+    --badge-bg: #30333b;
+    --sd-ink: #f2f2f0;
+    --sd-2: #8b8b85;
+    --moss: #58b989;
+    --add-hover: #30333b;
+  }
+
+  :where(.screen button) {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+    color: inherit;
+    padding: 0;
+  }
+  .screen :focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
+
+  .main { padding: 24px 20px; }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .top h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+
+  .add {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--card);
+    box-shadow: inset 0 0 0 0.5px var(--card-rim), 0 2px 6px rgba(0, 0, 0, 0.08);
+    display: grid;
+    place-items: center;
+    transition: transform 150ms var(--ease-out), background-color 120ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .add:hover { background: var(--add-hover); }
+  }
+  .add:active { transform: scale(0.95); }
+
+  .list { display: flex; flex-direction: column; gap: 12px; }
+  .wish {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 8px 12px 12px;
+    min-height: 76px;
+    background: var(--card);
+    box-shadow: inset 0 0 0 0.5px var(--card-rim);
+    border-radius: 22px;
+    transition: background-color 180ms var(--ease-out);
+  }
+  .wish.is-new { animation: wish-in 280ms var(--ease-out) both; }
+  @keyframes wish-in {
+    from { opacity: 0; transform: translateY(6px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .wish-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    border-radius: 14px;
+    transition: opacity 120ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .wish-main:hover .w-title { color: var(--moss); }
+  }
+  .wish-main:active { opacity: 0.7; }
+
+  .badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--badge-bg);
+    display: grid;
+    place-items: center;
+    flex: none;
+    box-shadow: var(--badge-shadow);
+  }
+  .badge img { width: 22px; height: 22px; object-fit: contain; display: block; }
+  :root[data-theme="dark"] .badge img { filter: invert(1) brightness(1.15) opacity(.85); }
+
+  .w-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .w-title {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 120ms var(--ease-out);
+  }
+  .w-step {
+    font-size: 13px;
+    color: var(--sd-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .check { width: 44px; height: 44px; display: grid; place-items: center; flex: none; border-radius: 50%; }
+  .ring {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--sd-2);
+    display: grid;
+    place-items: center;
+    color: #ffffff;
+    transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+  }
+  .ring svg { opacity: 0; transition: opacity 160ms var(--ease-out); }
+  .wish.done .ring { background: var(--moss); border-color: var(--moss); }
+  .wish.done .ring svg { opacity: 1; }
+  .wish.done .w-title { text-decoration: line-through; color: var(--sd-2); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wish.is-new { animation: none !important; }
+    .screen, .add, .wish, .ring, .ring svg { transition: none !important; }
+  }
+  :root[data-reduced] .wish.is-new { animation: none !important; }
+  :root[data-reduced] .screen,
+  :root[data-reduced] .add,
+  :root[data-reduced] .wish,
+  :root[data-reduced] .ring,
+  :root[data-reduced] .ring svg { transition: none !important; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-paper-sheet.js"></script>
+</head>
+<body>
+  <section class="screen" id="screen" data-paper="warm" aria-label="愿望清单">
+    <div class="main" id="main">
+      <div class="top">
+        <h1>12月</h1>
+        <button class="add" type="button" id="add" aria-label="添加愿望">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M8 2.5v11M2.5 8h11"/>
+          </svg>
+        </button>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+
+    <dp-paper-sheet
+      id="sheet"
+      paper="warm"
+      contained
+      create-title="添加愿望"
+      edit-title="编辑愿望"
+      create-submit="添加"
+      edit-submit="保存"
+      title-label="愿望"
+      title-placeholder="比如，去海边看一次日出"
+      step-label="下一步（选填）"
+      step-placeholder="比如，选一个周末"
+      toggle-label="加入本月"
+      delete-label="删除愿望"
+    ></dp-paper-sheet>
+  </section>
+
+<script type="module">
+  await customElements.whenDefined("dp-paper-sheet");
+  const $ = (id) => document.getElementById(id);
+  const screen = $("screen");
+  const main = $("main");
+  const listEl = $("list");
+  const sheet = $("sheet");
+
+  const svgUri = (inner) =>
+    "data:image/svg+xml;utf8," +
+    encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#46523b" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`
+    );
+
+  const ICONS = [
+    { id: "camping", label: "露营", src: svgUri('<path d="M3 19h18M5.5 19 12 6l6.5 13"/><path d="M9.8 19 12 14.2 14.2 19"/>') },
+    { id: "books", label: "阅读", src: svgUri('<path d="M3.5 5.5A3 3 0 0 1 6.5 4H12v15.5H6.5a3 3 0 0 0-3 1.5V5.5Z"/><path d="M20.5 5.5A3 3 0 0 0 17.5 4H12v15.5h5.5a3 3 0 0 1 3 1.5V5.5Z"/>') },
+    { id: "sunrise", label: "日出", src: svgUri('<path d="M3 17h18M7 17a5 5 0 0 1 10 0"/><path d="M12 5v3M6.2 8.2l2 2M17.8 8.2l-2 2"/>') },
+    { id: "dessert", label: "茶歇", src: svgUri('<path d="M5 9h10.5v4.5a5.25 5.25 0 0 1-10.5 0V9Z"/><path d="M15.5 10.2h1.7a2.3 2.3 0 0 1 0 4.6h-1.7M6 19.5h8.5"/>') },
+  ];
+  const ICON_BY_ID = new Map(ICONS.map((x) => [x.id, x.src]));
+  sheet.icons = ICONS;
+
+  let wishes = [
+    { id: 1, title: "一个人去露营", step: "找一个喜欢的营地", icon: "camping", pinned: true, done: false },
+    { id: 2, title: "读完一本长篇小说", step: "睡前读二十页", icon: "books", pinned: true, done: false },
+  ];
+  let freshId = null;
+
+  function renderList() {
+    listEl.replaceChildren();
+    wishes.forEach((w) => {
+      const row = document.createElement("div");
+      row.className = `wish${w.done ? " done" : ""}${w.id === freshId ? " is-new" : ""}`;
+      row.dataset.id = String(w.id);
+
+      const mainBtn = document.createElement("button");
+      mainBtn.type = "button";
+      mainBtn.className = "wish-main";
+
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      const img = document.createElement("img");
+      img.src = ICON_BY_ID.get(w.icon) || ICONS[0].src;
+      img.alt = "";
+      badge.append(img);
+
+      const copy = document.createElement("span");
+      copy.className = "w-copy";
+      const titleSpan = document.createElement("span");
+      titleSpan.className = "w-title";
+      titleSpan.textContent = w.title;
+      copy.append(titleSpan);
+      if (w.step) {
+        const stepSpan = document.createElement("span");
+        stepSpan.className = "w-step";
+        stepSpan.textContent = w.step;
+        copy.append(stepSpan);
+      }
+
+      mainBtn.append(badge, copy);
+
+      const checkBtn = document.createElement("button");
+      checkBtn.type = "button";
+      checkBtn.className = "check";
+      checkBtn.setAttribute("aria-label", w.done ? "撤销完成" : "标记完成");
+      checkBtn.innerHTML =
+        '<span class="ring"><svg width="12" height="10" viewBox="0 0 12 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1.5 5.2 3 3 6-6.4"/></svg></span>';
+
+      row.append(mainBtn, checkBtn);
+      listEl.append(row);
+    });
+    freshId = null;
+  }
+
+  function openSheet(mode, data = null, options = { focus: true }) {
+    main.inert = true;
+    sheet.open(mode, data, options);
+  }
+
+  $("add").addEventListener("click", () => openSheet("create"));
+
+  listEl.addEventListener("click", (e) => {
+    const card = e.target.closest(".wish");
+    if (!card) return;
+    const w = wishes.find((x) => String(x.id) === card.dataset.id);
+    if (!w) return;
+    if (e.target.closest(".check")) {
+      w.done = !w.done;
+      renderList();
+      listEl.querySelector(`[data-id="${w.id}"] .check`)?.focus();
+    } else if (e.target.closest(".wish-main")) {
+      openSheet("edit", w);
+    }
+  });
+
+  sheet.addEventListener("dp-save", (e) => {
+    const { mode, data } = e.detail;
+    if (mode === "edit" && data.id != null) {
+      const target = wishes.find((x) => x.id === data.id);
+      if (target) Object.assign(target, { title: data.title, step: data.step, icon: data.icon, pinned: data.pinned });
+    } else {
+      freshId = Date.now();
+      wishes = [{ id: freshId, title: data.title, step: data.step, icon: data.icon, pinned: data.pinned, done: false }, ...wishes].slice(0, 3);
+    }
+    renderList();
+  });
+
+  sheet.addEventListener("dp-delete", (e) => {
+    const id = e.detail?.data?.id;
+    wishes = wishes.filter((x) => x.id !== id);
+    renderList();
+  });
+
+  sheet.addEventListener("dp-close", () => {
+    main.inert = false;
+  });
+
+  stage.on("paper", (v) => {
+    screen.setAttribute("data-paper", v);
+    sheet.setAttribute("paper", v);
+  });
+  stage.on("reduced", (v) => {
+    const on = v === "true";
+    document.documentElement.toggleAttribute("data-reduced", on);
+    sheet.toggleAttribute("reduced-motion", on);
+  });
+  stage.onTheme((theme) => sheet.setAttribute("theme", theme));
+
+  let introTimer = 0;
+  function intro() {
+    clearTimeout(introTimer);
+    if (sheet.isOpen) {
+      sheet.close("replay");
+      introTimer = setTimeout(() => openSheet("create", null, { focus: false }), 380);
+    } else {
+      introTimer = setTimeout(() => openSheet("create", null, { focus: false }), 220);
+    }
+  }
+
+  renderList();
+  stage.onReplay(intro);
+  intro();
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+{
+  "assign": {
+    "how": "面向多模型 Agent 团队的任务分派与成本权衡面板：右侧每张智能体卡列明模型、单分钟费率、空闲或预计忙碌截止时刻与当前队列；拖拽或悬停派单时，目标卡实时亮蓝并预览「接单后忙至 HH:MM」，方便在快贵模型与慢便宜模型间权衡，也可点「自动均衡分派」交由最先空闲者接单。",
+    "params": {
+      "接单预览": "悬停或拖过目标代理卡实时蓝标预览新忙碌截止时刻",
+      "成本汇总": "右上实时累计当前所有智能体队列的预估总成本",
+      "自动均衡": "每次挑选累计排队时长最短的代理接单"
+    },
+    "fit": "3～8 条待派任务分配给 2～5 个不同速率与单价的智能体",
+    "avoid": "展示已经跑过的历史时间线与交接箭头（改用 agent-lanes）",
+    "status": "可参考",
+    "aliases": [
+      "派单看板",
+      "负载均衡",
+      "delegate board",
+      "拖拽分配",
+      "预计完工时刻"
+    ],
+    "states": [
+      "待派选定态",
+      "悬停预览新忙至时刻态",
+      "手动逐条派单态",
+      "自动均衡全部分派态"
+    ],
+    "a11y": {
+      "键盘": "左列任务与自动分派均为原生 button，支持点选派单无需强制拖拽",
+      "读屏": "底栏绑定 aria-live=polite 提示当前选中任务与操作指引",
+      "减弱动效": "关闭卡片边框与背景过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/delegate-board）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-delegate-board.js、stage/assign.html",
+    "stage": {
+      "page": "stage/assign.html",
+      "name": "拖拽派单负载看板",
+      "problem": "AI 交互",
+      "blurb": "左列待派任务拖拽或点选交给右侧智能体；悬停即预览接单后新的「忙至时刻」与队列成本，也支持一键自动均衡分派。",
+      "pitch": "面向多模型 Agent 团队的任务分派与成本权衡面板：右侧每张智能体卡列明模型、单分钟费率、空闲或预计忙碌截止时刻与当前队列；拖拽或悬停派单时，目标卡实时亮蓝并预览「接单后忙至 HH:MM」，方便在快贵模型与慢便宜模型间权衡，也可点「自动均衡分派」交由最先空闲者接单。",
+      "contrast": {
+        "naive": "把所有待办一股脑丢给同一个昂贵大模型排长队，别的便宜空闲模型却在旁边闲置。",
+        "better": "把「谁何时能空出来」与「每分钟多少钱」摊在同一看板上，派单前实时预览接单后的新截止时刻与队列成本。"
+      },
+      "tryIt": "选中左侧任务后把鼠标移到右侧不同智能体上预览新的「忙至时刻」，直接点击或拖拽即可派单；也可点右上「自动均衡分派」一次派完。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 悬停目标代理时即时叠加当前选中任务预计分钟数，算出新的预计忙碌截止时刻 */\npreviewMins = currentBusyMins + selectedTask.mins;\nstatus = `接单后忙至 ${fmtClock(baseMin, previewMins)}`;",
+      "principles": "把时间成本和费用成本做成即时预览，派单就从盲猜变成看得见的权衡。",
+      "scenarios": [
+        "多模型 Agent 工作台中的手动派单与自动负载均衡",
+        "需要同时呈现各智能体单价、空闲状态与排队预计完工时刻的调度面板"
+      ],
+      "verbs": [
+        "拖动",
+        "悬停",
+        "选择"
+      ],
+      "height": 450,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-delegate-board",
+        "file": "component/dp-delegate-board.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-delegate-board.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-delegate-board.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-delegate-board.js';",
+        "usage": "<dp-delegate-board{{attrs}}></dp-delegate-board>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "grid": {
+    "how": "面向多编程 Agent 并行改同一代码库的合并前冲突对照表：每行一个文件、每列一个代理分支，单方改动标蓝、两路以上同时触碰标橙提示冲突；点击冲突行在底部并排呈现各方的一句话设计思路，逐个裁决保留哪一版后，右上「合并全部改动」按钮自动解锁。",
+    "params": {
+      "二维对照": "文件行 × 分支列，窄屏表内横滚保结构零溢出",
+      "自动跳转": "裁决完一处冲突自动聚焦下一处未决冲突文件",
+      "合并闸门": "存在未决冲突时禁用合并按钮并显示剩余冲突数"
+    },
+    "fit": "2～4 个并行编程 Agent 修改同一仓库 4～10 个文件时的重叠检测与裁决",
+    "avoid": "单一 Agent 改动后的逐行代码补丁审阅（改用 diff-preview）",
+    "status": "可参考",
+    "aliases": [
+      "冲突雷达",
+      "分支冲突对照",
+      "conflict radar",
+      "多分支合并",
+      "文件冲突裁决"
+    ],
+    "states": [
+      "存在重叠冲突态",
+      "逐文件裁决保留态",
+      "冲突清零待合并态",
+      "已合并全部改动态"
+    ],
+    "a11y": {
+      "键盘": "方案选择卡与合并按钮均为原生 button，键盘顺序可达",
+      "读屏": "底部裁决区绑定 aria-live=polite 实时播报剩余冲突与合并结果",
+      "减弱动效": "关闭行底色与边框过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/conflict-radar）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-conflict-radar.js、stage/grid.html",
+    "stage": {
+      "page": "stage/grid.html",
+      "name": "多分支冲突解决对照表",
+      "problem": "AI 交互",
+      "blurb": "按文件行 × 分支列标出多个编程 Agent 的改动重叠处；点开冲突文件并排看各方一句话方案并点选保留，清零冲突后解锁合并。",
+      "pitch": "面向多编程 Agent 并行改同一代码库的合并前冲突对照表：每行一个文件、每列一个代理分支，单方改动标蓝、两路以上同时触碰标橙提示冲突；点击冲突行在底部并排呈现各方的一句话设计思路，逐个裁决保留哪一版后，右上「合并全部改动」按钮自动解锁。",
+      "contrast": {
+        "naive": "三个编程 Agent 各自提 PR，直到最后一个合并时才爆出一堆冲突标记，开发者得逐个切分支翻源码猜意图。",
+        "better": "合并前用文件 × 分支对照表先扫出所有重叠点，用一句话概括各分支做法供拍板，全数裁决完一键合并。"
+      },
+      "tryIt": "点击标橙「冲突」的文件行，在底部两张方案卡里点选要保留的分支改法；把两处冲突都裁决完后，点右上解锁的「合并全部改动」。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 同一文件存在 >1 个分支改动且未指定 keptAgent 即记为待裁决冲突；清零后解锁合并按钮 */\nunresolved = files.filter((f) => Object.keys(f.edits).length > 1 && !f.keptAgent).length;",
+      "principles": "先让人在意图层（一句话改法）选出正确方案，再交给机器合代码，比直接抛几百行冲突符号高效得多。",
+      "scenarios": [
+        "多编程 Agent 分别在独立分支并行修 Bug、升依赖与加重试后的合并前把关",
+        "任何多路并行产出存在重叠修改的文件级裁决工作台"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 450,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-conflict-radar",
+        "file": "component/dp-conflict-radar.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-conflict-radar.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-conflict-radar.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-conflict-radar.js';",
+        "usage": "<dp-conflict-radar{{attrs}} title=\"并行分支冲突对照\"></dp-conflict-radar>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "providers": {
+    "how": "面向多模型路由与团队账单页的用量对比卡：每家厂商以独立色阶叠加自家不同型号（如主旗舰、均衡、轻量），右上可切换 Token、费用与请求数，点击任一厂商柱即可将底部「检索 / 分析 / 编码 / 测试」用途条切换到该厂商专属分布。",
+    "params": {
+      "计量维度": "Token / 费用 / 请求数三态即时切换",
+      "下钻联动": "点击任一厂商柱过滤下方任务占比，再点恢复全部",
+      "型号分层": "单柱内 2px 缝隙叠加同色阶模型段"
+    },
+    "fit": "同时接入 2～5 家大模型供应商并需对比型号与用途分布的页面",
+    "avoid": "按天看变化趋势（改用 trend-chart）或看单次运行链路花费",
+    "status": "可参考",
+    "aliases": [
+      "模型用量",
+      "多厂商统计",
+      "model usage",
+      "Token 统计",
+      "AI 账单图"
+    ],
+    "states": [
+      "Token 总量态",
+      "费用对比态",
+      "请求数对比态",
+      "单厂商下钻筛选态"
+    ],
+    "a11y": {
+      "键盘": "维度切换与重置筛选按钮均支持键盘操作",
+      "读屏": "每根柱附各型号精确数值 title 与总量标签",
+      "减弱动效": "关闭柱高与进度条过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/model-usage）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-model-usage.js、stage/providers.html",
+    "stage": {
+      "page": "stage/providers.html",
+      "name": "分厂商模型用量图",
+      "problem": "视觉与工具",
+      "blurb": "每家 AI 厂商一根同色阶分层堆叠柱，一键切 Token / 费用 / 请求数，点击柱体过滤下方任务用途分布。",
+      "pitch": "面向多模型路由与团队账单页的用量对比卡：每家厂商以独立色阶叠加自家不同型号（如主旗舰、均衡、轻量），右上可切换 Token、费用与请求数，点击任一厂商柱即可将底部「检索 / 分析 / 编码 / 测试」用途条切换到该厂商专属分布。",
+      "contrast": {
+        "naive": "把十几个不同厂商的模型名字全部平铺在横轴上，文字斜着挤在一起，完全看不出某家供应商整体占了多少份额。",
+        "better": "按厂商聚合、用同色系深浅分层区分型号 + 一键切三维度 + 点击柱体联动过滤下方任务用途。"
+      },
+      "tryIt": "点右上「Token / 费用 / 请求数」切换观察柱高变化；点击 Anthropic / OpenAI / Google / xAI 任一柱体筛选底部任务分布。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 同厂商不同模型使用同一色系的深中浅三阶色块垂直堆叠 */\nstack.style.height = `${Math.round((providerSum / maxProvider) * 96)}px`;\nseg.style.flex = `${model.value} 0 0`;",
+      "principles": "先按「谁提供的（厂商）」聚合，再用深浅色阶拆出「具体型号」，再配底部「花在了什么任务上」，三层问题一卡答清。",
+      "scenarios": [
+        "多模型 AI 产品的用量统计、路由监控与财务对账页",
+        "团队内部按供应商与任务类型复盘 Token 与成本去向"
+      ],
+      "verbs": [
+        "选择",
+        "悬停"
+      ],
+      "height": 390,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-model-usage",
+        "file": "component/dp-model-usage.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-model-usage.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-model-usage.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-model-usage.js';",
+        "usage": "<dp-model-usage{{attrs}} metric=\"tokens\"></dp-model-usage>",
+        "attrMap": {
+          "metric": "metric",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "metric",
+          "label": "计量维度",
+          "type": "select",
+          "value": "tokens",
+          "options": [
+            {
+              "value": "tokens",
+              "label": "Token"
+            },
+            {
+              "value": "cost",
+              "label": "费用 ($)"
+            },
+            {
+              "value": "requests",
+              "label": "请求数"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

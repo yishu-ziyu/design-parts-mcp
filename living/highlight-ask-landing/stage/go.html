@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>输入框提交状态 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  :root { --note-dot: #c8412a; }
+  :root[data-theme="dark"] { --note-dot: #e8704a; }
+
+  .card { width: min(380px, calc(100vw - 40px)); padding: 22px 20px 18px; }
+  h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
+  .sub { margin: 4px 0 16px; font-size: 13px; color: var(--muted); }
+
+  .note {
+    display: flex; align-items: center; gap: 8px; min-height: 20px;
+    margin: 12px 0 0; font-size: 12px; color: var(--muted);
+  }
+  .note i {
+    display: none; flex: none; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--note-dot);
+  }
+  .note.done { color: var(--ink-2); animation: note-in 320ms var(--ease-out); }
+  .note.done i { display: block; }
+  @keyframes note-in {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .note b { font-weight: 500; color: var(--ink); }
+  .note span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .note.done { animation: none; }
+  }
+  :root[data-reduced] .note.done { animation: none; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-action-input.js"></script>
+</head>
+<body>
+  <section class="card stage-card">
+    <h1>导入网页</h1>
+    <p class="sub">粘贴文章或文档链接，提取纯净正文。</p>
+    <dp-action-input
+      id="go"
+      variant="card"
+      size="md"
+      placeholder="粘贴网页链接"
+      submit-label="提取"
+      aria-label="网页链接"
+    ></dp-action-input>
+    <p class="note" id="note" aria-live="polite"><i></i><span id="noteText">支持博客、技术文档和公开 PDF 链接</span></p>
+  </section>
+<script type="module">
+  await customElements.whenDefined("dp-action-input");
+  const go = document.getElementById("go");
+  const note = document.getElementById("note");
+  const noteText = document.getElementById("noteText");
+  const sysReduce = matchMedia("(prefers-reduced-motion: reduce)");
+
+  let forceReduce = false;
+  let dur = 1200;
+  let timer = 0;
+  let demo = 0;
+  const IDLE = "支持博客、技术文档和公开 PDF 链接";
+  const LINK = "https://rauno.me/craft/interaction-design";
+
+  const reduced = () => forceReduce || sysReduce.matches;
+  const stopDemo = () => { demo++; };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function hostOf(raw) {
+    try { return new URL(raw.includes("//") ? raw : `https://${raw}`).host; }
+    catch { return raw; }
+  }
+
+  function setNote(html, done = false) {
+    noteText.innerHTML = html;
+    note.classList.toggle("done", Boolean(done));
+  }
+
+  function startLoading(val) {
+    go.setLoading(true, `正在解析 ${hostOf(val)}`);
+    setNote("正在抓取正文与代码块…");
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      go.clear();
+      setNote("已提取：<b>Interaction Design Notes</b> · 6 分钟", true);
+    }, reduced() ? 60 : dur);
+  }
+
+  function resetAll() {
+    clearTimeout(timer);
+    go.clear();
+    setNote(IDLE);
+  }
+
+  go.addEventListener("dp-input", () => {
+    stopDemo();
+    if (!go.loading) setNote(IDLE);
+  });
+
+  go.addEventListener("dp-submit", (e) => {
+    stopDemo();
+    startLoading(e.detail.value);
+  });
+
+  stage.on("variant", (v) => go.setAttribute("variant", v));
+  stage.on("size", (v) => go.setAttribute("size", v));
+  stage.on("--go-dur", (v) => { dur = parseFloat(v) || 1200; });
+  stage.on("reduced", (v) => {
+    forceReduce = v === "true";
+    document.documentElement.toggleAttribute("data-reduced", forceReduce);
+    go.toggleAttribute("reduced-motion", forceReduce);
+  });
+  stage.onTheme((theme) => go.setAttribute("theme", theme));
+
+  async function play() {
+    const my = ++demo;
+    resetAll();
+    await wait(550);
+    for (let i = 1; i <= LINK.length; i++) {
+      if (my !== demo) return;
+      go.value = LINK.slice(0, i);
+      await wait(reduced() ? 0 : 28);
+    }
+    await wait(650);
+    if (my !== demo) return;
+    go.flashPress(120);
+    await wait(120);
+    if (my !== demo) return;
+    startLoading(LINK);
+  }
+
+  stage.onReplay(play);
+  play();
+</script>
+</body>
+</html>

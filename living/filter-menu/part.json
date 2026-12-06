@@ -1,0 +1,109 @@
+{
+  "panel": {
+    "how": "把多维度列表筛选收进一张安静的折叠卡：已激活条件实时汇集在顶部胶囊区，每组标题右侧标出已选数量，支持 ↑↓ 穿梭全表、←→ 折叠展开分组、Space 勾选与一键清空。",
+    "params": {
+      "胶囊入场": "170ms scale(0.92→1)",
+      "箭头旋转": "180ms rotate(90deg)",
+      "快捷键": "↑↓ 移动 / ←→ 折叠 / Space 勾选"
+    },
+    "fit": "2～6 个维度、每维 3～8 个离散选项的多条件组合过滤",
+    "avoid": "只有一个简单状态切换时（改用分段控件）",
+    "status": "可参考",
+    "aliases": [
+      "筛选菜单",
+      "分组过滤",
+      "filter menu",
+      "筛选胶囊",
+      "多维筛选"
+    ],
+    "states": [
+      "无筛选空顶部态",
+      "多组已选胶囊态",
+      "分组展开/折叠态",
+      "全部清空态"
+    ],
+    "a11y": {
+      "键盘": "role=tree 支持 ↑↓/Home/End 漫游、←→ 展开折叠、Space/Enter 切换",
+      "读屏": "每个选项标 role=checkbox 与 aria-checked，胶囊删除按钮含明确 aria-label",
+      "减弱动效": "关闭胶囊弹入与箭头旋转过渡"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/filter-menu.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-filter-menu.js、stage/panel.html",
+    "stage": {
+      "page": "stage/panel.html",
+      "name": "分组筛选与胶囊条",
+      "problem": "基础控件",
+      "blurb": "顶部集中展示可单独取消的已选胶囊与一键清空，下方可折叠多分组复选并支持方向键漫游。",
+      "pitch": "把多维度列表筛选收进一张安静的折叠卡：已激活条件实时汇集在顶部胶囊区，每组标题右侧标出已选数量，支持 ↑↓ 穿梭全表、←→ 折叠展开分组、Space 勾选与一键清空。",
+      "contrast": {
+        "naive": "多维度筛选常把十几个复选框平铺占满侧栏，选了什么散落在各处很难一眼确认，也没法单独点掉某一条。",
+        "better": "已选条件汇总置顶成胶囊 + 分组折叠计数 + 完整树状键盘快捷键，选完一眼看清生效集合。"
+      },
+      "tryIt": "展开不同分组勾选几项，看顶部已选胶囊与组计数同步更新；点胶囊上的 × 单独取消，或按 ↑↓ / ←→ / Space 键盘操作。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 树状方向键导航：→ 展开分组，← 收起分组，↑↓ 跨可见行移动 */\nif (e.key === \"ArrowRight\" && !open.has(gid)) toggleGroup(gid);\nif (e.key === \"ArrowLeft\" && open.has(gid)) toggleGroup(gid);",
+      "principles": "把「当前生效了什么」与「还能选什么」上下分区：顶部的已选胶囊区让人不用逐个展开分组就能复核并删减条件。",
+      "scenarios": [
+        "列表页、任务看板与日志查询的多维度组合筛选器",
+        "弹出式筛选面板与侧栏条件过滤区"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 410,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-filter-menu",
+        "file": "component/dp-filter-menu.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-filter-menu.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-filter-menu.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-filter-menu.js';",
+        "usage": "<dp-filter-menu{{attrs}} title=\"筛选条件\"></dp-filter-menu>",
+        "attrMap": {
+          "hints": "hints",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "hints",
+          "label": "底部快捷键提示",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "pill": {
+    "how": "面向内容流、发布动态与社区卡片的紧凑互动胶囊：点赞激活变玫瑰红并实心填充、转发变绿，每次切换计数按加一向上/减一向下的方向逐位滚入，等宽数字防整条胶囊抖动。",
+    "params": {
+      "图标弹跳": "280ms scale(0.78→1.22→1)",
+      "数字滚动": "210ms ±7px 逐位 18ms 错峰",
+      "状态配色": "点赞玫瑰红 / 转发成功绿 / 评论与分享强调蓝"
+    },
+    "fit": "内容卡片或文章底部的轻量点赞、评论、转发、分享聚合栏",
+    "avoid": "需要文字输入或复杂二级菜单的操作栏",
+    "status": "可参考",
+    "aliases": [
+      "互动栏",
+      "点赞胶囊",
+      "reaction bar",
+      "数字滚动",
+      "点赞转发"
+    ],
+    "states": [
+      "默认静默态",
+      "激活上色弹跳态",
+      "取消向下滚数态"
+    ],
+    "a11y": {
+      "键盘": "全部按钮原生可达，Tab 移动，Space/Enter 切换",
+      "读屏": "同步 aria-pressed 与含计数的中文 aria-label",
+      "减弱动效": "关闭弹跳与数字滚动动画"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/reaction-bar.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-reaction-bar.js、stage/pill.html",
+    "stage": {
+      "page": "stage/pill.html",
+      "name": "互动数字滚动胶囊",
+      "problem": "反馈与手势",
+      "blurb": "点赞、评论、转发与分享收进同一枚圆角胶囊，点击图标弹跳上色，计数按位方向滚动。",
+      "pitch": "面向内容流、发布动态与社区卡片的紧凑互动胶囊：点赞激活变玫瑰红并实心填充、转发变绿，每次切换计数按加一向上/减一向下的方向逐位滚入，等宽数字防整条胶囊抖动。",
+      "contrast": {
+        "naive": "互动按钮散落排成四枚孤立图标，点赞后数字生硬跳变，缺乏即时微反馈。",
+        "better": "四项统一收进单枚细描边胶囊，图标 280ms 短促弹跳上色 + 计数按增减方向逐位错峰滚动。"
+      },
+      "tryIt": "连续点按点赞、转发、评论图标，观察图标上色弹跳与右侧数字向上/向下滚动效果。",
+      "sounds": [
+        "toggle-on",
+        "tick"
+      ],
+      "formula": "/* 增减方向决定数字滑入方向，逐位错峰 18ms */\n@keyframes rb-up { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }\n.act.pop .ico { animation: rb-pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1); }",
+      "principles": "把高频轻互动收成单一视觉胶囊，让方向化的数字微动与图标着色共同传达「刚才这一下确实生效了」。",
+      "scenarios": [
+        "更新日志、作品展示页与动态卡片底部的轻互动栏",
+        "社区帖子与内容详情的点赞/转发/分享工具条"
+      ],
+      "verbs": [
+        "按压",
+        "转场"
+      ],
+      "height": 200,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-reaction-bar",
+        "file": "component/dp-reaction-bar.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-reaction-bar.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-reaction-bar.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-reaction-bar.js';",
+        "usage": "<dp-reaction-bar{{attrs}}></dp-reaction-bar>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

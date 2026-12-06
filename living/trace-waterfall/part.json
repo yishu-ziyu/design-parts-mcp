@@ -1,0 +1,100 @@
+{
+  "spans": {
+    "how": "面向端到端 Agent 运行排障的分布式调用链瀑布图：从主控跨度一路展开子代理与底层模型/外部调用，每条色条按真实起止毫秒落在统一时间刻度上，并自动识别全链耗时最长的单个叶跨度标出琥珀「最慢」徽章；支持一键折叠深层调用只看顶层阶段，点任意跨度在底栏查看模型与 Token 明细。",
+    "params": {
+      "自动标慢": "自动计算非根叶节点中耗时最大项并挂琥珀「最慢」标签",
+      "层级折叠": "一键折叠 depth > 1 的深层调用，聚焦顶层阶段进度",
+      "等比刻度": "顶部自动按总时长切分 0% / 25% / 50% / 75% / 100% 刻度"
+    },
+    "fit": "5～15 个含父子层级与串并行关系的单次 Agent 运行全链路耗时剖析",
+    "avoid": "比较两套模型路由策略的价格差异（改用 model-router）",
+    "status": "可参考",
+    "aliases": [
+      "调用链瀑布",
+      "Trace 瀑布图",
+      "trace waterfall",
+      "耗时瓶颈",
+      "Span 时间轴"
+    ],
+    "states": [
+      "完整层级瀑布态",
+      "折叠深层调用态",
+      "点选跨度查看详情态"
+    ],
+    "a11y": {
+      "键盘": "折叠按钮与每一条跨度行均为原生 button，键盘可达",
+      "读屏": "底栏选中跨度详情绑定 aria-live=polite 实时汇报模型与费用",
+      "减弱动效": "关闭行底色过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/trace-waterfall）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-trace-waterfall.js、stage/spans.html",
+    "stage": {
+      "page": "stage/spans.html",
+      "name": "调用链瀑布图",
+      "problem": "AI 交互",
+      "blurb": "顶部汇总总耗时、费用、Token 与跨度数，下方按层级缩进绘出完整起止时间轴瀑布条，自动为最慢瓶颈挂上「最慢」徽章并支持折叠深层。",
+      "pitch": "面向端到端 Agent 运行排障的分布式调用链瀑布图：从主控跨度一路展开子代理与底层模型/外部调用，每条色条按真实起止毫秒落在统一时间刻度上，并自动识别全链耗时最长的单个叶跨度标出琥珀「最慢」徽章；支持一键折叠深层调用只看顶层阶段，点任意跨度在底栏查看模型与 Token 明细。",
+      "contrast": {
+        "naive": "单看每步各自耗时加起来有 14 秒，但实际总耗时只有 8.6 秒，没有统一时间轴根本看不清哪些步骤并行跑了、哪一步卡住了总时长。",
+        "better": "按真实起止毫秒对齐统一时间轴 + 自动给最慢瓶颈挂「最慢」标签 + 一键折叠深层子调用，串行并行与瓶颈一目了然。"
+      },
+      "tryIt": "点击标注琥珀「最慢」徽章的跨度行查看底栏模型与费用详情；点右上「折叠深层调用」收起三级叶节点，再点一次恢复完整调用树。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 自动找出叶节点中耗时最长者标为最慢瓶颈，各跨度按 startMs/totalMs 定位 */\nconst slowest = [...leafSpans].sort((a, b) => b.ms - a.ms)[0];",
+      "principles": "时间轴瀑布图是排查串并行关系和长尾延迟的唯一直观手段，自动标出最慢一步能省去逐行比数字的功夫。",
+      "scenarios": [
+        "AI 代理单次运行的端到端 Trace 耗时、串并行与瓶颈分析面板",
+        "开发调试台与线上可观测系统的 Span 层级时间轴组件"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 430,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-trace-waterfall",
+        "file": "component/dp-trace-waterfall.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-trace-waterfall.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-trace-waterfall.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-trace-waterfall.js';",
+        "usage": "<dp-trace-waterfall{{attrs}} title=\"周五前上线新版定价页\"></dp-trace-waterfall>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

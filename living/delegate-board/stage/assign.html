@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拖拽派单负载看板 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-delegate-board.js"></script>
+</head>
+<body>
+<dp-delegate-board id="db"></dp-delegate-board>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-delegate-board");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("db");
+  const initBoard = () => ({
+    unassigned: [
+      { id: "u1", title: "撰写版本发布说明", mins: 12 },
+      { id: "u2", title: "修复结账用例偶发超时", mins: 20 },
+      { id: "u3", title: "整理流失客户回访摘要", mins: 15 },
+      { id: "u4", title: "清理重复客户台账", mins: 10 },
+    ],
+    agents: [
+      { id: "a1", name: "调研助手", model: "Opus 5.5", rate: 0.55, queue: [{ id: "q1", title: "竞品功能核对", mins: 12 }] },
+      { id: "a2", name: "写作助手", model: "Sonnet 5.5", rate: 0.22, queue: [] },
+      { id: "a3", name: "编程助手", model: "GPT-5", rate: 0.42, queue: [{ id: "q2", title: "鉴权重构", mins: 18 }, { id: "q3", title: "依赖升级", mins: 10 }] },
+      { id: "a4", name: "运维助手", model: "Gemini Flash", rate: 0.08, queue: [] },
+    ],
+  });
+  el.boardData = initBoard();
+  el.addEventListener("dp-assign", () => sfx("toggle-on"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.boardData = initBoard();
+    await wait(550);
+    el.assign("u1", "a2");
+    await wait(600);
+    el.autoAssignAll();
+  });
+</script>
+</body>
+</html>

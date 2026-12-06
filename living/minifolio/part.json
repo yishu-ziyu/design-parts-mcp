@@ -1,0 +1,303 @@
+{
+  "drop": {
+    "how": "虚线上传区，拖入时底色和虚线一起变深。",
+    "params": {
+      "尺寸": "257×94",
+      "圆角": "15",
+      "虚线": "1px dashed #f6d9c2",
+      "底色": "#fffcfb，拖入 #fdf1e7"
+    },
+    "code": "#drop{border:1px dashed #f6d9c2;border-radius:15px;background:#fffcfb;transition:background .2s,border-color .2s}\n#drop.over{background:#fdf1e7;border-color:#e87935}",
+    "fit": "上传入口",
+    "avoid": "只能选文件不能拖时不要用虚线暗示",
+    "replace": "文案和主色",
+    "frames": [
+      "replica-upload.jpg"
+    ],
+    "credit": "MiniFolio 截图，来源记录：living/minifolio/assets/source.png（只留本机，公开网站已打不开）",
+    "page": "replica.html",
+    "status": "复刻",
+    "aliases": [
+      "上传区",
+      "drop zone",
+      "dropzone",
+      "拖文件"
+    ],
+    "states": [
+      "默认",
+      "拖入中（底色与虚线加深）"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时取消箭头抬起与按压缩放，保留底色与边框状态变化",
+      "键盘": "delegatesFocus 将焦点直达上传区，支持 Tab 聚焦与回车/空格打开原生文件选择器",
+      "读屏": "aria-describedby 关联格式与体积说明，已选文件统计带 aria-live=\"polite\" 播报"
+    },
+    "stage": {
+      "page": "stage/drop.html",
+      "name": "拖放上传区",
+      "blurb": "拖入文件时底色与虚线同步加深、箭头轻抬；也支持点击或按键选文件。",
+      "pitch": "文件拖到上传区上方时，区域会明显变化，告诉用户可以松手了。也能点击或用键盘选文件，并先在本机检查格式。",
+      "contrast": {
+        "naive": "普通上传框只画一圈细灰虚线，拖文件经过时毫无反应，用户不确定有没有对准区域、松手会不会直接在新标签打开文件。",
+        "better": "用拖入计数器消除子元素进出抖动，拖入瞬间底色与虚线同步加深、上传箭头弹簧轻抬 3px，松手即出已选统计胶囊。"
+      },
+      "tryIt": "切换右侧「定格拖入态」看虚线与箭头抬起反馈，也可以直接点击区域或拖入任意本地文件查看统计胶囊。",
+      "formula": "拖入计数防抖 · 底色与边框 200ms 同步加深 · 箭头弹簧上抬 3px",
+      "principles": "组件在 Shadow DOM 内以拖入计数防子元素抖动，拖入时用 200ms 强 ease-out 加深底色与边框、320ms 弹簧将箭头轻抬 3px；点击或按回车空格唤起原生文件选择器，选中后派发 dp-files 事件并暴露 reset() 清空。",
+      "scenarios": [
+        "表单附件与资料导入弹窗：虚线框直接给出可拖放信号，选完即显已选统计",
+        "侧栏对话或评论区配图：切到紧凑浅底框，贴合输入框宽度不抢主内容"
+      ],
+      "verbs": [
+        "拖动",
+        "悬停"
+      ],
+      "height": 360,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-drop-zone",
+        "file": "component/dp-drop-zone.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-drop-zone.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-drop-zone.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-drop-zone.js';",
+        "usage": "<dp-drop-zone id=\"drop\" accept=\".pdf,.png\" hint=\"PDF、PNG，单个不超过 5 MB\"{{attrs}}></dp-drop-zone>\n<script>\n  const dz = document.querySelector('#drop');\n  dz.addEventListener('dp-files', (e) => console.log('已选文件:', e.detail.files));\n</script>",
+        "attrMap": {
+          "variant": "variant",
+          "size": "size",
+          "theme": "theme",
+          "--drop-dur": "duration",
+          "--drop-lift": "lift",
+          "over": "drag-over",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "样式",
+          "type": "select",
+          "value": "dashed",
+          "options": [
+            { "value": "dashed", "label": "虚线框" },
+            { "value": "soft", "label": "浅底框" }
+          ]
+        },
+        {
+          "name": "size",
+          "label": "尺寸",
+          "type": "select",
+          "value": "md",
+          "options": [
+            { "value": "md", "label": "标准" },
+            { "value": "compact", "label": "紧凑" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "--drop-dur",
+          "label": "变色时长",
+          "type": "range",
+          "min": 0,
+          "max": 600,
+          "step": 10,
+          "value": 200,
+          "unit": "ms"
+        },
+        {
+          "name": "--drop-lift",
+          "label": "箭头抬起",
+          "type": "range",
+          "min": 0,
+          "max": 8,
+          "step": 1,
+          "value": 3,
+          "unit": "px"
+        },
+        {
+          "name": "over",
+          "label": "定格拖入态",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-drop-zone.js",
+        "stage/drop.html"
+      ]
+    }
+  },
+  "upload": {
+    "how": "文件行三种状态：失败行变红并给重试，点重试先显示上传中，再变成已上传。",
+    "params": {
+      "行": "257×41，圆角 16",
+      "图标格": "23，圆角 7",
+      "失败色": "#d6336c",
+      "上传中": "900ms（写死的演示时长）"
+    },
+    "code": "retry.onclick=()=>{r.classList.remove('bad');s.textContent='3 MB • Uploading…';setTimeout(()=>{s.textContent='3 MB • Uploaded'},900)}",
+    "fit": "文件列表要显示失败和重试",
+    "avoid": "需要真实进度时要换成真实上传事件",
+    "replace": "文件名和状态文案",
+    "frames": [
+      "replica-upload.jpg"
+    ],
+    "credit": "MiniFolio 截图，来源记录：living/minifolio/assets/source.png（只留本机，公开网站已打不开）",
+    "page": "replica.html",
+    "status": "复刻",
+    "aliases": [
+      "文件状态行",
+      "upload row",
+      "上传失败重试",
+      "retry"
+    ],
+    "states": [
+      "失败",
+      "上传中",
+      "已上传"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时停止转圈与过渡，状态文字即时切换不延迟",
+      "键盘": "重试按钮可 Tab 聚焦并带清晰轮廓，进入上传中或完成后自动禁用移出焦点顺序",
+      "读屏": "状态行设 aria-live=\"polite\"，按钮淡出后仍会播报上传中与已上传结果"
+    },
+    "stage": {
+      "page": "stage/upload.html",
+      "name": "上传重试",
+      "blurb": "失败行标红给重试，点击后原位换成转圈与状态字，三态切换版面不跳动。",
+      "pitch": "上传失败、重试中和已完成都在同一行里切换，行高不变，键盘焦点也不会丢。",
+      "contrast": {
+        "naive": "上传失败弹出全局报错条，点重试把整行删了再重插一条，或者按钮消失时行高和右侧宽度突然跳动。",
+        "better": "左图标格和右侧动作区用等大网格叠层，失败、上传中、已完成原地无缝切换，行高始终固定，读屏也会播报结果。"
+      },
+      "tryIt": "点右侧「重试」按钮，看左图标格原位换成转圈，上传完成后平滑切出绿色勾选。",
+      "formula": "三态共用固定 56px 行结构 · 左右格网格叠放防跳动 · 160ms 状态字换场",
+      "principles": "左图标格与右侧操作区均用单格网格叠放各状态层，高度与列宽恒定；点重试触发可取消的 dp-retry 事件并原位切入旋转加载与 160ms 状态字换场，开启 manual 后可由真实上传进度接管状态。",
+      "scenarios": [
+        "弱网或大附件上传列表：单个文件失败就地重试，不打断其它文件阅读与操作",
+        "表单材料与工单凭证上传：独立卡适配少量附件，列表行适配多文件紧凑排布"
+      ],
+      "verbs": [
+        "按压",
+        "加载"
+      ],
+      "height": 320,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-upload-row",
+        "file": "component/dp-upload-row.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-upload-row.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-upload-row.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-upload-row.js';",
+        "usage": "<dp-upload-row id=\"row\" status=\"failed\" filename=\"季度汇报.pdf\" meta=\"3 MB\"{{attrs}}></dp-upload-row>\n<script>\n  const row = document.querySelector('#row');\n  row.addEventListener('dp-retry', () => console.log('开始重试'));\n  row.addEventListener('dp-status-change', (e) => console.log('状态:', e.detail.status));\n</script>",
+        "attrMap": {
+          "variant": "variant",
+          "theme": "theme",
+          "duration": "duration",
+          "--up-swap": "swap-duration",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "样式",
+          "type": "select",
+          "value": "card",
+          "options": [
+            { "value": "card", "label": "独立卡" },
+            { "value": "row", "label": "列表行" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "duration",
+          "label": "上传中时长",
+          "type": "range",
+          "min": 300,
+          "max": 3000,
+          "step": 50,
+          "value": 900,
+          "unit": "ms"
+        },
+        {
+          "name": "--up-swap",
+          "label": "文字换场",
+          "type": "range",
+          "min": 0,
+          "max": 400,
+          "step": 10,
+          "value": 160,
+          "unit": "ms"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-upload-row.js",
+        "stage/upload.html"
+      ]
+    }
+  },
+  "fan": {
+    "how": "三张纸从文件夹后面露出顶边，悬停时分别向上错开。原图是静止截图，悬停动作和时长是这一版补的。",
+    "params": {
+      "文件夹": "286×229，圆角 0 24 24 24",
+      "渐变": "140deg #f19452 → #da5f27",
+      "纸角度": "-8° / 4.5° / 0°",
+      "悬停位移": "-14 / -20 / -11px，.55s（自补）"
+    },
+    "code": "#fan:hover #s1{translate:-5px -14px}#fan:hover #s2{translate:5px -20px}#fan:hover #s3{translate:0 -11px}\n.sheet{transition:translate .55s cubic-bezier(.22,.86,.3,1),rotate .55s cubic-bezier(.22,.86,.3,1)}",
+    "fit": "表示一组文件或一个相册",
+    "avoid": "列表很长时不要用，放不下内容",
+    "replace": "文件夹颜色和纸上的占位",
+    "frames": [
+      "replica-fan.jpg"
+    ],
+    "credit": "MiniFolio 截图，来源记录：living/minifolio/assets/source.png（只留本机，公开网站已打不开）",
+    "page": "replica.html"
+  },
+  "storage": {
+    "how": "一条分段存储条配四行图例，容量用等宽字，下方放升级条和小文件夹。",
+    "params": {
+      "条高": "10，圆角 5",
+      "分段": "103 / 31 / 72 / 其余",
+      "色": "#a8c6f0 #eed3e8 #ecb3c8 #c3b9e4",
+      "图例字": "Plus Jakarta 8.6，容量 IBM Plex Mono 8.6"
+    },
+    "code": "#bar{height:10px;border-radius:5px;overflow:hidden;display:flex}",
+    "fit": "存储或配额面板",
+    "avoid": "数值频繁变化时需要补过渡",
+    "replace": "分段数据",
+    "frames": [
+      "replica-section.jpg"
+    ],
+    "credit": "MiniFolio 截图，来源记录：living/minifolio/assets/source.png（只留本机，公开网站已打不开）",
+    "page": "replica.html"
+  }
+}

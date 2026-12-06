@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>叠层通知卡堆 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-notification-stack.js"></script>
+</head>
+<body>
+<dp-notification-stack id="ns"></dp-notification-stack>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-notification-stack");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("ns");
+  el.notices = [
+    { id: "n1", badge: "安全提醒", title: "API 密钥将在 5 天后到期", text: "生产环境同步任务正在使用该密钥，建议提前轮换避免中断。", actionLabel: "立即轮换" },
+    { id: "n2", badge: "构建完成", title: "预览环境 v2.14 已就绪", text: "12 项样式变更与无障碍检查全部通过，可分享给团队验收。", actionLabel: "查看报告" },
+    { id: "n3", badge: "配额通知", title: "本月调用额度已使用 82%", text: "按近 7 天增速预计月底前触及上限，可按需调整告警阈值。", actionLabel: "调整上限" },
+  ];
+  el.addEventListener("dp-dismiss", () => sfx("tick"));
+  el.addEventListener("dp-action", () => sfx("toggle-on"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.restore();
+    await wait(450);
+    el.dismissFront();
+    await wait(650);
+    el.dismissFront();
+    await wait(800);
+    el.restore();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+{
+  "top": {
+    "how": "第一行显示当前步骤；换步时先模糊淡出 180ms 再换文字淡入。结束后换成总结句和来源图标。",
+    "params": {
+      "字号": "13.2px Inter",
+      "淡出": "0.28s，模糊 4px",
+      "换字延迟": "180ms",
+      "光带": "1.5s 一轮"
+    },
+    "code": "lab.classList.add('x');setTimeout(()=>{lab.innerHTML=html;lab.classList.remove('x')},180)",
+    "fit": "多步 AI 任务的单行状态",
+    "avoid": "每步不到 300ms 的任务：文字会闪",
+    "replace": "文案和小图标",
+    "frames": [
+      "frame-streaming.jpg",
+      "frame-summary.jpg"
+    ],
+    "credit": "@dimitroweb，https://x.com/dimitroweb/status/2112281659093504201",
+    "status": "复刻",
+    "aliases": [
+      "当前步骤状态行",
+      "agent status line",
+      "shimmer"
+    ],
+    "states": [
+      "进行中（换步模糊换字）",
+      "结束（总结句+来源图标）"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时关闭动词扫光与换字模糊，保留柔和透明度切换",
+      "键盘": "状态行封装为可聚焦按钮，带 role=status、aria-live=polite 与 aria-expanded，回车或空格可触发 dp-toggle",
+      "频率": "每步耗时低于 300ms 时文字切换会闪烁，建议合并短步骤后再更新"
+    },
+    "stage": {
+      "page": "stage/top.html",
+      "name": "当前步骤行",
+      "blurb": "单行播报当前步骤，换步先模糊淡出再切词，结束收成总结句与来源叠片。",
+      "pitch": "AI 在多步检索或调用工具时，只用一行告诉用户做到了哪一步，不让一长串过程在回答出来前占满首屏。",
+      "contrast": {
+        "naive": "步骤文字生硬跳变，每跳一步整行抖一下；或者把五六个工具调用全摊在对话框里，回答还没出就被过程挤满屏幕。",
+        "better": "始终占一行固定高度，换步时先 4px 轻模糊淡出再切新词，完成后收起运行图标并落成总结句加来源叠片。"
+      },
+      "tryIt": "看单行依次切换搜索与读取步骤，等播完看它收成总结句与来源叠片，再点这行触发展开事件。",
+      "formula": "单行占位不撑高 · 换步 4px 模糊淡出 180ms 换字 · 结束收成来源叠片",
+      "principles": "组件接收 steps、summary 与 sources 数据，换步时先以 280ms 淡出并叠加 4px 模糊，延迟 180ms 替换内容再淡入；完成时收起左侧运行图标，使总结句平稳贴左并抛出 dp-complete 事件。",
+      "scenarios": [
+        "对话式助手与深度检索：单行实时汇报正在查哪份资料，完成即收成可点击的总结行",
+        "侧栏插件与工具栏状态位：切到悬浮胶囊模式即可独立浮在输入区上方"
+      ],
+      "verbs": [
+        "加载",
+        "转场"
+      ],
+      "height": 320,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-step-ticker",
+        "file": "component/dp-step-ticker.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-step-ticker.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-step-ticker.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-step-ticker.js';",
+        "usage": "<dp-step-ticker id=\"ticker\"{{attrs}}></dp-step-ticker>\n<script type=\"module\">\n  const el = document.querySelector('#ticker');\n  el.steps = [\n    { verb: '搜索', chip: { icon: 'chat', label: '群聊' }, tail: '里昨天以来的消息' },\n    { verb: '读取', chip: { icon: 'notes', label: '会议纪要' }, tail: '里今天的通话记录' }\n  ];\n  el.summary = '搜索了 1 处，读了 1 份资料';\n  el.sources = ['chat', 'notes'];\n</script>",
+        "attrMap": {
+          "variant": "variant",
+          "tone": "tone",
+          "theme": "theme",
+          "--top-fade": "fade-duration",
+          "--top-blur": "blur",
+          "swapDelay": "swap-delay",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "样式",
+          "type": "select",
+          "value": "inline",
+          "options": [
+            { "value": "inline", "label": "行内状态条" },
+            { "value": "pill", "label": "悬浮胶囊" }
+          ]
+        },
+        {
+          "name": "tone",
+          "label": "配色",
+          "type": "select",
+          "value": "neutral",
+          "options": [
+            { "value": "neutral", "label": "墨灰" },
+            { "value": "accent", "label": "主题强调" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "--top-fade",
+          "label": "淡入淡出",
+          "type": "range",
+          "min": 80,
+          "max": 800,
+          "step": 10,
+          "value": 280,
+          "unit": "ms"
+        },
+        {
+          "name": "--top-blur",
+          "label": "模糊",
+          "type": "range",
+          "min": 0,
+          "max": 12,
+          "step": 0.5,
+          "value": 4,
+          "unit": "px"
+        },
+        {
+          "name": "swapDelay",
+          "label": "换字延迟",
+          "type": "range",
+          "min": 0,
+          "max": 400,
+          "step": 10,
+          "value": 180,
+          "unit": "ms"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-step-ticker.js",
+        "stage/top.html"
+      ]
+    }
+  },
+  "list": {
+    "how": "每一步是一行加一张可折叠卡片，按时间表给每步设置 open 和 close 时刻，高度用过渡衔接，所以新卡展开和旧卡收起同时发生。",
+    "params": {
+      "行高": "28px",
+      "卡片宽": "465px",
+      "卡片圆角": "13px",
+      "单行条目高": "33.4px",
+      "双行条目高": "51px",
+      "高度过渡": "0.55s cubic-bezier(.3,.8,.3,1)"
+    },
+    "code": ".wrap{overflow:hidden;height:0;transition:height .55s cubic-bezier(.3,.8,.3,1)}",
+    "fit": "要展示每步拿到了哪些结果的工具调用",
+    "avoid": "条目很多的结果：卡片只适合显示三四条",
+    "replace": "STEPS 数组",
+    "frames": [
+      "frame-cards.jpg"
+    ],
+    "credit": "@dimitroweb，https://x.com/dimitroweb/status/2112281659093504201",
+    "status": "复刻",
+    "aliases": [
+      "工具调用结果卡",
+      "tool call results",
+      "手风琴",
+      "accordion"
+    ],
+    "states": [
+      "新卡展开",
+      "旧卡收起（同时发生）"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时取消高度滑移与箭头旋转，仅保留快速透明度切换",
+      "键盘": "每个步骤标题都是原生 button，带 aria-expanded 与 region 关联；收起面板自动设 inert，支持方向键上下切换"
+    },
+    "stage": {
+      "page": "stage/list.html",
+      "name": "步骤结果卡",
+      "blurb": "新卡展开与旧卡收起同帧沿一条曲线走 550ms，保持列表高度不跳动。",
+      "pitch": "AI 多步调用工具时，新结果卡展开、旧的收起：能看清查到了什么，对话页也不会越拉越长。",
+      "contrast": {
+        "naive": "每查完一个工具就往下追加一张展开的卡片，四五步之后整个对话被工具日志冲出视口，用户被迫反复滚屏。",
+        "better": "只保留最近几张结果卡展开，新卡打开和旧卡折叠同帧走同一条 550ms 曲线，列表总高平稳；点任意一步都能随时重展。"
+      },
+      "tryIt": "点重播看新旧卡片同步开合，也可以随时点击任意步骤行或用上下方向键手动接管展开。",
+      "formula": "最多保留 N 张展开 · 新开旧收同帧 550ms · 点击立刻接管手动开合",
+      "principles": "每步外壳与内部折叠容器共用 550ms cubic-bezier(0.3, 0.8, 0.3, 1) 过渡实测高度，超出 keep 上限时新开与旧收同帧触发；点击或键盘操作任意步骤可立刻接管手动开合，并派发 dp-step-toggle 事件。",
+      "scenarios": [
+        "多工具协作的 Agent 轨迹：自动展开最近两步结果卡，老步骤同步折叠省出视口",
+        "审阅历史调用记录：点击或用上下键随时展开某一步核对明细，不打断页面阅读位置"
+      ],
+      "verbs": [
+        "加载",
+        "选择"
+      ],
+      "height": 500,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-step-cards",
+        "file": "component/dp-step-cards.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-step-cards.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-step-cards.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-step-cards.js';",
+        "usage": "<dp-step-cards id=\"cards\"{{attrs}}></dp-step-cards>\n<script type=\"module\">\n  const el = document.querySelector('#cards');\n  el.steps = [\n    {\n      kind: 'search', verb: '搜索', source: { icon: 'chat', label: '群聊' }, tail: '里昨天以来的消息',\n      items: [{ lead: { type: 'avatar', text: '林' }, title: '林晓', meta: '#客服', time: '9:41', preview: '两个工单已关闭。' }]\n    }\n  ];\n</script>",
+        "attrMap": {
+          "variant": "variant",
+          "density": "density",
+          "theme": "theme",
+          "--fold-dur": "fold-duration",
+          "keep": "keep",
+          "speed": "speed",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "样式",
+          "type": "select",
+          "value": "card",
+          "options": [
+            { "value": "card", "label": "卡片容器" },
+            { "value": "minimal", "label": "极简无框" }
+          ]
+        },
+        {
+          "name": "density",
+          "label": "密度",
+          "type": "select",
+          "value": "comfortable",
+          "options": [
+            { "value": "comfortable", "label": "舒展" },
+            { "value": "compact", "label": "紧凑" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "--fold-dur",
+          "label": "高度过渡",
+          "type": "range",
+          "min": 150,
+          "max": 1200,
+          "step": 10,
+          "value": 550,
+          "unit": "ms"
+        },
+        {
+          "name": "keep",
+          "label": "同时展开",
+          "type": "range",
+          "min": 1,
+          "max": 3,
+          "step": 1,
+          "value": 2,
+          "unit": " 张"
+        },
+        {
+          "name": "speed",
+          "label": "播放倍速",
+          "type": "range",
+          "min": 0.5,
+          "max": 2,
+          "step": 0.1,
+          "value": 1,
+          "unit": "×"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-step-cards.js",
+        "stage/list.html"
+      ]
+    }
+  },
+  "sum": {
+    "how": "把答案拆成字符 span，按时间计算已显示的字符数，每个字符淡入；一个块的第一个字到了才占位，所以按钮被一路推下去。",
+    "params": {
+      "正文字号": "13.5px",
+      "小标题": "13.6px / 600",
+      "列表行距": "28.5px",
+      "字符淡入": "0.25s"
+    },
+    "code": "const n=t<SUM0?0:Math.round((t-SUM0)/(SUM1-SUM0)*chars.length);chars.forEach((c,i)=>c.classList.toggle('v',i<n));",
+    "fit": "短摘要的流式显示演示",
+    "avoid": "长回答：字符级 DOM 太重",
+    "replace": "BL 内容和速度",
+    "frames": [
+      "frame-streaming.jpg",
+      "frame-summary.jpg"
+    ],
+    "credit": "@dimitroweb，https://x.com/dimitroweb/status/2112281659093504201"
+  }
+}

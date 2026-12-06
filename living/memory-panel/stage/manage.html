@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>长期记忆管理面板 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-memory-panel.js"></script>
+</head>
+<body>
+<dp-memory-panel id="mp" enabled="true"></dp-memory-panel>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-memory-panel");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("mp");
+  const initMemories = () => [
+    { id: "m1", category: "表达", text: "汇报结果优先给一句话结论，不要展开中间命令", source: "自动提炼", date: "昨天", paused: false },
+    { id: "m2", category: "技术栈", text: "前端零件默认用零依赖原生 Web Component 编写", source: "手动添加", date: "3 天前", paused: false },
+    { id: "m3", category: "排版", text: "深浅主题统一走 CSS 语义变量，不写死纯黑纯白", source: "自动提炼", date: "1 周前", paused: false },
+    { id: "m4", category: "验收", text: "交付前需要同时核对桌面与 366px 窄屏渲染", source: "手动添加", date: "2 周前", paused: true },
+  ];
+  el.memories = initMemories();
+  el.addEventListener("dp-toggle", () => sfx("tick"));
+  el.addEventListener("dp-forget", () => sfx("tick"));
+  el.addEventListener("dp-change", () => sfx("toggle-on"));
+  stage.on("enabled", (v) => el.setAttribute("enabled", v === "true" ? "true" : "false"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.memories = initMemories();
+    await wait(500);
+    el.forget("m2");
+    await wait(900);
+    el.shadowRoot.querySelector(".undo-btn")?.click();
+  });
+</script>
+</body>
+</html>

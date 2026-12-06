@@ -1,0 +1,135 @@
+{
+  "panel": {
+    "how": "嵌入式底部面板：把手用 Pointer Events 跟手拖动，松手按手速投影选停靠点，再用每帧积分的弹簧走到目标；目标可随时换，所以回弹中可以再抓住。可多实例，有销毁接口，销毁时还原把手原有属性。",
+    "params": {
+      "弹簧": "刚度 490、阻尼 42（≈ 时长 0.28s、弹性 0.05）",
+      "投影": "position + v × 0.998 / 1000 / (1 − 0.998)",
+      "过期手速": "松手距最后一次移动超过 100ms 时 v 归零",
+      "停止条件": "|偏差| < 0.15 且 |v| < 1",
+      "收起高度": "collapsedHeight 默认 104px，最小 44px"
+    },
+    "fit": "需要可安装、可改用的嵌入式两段停靠面板",
+    "avoid": "完整模态弹层：没有遮罩和焦点约束；三个以上停靠点要改判定",
+    "status": "已验收",
+    "aliases": [
+      "拖动面板",
+      "bottom sheet",
+      "drawer",
+      "嵌入式面板",
+      "drag panel"
+    ],
+    "states": [
+      "收起",
+      "展开",
+      "拖动中",
+      "回弹中（可再抓住）"
+    ],
+    "a11y": {
+      "键盘": "把手支持 Enter/Space 切换、↑/↓/Home/End 定向展开收起、Esc 关闭并归还焦点",
+      "读屏": "把手同步 aria-expanded 与 aria-controls，收起态自动对正文区加 inert 防焦点落到屏外",
+      "减弱动效": "响应系统 prefers-reduced-motion 与 reduced-motion 属性，开启时跳过弹簧直接到位",
+      "可打断": "弹簧回弹途中再次按下把手立即接管当前位置，无跳变"
+    },
+    "credit": "本机自有：从 skill-samples 阅读面板提炼，MIT；分发清单见 .devin/distribution.json。本地分发候选，未做真机认证。",
+    "code": "drag-panel.js、drag-panel.css、example.html",
+    "stage": {
+      "page": "stage/panel.html",
+      "name": "拖动面板",
+      "blurb": "轻轻一甩停到半屏或全屏，飞一半也能伸手再拽回来。",
+      "pitch": "地图点位、筛选抽屉和阅读批注不想遮死整页时，用能跟手甩动的底部面板。松手后会顺着你的手速停到目标位置，反悔时回弹途中随时能再抓住。",
+      "contrast": {
+        "naive": "普通抽屉只能点按钮开关，播动画期间点不动也拽不回，手势刚过半松手还会莫名弹回原点。",
+        "better": "把手跟手移动，松手按甩动速度预测你要去哪一档，弹簧回位中途再次按下立刻接管，完全不卡手。"
+      },
+      "tryIt": "按住抽屉顶部的灰条轻轻往上甩一下，或在它回弹还没停稳时中途再抓住往回拉。",
+      "sounds": [
+        "thud",
+        "tap"
+      ],
+      "formula": "/* 1. 松手按 iOS 减速度投影落点，轻甩也能切档 */\nconst projected = y + (vy * 0.998) / 1000 / (1 - 0.998);\nconst target = Math.abs(projected - openY) < Math.abs(projected - closedY) ? openY : closedY;\n\n/* 2. 每帧积分欠阻尼弹簧（k=490, c=42），中途随时可改目标 */\nconst force = -490 * (y - target) - 42 * vy;\nvy += force * dt;\ny  += vy * dt;\nsheet.style.transform = `translate3d(0, ${y}px, 0)`;",
+      "principles": "通过 setPointerCapture 跟手拖拽并对越界位移施加橡胶阻尼，松手时按 iOS 减速度投影决定展开或收起，再由刚度 490、阻尼 42 的逐帧欧拉弹簧驱动 translate3d 到位；底部抽屉变体自带隐藏裙边防向上过拉露底，浮卡变体则呈现全圆角浮起。",
+      "scenarios": [
+        "地图点位卡片与播放详情：底部保留摘要高度，轻扫一下立即拉满全文",
+        "阅读标注与移动端筛选浮卡：无需全屏遮罩，拖拽中途随时改主意"
+      ],
+      "verbs": [
+        "拖动",
+        "滑动"
+      ],
+      "height": 520,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-drag-panel",
+        "file": "component/dp-drag-panel.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-drag-panel.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-drag-panel.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-drag-panel.js';",
+        "usage": "<dp-drag-panel{{attrs}}>\n  <div>背景内容</div>\n  <h2 slot=\"title\">详情标题</h2>\n  <div slot=\"sheet\">\n    <p>展开后可见的正文内容</p>\n    <button type=\"button\" data-dp-close>收起</button>\n  </div>\n</dp-drag-panel>",
+        "attrMap": {
+          "variant": "variant",
+          "theme": "theme",
+          "collapsedHeight": "collapsed-height",
+          "--dp-radius": "radius",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "形态",
+          "type": "select",
+          "value": "sheet",
+          "options": [
+            { "value": "sheet", "label": "底部抽屉" },
+            { "value": "card", "label": "浮卡抽屉" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "collapsedHeight",
+          "label": "收起高度",
+          "type": "range",
+          "min": 60,
+          "max": 220,
+          "step": 2,
+          "value": 112,
+          "unit": "px"
+        },
+        {
+          "name": "--dp-radius",
+          "label": "圆角",
+          "type": "range",
+          "min": 0,
+          "max": 36,
+          "step": 1,
+          "value": 22,
+          "unit": "px"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-drag-panel.js",
+        "stage/panel.html"
+      ]
+    }
+  }
+}

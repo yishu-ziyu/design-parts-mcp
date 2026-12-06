@@ -1,0 +1,180 @@
+{
+  "dot": {
+    "how": "当前项的小光点，只在切换时滑动。第一次出现不滑，直接落位；已经显示时才用 0.2s 滑到新位置，所以页面加载和展开时不会乱飘。",
+    "params": {
+      "光点": "6×6px 圆，主色，辉光 0 0 10px",
+      "位置": "translate 三档 0 / 37px / 74px，对应行高 37px",
+      "滑动": "0.2s cubic-bezier(.4,0,.2,1)",
+      "首次落位": "加 data-instant，写位置，读一次 offsetHeight，再显示",
+      "消失": "先 commitStyles() 再 cancel()，防止跳变"
+    },
+    "code": ":root {\n  --primary: #2684fc;\n  --ease-in-out: cubic-bezier(.4,0,.2,1);\n}\n[data-dot] { width: 6px; height: 6px; border-radius: 999px; background: var(--primary); box-shadow: rgba(38, 132, 252, 0.85) 0px 0px 10px, rgba(255, 255, 255, 0.25) 0px 1px inset; position: absolute; left: 18px; top: 16px; pointer-events: none; opacity: 0; transition: opacity .2s var(--ease-in-out); }\n\n/* JS */\nfunction positionDot(subnav){\n  var dot = subnav.querySelector(\"[data-dot]\");\n  if(!dot) return;\n  var leaves = Array.prototype.slice.call(subnav.querySelectorAll(\":scope > ul > li\"));\n  var idx = -1;\n  for(var i = 0; i < leaves.length; i++){\n    if(leaves[i].querySelector(\"[data-current]\")){ idx = i; break; }\n  }\n  if(idx === -1){\n    dot.getAnimations().forEach(function(a){\n      if(a.transitionProperty === \"translate\"){ a.commitStyles(); a.cancel(); }\n    });\n    dot.setAttribute(\"data-instant\", \"\");\n    dot.removeAttribute(\"data-visible\");\n    return;\n  }\n  var pos = \"0 \" + DOT_POS[idx];\n  if(!dot.hasAttribute(\"data-visible\")){\n    dot.setAttribute(\"data-instant\", \"\");\n    dot.style.translate = pos;\n    dot.offsetHeight; /* 强制 reflow：初次落位 instant */\n    dot.setAttribute(\"data-visible\", \"\");\n    return;\n  }\n  if(dot.style.translate !== pos){\n    dot.removeAttribute(\"data-instant\");\n    dot.style.translate = pos;\n  }\n}",
+    "fit": "树状子导航里标记当前项，行高固定",
+    "avoid": "行高不固定的导航：三档位置要改成实时测量",
+    "replace": "主色、行高对应的位移",
+    "frames": [
+      "frame-sidebar.jpg"
+    ],
+    "credit": "机制来自 lab01.dev UI Experiment #09：https://lab01.dev/#ui-experiment-2"
+  },
+  "accordion": {
+    "how": "打开比收起更有戏：展开走 300ms 弹簧，收起走 200ms 直给。高度能过渡到 auto，靠 interpolate-size。",
+    "params": {
+      "展开": "300ms ease-spring（linear() 弹簧）",
+      "收起": "200ms cubic-bezier(.4,0,.2,1)",
+      "高度": "0 → auto，需要 interpolate-size: allow-keywords",
+      "箭头": "收合 rotate:-90deg，展开转正",
+      "无障碍": "按钮切换 aria-expanded，子容器联动 inert"
+    },
+    "code": ":root {\n  --primary: #2684fc;\n  --ease-in-out: cubic-bezier(.4,0,.2,1);\n  --bar-height: 10px;\n}\n.chev { width: 16px; height: 16px; margin-left: auto; rotate: -90deg; transition: rotate .2s var(--ease-in-out); }\n[data-subnav] { interpolate-size: allow-keywords; visibility: hidden; height: 0px; transition: height .1s var(--ease-in-out),visibility 0s .1s; overflow: hidden; position: relative; }\n[data-subnav] > * { min-height: 0px; }\n[data-bar] { width: 10px; height: var(--bar-height); border-radius: 999px; background: rgba(248, 248, 250, 0.1); position: absolute; left: 16px; top: 14px; pointer-events: none; opacity: 0; transition: --bar-height .1s var(--ease-in-out),opacity .1s var(--ease-in-out); }\n[data-dot] { width: 6px; height: 6px; border-radius: 999px; background: var(--primary); box-shadow: rgba(38, 132, 252, 0.85) 0px 0px 10px, rgba(255, 255, 255, 0.25) 0px 1px inset; position: absolute; left: 18px; top: 16px; pointer-events: none; opacity: 0; transition: opacity .2s var(--ease-in-out); }",
+    "fit": "导航分组、设置分组的展开收起",
+    "avoid": "内容很多的长面板：弹簧回弹会显得晃；旧浏览器不支持 interpolate-size，要接受无过渡",
+    "replace": "颜色和图标",
+    "frames": [
+      "frame-sidebar.jpg"
+    ],
+    "credit": "机制来自 lab01.dev UI Experiment #09：https://lab01.dev/#ui-experiment-2"
+  },
+  "spine": {
+    "how": "子导航左缘一根 10px 宽的脊柱条：悬停第几项，就长到第几档（10 / 47 / 84px），升高走 0.3s 弹簧，缩没走 0.1s 直给。--bar-height 要用 @property 注册成长度才能过渡；指针离开时先对进行中的过渡 commitStyles() 再 cancel()，把当前高度钉住再隐藏，防止跳变。它和父项弹簧展开、选中光点滑动、短合成音是同一组手感：脊柱条回应「手在哪」，光点回应「当前在哪」。",
+    "params": {
+      "脊柱条": "宽 10px，圆角 999px，rgba(248,248,250,.1)，left 16px，top 14px",
+      "三档高度": "10px / 47px / 84px，对应行高 36px + 间距 1px",
+      "升高": ".3s 弹簧 linear() 曲线（数值照抄原版）",
+      "缩没": ".1s cubic-bezier(.4,0,.2,1)",
+      "首次出现": "加 data-instant，写高度，读一次 offsetHeight，再显示",
+      "防跳变": "pointerleave 时先 commitStyles() 再 cancel()",
+      "父项展开": "300ms 弹簧；收起 200ms ease-in-out（箭头）/ 100ms（高度）",
+      "光点": "6px 主色圆 + 0 0 10px 辉光，0 / 37 / 74px，已显示才 .2s 滑动",
+      "合成音": "pop 400→200Hz gain .1（父项开合）；tap 1200Hz gain .08（叶子选中）；swoosh 600→1400Hz gain .05（新建）；正弦，decay 0.04 / 0.012 / 0.04s",
+      "主色": "#2684fc"
+    },
+    "code": "@property --bar-height{syntax:\"<length>\";inherits:true;initial-value:10px}\n[data-bar]{width:10px;height:var(--bar-height);border-radius:999px;background:rgba(248,248,250,.1);position:absolute;left:16px;top:14px;opacity:0;transition:--bar-height .1s var(--ease-in-out),opacity .1s var(--ease-in-out)}\n[data-bar][data-visible]{opacity:1}\n[data-bar][data-visible]:not([data-instant]){transition:--bar-height .3s var(--ease-spring),opacity .2s var(--ease-in-out)}\n\n/* JS */\nfunction hideBar(){\n  bar.getAnimations().forEach(a=>{ if(a.transitionProperty===\"--bar-height\"){ a.commitStyles(); a.cancel(); } });\n  bar.setAttribute(\"data-instant\",\"\");\n  bar.removeAttribute(\"data-visible\");\n}",
+    "fit": "树状子导航里，想把「手在哪」和「当前在哪」分成两条轨迹；需要轻声音反馈的桌面工具侧栏",
+    "avoid": "行高不固定或子项很多的导航：三档高度要改成实时测量；不适合出声的场合，声音默认要关",
+    "replace": "主色、行高对应的三档高度、图标与文案",
+    "frames": [
+      "frame-sidebar.jpg"
+    ],
+    "status": "复刻",
+    "aliases": [
+      "脊柱导航",
+      "脊柱条",
+      "悬停跟手条",
+      "子导航指示",
+      "spine bar",
+      "sidebar spine",
+      "合成音导航"
+    ],
+    "states": [
+      "收起",
+      "展开",
+      "悬停第 1～3 项",
+      "选中项光点",
+      "声音开 / 关"
+    ],
+    "a11y": {
+      "减弱动效": "开启系统减弱动效或 reduced-motion 时所有过渡直达终态；声音不算动效，按 sound 开关照常响应",
+      "键盘": "全原生 button 并支持上下方向键漫游、左右键展开收起分组，Tab 或方向键聚焦子项时脊柱条同步分档升高",
+      "声音": "仅在首次真实点按或按键之后延迟创建 AudioContext 并出声，可通过 sound 属性随时关闭"
+    },
+    "credit": "机制来自 lab01.dev UI Experiment #09：https://lab01.dev/#ui-experiment-2；音色参数照原版使用的「Minimal」音色包（Raphael Salaja），本页用约 50 行 Web Audio 自己合成",
+    "stage": {
+      "page": "stage/spine.html",
+      "name": "树状侧栏导航",
+      "blurb": "父项弹簧展开，悬停脊柱条分档升高，选中光点滑移，配极短正弦微音。",
+      "pitch": "树状侧栏里分开显示「鼠标指着哪一项」和「当前在哪一页」，两者不会混在一起。支持浅色、深色主题和轻微音效。",
+      "contrast": {
+        "naive": "普通侧栏把悬停和选中都做成一整条浅灰底，指针在子项间移动时视线容易把当前页和手所在的位置搞混，折叠分组也常生硬跳变。",
+        "better": "用左侧分档弹簧脊柱条回应「手在哪」，用发光圆点平滑滑移回应「当前在哪」；离开时先 commitStyles() 冻结高度再淡出，展开弹簧而收起利落。"
+      },
+      "tryIt": "在展开的子导航里上下扫动指针看脊柱条分档升高，快速移出看它原地冻结淡出不跳变；点击不同子项观察发光圆点滑移与折叠分组的不对称手风琴手感。",
+      "formula": "/* 指针移出时先冻结当前动画高度再隐藏，避免脊柱条跳回起点 */\nbar.getAnimations().forEach((a) => { a.commitStyles(); a.cancel(); });\nbar.setAttribute(\"data-instant\", \"\");\nbar.removeAttribute(\"data-visible\");\n/* 行高 37px → 脊柱三档 10 / 47 / 84px，光点 0 / 37 / 74px */",
+      "principles": "父项展开走 300ms 线性弹簧、收起 100ms 干脆落位；左侧脊柱条按行距（37px）分档弹簧拉高，离开时用 getAnimations() 冻结当前高度防跳变；发光圆点首次直接落位、同组切换走 200ms 滑移，点击配 Web Audio 短正弦音。",
+      "scenarios": [
+        "AI 助手与桌面端工作台侧栏：在任务分组、技能与设置间高频切换，清晰区分悬停与当前状态",
+        "文档与知识库二级目录：同时支持浅色编辑侧栏与深色工具侧栏，按产品品牌切换光点色相"
+      ],
+      "verbs": [
+        "悬停",
+        "选择"
+      ],
+      "height": 440,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-spine-nav",
+        "file": "component/dp-spine-nav.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-spine-nav.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-spine-nav.js\"></script>\n\n// React / Vue / Vite 项目中直接导入即自动注册标签\nimport './dp-spine-nav.js';",
+        "usage": "<dp-spine-nav id=\"nav\" brand=\"工作台\" value=\"running\"{{attrs}}></dp-spine-nav>\n<script type=\"module\">\n  const nav = document.querySelector('#nav');\n  nav.items = [\n    { id: 'home', label: '主页' },\n    { id: 'tasks', label: '任务', expanded: true, children: [\n      { id: 'running', label: '进行中', count: 3 },\n      { id: 'done', label: '已完成', count: 48 }\n    ]}\n  ];\n  nav.addEventListener('dp-nav-select', (e) => console.log(e.detail.id));\n</script>",
+        "attrMap": {
+          "accent": "accent",
+          "theme": "theme",
+          "--sp-spring": "spring-duration",
+          "--sp-dot": "dot-duration",
+          "sound": "sound",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "accent",
+          "label": "光点配色",
+          "type": "select",
+          "value": "blue",
+          "options": [
+            { "value": "blue", "label": "钴蓝光点" },
+            { "value": "emerald", "label": "松绿光点" },
+            { "value": "amber", "label": "琥珀光点" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "--sp-spring",
+          "label": "弹簧时长",
+          "type": "range",
+          "min": 120,
+          "max": 800,
+          "step": 10,
+          "value": 300,
+          "unit": "ms"
+        },
+        {
+          "name": "--sp-dot",
+          "label": "光点滑动",
+          "type": "range",
+          "min": 0,
+          "max": 600,
+          "step": 10,
+          "value": 200,
+          "unit": "ms"
+        },
+        {
+          "name": "sound",
+          "label": "声音",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-spine-nav.js",
+        "stage/spine.html"
+      ]
+    }
+  }
+}

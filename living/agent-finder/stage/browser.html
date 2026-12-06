@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finder 式调用浏览器 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-agent-finder.js"></script>
+</head>
+<body>
+<dp-agent-finder id="af"></dp-agent-finder>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-agent-finder");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("af");
+  el.runData = {
+    title: "发布 v2.4",
+    summary: "今日 08:52 启动 · 已运行 1 小时 48 分",
+    totalCalls: 15,
+    failedCalls: 1,
+    cost: "$5.21",
+    folders: [
+      {
+        id: "plan", name: "规划代理", model: "Opus 5.5", status: "running", statusLabel: "运行中", tokens: "42.6k", duration: "18s",
+        calls: [
+          { id: "c1", name: "list_issues.json", ext: "API", latency: "620ms", tokens: "3.2k", input: '{"sprint":"v2.4","state":"open"}', output: '{"count":14,"p0":2}' },
+          { id: "c2", name: "fetch_spec.md", ext: "DOC", latency: "840ms", tokens: "8.4k", input: '{"pageId":"spec-240"}', output: '{"sections":6,"ok":true}' },
+        ],
+      },
+      {
+        id: "code", name: "编码代理", model: "Sonnet 5.5", status: "running", statusLabel: "运行中", tokens: "118.4k", duration: "46s",
+        calls: [
+          { id: "c3", name: "search_code.json", ext: "GIT", latency: "480ms", tokens: "6.1k", input: '{"query":"taxRate"}', output: '{"matches":9,"files":3}' },
+          { id: "c4", name: "apply_patch.diff", ext: "DIFF", latency: "920ms", tokens: "16.3k", input: '{"files":["totals.ts"]}', output: '{"applied":true,"hunks":3}' },
+        ],
+      },
+      {
+        id: "write", name: "文档代理", model: "Sonnet 5.5", status: "warn", statusLabel: "待核对", tokens: "38.2k", duration: "14s",
+        calls: [
+          { id: "c5", name: "draft_notes.md", ext: "MD", latency: "2.1s", tokens: "9.4k", input: '{"tone":"concise"}', output: '{"words":420,"sections":3}' },
+        ],
+      },
+      {
+        id: "rev", name: "审校代理", model: "GPT-5", status: "failed", statusLabel: "1 次重试", tokens: "29.1k", duration: "11s",
+        calls: [
+          { id: "c6", name: "run_checks.log", ext: "LOG", latency: "5.4s", tokens: "4.8k", status: "failed", input: '{"cmd":"npm test"}', output: '{"exit":0,"retried":1}' },
+        ],
+      },
+    ],
+  };
+  el.addEventListener("dp-open-folder", () => sfx("toggle-on"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.goBack(); await wait(450);
+    el.openFolder("code"); await wait(900);
+    el.goBack();
+  });
+</script>
+</body>
+</html>

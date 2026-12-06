@@ -1,0 +1,102 @@
+{
+  "cards": {
+    "how": "防止多条系统公告和提醒同时刷屏的叠层通知堆：最多呈现三层纵深预览，永远只聚焦最前一条，点击关闭或主动作后当前卡向右轻滑淡出，后方通知平滑升至前台，清空后提供复原入口。",
+    "params": {
+      "露边偏移": "第 2 层 +12px (0.96) / 第 3 层 +23px (0.92)",
+      "离场过渡": "210ms translateX(36px) scale(0.96) 淡出",
+      "复位动画": "280ms cubic-bezier(0.22, 1, 0.36, 1)"
+    },
+    "fit": "2～5 条需要逐条阅知或点击处理的系统通知与提醒",
+    "avoid": "操作成功后的瞬时反馈（改用撤销提示条 toast）",
+    "status": "可参考",
+    "aliases": [
+      "通知堆",
+      "叠层通知",
+      "notification stack",
+      "卡片堆叠",
+      "公告队列"
+    ],
+    "states": [
+      "三层叠放态",
+      "滑出离场态",
+      "单卡尾项态",
+      "全部清空复原态"
+    ],
+    "a11y": {
+      "键盘": "仅前台卡片可 Tab 聚焦，后方露边卡设 aria-hidden=true 避免读屏重复朗读",
+      "读屏": "容器绑定 aria-live=polite",
+      "减弱动效": "关闭滑出与补位过渡"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/notification-stack.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-notification-stack.js、stage/cards.html",
+    "stage": {
+      "page": "stage/cards.html",
+      "name": "叠层通知卡堆",
+      "problem": "反馈与手势",
+      "blurb": "多条重要通知前后三层叠放，一次只读最前一张；忽略后滑出离场，后卡顺滑补位。",
+      "pitch": "防止多条系统公告和提醒同时刷屏的叠层通知堆：最多呈现三层纵深预览，永远只聚焦最前一条，点击关闭或主动作后当前卡向右轻滑淡出，后方通知平滑升至前台，清空后提供复原入口。",
+      "contrast": {
+        "naive": "多条重要提醒同时竖向堆满屏幕角落，既遮挡工作区又让人不知道该先处理哪一条。",
+        "better": "三层纵深叠放（12px / 23px 露边 + 96% / 92% 缩放）把信息密度压到一张卡的面积，逐条处理零视觉压迫。"
+      },
+      "tryIt": "点「知道了」或右上 × 划掉当前通知，观察后方卡片平滑上浮接班；全部处理完后可点「重置通知栈」再看一遍。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 三层纵深露边，后两张依次下移与缩窄 */\n.card.d1 { transform: translateY(12px) scale(0.96); opacity: 0.78; }\n.card.d2 { transform: translateY(23px) scale(0.92); opacity: 0.52; }",
+      "principles": "把同时到达的多条待读公告收进同一处视觉焦点，强迫界面一次只请用户做一件事，读完再露下一条。",
+      "scenarios": [
+        "工作台侧栏或仪表盘顶部的多条系统公告与待处理提醒",
+        "版本更新提示与权限到期通知队列"
+      ],
+      "verbs": [
+        "按压",
+        "转场"
+      ],
+      "height": 280,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-notification-stack",
+        "file": "component/dp-notification-stack.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-notification-stack.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-notification-stack.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-notification-stack.js';",
+        "usage": "<dp-notification-stack{{attrs}}></dp-notification-stack>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

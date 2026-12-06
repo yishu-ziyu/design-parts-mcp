@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>关键词轮换标题 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  .card {
+    width: min(380px, calc(100vw - 40px));
+    padding: 36px 28px 32px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .card[data-align="left"] {
+    text-align: left;
+    align-items: flex-start;
+  }
+  .chip {
+    display: inline-block;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 16px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--wash);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 0.5px var(--hair);
+  }
+  dp-word-rotator {
+    width: 100%;
+    margin-top: 18px;
+    --wr-size: 22px;
+    --wr-line-height: 32px;
+    --wr-dots-gap: 20px;
+  }
+  .lede {
+    margin: 12px 0 0;
+    max-width: 300px;
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--muted);
+    text-wrap: balance;
+  }
+  .nw { white-space: nowrap; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-word-rotator.js"></script>
+</head>
+<body>
+  <article class="card stage-card" id="copy" data-align="center">
+    <span class="chip mono" style="letter-spacing:0.06em">STUDIO</span>
+    <dp-word-rotator
+      id="rotator"
+      line1="把界面细节，"
+      prefix="做到经得起"
+      suffix="。"
+      palette="vivid"
+      align="center"
+      stagger="18"
+      stiffness="420"
+      blur="5"
+      period="6"
+    ></dp-word-rotator>
+    <p class="lede">真实物理曲线，零外部依赖，复制即用。</p>
+  </article>
+<script type="module">
+  await customElements.whenDefined("dp-word-rotator");
+  const card = document.getElementById("copy");
+  const rotator = document.getElementById("rotator");
+
+  rotator.words = [
+    { text: "推敲", color: "var(--dp-accent, #2558e8)", darkColor: "var(--dp-accent, #5b8cff)" },
+    { text: "放大", color: "#b8431c", darkColor: "#f08558" },
+    { text: "复用", color: "#7c3aed", darkColor: "#b287ff" },
+    { text: "交付", color: "var(--dp-ink, #17181a)", darkColor: "var(--dp-ink, #f2f2f0)" },
+  ];
+
+  stage.on("palette", (v) => rotator.setAttribute("palette", v));
+  stage.on("align", (v) => {
+    card.dataset.align = v;
+    rotator.setAttribute("align", v);
+  });
+  stage.on("stagger", (v) => rotator.setAttribute("stagger", v));
+  stage.on("stiffness", (v) => rotator.setAttribute("stiffness", v));
+  stage.on("blur", (v) => rotator.setAttribute("blur", v));
+  stage.on("period", (v) => rotator.setAttribute("period", v));
+  stage.on("reduced", (v) => rotator.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => rotator.setAttribute("theme", theme));
+  stage.onReplay(() => rotator.replay());
+
+  document.fonts.ready.then(() => rotator.replay());
+</script>
+</body>
+</html>

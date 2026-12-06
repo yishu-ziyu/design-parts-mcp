@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>尾波刻度滑块 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    place-items: center;
+    padding: 28px 18px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-wake-slider.js"></script>
+</head>
+<body>
+  <dp-wake-slider id="slider" value="50" bars="36" wake="68" tone="ink"></dp-wake-slider>
+
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-wake-slider");
+
+  const kit = createSoundKit({ volume: 0.28, brightness: "crisp" });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+
+  const slider = document.getElementById("slider");
+  let lastTick = 0;
+
+  slider.addEventListener("dp-input", () => {
+    const now = performance.now();
+    if (now - lastTick > 38) {
+      lastTick = now;
+      sfx("tick");
+    }
+  });
+
+  stage.on("tone", (v) => slider.setAttribute("tone", v));
+  stage.on("wake", (v) => slider.setAttribute("wake", String(parseFloat(v))));
+  stage.on("bars", (v) => slider.setAttribute("bars", String(parseInt(v, 10))));
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.on("reduced", (v) => slider.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((theme) => slider.setAttribute("theme", theme));
+  stage.onReplay(() => slider.replay());
+</script>
+</body>
+</html>

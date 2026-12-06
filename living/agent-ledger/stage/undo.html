@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>可级联撤销账本 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-agent-ledger.js"></script>
+</head>
+<body>
+<dp-agent-ledger id="al" agent="发布整理助手"></dp-agent-ledger>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-agent-ledger");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("al");
+  el.entries = [
+    { id: "e1", title: "新建分支 release/2.15", detail: "基于 main 创建发布分支", ago: "3 分钟前", target: "Git 本地仓库", dependsOn: [] },
+    { id: "e2", title: "更新 3 处版本配置字段", detail: "写入 2.15.0 并同步构建号", ago: "2 分钟前", target: "package.json", dependsOn: ["e1"] },
+    { id: "e3", title: "生成待审合并请求草稿", detail: "关联 6 条改动摘要与截图", ago: "1 分钟前", target: "代码托管平台", dependsOn: ["e2"] },
+    { id: "e4", title: "向外部测试群推送通知", detail: "已发送预览链接至 14 位成员", ago: "刚刚", target: "即时通讯群", dependsOn: ["e3"], irreversible: true },
+  ];
+  el.addEventListener("dp-undo", () => sfx("tick"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(async () => {
+    el.reset();
+    await wait(500);
+    el.undo("e1");
+    await wait(950);
+    el.reset();
+  });
+</script>
+</body>
+</html>

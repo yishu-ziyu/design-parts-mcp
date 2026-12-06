@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>滑块分段控件 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  .card { width: min(360px, calc(100vw - 40px)); padding: 18px 16px 10px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px 14px; }
+  .head h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.015em; }
+  .head span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #list { list-style: none; margin: 10px 0 0; padding: 0; min-height: 264px; }
+  #list li {
+    display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 4px;
+    box-shadow: inset 0 -1px 0 var(--hair);
+  }
+  #list li:last-child { box-shadow: none; }
+  .dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .dot.off { background: transparent; }
+  .t { flex: 1; min-width: 0; font-size: 14px; letter-spacing: -.005em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .is-read .t, .is-done .t { color: var(--ink-2); }
+  .m { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  #list.swap li { animation: row-in 180ms var(--ease-out) both; }
+  @keyframes row-in { from { opacity: 0; translate: 0 4px; } }
+  :root[data-reduced] #list.swap li { animation: none; }
+  @media (prefers-reduced-motion: reduce) { #list.swap li { animation: none; } }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-segmented.js"></script>
+</head>
+<body>
+  <article class="card stage-card">
+    <header class="head"><h1>阅读清单</h1><span id="sum"></span></header>
+    <dp-segmented id="seg" value="all" full aria-label="按状态筛选">
+      <option value="all" data-count="6">全部</option>
+      <option value="unread" data-count="3">未读</option>
+      <option value="done" data-count="2">已归档</option>
+    </dp-segmented>
+    <ul id="list" aria-live="polite"></ul>
+  </article>
+
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-segmented");
+
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) addEventListener(t, () => (armed = true), { capture: true, once: true });
+  const sfx = (id) => armed && kit.play(id);
+
+  const DATA = [
+    ["界面动效的 12 条约束", "8 分钟", "unread"],
+    ["把检索结果讲给人听", "12 分钟", "unread"],
+    ["为什么列表要先占好位置", "5 分钟", "unread"],
+    ["长对话里的滚动锚点", "9 分钟", "read"],
+    ["一次失败的上线复盘", "6 分钟", "done"],
+    ["字号阶梯怎么定", "4 分钟", "done"],
+  ];
+  const seg = document.getElementById("seg");
+  const list = document.getElementById("list");
+  const sum = document.getElementById("sum");
+
+  const pick = (v) => DATA.filter(([, , s]) => (v === "all" ? true : v === "unread" ? s === "unread" : s === "done"));
+
+  function render(v, animate) {
+    const rows = pick(v);
+    list.classList.remove("swap");
+    list.innerHTML = rows
+      .map(([t, m, s]) => `<li class="is-${s}"><span class="dot${s === "unread" ? "" : " off"}"></span><span class="t">${t}</span><span class="m">${m}</span></li>`)
+      .join("");
+    if (animate) {
+      void list.offsetWidth;
+      list.classList.add("swap");
+    }
+    sum.textContent = `${rows.length} 篇`;
+  }
+
+  seg.addEventListener("dp-change", (e) => {
+    stopDemo();
+    render(e.detail.value, true);
+    sfx("tab-switch");
+  });
+  // 拖动滑块途中不发声：高频操作不发声（Studio 原则页），只在选定时响一次。
+
+  let timers = [];
+  const stopDemo = () => { timers.forEach(clearTimeout); timers = []; };
+  function play() {
+    stopDemo();
+    seg.value = "all";
+    render("all", false);
+    timers.push(setTimeout(() => { seg.value = "unread"; render("unread", true); }, 700));
+  }
+  addEventListener("pointerdown", stopDemo, true);
+
+  stage.on("variant", (v) => seg.setAttribute("variant", v));
+  stage.on("size", (v) => seg.setAttribute("size", v));
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.on("reduced", (v) => {
+    const on = v === "true";
+    document.documentElement.toggleAttribute("data-reduced", on);
+    seg.toggleAttribute("reduced-motion", on);
+  });
+  stage.onTheme((theme) => seg.setAttribute("theme", theme));
+  stage.onReplay(play);
+  play();
+</script>
+</body>
+</html>

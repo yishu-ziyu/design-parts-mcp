@@ -1,0 +1,127 @@
+{
+  "calendar": {
+    "how": "专注选定单日的紧凑日历控件：始终渲染 6 行 42 天，切换月份时面板高度纹丝不动；支持左右切月方向滑入、今日强调色圆点、min/max 禁选日期划灰与一键跳回今天。",
+    "params": {
+      "网格行数": "固定 6 周 × 7 天（42 格）",
+      "切月滑入": "200ms translateX(±10px→0)",
+      "选中弹跳": "220ms cubic-bezier(0.34, 1.56, 0.64, 1)"
+    },
+    "fit": "需要直观对照星期几来挑选单个日期的场景",
+    "avoid": "出生年份等跨度几十年的日期（直接输入更快）或起止区间（改用 date-range-picker）",
+    "status": "可参考",
+    "aliases": [
+      "日期选择",
+      "日历",
+      "date picker",
+      "单日历",
+      "calendar"
+    ],
+    "states": [
+      "默认月历展开态",
+      "今日标记态",
+      "已选日期态",
+      "超范围禁用态",
+      "收起触发态"
+    ],
+    "a11y": {
+      "键盘": "方向键按天/周移动，PageUp/Down 切月（加 Shift 切年），Home/End 周首尾，Enter 选定，Esc 关闭",
+      "读屏": "每个日期按钮带完整年月日 aria-label，今日标 aria-current=date",
+      "减弱动效": "关闭切月位移与选中弹跳"
+    },
+    "credit": "开源移植自 flohoeller/affectui（https://github.com/flohoeller/affectui，components/date-picker.tsx，Copyright (c) 2026 Florian Höller，MIT），零依赖重写为原生 Web Component 并接入 Studio 主题变量。",
+    "code": "component/dp-date-picker.js、stage/calendar.html",
+    "stage": {
+      "page": "stage/calendar.html",
+      "name": "单日选择器",
+      "problem": "基础控件",
+      "blurb": "固定 6 周等高防跳动月历，带今日圆点、禁选区间划灰与全键盘按天/周/月/年导航。",
+      "pitch": "专注选定单日的紧凑日历控件：始终渲染 6 行 42 天，切换月份时面板高度纹丝不动；支持左右切月方向滑入、今日强调色圆点、min/max 禁选日期划灰与一键跳回今天。",
+      "contrast": {
+        "naive": "普通日历 4 周/5 周/6 周切换时高度反复上下跳动，导致下方按钮移位，且键盘无法跨周或翻月。",
+        "better": "固定 42 格零高度抖动 + 切月左右方向感滑入 + 方向键/PageUp/PageDown/Home/End 完整键盘控制。"
+      },
+      "tryIt": "点选任意有效日期感受选中弹跳，点击左右箭头切月观察卡片高度保持不变；试着用方向键和 PageUp/PageDown 导航。",
+      "sounds": [
+        "tick",
+        "toggle-on"
+      ],
+      "formula": "/* 始终生成 6 周共 42 天，跨月零高度跳动 */\nconst start = addDays(firstOfMonth, -((firstOfMonth.getDay() - weekStart + 7) % 7));\nfor (let i = 0; i < 42; i++) days.push(addDays(start, i));",
+      "principles": "日历最容易忽略的细节是 5 行月与 6 行月切换时的底部抖动；锁定 6 周网格并把非本月日期淡化展示，既稳住布局又方便跨月末选日。",
+      "scenarios": [
+        "截止日期、预约日程与发布排期的单日选择",
+        "需要限制最早/最晚可选范围的表单日期项"
+      ],
+      "verbs": [
+        "选择",
+        "转场"
+      ],
+      "height": 430,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-date-picker",
+        "file": "component/dp-date-picker.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-date-picker.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-date-picker.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-date-picker.js';",
+        "usage": "<dp-date-picker{{attrs}} label=\"目标发布日\" value=\"2026-12-12\" min=\"2026-12-01\" max=\"2026-12-28\"></dp-date-picker>",
+        "attrMap": {
+          "weekStartsOn": "week-starts-on",
+          "open": "open",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "weekStartsOn",
+          "label": "每周起始",
+          "type": "select",
+          "value": "1",
+          "options": [
+            {
+              "value": "1",
+              "label": "周一起始"
+            },
+            {
+              "value": "0",
+              "label": "周日起始"
+            }
+          ]
+        },
+        {
+          "name": "open",
+          "label": "保持展开",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

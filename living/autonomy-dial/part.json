@@ -1,0 +1,121 @@
+{
+  "control": {
+    "how": "让用户放心交出部分自主权的透明权限控制卡：在「全部先问 / 高风险再问 / 尽量自动」三档间切换时，下方能力条目立刻在两个分组间重新归类；标记为不可逆的高危动作挂上保护锁，哪怕切到最高自主档也绝不偷偷自动执行。",
+    "params": {
+      "三档划分": "ask（全部先问）/ risky（高风险再问）/ auto（尽量自动）",
+      "风险分级": "safe（安全）/ risky（有风险）/ destructive（不可逆）",
+      "底线锁定": "locked=true 项带锁图标，最高档仍固定在「先问再做」"
+    },
+    "fit": "需要向用户清晰传达不同自动化档位实际权限边界的设置面板",
+    "avoid": "只需单次确认某一条具体命令的场景（改用 tool-approval）",
+    "status": "可参考",
+    "aliases": [
+      "自主权限",
+      "信任档位",
+      "autonomy dial",
+      "权限分级",
+      "自动执行范围"
+    ],
+    "states": [
+      "全部先问态",
+      "高风险再问态（默认）",
+      "尽量自动态（锁定项仍受保护）"
+    ],
+    "a11y": {
+      "键盘": "三档分段按钮原生可达，同步 aria-pressed",
+      "读屏": "底栏汇总句绑定 aria-live=polite 实时播报两组数量",
+      "减弱动效": "关闭档位切换过渡"
+    },
+    "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/autonomy-dial）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
+    "code": "component/dp-autonomy-dial.js、stage/control.html",
+    "stage": {
+      "page": "stage/control.html",
+      "name": "自主权限分档器",
+      "problem": "AI 交互",
+      "blurb": "三档权限开关实时重分「自动执行」与「先问再做」两组能力清单，不可逆高危操作带锁始终留在先问区。",
+      "pitch": "让用户放心交出部分自主权的透明权限控制卡：在「全部先问 / 高风险再问 / 尽量自动」三档间切换时，下方能力条目立刻在两个分组间重新归类；标记为不可逆的高危动作挂上保护锁，哪怕切到最高自主档也绝不偷偷自动执行。",
+      "contrast": {
+        "naive": "只给一个「开启自动模式」的大开关，用户根本不知道打开后 Agent 会不会直接删库或发邮件。",
+        "better": "把抽象档位翻译成活生生的「自动执行 / 先问再做」清单对比，并显式锁定不可逆操作，消除信任盲区。"
+      },
+      "tryIt": "依次点击「全部先问」「高风险再问」「尽量自动」，观察能力项在上下两组间搬家，同时注意带锁的不可逆操作始终停在「先问再做」。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 高危锁定项在任何自主档位下都强制返回 false，永不滑入自动执行区 */\n_runsAuto(a) { if (a.locked) return false; if (level === \"ask\") return false; return level === \"risky\" ? a.risk === \"safe\" : a.risk !== \"destructive\"; }",
+      "principles": "信任来自可预期：与其写长篇权限说明文档，不如在调节档位的瞬间把「哪些会自己跑、哪些必须问你」直接分栏摆出来。",
+      "scenarios": [
+        "Agent 设置页与工作区权限面板中的自主度控制",
+        "需要明确展示安全护栏和不可逆操作底线的自动化产品"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 410,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-autonomy-dial",
+        "file": "component/dp-autonomy-dial.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-autonomy-dial.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-autonomy-dial.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-autonomy-dial.js';",
+        "usage": "<dp-autonomy-dial{{attrs}} agent-name=\"研发发布助手\" level=\"risky\"></dp-autonomy-dial>",
+        "attrMap": {
+          "level": "level",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "level",
+          "label": "自主档位",
+          "type": "select",
+          "value": "risky",
+          "options": [
+            {
+              "value": "ask",
+              "label": "全部先问"
+            },
+            {
+              "value": "risky",
+              "label": "高风险再问"
+            },
+            {
+              "value": "auto",
+              "label": "尽量自动"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}
