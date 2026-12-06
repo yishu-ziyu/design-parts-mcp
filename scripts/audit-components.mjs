@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// audit-components.mjs — Studio 48 组件自动化质检（零新增 npm 依赖）。
+// audit-components.mjs — Studio 122 组件自动化质检（零新增 npm 依赖）。
 // 默认跑静态源码与数据契约检查；加 --render 时复用 server/serve.js + Node 22 原生 WebSocket 驱动本机 Chrome CDP 实测渲染、双视口双主题与陌生主题换肤。
 // 用法：
 //   node scripts/audit-components.mjs
@@ -15,9 +15,9 @@ import { startServer } from "../server/serve.js";
 const DEFAULT_NOTES_PATH = path.join(os.homedir(), "Desktop/AI工作资料/Design note");
 const DEFAULT_CHROME_MAC = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-// 48 个上墙组件的显式视觉角色表（诚实区分 headless / tool / material / standard）
+// 122 个上墙组件的显式视觉角色表（诚实区分 headless / tool / material / standard）
 export const VISUAL_ROLES = {
-  // AI 交互 (20)
+  // AI 交互 (59)
   "context-meter#meter": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "ai-trace-view#top": { mode: "standard", tokens: ["surface", "ink", "muted", "accent", "line", "radius"] },
   "ai-trace-view#list": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
@@ -38,8 +38,47 @@ export const VISUAL_ROLES = {
   "voice-listening#bar": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "ambient-summon#pill": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "interrupt-handoff#bar": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "decision-inbox#queue": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "chat-composer#box": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "autonomy-dial#control": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "agent-steering#steer": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "prompt-history#rail": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "decision-card#ask": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "agent-inbox#list": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "agent-ledger#undo": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "memory-panel#manage": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "extraction-review#verify": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "review-center#queue": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "prompt-library#vars": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "comment-thread#reply": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "email-draft#review": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "smart-recommendation#card": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "away-summary#recap": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "running-now#pill": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "agent-cursors#collab": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "agent-branches#graph": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "agent-lanes#timeline": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "conflict-radar#grid": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "delegate-board#assign": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "deep-research-progress#split": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "flow-builder#editor": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "rate-limit-planner#schedule": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "agent-finder#browser": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "agent-flame-graph#flame": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "context-map#treemap": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "cost-waterfall#breakdown": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "fallback-chain#route": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "model-router#gateway": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "repo-map#treemap": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "guardrail-funnel#stages": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "judge-bracket#match": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "rerank-list#cutoff": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "root-cause-tree#fault": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "token-flow#sankey": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "tool-calls-network#devtools": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "trace-waterfall#spans": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
 
-  // 基础控件 (12)
+  // 基础控件 (30)
   "press-feedback#buttons": { mode: "standard", tokens: ["surface", "ink", "accent", "line", "radius"] },
   "essentials#segmented": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "food-diary-timeline#tabs": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
@@ -52,8 +91,26 @@ export const VISUAL_ROLES = {
   "wake-slider#slider": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "essentials#check": { mode: "standard", tokens: ["surface", "ink", "muted", "accent", "line", "radius"] },
   "someday#sheet": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "switch#toggle": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "otp-input#code": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "tag-input#tags": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "select#field": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "date-picker#calendar": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "time-picker#field": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "filter-menu#panel": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "hover-card#preview": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "context-menu#surface": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "combobox#picker": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "date-range-picker#range": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "data-table#grid": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "number-input#field": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "tooltip#hint": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "resizable#panes": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "pagination#bar": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "rating#score": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "stepper-form#wizard": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
 
-  // 反馈与手势 (10)
+  // 反馈与手势 (14)
   "essentials#toast": { mode: "standard", tokens: ["surface", "ink", "muted", "accent", "line", "radius"] },
   "triage#archive-collapse": { mode: "headless", tokens: [] },
   "drag-panel#panel": { mode: "standard", tokens: ["surface", "ink", "muted", "accent", "line", "radius"] },
@@ -64,14 +121,31 @@ export const VISUAL_ROLES = {
   "flood#card": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "minifolio#upload": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "minifolio#drop": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "notification-stack#cards": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "progress-tracker#checklist": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "reaction-bar#pill": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "skeleton#loader": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
 
-  // 视觉与工具 (6)
+  // 视觉与工具 (19)
   "liquid-glass#stage": { mode: "material", tokens: ["line", "radius"] },
   "icon-toggles#slot": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "bencho#copy": { mode: "standard", tokens: ["ink", "accent", "font"] },
   "cogito#swap": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "huddle-room#room": { mode: "standard", tokens: ["surface", "ink", "muted", "accent", "line", "radius"] },
   "compress-images#compressor": { mode: "tool", tokens: [] },
+  "code-block#snippet": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "stat-card#kpi": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "trend-chart#chart": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "breakdown-chart#stacked": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "compact-breakdown#card": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "metering-chart#daily": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "model-usage#providers": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "experiment-card#ab": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "blur-crossfade#morph": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "grid-background#drift": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "number-ticker#odometer": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "text-reveal#blur": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "tilt-card#glare": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
 };
 
 // 禁止出现在组件运行时源码（剥离注释后）中的演示业务词与虚构人名
