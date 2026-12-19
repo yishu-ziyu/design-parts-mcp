@@ -2,7 +2,9 @@
 
 把一个「设计零件库」暴露成本地 stdio MCP server：AI 编码工具（Claude Desktop / Cursor / Codex / Trae 等）可以直接检索并取用可打开、可复刻的交互与动效零件。库里每篇笔记是一个自包含的 `index.html` 活笔记——零件能学能搬，先打开看它正在转的样子。
 
-仓库根目录 `living/` 直接存放全部 122 个可复用 Studio 组件、共用舞台脚本、旗舰样板与交互文章，下载后开箱即用，无需维护额外快照。如果你的本地还有大型研究笔记或音视频素材目录，可通过 `DESIGN_NOTES_PATH` 作为只读补充源挂接（设 `DESIGN_NOTES_PATH=none` 可强制纯独立仓库模式）。
+仓库根目录 `living/` 直接存放全部 122 个可复用 Studio 组件（跨 109 个带 `part.json` 的组件目录）、共用舞台脚本、旗舰样板与交互文章，下载后开箱即用，无需维护额外快照。如果你的本地还有大型研究笔记或音视频素材目录，可通过 `DESIGN_NOTES_PATH` 作为只读补充源挂接（设 `DESIGN_NOTES_PATH=none` 可强制纯独立仓库模式）。
+
+日常不走 MCP 时，可直接用本机命令行入口 `design-parts`（`search` / `get` / `source` / `studio` / `asset` / `refs` / `used` / `build` / `open` / `serve`），与 MCP server 共用同一套检索代码。
 
 ## 本地源码分发预览
 
@@ -21,14 +23,16 @@ npm run preview:distribution
 - `design-parts open` / `serve`：起本机服务（默认端口 4180，首次运行自动生成 `living/index.html`）并打开 Studio 网页。
 - `design-parts refs <词>`：查参考站目录。`search_parts` 的结果也会带上最多 3 个相关参考站（`references`）。
 
-## 四个工具
+## 六个 MCP 工具
 
 | 工具 | 入参 | 返回 |
 |------|------|------|
-| `search_parts` | `query`（必填）；`limit`（默认 8）；`status`（如 `["已验收","可参考"]`） | 先比整词命中几个词、再比覆盖度、再比分数；每条含 `type` / `note` / `anchor` / `path` / `description` / `matched` / `status`（已验收 / 可参考 / 复刻）/ `coverage`（0–1）/ `fragmentOnly`；`unmatched` 列出整库都没命中的词 |
+| `search_parts` | `query`（必填）；`limit`（默认 8）；`status`（如 `["已验收","可参考"]`）；`readyOnly` | 先比整词命中几个词、再比非泛词覆盖度、再比分数；每条含 `type` / `note` / `anchor` / `path` / `description` / `matched` / `status`（已验收 / 可参考 / 复刻）/ `ready` / `coverage`（0–1）/ `fragmentOnly`；`unmatched` 列出整库都没命中的词 |
 | `get_part` | `id`（必填，如 `"bento#chart"`、`"spine#dot"` 或笔记名 `"bento"`） | 所在笔记、锚点的「可拆」说明、提取出的关键参数（时长/缓动/尺寸/频率）、该笔记 `index.html` 的绝对路径（直接打开细读源码）；笔记名形式返回全部可拆锚点列表 |
 | `get_source` | `name`（必填，如 `"bento"`） | 该笔记 README 全文（来源 URL、原版机制逐条记录、可学/不学/启示）+ 提取出的来源 URL 列表 |
 | `report_used` | `id`（必填）；`note`（可选） | 零件真的用进代码时记一笔，只写本机调用记录；`npm run usage` 会列出采用次数和「取过没采用」的零件 |
+| `search_studio` | `query`（必填）；`type`（可选）；`limit`（默认 10） | 统一检索 Studio 创作资产（essay / token / work / audio / kit / note；`prompt` 默认排除，需显式指定） |
+| `get_studio_asset` | `id`（必填，如 `"token:warm-paper-desktop"`） | 返回单条 Studio 资产的 CSS 变量、使用指南、音频/作品路径或正文 |
 
 ## 接入
 

@@ -16,7 +16,7 @@
 抽屉里按钮的数字跟着选择变；录入后的奖励动作（飞入、翻滚）。
 
 ## 不学
-`source-assets/` 里的餐点照片和绘本背景是原产品和原帖作者的，只在本机参考，不要发布；公开使用要换成自己的图。
+`source-assets/` 里的餐点照片和绘本背景是原产品和原帖作者的，只在本机参考，不要发布；公开使用要换成自己的图。本仓库已移除该目录，原始 11 张 `.webp` 仅归档于本机 `Design note/archive/component-raw-sources/food-diary-timeline/source-assets/`（单独查看 `stage/tabs.html` 不依赖这些图）。
 
 ## 和原版的差距
 见 `原料/x-收藏/results/2112162351906718012.json`。

@@ -20,18 +20,21 @@ MCP 客户端应使用 `command: "node"`，`args` 为上面的 `server/index.js`
 
 ## 数据源
 
-- 默认直接读取本仓库自身的 `living/`（全部 122 个上墙组件、`_stage/`、`showcase/` 与 `essays/` 的唯一真源），无需同步副本。
+- 默认直接读取本仓库自身的 `living/`（全部 122 个上墙组件、跨 109 个带 `part.json` 的组件目录，以及 `_stage/`、`showcase/`、`essays/`），无需同步副本。旧版 `library/` 快照与 `npm run sync` 已退役，仅保留在下方历史记录中作背景参考。
 - 本机存在 `~/Desktop/AI工作资料/Design note`（或显式设置 `DESIGN_NOTES_PATH`）时，自动按只读方式挂接其中的历史研究笔记、参考站和重媒体素材。
 - 设置 `DESIGN_NOTES_PATH=none` 可强制进入纯独立仓库模式，仅读取本仓库内文件。
 
 ## 使用步骤
 
-不走 MCP 的 Agent 用同一套逻辑的命令行：`node server/cli.js search 镜头`、`get spine#dot`、`source bento`（`package.json` 里的 bin 名为 `design-parts`；输出 JSON，关键帧图片给路径）。
+不走 MCP 的 Agent 可直接用命令行：`design-parts search 镜头`、`get spine#dot`、`source bento`、`studio`、`asset`、`refs`、`used`（与 MCP server 共用检索逻辑；输出 JSON，关键帧图片给路径）。MCP 服务现暴露 6 个工具：`search_parts`、`get_part`、`get_source`、`report_used`、`search_studio`、`get_studio_asset`。
 
-1. 调用 `search_parts({"query":"镜头"})` 搜索机制；空字符串返回发明表。
+1. 调用 `search_parts({"query":"镜头"})` 搜索机制；空字符串返回发明表（加 `readyOnly: true` 只看已封装独立组件）。
 2. 调用 `get_part({"id":"spine#dot"})` 读取说明、参数和 HTML 绝对路径。传笔记名，例如 `bento`，可列出全部可拆锚点。
 3. 调用 `get_source({"name":"bento"})` 读取 README 与来源 URL。
-4. 打开返回的 HTML，检查真实交互，再决定复用哪些机制与参数。
+4. 如需检索交互文章、配色令牌、音色、套件或笔记，调用 `search_studio` 与 `get_studio_asset`。
+5. 打开返回的 HTML，检查真实交互，再决定复用哪些机制与参数。
+
+> 注：下方「迁移验收」及更早日期段落为历史阶段记录，其中提到的 `library/` 快照、`npm run sync` 和“三个工具”均已由上文现状替代，保留仅作追溯。
 
 ## 边界与错误
 

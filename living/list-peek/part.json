@@ -13,9 +13,6 @@
     "fit": "命令面板、下拉菜单等定高列表",
     "avoid": "行高不固定时算不准，半截行可能落在别的位置",
     "replace": "行高、行数；公式是 上内边距 + 行数 × 行距 + 想露出的高度",
-    "frames": [
-      "replica-peek.jpg"
-    ],
     "credit": "@ZaynHao，https://x.com/ZaynHao/status/2114557290724683976"
   },
   "view": {
@@ -29,9 +26,6 @@
     "fit": "支持方向键选择的列表",
     "avoid": "虚拟列表要先让库算出行位置",
     "replace": "PITCH、PAD、H 换成你的行高",
-    "frames": [
-      "replica-edge.jpg"
-    ],
     "credit": "@ZaynHao，https://x.com/ZaynHao/status/2114557290724683976",
     "status": "复刻",
     "aliases": [
@@ -96,8 +90,14 @@
           "type": "select",
           "value": "comfortable",
           "options": [
-            { "value": "comfortable", "label": "舒展" },
-            { "value": "compact", "label": "紧凑" }
+            {
+              "value": "comfortable",
+              "label": "舒展"
+            },
+            {
+              "value": "compact",
+              "label": "紧凑"
+            }
           ]
         },
         {
@@ -106,8 +106,14 @@
           "type": "select",
           "value": "light",
           "options": [
-            { "value": "light", "label": "浅色" },
-            { "value": "dark", "label": "深色" }
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
           ]
         },
         {

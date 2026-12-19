@@ -18,11 +18,6 @@
     "fit": "个人清单、习惯记录这类条目少、气氛轻的原生风工具界面",
     "avoid": "信息密集的工作台或长列表：120px 高的卡片一屏放不下几条；需要明确层级和分隔的数据页面",
     "replace": "色板只属于这个标本，不要升级成全局色板；「10月」在页面里写死，真实产品按当前月份生成（SwiftUI 版就是这样）",
-    "frames": [
-      "replica-stage-month.jpg",
-      "replica-stage-all.jpg",
-      "replica-stage-done.jpg"
-    ],
     "credit": "原创笔记，无外部原版，未复刻。页面依据同目录的 SwiftUI 实现 assets/WishlistView.swift；3D 图标是 Microsoft Fluent Emoji（MIT，见 assets/FLUENT_EMOJI_LICENSE.txt）。",
     "status": "可参考",
     "aliases": [
@@ -55,10 +50,6 @@
     "fit": "每条只有一个标题、一句下一步和一个完成动作的条目",
     "avoid": "条目有多个操作或多个字段；没有成套 3D 图标时，单色图标放进这个底座会显得空",
     "replace": "图标换成自己的成套素材；CSS 的 border-radius 是普通圆角，SwiftUI 版用 .continuous 连续圆角，要一样的曲线需另做。页面把每张卡都写成 id=\"card\"，有多张时 id 重复，自己用请改成 class",
-    "frames": [
-      "replica-card-default.jpg",
-      "replica-card-done.jpg"
-    ],
     "credit": "原创笔记，无外部原版，未复刻。页面依据同目录的 SwiftUI 实现 assets/WishlistView.swift；3D 图标是 Microsoft Fluent Emoji（MIT，见 assets/FLUENT_EMOJI_LICENSE.txt）。"
   },
   "nav": {
@@ -76,10 +67,6 @@
     "fit": "三个左右同级视图的切换，放在内容下方且不必一直占满宽度",
     "avoid": "页签超过四个，或文案长短差别大：84px 的固定宽度放不下；想要色块滑动的手感时，这里没有这个效果",
     "replace": "选中底色要跟纸底同色才有透出来的感觉，换背景时一起换；SwiftUI 版遵守减少动态效果（reduceMotion），网页版没有写，自己用时要加",
-    "frames": [
-      "replica-nav-month.jpg",
-      "replica-nav-switching.jpg"
-    ],
     "credit": "原创笔记，无外部原版，未复刻。页面依据同目录的 SwiftUI 实现 assets/WishlistView.swift；3D 图标是 Microsoft Fluent Emoji（MIT，见 assets/FLUENT_EMOJI_LICENSE.txt）。"
   },
   "sheet": {
@@ -99,10 +86,6 @@
     "fit": "字段很少的新建或编辑表单，想和主画面保持同一气氛",
     "avoid": "字段多、需要滚动或分步向导的长表单：纸底轻弹层不适合放超过四五个输入项",
     "replace": "通过 open(mode, data) 传入标题、说明、图标选项和自定义标签，色板随页面 --dp-* 变量或 paper 属性切换",
-    "frames": [
-      "replica-sheet-edit.jpg",
-      "replica-sheet-add.jpg"
-    ],
     "credit": "原创笔记，无外部原版，未复刻。页面依据同目录的 SwiftUI 实现 assets/WishlistView.swift；3D 图标是 Microsoft Fluent Emoji（MIT，见 assets/FLUENT_EMOJI_LICENSE.txt）。",
     "status": "可参考",
     "aliases": [
@@ -165,9 +148,18 @@
           "type": "select",
           "value": "warm",
           "options": [
-            { "value": "warm", "label": "暖米纸" },
-            { "value": "cool", "label": "素灰纸" },
-            { "value": "pure", "label": "纯净面" }
+            {
+              "value": "warm",
+              "label": "暖米纸"
+            },
+            {
+              "value": "cool",
+              "label": "素灰纸"
+            },
+            {
+              "value": "pure",
+              "label": "纯净面"
+            }
           ]
         },
         {
@@ -176,8 +168,14 @@
           "type": "select",
           "value": "light",
           "options": [
-            { "value": "light", "label": "浅色" },
-            { "value": "dark", "label": "深色" }
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
           ]
         },
         {
@@ -225,9 +223,6 @@
     "fit": "每个视图的空状态原因不同，但下一步很明确",
     "avoid": "首次使用要讲解产品的情况：这里只有一句话",
     "replace": "图标和文案换成自己的；SwiftUI 版在「这个月」为空、但别处还有未完成愿望时，按钮会变成「从想做的事里挑一件」并跳到想做的页签，网页版没有这个分支，值得照 SwiftUI 版补上",
-    "frames": [
-      "replica-empty-month.jpg"
-    ],
     "credit": "原创笔记，无外部原版，未复刻。页面依据同目录的 SwiftUI 实现 assets/WishlistView.swift；3D 图标是 Microsoft Fluent Emoji（MIT，见 assets/FLUENT_EMOJI_LICENSE.txt）。"
   }
 }

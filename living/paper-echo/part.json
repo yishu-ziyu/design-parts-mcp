@@ -14,11 +14,6 @@
     "fit": "品牌字、短标题的进场，只播一次",
     "avoid": "长标题和正文：字越多等得越久；循环播放当装饰。给标题写 aria-label，否则读屏会逐字读",
     "replace": "文字和字体换成自己的；字数多时减小间隔",
-    "frames": [
-      "replica-pop-160ms.jpg",
-      "replica-pop-320ms.jpg",
-      "replica-pop-1200ms.jpg"
-    ],
     "credit": "原创笔记，无原版，未复刻。页面自述来源是黑客松项目 AI PING / paper-echo"
   },
   "compose": {
@@ -35,10 +30,6 @@
     "fit": "把标签、素材收进一个容器，松手才算提交",
     "avoid": "拖放是唯一入口的场景：本页没有键盘替代，复用时要补点击或键盘操作；容器很小且候选很多时",
     "replace": "碎片文案、纸的外观换成自己的；容差按触控目标调大",
-    "frames": [
-      "replica-compose-held.jpg",
-      "replica-compose-landed.jpg"
-    ],
     "credit": "原创笔记，无原版，未复刻。页面自述来源是黑客松项目 AI PING / paper-echo"
   },
   "fold": {
@@ -56,15 +47,6 @@
     "fit": "折起、翻开、收纳这类可逆手势；手势本身就是内容的页面",
     "avoid": "频繁的日常操作：太慢。文件夹翻皮走 living/mosby。翻到 90° 附近纸片会消失、换成贴面的纸背，弱设备上要留意这一下的切换",
     "replace": "纸色、字和两折后的结果换成自己的，飞机可以换成信封或徽章",
-    "frames": [
-      "replica-fold-idle.jpg",
-      "replica-fold-pull30.jpg",
-      "replica-fold-pull45.jpg",
-      "replica-fold-pull80.jpg",
-      "replica-fold-one.jpg",
-      "replica-fold-second.jpg",
-      "replica-fold-plane.jpg"
-    ],
     "credit": "原创笔记，无原版，未复刻。页面自述来源是黑客松项目 AI PING / paper-echo"
   },
   "dive": {
@@ -83,12 +65,6 @@
     "fit": "把一张卡变成转场的动作：发送、投递、从卡片进入下一页",
     "avoid": "形状之间点数不同的情况要先补点；放在高频的小操作上太长（全程 1.68 秒）。源码每帧重写 innerHTML，长时间动画要改成只更新 d 属性",
     "replace": "终点形状换成自己的 10 点轮廓；撕开后露出的页面接在下层",
-    "frames": [
-      "replica-dive-200ms.jpg",
-      "replica-dive-560ms.jpg",
-      "replica-dive-1120ms.jpg",
-      "replica-dive-split-end.jpg"
-    ],
     "credit": "原创笔记，无原版，未复刻。页面自述来源是黑客松项目 AI PING / paper-echo"
   },
   "return": {
@@ -107,13 +83,6 @@
     "fit": "同一个物件有几个状态：封面、正文、归档，不想换页也不想换容器",
     "avoid": "源码有两处不要照抄：一是再次按下时从 0 起算，实测从 36px 跳到 1px，复用时要加上当前位移；二是过 108px 时卡片盖住了抽屉和提示字（见 replica-return-hot.jpg），要把目标留在可见处。文案「抽屉」和「信柜」也混用了",
     "replace": "三层内容和阈值换成自己的；移动端保证拖动距离放得下 108px",
-    "frames": [
-      "replica-return-wing.jpg",
-      "replica-return-seal.jpg",
-      "replica-return-open.jpg",
-      "replica-return-hot.jpg",
-      "replica-return-swallowed.jpg"
-    ],
     "credit": "原创笔记，无原版，未复刻。页面自述来源是黑客松项目 AI PING / paper-echo"
   },
   "sling": {
@@ -133,13 +102,6 @@
     "fit": "有仪式感的发送、投掷、发布动作，用力的手势值得占屏幕",
     "avoid": "日常的提交按钮；必须提供非拖动的替代入口，本页只有拖动。拉满时飞机压住了力度条和提示字（见 replica-sling-full.jpg），要留够下方空间",
     "replace": "飞机和地球换成自己的物件和目标，窗灯换成目标上的状态点",
-    "frames": [
-      "replica-sling-bloom-mid.jpg",
-      "replica-sling-ready.jpg",
-      "replica-sling-full.jpg",
-      "replica-sling-fire.jpg",
-      "replica-sling-end.jpg"
-    ],
     "credit": "原创笔记，无原版，未复刻。页面自述来源是黑客松项目 AI PING / paper-echo",
     "states": [
       "信标点亮就绪中",
@@ -153,7 +115,9 @@
       "减弱动效": "响应系统 prefers-reduced-motion 与 reduced-motion 属性，信标直接点亮，发射改用轻淡出并正常触发 dp-launch",
       "指针捕获": "拉弓区使用 setPointerCapture 捕获，拉满时为下方力度条与提示留足净空，未过线回弹中途可再次抓住"
     },
-    "aliases": ["弹弓发射"],
+    "aliases": [
+      "弹弓发射"
+    ],
     "stage": {
       "page": "stage/sling.html",
       "name": "拉弓确认发送",
@@ -174,7 +138,11 @@
         "naive": "重要发送直接做普通按钮容易手滑误触，加二次弹窗确认又打断手势连贯性，用户连点两下依然容易误发。",
         "better": "用物理蓄力门槛取代弹窗：超过蓄满距离后渐增橡胶阻尼、按体积守恒纵向拉长横向收窄，不够力度松手自动弹回取消。"
       },
-      "sounds": ["tick", "thud", "success"],
+      "sounds": [
+        "tick",
+        "thud",
+        "success"
+      ],
       "formula": "// 双曲橡胶阻尼 + 体积守恒形变\nconst extra = Math.max(0, rawY - CHARGE);\nconst y = rawY <= CHARGE ? rawY : CHARGE + (extra * 36 * 0.55) / (36 + 0.55 * extra);\nconst scaleY = 1 + power * stretch, scaleX = 1 / Math.max(0.72, scaleY);",
       "component": {
         "tag": "dp-slingshot",
@@ -198,8 +166,14 @@
           "type": "select",
           "value": "studio",
           "options": [
-            { "value": "studio", "label": "极简画布" },
-            { "value": "dusk", "label": "暮色窗景" }
+            {
+              "value": "studio",
+              "label": "极简画布"
+            },
+            {
+              "value": "dusk",
+              "label": "暮色窗景"
+            }
           ]
         },
         {
@@ -208,8 +182,14 @@
           "type": "select",
           "value": "light",
           "options": [
-            { "value": "light", "label": "浅色" },
-            { "value": "dark", "label": "深色" }
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
           ]
         },
         {

@@ -14,11 +14,6 @@
     "fit": "长视频、播客、会议记录",
     "avoid": "截图版：画面来自原作截图，实现不能照抄。视频帧和转录文字是原作内容；拖动只拍到时间戳列上的上下箭头光标一帧，其余拖动细节是推断",
     "replace": "转录数据",
-    "frames": [
-      "replica-light.jpg",
-      "replica-panel.jpg",
-      "replica-dark.jpg"
-    ],
     "credit": "@Huanusa：https://x.com/Huanusa/status/2048195370476294500"
   },
   "player": {
@@ -34,10 +29,6 @@
     "fit": "边看边读",
     "avoid": "截图版：画面来自原作截图，实现不能照抄。矮窗口：视频会占掉接近一半高度",
     "replace": "视频",
-    "frames": [
-      "replica-light.jpg",
-      "replica-dark.jpg"
-    ],
     "credit": "@Huanusa：https://x.com/Huanusa/status/2048195370476294500"
   },
   "toc": {
@@ -53,10 +44,6 @@
     "fit": "有章节的长内容",
     "avoid": "截图版：画面来自原作截图，实现不能照抄。章节少于五个不值得占一栏；变淡的触发时机是看帧推断的",
     "replace": "章节文字",
-    "frames": [
-      "replica-light.jpg",
-      "replica-panel.jpg"
-    ],
     "credit": "@Huanusa：https://x.com/Huanusa/status/2048195370476294500"
   },
   "tools": {
@@ -71,9 +58,6 @@
     "fit": "长时间阅读的页面",
     "avoid": "截图版：画面来自原作截图，实现不能照抄。配色和字体菜单只做了原版部分选项",
     "replace": "配色和字体列表",
-    "frames": [
-      "replica-dark.jpg"
-    ],
     "credit": "@Huanusa：https://x.com/Huanusa/status/2048195370476294500"
   },
   "panel": {
@@ -90,9 +74,6 @@
     "fit": "边读边摘录",
     "avoid": "截图版：画面来自原作截图，实现不能照抄。窗口小于 900 三栏放不下",
     "replace": "属性和摘录内容",
-    "frames": [
-      "replica-panel.jpg"
-    ],
     "credit": "@Huanusa：https://x.com/Huanusa/status/2048195370476294500"
   },
   "now": {
@@ -106,9 +87,6 @@
     "fit": "会自动滚动的阅读器",
     "avoid": "截图版：画面来自原作截图，实现不能照抄",
     "replace": "文案",
-    "frames": [
-      "replica-dark.jpg"
-    ],
     "credit": "@Huanusa：https://x.com/Huanusa/status/2048195370476294500",
     "status": "复刻",
     "aliases": [
@@ -169,8 +147,14 @@
           "type": "select",
           "value": "bottom-center",
           "options": [
-            { "value": "bottom-center", "label": "底部居中" },
-            { "value": "bottom-right", "label": "底部靠右" }
+            {
+              "value": "bottom-center",
+              "label": "底部居中"
+            },
+            {
+              "value": "bottom-right",
+              "label": "底部靠右"
+            }
           ]
         },
         {
@@ -179,8 +163,14 @@
           "type": "select",
           "value": "light",
           "options": [
-            { "value": "light", "label": "浅色" },
-            { "value": "dark", "label": "深色" }
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
           ]
         },
         {
