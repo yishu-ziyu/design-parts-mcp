@@ -15,6 +15,9 @@ import { fileURLToPath } from "node:url";
 const HELP = `design-parts — 本地设计零件库 CLI
 
 用法:
+  design-parts context --projects    列出本机已登记的设计项目
+  design-parts context <任务...> [--project 项目名或目录] [--limit N]
+                                     本机查设计选择（含 active/superseded 状态）、已确认预览、实现及组件。只读，不写调用日志。
   design-parts search <检索词...> [--limit N] [--status 已验收,可参考] [--ready]
                                      检索零件（中文优先；不给词 = 全量发明表，加 --ready 只看已封装独立组件的现役件）。默认回前 ${DEFAULT_LIMIT} 条。
                                      结果带 ready、problemGroup、status（已验收 / 可参考 / 复刻）、coverage（覆盖查询几成）、fragmentOnly（只沾片段）
@@ -83,6 +86,29 @@ try {
 
 const t0 = performance.now();
 switch (cmd) {
+  case "context": {
+    if (rest.length === 1 && rest[0] === "--projects") {
+      const { designProjects } = await import("./design-context.js");
+      out(designProjects(resolved));
+      break;
+    }
+    const words = [], opts = {};
+    for (let i = 0; i < rest.length; i++) {
+      const arg = rest[i];
+      if (arg === "--") { words.push(...rest.slice(i + 1)); break; }
+      if (arg === "--limit") opts.limit = Number(rest[++i]);
+      else if (arg === "--project") {
+        if (!rest[i + 1] || rest[i + 1].startsWith("--")) fail("缺少项目名或目录", 2);
+        opts.project = rest[++i];
+      } else if (arg.startsWith("--")) fail("未知选项 " + arg, 2);
+      else words.push(arg);
+    }
+    try {
+      const { designContext } = await import("./design-context.js");
+      out(await designContext({ ...opts, query: words.join(" ") }, resolved));
+    } catch (error) { fail(error.message, 2); }
+    break;
+  }
   case "search": {
     const words = [];
     const opts = {};

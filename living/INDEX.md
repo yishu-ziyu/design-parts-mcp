@@ -285,7 +285,7 @@
 
 | 要做 | 打开 | 看哪一块 |
 |------|------|----------|
-| 3D 折角 / 纸背 / 字被盖住 | [paper-echo#fold](paper-echo/index.html#fold) | 角 `rotate3d`。过 0.42 折住，不够弹回。闲时角呼吸。两折成飞机。文件夹翻皮走 [mosby](mosby/index.html) |
+| 3D 折角 / 纸背 / 字被盖住 | [paper-echo#fold](paper-echo/index.html#fold) | 角 `rotate3d`。过 0.42 折住，不够弹回。闲时角呼吸。两折成飞机。文件夹翻页见本机研究笔记，挂接设计资料后可用 `design-parts get mosby` 查询 |
 
 ### X 收藏复刻
 

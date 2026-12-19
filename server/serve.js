@@ -37,7 +37,7 @@ function resolveFilePath(rel, base, notesRoot, extraLivingDir, mounts) {
     if (!mountRoot) return { status: 404 };
     return safeResolveUnder(mountRoot, subPath);
   }
-  const primary = path.resolve(base, "." + rel);
+  const primary = path.resolve(base, `.${rel}`);
   if (primary !== base && !primary.startsWith(base + path.sep)) return { status: 403 };
   if (fs.existsSync(primary)) return { status: 200, file: primary };
 
@@ -48,7 +48,7 @@ function resolveFilePath(rel, base, notesRoot, extraLivingDir, mounts) {
     if (fs.existsSync(hit.file)) return hit;
   }
   if (notesRoot) {
-    const secondary = path.resolve(notesRoot, "." + rel);
+    const secondary = path.resolve(notesRoot, `.${rel}`);
     if (secondary !== notesRoot && !secondary.startsWith(notesRoot + path.sep)) return { status: 403 };
     if (fs.existsSync(secondary)) return { status: 200, file: secondary };
   }
@@ -76,6 +76,10 @@ export function startServer(resolvedOrRoot, port = DEFAULT_PORT) {
       res.writeHead(302, { Location: "/living/index.html" }).end();
       return;
     }
+    if (rel.split('/').some(part => part.toLowerCase() === '.preview')) {
+      res.writeHead(403).end();
+      return;
+    }
     const hit = resolveFilePath(rel, base, notesRoot, extraLivingDir, mounts);
     if (hit.status !== 200) {
       res.writeHead(hit.status).end();
@@ -85,6 +89,13 @@ export function startServer(resolvedOrRoot, port = DEFAULT_PORT) {
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, "index.html");
     if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("找不到这个文件");
+      return;
+    }
+    // Local design decisions and preview state are never web assets, including via aliases.
+    const real = fs.realpathSync(file);
+    if (real.split(path.sep).some(part => part.toLowerCase() === '.preview') ||
+        path.basename(real).toLowerCase() === '设计选择.md') {
+      res.writeHead(403).end();
       return;
     }
     const stat = fs.statSync(file);
