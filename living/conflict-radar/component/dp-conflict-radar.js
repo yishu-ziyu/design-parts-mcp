@@ -4,6 +4,7 @@
  * 视觉与交互参考 affectui.com（https://www.affectui.com/components/conflict-radar）公开展示形态，
  * 零依赖独立编写为原生 Web Component，未复制闭源源码。
  * 文件 × 分支代理二维重叠对照表，点击冲突文件并排查看各方一句话改法并择一保留，全部解决后解锁合并。
+ * 文件行改用原生 button、重绘后焦点保留与自动跳转、:focus-visible/:active、纯 textContent 安全渲染。
  */
 
 const STYLES = `
@@ -84,6 +85,7 @@ const STYLES = `
   padding: 5px 12px;
   border-radius: 8px;
   cursor: pointer;
+  transition: opacity 120ms var(--cr-ease), transform 100ms var(--cr-ease);
 }
 
 .merge-btn:disabled {
@@ -110,11 +112,19 @@ th, td {
 
 th:first-child, td:first-child { text-align: left; }
 
-th {
+thead th {
   font-weight: 600;
   color: var(--cr-ink);
   background: var(--cr-subtle);
   font-size: 11.5px;
+}
+
+tbody th.path {
+  background: transparent;
+  font-weight: 400;
+  font-family: var(--cr-mono);
+  font-size: 11.5px;
+  color: var(--cr-ink);
 }
 
 .sub-br { display: block; font-family: var(--cr-mono); font-size: 10px; color: var(--cr-muted); font-weight: 400; }
@@ -122,7 +132,21 @@ th {
 .f-row { cursor: pointer; transition: background-color 140ms var(--cr-ease); }
 .f-row.active { background: var(--cr-subtle); }
 
-.path { font-family: var(--cr-mono); font-size: 11.5px; color: var(--cr-ink); }
+/* 表格首列内置原生 button，兼顾表语义与键盘操作 */
+.path-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 2px 3px;
+  margin: -2px -3px;
+  border-radius: 5px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  max-width: 100%;
+}
+
 .dir { color: var(--cr-muted); }
 
 .pill {
@@ -173,7 +197,7 @@ th {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  transition: border-color 140ms var(--cr-ease);
+  transition: border-color 140ms var(--cr-ease), transform 100ms var(--cr-ease);
 }
 
 .choice.selected { border-color: var(--cr-ok); background: var(--cr-ok-soft); }
@@ -186,17 +210,31 @@ th {
   color: var(--cr-ok);
 }
 
+.path-btn:focus-visible,
+.choice:focus-visible,
+.merge-btn:focus-visible {
+  outline: 2px solid var(--cr-accent);
+  outline-offset: 2px;
+}
+
+.merge-btn:not(:disabled):active,
+.choice:active { transform: scale(0.985); }
+
 @media (hover: hover) and (pointer: fine) {
   .f-row:hover { background: var(--cr-subtle); }
   .choice:hover { border-color: var(--cr-accent); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .f-row, .choice { transition-duration: 1ms !important; }
+  .f-row, .choice, .merge-btn { transition-duration: 1ms !important; }
+  .merge-btn:not(:disabled):active, .choice:active { transform: none; }
 }
 
 :host([reduced-motion]) .f-row,
-:host([reduced-motion]) .choice { transition-duration: 1ms !important; }
+:host([reduced-motion]) .choice,
+:host([reduced-motion]) .merge-btn { transition-duration: 1ms !important; }
+:host([reduced-motion]) .merge-btn:not(:disabled):active,
+:host([reduced-motion]) .choice:active { transform: none; }
 `;
 
 export class DpConflictRadar extends HTMLElement {
@@ -224,7 +262,7 @@ export class DpConflictRadar extends HTMLElement {
     this._merged = false;
     const firstConflict = this._files.find((f) => this._isConflict(f));
     this._activePath = firstConflict?.path ?? this._files[0]?.path ?? null;
-    this._render();
+    this._render(null);
   }
 
   _isConflict(f) {
@@ -235,76 +273,213 @@ export class DpConflictRadar extends HTMLElement {
     return this._files.filter((f) => this._isConflict(f)).length;
   }
 
+  _captureFocus() {
+    const ae = this.shadowRoot.activeElement;
+    if (!ae || !ae.dataset?.focusKind) return null;
+    return {
+      kind: ae.dataset.focusKind,
+      path: ae.dataset.filePath || "",
+      agent: ae.dataset.agentId || "",
+    };
+  }
+
+  _restoreFocus(target) {
+    if (!target) return;
+    let el = null;
+    if (target.kind === "merge") {
+      el = this._card.querySelector(".merge-btn:not(:disabled)");
+    } else if (target.kind === "first-choice") {
+      el = this._card.querySelector(".choice");
+    } else if (target.kind === "path") {
+      el = this._card.querySelector(`[data-focus-kind="path"][data-file-path="${CSS.escape(target.path)}"]`);
+    } else if (target.kind === "choice") {
+      el = this._card.querySelector(
+        `[data-focus-kind="choice"][data-file-path="${CSS.escape(target.path)}"][data-agent-id="${CSS.escape(target.agent)}"]`
+      );
+    }
+    if (el) el.focus();
+  }
+
   pickKeep(filePath, agentId) {
     const f = this._files.find((x) => x.path === filePath);
     if (!f) return;
+    const hadFocus = Boolean(this._captureFocus());
     f.keptAgent = agentId;
     this._merged = false;
     const next = this._files.find((x) => this._isConflict(x));
-    if (next) this._activePath = next.path;
-    this._render();
+    let focusTarget = undefined;
+    if (next) {
+      this._activePath = next.path;
+      if (hadFocus) focusTarget = { kind: "first-choice" };
+    } else if (hadFocus) {
+      focusTarget = { kind: "merge" };
+    }
+    this._render(focusTarget);
     this.dispatchEvent(new CustomEvent("dp-resolve", { bubbles: true, composed: true, detail: { path: filePath, keptAgent: agentId, remaining: this.unresolvedCount } }));
   }
 
   mergeAll() {
     if (this.unresolvedCount > 0) return;
     this._merged = true;
-    this._render();
+    this._render(null);
     this.dispatchEvent(new CustomEvent("dp-merge", { bubbles: true, composed: true, detail: { files: this._files.length } }));
   }
 
-  _render() {
-    this._card.innerHTML = "";
+  _render(focusOverride = undefined) {
+    const focusTarget = focusOverride === undefined ? this._captureFocus() : focusOverride;
+    this._card.replaceChildren();
     const unresolved = this.unresolvedCount;
 
     const head = document.createElement("div");
     head.className = "head";
-    head.innerHTML = `
-      <div class="h-left">
-        <span class="title"></span>
-        <span class="legend">
-          <span class="lg"><span class="sw" style="background:var(--cr-accent)"></span>单方改动</span>
-          <span class="lg"><span class="sw" style="background:var(--cr-warn)"></span>重叠冲突</span>
-          <span class="lg"><span class="sw" style="background:var(--cr-ok)"></span>已保留</span>
-        </span>
-      </div>
-      <button class="merge-btn" type="button" ${unresolved > 0 || this._merged ? "disabled" : ""}>
-        ${this._merged ? "✓ 已合并全部改动" : unresolved > 0 ? `剩余 ${unresolved} 处冲突` : "合并全部改动"}
-      </button>
-    `;
-    head.querySelector(".title").textContent = this.getAttribute("title") || "并行分支冲突对照";
-    head.querySelector(".merge-btn").addEventListener("click", () => this.mergeAll());
+
+    const hLeft = document.createElement("div");
+    hLeft.className = "h-left";
+    const titleEl = document.createElement("span");
+    titleEl.className = "title";
+    titleEl.textContent = this.getAttribute("title") || "并行分支冲突对照";
+
+    const legend = document.createElement("span");
+    legend.className = "legend";
+    for (const [colorVar, label] of [
+      ["var(--cr-accent)", "单方改动"],
+      ["var(--cr-warn)", "重叠冲突"],
+      ["var(--cr-ok)", "已保留"],
+    ]) {
+      const lg = document.createElement("span");
+      lg.className = "lg";
+      const sw = document.createElement("span");
+      sw.className = "sw";
+      sw.style.background = colorVar;
+      lg.append(sw, document.createTextNode(label));
+      legend.appendChild(lg);
+    }
+    hLeft.append(titleEl, legend);
+
+    const mergeBtn = document.createElement("button");
+    mergeBtn.className = "merge-btn";
+    mergeBtn.type = "button";
+    mergeBtn.dataset.focusKind = "merge";
+    mergeBtn.disabled = unresolved > 0 || this._merged;
+    mergeBtn.textContent = this._merged
+      ? "✓ 已合并全部改动"
+      : unresolved > 0
+        ? `剩余 ${unresolved} 处冲突`
+        : "合并全部改动";
+    mergeBtn.addEventListener("click", () => this.mergeAll());
+
+    head.append(hLeft, mergeBtn);
     this._card.appendChild(head);
 
     const wrap = document.createElement("div");
     wrap.className = "tbl-wrap";
     const tbl = document.createElement("table");
+    tbl.setAttribute("aria-label", titleEl.textContent);
+
     const thead = document.createElement("thead");
-    thead.innerHTML = `<tr><th>文件</th>${this._agents.map((a) => `<th>${a.name}<span class="sub-br">${a.branch}</span></th>`).join("")}</tr>`;
+    const hr = document.createElement("tr");
+    const fileTh = document.createElement("th");
+    fileTh.scope = "col";
+    fileTh.textContent = "文件";
+    hr.appendChild(fileTh);
+    for (const a of this._agents) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.appendChild(document.createTextNode(String(a.name ?? "")));
+      const br = document.createElement("span");
+      br.className = "sub-br";
+      br.textContent = String(a.branch ?? "");
+      th.appendChild(br);
+      hr.appendChild(th);
+    }
+    thead.appendChild(hr);
     tbl.appendChild(thead);
 
     const tbody = document.createElement("tbody");
-    for (const f of this._files) {
+    this._files.forEach((f, rowIdx) => {
+      const fPath = String(f.path ?? "");
+      const isActive = this._activePath === f.path;
       const tr = document.createElement("tr");
-      tr.className = "f-row" + (this._activePath === f.path ? " active" : "");
-      const idx = f.path.lastIndexOf("/");
-      const dir = idx >= 0 ? f.path.slice(0, idx + 1) : "";
-      const name = idx >= 0 ? f.path.slice(idx + 1) : f.path;
+      tr.className = "f-row" + (isActive ? " active" : "");
+
+      const idx = fPath.lastIndexOf("/");
+      const dir = idx >= 0 ? fPath.slice(0, idx + 1) : "";
+      const name = idx >= 0 ? fPath.slice(idx + 1) : fPath;
       const multi = Object.keys(f.edits || {}).length > 1;
+      const rowState = multi ? (f.keptAgent ? "已裁决" : "重叠冲突") : "单方改动";
 
-      const cells = this._agents.map((a) => {
+      const pathTh = document.createElement("th");
+      pathTh.scope = "row";
+      pathTh.className = "path";
+      const pathBtn = document.createElement("button");
+      pathBtn.type = "button";
+      pathBtn.className = "path-btn";
+      pathBtn.dataset.focusKind = "path";
+      pathBtn.dataset.filePath = fPath;
+      pathBtn.setAttribute("aria-pressed", String(isActive));
+      pathBtn.setAttribute("aria-label", `${fPath}（${rowState}）`);
+      if (dir) {
+        const dirEl = document.createElement("span");
+        dirEl.className = "dir";
+        dirEl.textContent = dir;
+        pathBtn.appendChild(dirEl);
+      }
+      pathBtn.appendChild(document.createTextNode(name));
+      pathBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this._activePath = f.path;
+        this._render({ kind: "path", path: fPath });
+      });
+      pathBtn.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          const nextIdx = (rowIdx + (e.key === "ArrowDown" ? 1 : -1) + this._files.length) % this._files.length;
+          const nextPath = this._files[nextIdx].path;
+          this._activePath = nextPath;
+          this._render({ kind: "path", path: String(nextPath) });
+        }
+      });
+      pathTh.appendChild(pathBtn);
+      tr.appendChild(pathTh);
+
+      for (const a of this._agents) {
+        const td = document.createElement("td");
         const ed = f.edits?.[a.id];
-        if (!ed) return `<td><span class="dot-none">·</span></td>`;
-        if (f.keptAgent === a.id) return `<td><span class="pill kept">已保留</span></td>`;
-        if (multi && !f.keptAgent) return `<td><span class="pill conflict">冲突 ${ed.lines}</span></td>`;
-        if (multi && f.keptAgent && f.keptAgent !== a.id) return `<td><span class="dot-none">略过</span></td>`;
-        return `<td><span class="pill changed">${ed.lines}</span></td>`;
-      }).join("");
+        if (!ed) {
+          const sp = document.createElement("span");
+          sp.className = "dot-none";
+          sp.textContent = "·";
+          td.appendChild(sp);
+        } else if (f.keptAgent === a.id) {
+          const sp = document.createElement("span");
+          sp.className = "pill kept";
+          sp.textContent = "已保留";
+          td.appendChild(sp);
+        } else if (multi && !f.keptAgent) {
+          const sp = document.createElement("span");
+          sp.className = "pill conflict";
+          sp.textContent = `冲突 ${String(ed.lines ?? "")}`;
+          td.appendChild(sp);
+        } else if (multi && f.keptAgent && f.keptAgent !== a.id) {
+          const sp = document.createElement("span");
+          sp.className = "dot-none";
+          sp.textContent = "略过";
+          td.appendChild(sp);
+        } else {
+          const sp = document.createElement("span");
+          sp.className = "pill changed";
+          sp.textContent = String(ed.lines ?? "");
+          td.appendChild(sp);
+        }
+        tr.appendChild(td);
+      }
 
-      tr.innerHTML = `<td class="path"><span class="dir">${dir}</span>${name}</td>${cells}`;
-      tr.addEventListener("click", () => { this._activePath = f.path; this._render(); });
+      tr.addEventListener("click", () => {
+        this._activePath = f.path;
+        this._render({ kind: "path", path: fPath });
+      });
       tbody.appendChild(tr);
-    }
+    });
     tbl.appendChild(tbody);
     wrap.appendChild(tbl);
     this._card.appendChild(wrap);
@@ -314,25 +489,67 @@ export class DpConflictRadar extends HTMLElement {
     box.setAttribute("aria-live", "polite");
     const active = this._files.find((x) => x.path === this._activePath);
     if (this._merged) {
-      box.innerHTML = `<span class="merged-msg">✓ 全部文件冲突已裁决并合入目标分支</span>`;
+      const msg = document.createElement("span");
+      msg.className = "merged-msg";
+      msg.textContent = "✓ 全部文件冲突已裁决并合入目标分支";
+      box.appendChild(msg);
     } else if (active && Object.keys(active.edits || {}).length > 1) {
-      box.innerHTML = `<div class="r-head"><span>裁决冲突：${active.path}</span><span style="color:var(--cr-muted);font-weight:400">点选要保留的分支改法</span></div><div class="choices"></div>`;
-      const ch = box.querySelector(".choices");
+      const rHead = document.createElement("div");
+      rHead.className = "r-head";
+      const rTitle = document.createElement("span");
+      rTitle.textContent = `裁决冲突：${String(active.path ?? "")}`;
+      const rHint = document.createElement("span");
+      rHint.style.color = "var(--cr-muted)";
+      rHint.style.fontWeight = "400";
+      rHint.textContent = "点选要保留的分支改法";
+      rHead.append(rTitle, rHint);
+      box.appendChild(rHead);
+
+      const ch = document.createElement("div");
+      ch.className = "choices";
       for (const a of this._agents) {
         const ed = active.edits?.[a.id];
         if (!ed) continue;
+        const isSelected = active.keptAgent === a.id;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "choice" + (active.keptAgent === a.id ? " selected" : "");
-        btn.innerHTML = `<span class="c-top"><span>${a.name}</span><span style="font-family:var(--cr-mono);color:var(--cr-muted)">${ed.lines}</span></span><span class="c-way"></span>`;
-        btn.querySelector(".c-way").textContent = ed.way;
+        btn.className = "choice" + (isSelected ? " selected" : "");
+        btn.dataset.focusKind = "choice";
+        btn.dataset.filePath = String(active.path ?? "");
+        btn.dataset.agentId = String(a.id ?? "");
+        btn.setAttribute("aria-pressed", String(isSelected));
+        btn.setAttribute("aria-label", `保留 ${String(a.name ?? "")} 的改法（${String(ed.lines ?? "")}）：${String(ed.way ?? "")}`);
+
+        const top = document.createElement("span");
+        top.className = "c-top";
+        const nm = document.createElement("span");
+        nm.textContent = String(a.name ?? "");
+        const ln = document.createElement("span");
+        ln.style.fontFamily = "var(--cr-mono)";
+        ln.style.color = "var(--cr-muted)";
+        ln.textContent = String(ed.lines ?? "");
+        top.append(nm, ln);
+
+        const way = document.createElement("span");
+        way.className = "c-way";
+        way.textContent = String(ed.way ?? "");
+
+        btn.append(top, way);
         btn.addEventListener("click", () => this.pickKeep(active.path, a.id));
         ch.appendChild(btn);
       }
+      box.appendChild(ch);
     } else {
-      box.innerHTML = `<span style="font-size:12px;color:var(--cr-muted)">${active ? `${active.path} 仅单方改动，无冲突；点击标橙文件进行裁决` : "点击标橙冲突文件查看各方改法"}</span>`;
+      const hint = document.createElement("span");
+      hint.style.fontSize = "12px";
+      hint.style.color = "var(--cr-muted)";
+      hint.textContent = active
+        ? `${String(active.path ?? "")} 仅单方改动，无冲突；点击标橙文件进行裁决`
+        : "点击标橙冲突文件查看各方改法";
+      box.appendChild(hint);
     }
     this._card.appendChild(box);
+    this._restoreFocus(focusTarget);
   }
 }
 

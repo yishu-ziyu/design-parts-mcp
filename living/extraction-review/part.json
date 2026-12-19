@@ -22,9 +22,9 @@
       "字段标错并记入样例态"
     ],
     "a11y": {
-      "键盘": "每个字段的准确与标错按钮均为原生 button，键盘可达",
-      "读屏": "每个字段标明字段名、类型、抽取结果与当前核对状态",
-      "减弱动效": "关闭高亮与边框过渡"
+      "键盘": "字段选择按钮与准确/标错按钮均为原生 button（非嵌套），支持 Tab/Enter/Space 与 ↑↓ 切换，重绘后保留当前焦点",
+      "读屏": "补齐 section/group 区域标签、aria-pressed 当前态、准确/标错按钮字段名标签与 aria-live=polite 状态播报",
+      "减弱动效": "关闭高亮、边框与按钮按压过渡"
     },
     "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/extraction-review）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
     "code": "component/dp-extraction-review.js、stage/verify.html",

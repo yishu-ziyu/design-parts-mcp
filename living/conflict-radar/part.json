@@ -23,9 +23,9 @@
       "已合并全部改动态"
     ],
     "a11y": {
-      "键盘": "方案选择卡与合并按钮均为原生 button，键盘顺序可达",
-      "读屏": "底部裁决区绑定 aria-live=polite 实时播报剩余冲突与合并结果",
-      "减弱动效": "关闭行底色与边框过渡"
+      "键盘": "文件行首列内置原生 button（支持 ↑↓ 切换），方案卡与合并按钮均为原生 button；裁决完自动将焦点移至下一处冲突或已解锁的合并按钮",
+      "读屏": "表格补齐 scope=col/row 与 aria-label，方案卡标注 aria-pressed，底部裁决区 aria-live=polite 实时播报剩余冲突与合并结果",
+      "减弱动效": "关闭行底色、边框与按钮按压过渡"
     },
     "credit": "视觉与交互参考 affectui.com（https://www.affectui.com/components/conflict-radar）公开展示形态，零依赖独立编写为原生 Web Component，未复制闭源源码。",
     "code": "component/dp-conflict-radar.js、stage/grid.html",
