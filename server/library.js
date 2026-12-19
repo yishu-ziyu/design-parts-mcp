@@ -438,21 +438,86 @@ const SYNONYMS = [
   ["bulk", "批量"],
   ["审阅", "审核", "核查", "核对"],
   ["纠错", "更正", "修改"],
-  ["页内目录", "目录"],
+  ["页内目录", "toc", "table of contents", "粘性窄目录", "大纲", "章节导航"],
   ["生成式", "genui"],
 ];
 const SYNONYM_OF = new Map(SYNONYMS.flatMap((g) => g.map((w) => [w, g])));
 // 几乎每条都沾得上的泛词：降权，也不算「整词命中」，免得只命中「动画」的条目排上来
 const GENERIC = new Set(["动画", "动效", "效果", "交互", "页面", "界面", "设计", "组件", "样式", "展示", "ui", "animation", "effect", "component", "style", "做"]);
+const ZH_WORD_SEG = new Intl.Segmenter("zh", { granularity: "word" });
+const ZH_SINGLE_NOISE = new Set([..."的了给做要有把让请吗呢吧很和与或在个种页条框式内上下中里面积"]);
+// 领域词典：用库自带同义词与泛词里的中文词做最长匹配，避免 ICU 分词拆散「拖动/滑块/侧边栏/页内目录」
+const DOMAIN_HAN_WORDS = [...new Set([...SYNONYM_OF.keys(), ...GENERIC])]
+  .filter((w) => /^\p{Script=Han}{2,}$/u.test(w) && !ZH_STOP_FRAGMENTS.has(w))
+  .sort((a, b) => b.length - a.length);
 
-/** 把 query 拆成检索词：英文按单词，中文连续段整段 + 二字片段（长句没有空格也能命中）。 */
+function segmentHanSpan(span) {
+  const out = [];
+  if (span.length <= 2) {
+    if (span.length === 2 && !ZH_STOP_FRAGMENTS.has(span)) out.push(span);
+    return out;
+  }
+  const parts = [...ZH_WORD_SEG.segment(span)].filter((s) => s.isWordLike).map((s) => s.segment);
+  let singles = "";
+  const flushSingles = () => {
+    if (singles.length === 2 && !ZH_STOP_FRAGMENTS.has(singles)) out.push(singles);
+    singles = "";
+  };
+  for (const part of parts) {
+    if (part.length >= 2) {
+      flushSingles();
+      if (!ZH_STOP_FRAGMENTS.has(part)) out.push(part);
+    } else if (!ZH_SINGLE_NOISE.has(part)) {
+      singles += part;
+    } else {
+      flushSingles();
+    }
+  }
+  flushSingles();
+  return out;
+}
+
+function splitHanChunk(text) {
+  if (text.length <= 2 || SYNONYM_OF.has(text) || GENERIC.has(text)) return [text];
+  const tokens = [];
+  let i = 0;
+  let plain = "";
+  const flushPlain = () => {
+    if (!plain) return;
+    tokens.push(...segmentHanSpan(plain));
+    plain = "";
+  };
+  while (i < text.length) {
+    let hit = null;
+    for (const w of DOMAIN_HAN_WORDS) {
+      if (text.startsWith(w, i)) {
+        hit = w;
+        break;
+      }
+    }
+    if (hit) {
+      flushPlain();
+      tokens.push(hit);
+      i += hit.length;
+    } else {
+      plain += text[i];
+      i++;
+    }
+  }
+  flushPlain();
+  return tokens.length ? tokens : [text];
+}
+
+/** 把 query 拆成检索词：英文按单词，中文按领域词典最长匹配 + ICU 分词（不再切出跨词边界的废片段）。 */
 function parseQuery(q) {
   const raw = q.match(/\p{Script=Han}+|[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?/gu) ?? [];
-  const unique = [...new Set(raw)];
+  const expanded = raw.flatMap((tok) => (/^\p{Script=Han}+$/u.test(tok) ? splitHanChunk(tok) : [tok]));
+  const unique = [...new Set(expanded)];
   const content = unique.filter((t) => !EN_STOPWORDS.has(t));
   return (content.length ? content : unique).map((text) => {
     const fragments = [];
-    if (/^\p{Script=Han}{3,}$/u.test(text)) {
+    // 未进入词典的 3 字以上长词仍保留二字切片作兜底，常见组合词已在 splitHanChunk 拆净
+    if (/^\p{Script=Han}{3,}$/u.test(text) && !SYNONYM_OF.has(text)) {
       for (let i = 0; i + 2 <= text.length; i++) {
         const f = text.slice(i, i + 2);
         if (!ZH_FUNCTION_CHARS.test(f) && !ZH_STOP_FRAGMENTS.has(f)) fragments.push(f);
@@ -463,39 +528,65 @@ function parseQuery(q) {
   });
 }
 
-/** 文本命中多少：整词命中优先于片段命中。返回 { score, matched, hitTerms }。 */
+/** 文本命中多少：先匹配字面原词，再匹配同义词，最后才看兜底片段，避免同义词抢走原词命中。 */
 function scoreText(text, terms) {
   const lower = text.toLowerCase();
   let score = 0;
-  let coverage = 0; // 每个查询词：整词命中记 1，只命中片段记命中片段的占比
+  let coverage = 0;
   const matched = [];
   const hitTerms = [];
   const weights = {};
   const wholeTerms = [];
-  const usedWords = new Set(); // 一个词只能顶一个查询词：「引用 出处」里只含「引用」的条目不算两个都中
+  const usedWords = new Set();
+  const resolved = new Set();
+
+  // Pass 1: exact literal terms
   for (const term of terms) {
-    const generic = GENERIC.has(term.text) ? 0.3 : 1;
-    const whole = [term.text, ...term.variants].find((w) => !usedWords.has(w) && hasWord(lower, w));
-    if (whole) {
-      usedWords.add(whole);
+    if (!usedWords.has(term.text) && hasWord(lower, term.text)) {
+      const generic = GENERIC.has(term.text) ? 0.3 : 1;
+      usedWords.add(term.text);
+      resolved.add(term.text);
       score += Math.max(2, term.fragments.length + 1);
-      matched.push(whole);
+      matched.push(term.text);
       hitTerms.push(term.text);
       weights[term.text] = generic;
-      if (generic === 1) wholeTerms.push(term.text);
-      coverage += generic;
-      continue;
+      if (generic === 1) {
+        wholeTerms.push(term.text);
+        coverage += 1;
+      }
     }
+  }
+  // Pass 2: synonym variants（稍低于字面原词，避免「过渡/引导」等宽泛同义词压过原词）
+  for (const term of terms) {
+    if (resolved.has(term.text)) continue;
+    const generic = GENERIC.has(term.text) ? 0.3 : 1;
+    const syn = term.variants.find((w) => !usedWords.has(w) && hasWord(lower, w));
+    if (syn) {
+      usedWords.add(syn);
+      resolved.add(term.text);
+      score += Math.max(2, term.fragments.length + 1);
+      matched.push(syn);
+      hitTerms.push(term.text);
+      weights[syn] = generic * 0.8;
+      if (generic === 1) {
+        wholeTerms.push(term.text);
+        coverage += 1;
+      }
+    }
+  }
+  // Pass 3: fallback fragments for unsegmented Han phrases
+  for (const term of terms) {
+    if (resolved.has(term.text) || !term.fragments.length) continue;
+    const generic = GENERIC.has(term.text) ? 0.3 : 1;
     const partial = term.fragments.filter((f) => lower.includes(f));
     if (partial.length) {
       score += partial.length;
       matched.push(...partial);
       hitTerms.push(term.text);
-      // 片段按各自的少见程度算权重；排序时先比整词命中数，所以片段压不过整词
       for (const f of partial) {
-        const g = GENERIC.has(f) ? 0.3 : 1; // 片段本身是泛词（「滚动触发动画」里的「动画」）也降权
+        const g = GENERIC.has(f) ? 0.3 : 1;
         weights[f] = generic * g * 0.7;
-        if (g === 1) coverage += generic / term.fragments.length; // 泛词片段不算覆盖
+        if (generic === 1 && g === 1) coverage += 1 / term.fragments.length;
       }
     }
   }
@@ -660,10 +751,18 @@ export function search(resolved, query, onWarn = () => {}, opts = {}) {
       );
     }
   }
-  // 越少见的词越能说明这条相关（按查询词算，不按片段算）；笔记名命中说明整篇就是讲这个；README 只是顺带提到
-  const docFreq = {};
-  for (const x of scored) for (const t of Object.keys(x.weights)) docFreq[t] = (docFreq[t] ?? 0) + 1;
-  const idf = (t) => Math.log(1 + scored.length / docFreq[t]);
+  // 按去重后的笔记数算 IDF（避免同一篇笔记多条索引把真正稀有的词稀释掉）
+  const termNotes = {};
+  const noteSet = new Set();
+  for (const x of scored) {
+    noteSet.add(x.entry.note);
+    for (const t of Object.keys(x.weights)) {
+      (termNotes[t] ??= new Set()).add(x.entry.note);
+    }
+  }
+  const totalNotes = Math.max(1, noteSet.size);
+  const docFreq = Object.fromEntries(Object.entries(termNotes).map(([t, s]) => [t, s.size]));
+  const idf = (t) => Math.log(1 + totalNotes / docFreq[t]);
   const sum = (w) => Object.entries(w).reduce((n, [t, v]) => n + v * (docFreq[t] ? idf(t) : 1), 0);
   const STATUS_BOOST = { 已验收: 1.15, 可参考: 1.05 };
   for (const x of scored) {
@@ -706,14 +805,15 @@ export function search(resolved, query, onWarn = () => {}, opts = {}) {
     (n <= 2 ? diverse : overflow).push(x);
   }
   const ranked = [...diverse, ...overflow];
+  const nonGenericCount = terms.filter((t) => !GENERIC.has(t.text)).length || terms.length;
   return {
     query,
     total: kept.length,
     ...(readyOnly ? { readyOnly: true } : {}),
-    // coverage：这条覆盖了查询的几成（0–1）；fragmentOnly：一个整词都没命中，只靠二字片段沾上
+    // coverage：这条覆盖了查询非泛词的几成（0–1）；fragmentOnly：一个整词都没命中，只靠二字片段沾上
     results: ranked.slice(0, limit).map((x) => ({
       ...x.entry,
-      coverage: terms.length ? Math.round((x.coverage / terms.length) * 100) / 100 : 0,
+      coverage: nonGenericCount ? Math.round((x.coverage / nonGenericCount) * 100) / 100 : 0,
       fragmentOnly: x.whole === 0,
     })),
     unmatched: terms.map((t) => t.text).filter((t) => !seenTerms.has(t)),
@@ -730,6 +830,24 @@ export function loadReferences(resolved) {
   return JSON.parse(fs.readFileSync(file, "utf8")).sites ?? [];
 }
 
+// 只拆参考目录明确标出的中文词组。任意二字片段仍不能单独触发推荐。
+function referenceTerms(query, sites) {
+  const terms = parseQuery(query);
+  const phrases = terms.map(t => t.text).filter(t => /^\p{Script=Han}{5,}$/u.test(t));
+  if (!phrases.length) return terms;
+
+  const found = new Set();
+  for (const { keywords = [] } of sites) {
+    for (const word of keywords) {
+      if (/^\p{Script=Han}{2,}$/u.test(word) && !GENERIC.has(word)
+          && phrases.some(p => p.includes(word))) found.add(word);
+    }
+  }
+  // “刷新”不应让“下拉刷新”重复计分。
+  const distinct = [...found].filter(w => ![...found].some(v => v !== w && v.includes(w)));
+  return distinct.length ? parseQuery([query, ...distinct].join(" ")) : terms;
+}
+
 /**
  * 检索参考站。排序同零件：整词命中数 → 覆盖度 → 分数。
  * opts.attached：附在零件检索后面时，不返回「待确认」的站，也不返回只靠片段沾上的站。
@@ -739,17 +857,18 @@ export function searchReferences(resolved, query, opts = {}) {
   const limit = Number.isInteger(opts.limit) && opts.limit > 0 ? opts.limit : DEFAULT_LIMIT;
   const q = (query ?? "").trim().toLowerCase();
   if (!q) return { query: "", total: sites.length, results: sites };
-  const terms = parseQuery(q);
+  const terms = referenceTerms(q, sites);
   const ranked = [];
   for (const site of sites) {
     if (opts.attached && site.kind === "待确认") continue;
     const host = site.url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0];
-    const text = [site.name, host, site.kind, ...(site.families ?? []), site.lookFor, site.yourNote ?? ""].join(" ");
+    const details = [site.name, host, site.lookFor, site.yourNote, ...(site.keywords ?? [])].join(" ");
+    const text = [details, site.kind, ...(site.families ?? [])].join(" ");
     const sc = scoreText(text, terms);
     if (!sc.score) continue;
     if (opts.attached && sc.wholeTerms.length === 0) continue;
     // 名字、「适合查什么」和你的原话里命中的，比只靠家族名命中的更说明问题
-    const primary = scoreText([site.name, host, site.lookFor, site.yourNote ?? ""].join(" "), terms).wholeTerms.length;
+    const primary = scoreText(details, terms).wholeTerms.length;
     ranked.push({ site, whole: sc.wholeTerms.length, primary, coverage: sc.coverage, score: sc.score });
   }
   ranked.sort((a, b) => b.whole - a.whole || b.primary - a.primary || b.coverage - a.coverage || b.score - a.score);
@@ -808,7 +927,14 @@ export function getPart(resolved, id, onWarn = () => {}) {
         ...(rich.stage?.page ? { problemGroup: problemGroupOf(note, anchor, rich.stage.problem) } : {}),
         ...(componentFile ? { componentPath: path.join(dir, note, componentFile) } : {}),
         indexHtmlPath: page ? path.join(dir, note, page) : indexHtmlPath,
-        framePaths: frames.map((f) => path.join(dir, note, "assets", f)),
+        framePaths: frames
+          .map((f) => {
+            const inAssets = path.join(dir, note, "assets", f);
+            if (fs.existsSync(inAssets)) return inAssets;
+            const inRoot = path.join(dir, note, f);
+            return fs.existsSync(inRoot) ? inRoot : null;
+          })
+          .filter(Boolean),
       };
     }
     const entry = detach.find((d) => d.anchor === anchor);

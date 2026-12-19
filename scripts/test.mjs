@@ -227,6 +227,52 @@ async function runSuite(envLabel, env) {
         JSON.stringify(tr.references?.map((r) => r.name))
       );
       t.assert(!tr.references.some((r) => r.kind === "待确认"), "附带的参考站不含「待确认」", tr.references.length);
+      const referenceSentence = c.json((await c.callTool("search_parts", {
+        query: "读者需要从回答切换到原文核查出处",
+      })).text);
+      t.assert(
+        referenceSentence.references?.some(s => s.url === "https://www.diabrowser.com/parallax"),
+        "中文需求可以找到原文核查示例",
+        JSON.stringify(referenceSentence.references?.map(s => s.name))
+      );
+      const unrelatedReference = c.json((await c.callTool("search_parts", { query: "明天杭州天气怎么样" })).text);
+      t.assert(unrelatedReference.references?.length === 0, "无关问题不附带设计参考", unrelatedReference.references?.length);
+      // 检索回归保护：避免「目录」误伤、同义词抢走字面原词以及中文长词切出废片段
+      const toc = c.json((await c.callTool("search_parts", { query: "页内目录" })).text);
+      t.assert(
+        toc.results?.slice(0, 3).some((r) => ["building-explainer", "transcript-reader"].includes(r.note)) &&
+          !toc.results?.slice(0, 3).some((r) => ["chat-composer", "agent-finder", "repo-map"].includes(r.note)),
+        "search_parts(页内目录) 不被文件目录类组件占满",
+        JSON.stringify(toc.results?.slice(0, 3).map((r) => r.note))
+      );
+      const reviewCheck = c.json((await c.callTool("search_parts", { query: "清单 表格 状态标签 审阅 核对" })).text);
+      t.assert(
+        !reviewCheck.unmatched?.includes("核对"),
+        "字面原词「核对」不被「审阅」同义词抢走而误报未命中",
+        JSON.stringify(reviewCheck.unmatched)
+      );
+      const typed = c.json((await c.callTool("search_parts", { query: "文字逐字出现" })).text);
+      t.assert(
+        typed.results?.slice(0, 3).every((r) => r.fragmentOnly === false),
+        "中文连续词「文字逐字出现」前 3 条不靠废片段凑数",
+        JSON.stringify(typed.results?.slice(0, 3).map((r) => ({ note: r.note, matched: r.matched, frag: r.fragmentOnly })))
+      );
+      // 路径完整性回归：get_part 返回的入口页面与关键帧图片必须真实存在（MCP 侧不得因读图 ENOENT 报错）
+      const ciMcp = await c.callTool("get_part", { id: "compress-images#compressor" });
+      const { getPart: getPartDirect, resolveRoot: resolveRootForFrames } = await import("../server/library.js");
+      const ci = getPartDirect(resolveRootForFrames(env.DESIGN_NOTES_PATH), "compress-images#compressor");
+      t.assert(
+        !ciMcp.isError && Array.isArray(ci.framePaths) && ci.framePaths.length === 4 && ci.framePaths.every((f) => fs.existsSync(f)),
+        "get_part(compress-images#compressor) 返回 4 个真实存在的关键帧路径且 MCP 读图不报错",
+        JSON.stringify({ isError: ciMcp.isError, framePaths: ci.framePaths })
+      );
+      const mf = c.json((await c.callTool("get_part", { id: "minifolio#drop" })).text);
+      const trPart = c.json((await c.callTool("get_part", { id: "triage#toolbar" })).text);
+      t.assert(
+        fs.existsSync(mf.indexHtmlPath ?? "") && fs.existsSync(trPart.indexHtmlPath ?? ""),
+        "get_part(minifolio#drop / triage#toolbar) 不再返回缺失的 replica.html",
+        JSON.stringify({ mf: mf.indexHtmlPath, tr: trPart.indexHtmlPath })
+      );
       // 网站生成：数据内联、卡片数与参考站数对得上，写到临时文件不碰正式页面
       const { buildGallery } = await import("../server/gallery.js");
       const { resolveRoot } = await import("../server/library.js");
