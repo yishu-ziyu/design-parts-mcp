@@ -793,12 +793,12 @@ function collectWorks({ livingDir, notesRoot, workspaceRoot, mounts }) {
       provenance: { tier: "rebuilt", label: "活标本", author: "本机活标本（结构参考个人站案例）", url: null, boundary: "独立本地实现的动效与排版标本，仅参考结构与节奏" },
     },
     {
-      slug: "idols",
-      title: "桌面照片与便签拖拽档案页",
-      summary: "沿用 mosby 档案壳的试版：点贝克勒页签后，桌上照片和便签可单独拖开。",
-      palette: ["#EFECE6", "#18181B", "#D97706"],
-      tags: ["桌面拖拽", "档案壳"],
-      provenance: { tier: "rebuilt", label: "活标本", author: "本机活标本（复用 mosby 交互壳）", url: null, boundary: "本机内容试版，用于验证桌面物件拖拽手感" },
+      slug: "canva-editorial-grid",
+      title: "瑞士零缝方格与微信单向抽屉蓝图",
+      summary: "4×5 零缝方格、x=75%（3:1）纵轴、三层套框边界与微信 SVG 2 秒单向抽屉实测拆解蓝图页。",
+      palette: ["#F6F4EE", "#165B33", "#10A958"],
+      tags: ["编辑部拼贴", "单向抽屉"],
+      provenance: { tier: "own", label: "自研原创", author: "本机拆解结构蓝图页", url: null, boundary: "自有拆解蓝图与边界表，生产出图直连 editorial-post-studio" },
     },
     {
       slug: "pageflow",
