@@ -109,6 +109,20 @@ function extractHeadingTitle(md, fallback) {
   return m ? m[1].trim() : fallback;
 }
 
+function formatTokenSpecCss(key, rawValue) {
+  const val = String(rawValue ?? "").trim();
+  if (/^--font-/i.test(key) && /^[A-Za-z0-9\s/_-]+$/.test(val)) {
+    const families = val.split(/\s*\/\s*/).map((f) => `'${f.trim()}'`).filter((f) => f !== "''");
+    return families.length ? `  ${key}: ${families.join(", ")};` : `  /* ${key}: ${val} */`;
+  }
+  const colorMatch = val.match(/^(#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?)\([^)]+\))(?:\s+(.+))?$/);
+  if (colorMatch) {
+    const note = colorMatch[2]?.trim();
+    return note ? `  ${key}: ${colorMatch[1]}; /* ${note} */` : `  ${key}: ${colorMatch[1]};`;
+  }
+  return `  /* ${key}: ${val} */`;
+}
+
 function extractFirstCodeBlock(md, headingPattern) {
   const idx = headingPattern ? md.search(headingPattern) : 0;
   const slice = idx >= 0 ? md.slice(idx) : md;
@@ -1068,7 +1082,7 @@ function collectStyles({ notesRoot, compsRoot, mounts }) {
         const kv = line.match(/^(--[\w-]+)\s+(.+)$/);
         return kv ? [kv[1], kv[2]] : ["说明", line];
       });
-      const cssLines = specs.filter(([k]) => k.startsWith("--")).map(([k, v]) => `  ${k}: ${v.split(/\s+/)[0]};`);
+      const cssLines = specs.filter(([k]) => k.startsWith("--")).map(([k, v]) => formatTokenSpecCss(k, v));
       const slugBase = name.split(/[·\s]+/)[0].toLowerCase().replace(/[^a-z0-9_-]/g, "") || `set-${tokens.length + 1}`;
       tokens.push({
         id: `token:${slugBase}`,
@@ -1137,7 +1151,9 @@ function collectStyles({ notesRoot, compsRoot, mounts }) {
         const slug = f.replace(/\.md$/, "");
         const preset = CARD_META[slug];
         const title = preset?.title || extractHeadingTitle(body, slug.replace(/^样本_/, "")).replace(/^样本[：:_\s]*/, "").replace(/_/g, " · ");
-        const prompt = extractFirstCodeBlock(body, /Prompt|提示词/i) || extractFirstCodeBlock(body);
+        // 仅从 Prompt 标题章节提取，避免误抓正文或 `## 类型` 标签行。
+        const promptHeadingRe = /^#{1,4}\s+.*(?:核心\s*Prompt|Prompt\s*模板|中文\s*Prompt|English\s*Prompt|反向\s*Prompt|Prompt|提示词)/im;
+        const prompt = promptHeadingRe.test(body) ? extractFirstCodeBlock(body, promptHeadingRe) : "";
         const rawTags = Array.isArray(meta.tags)
           ? meta.tags
           : typeof meta.tags === "string"

@@ -510,6 +510,23 @@ async function runSuite(envLabel, env) {
         "get_studio_asset(token:warm-paper-desktop) 返回完整 CSS 变量",
         tokDetail.cssVars?.slice(0, 80)
       );
+      const lgTok = c.json((await c.callTool("get_studio_asset", { id: "token:liquid-glass" })).text);
+      const cinTok = c.json((await c.callTool("get_studio_asset", { id: "token:cinematic" })).text);
+      t.assert(
+        lgTok.cssVars?.includes("'Instrument Serif'") &&
+          !lgTok.cssVars?.includes("mix-blend-mode:;") &&
+          cinTok.cssVars?.includes("'Playfair Display'") &&
+          !cinTok.cssVars?.includes("--env: radial-gradient;"),
+        "token 解析保留完整字体名且不输出截断非法 CSS",
+        `lg=${lgTok.cssVars} | cin=${cinTok.cssVars}`
+      );
+      const crtCard = c.json((await c.callTool("get_studio_asset", { id: "card:样本_复古CRT企业宣传播报帧.md" })).text);
+      const ghCard = c.json((await c.callTool("get_studio_asset", { id: "card:样本_GitHub开源项目仓库界面.md" })).text);
+      t.assert(
+        Boolean(crtCard?.prompt?.startsWith("Create a widescreen retro corporate")) && (ghCard?.prompt ?? null) === "",
+        "样本卡仅从 Prompt 标题章节提取，无 Prompt 章节时返回空串",
+        `crtLen=${crtCard?.prompt?.length} ghPrompt=${JSON.stringify(ghCard?.prompt)}`
+      );
       const kitDetail = c.json((await c.callTool("get_studio_asset", { id: "kit:web-streaming-markdown-ui" })).text);
       t.assert(
         kitDetail.type === "kit" && kitDetail.usageGuide?.length > 100 && fs.existsSync(kitDetail.entryPath),
