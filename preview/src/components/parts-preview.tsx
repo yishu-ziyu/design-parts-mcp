@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import catalog from "../../public/library/catalog.json";
 import notes from "@/data/library.json";
 import "../../public/library/site.css";
-import { previewPathPrefix } from "@/lib/preview-path-prefix";
 
 type Copy = { en: string; zh: string };
 type Parameter = { key: string; label: Copy; unit?: string };
@@ -137,7 +136,6 @@ function assetPrefix(): string {
   if (typeof window === "undefined") return "";
   const path = window.location.pathname;
   return (
-    previewPathPrefix(window.location.hostname, path) ??
     path.match(/^(\/hds-[a-z0-9]+-\d+-[a-z0-9]+)(?=\/|$)/i)?.[1] ??
     ""
   );
