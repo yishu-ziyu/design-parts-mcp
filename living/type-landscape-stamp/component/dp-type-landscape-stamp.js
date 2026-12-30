@@ -249,7 +249,7 @@ class DpTypeLandscapeStamp extends HTMLElement {
   }
 
   _theme() {
-    const base = PAPERS[this.getAttribute("paper")] || PAPERS.night;
+    const base = Object.hasOwn(PAPERS, this.getAttribute("paper")) ? PAPERS[this.getAttribute("paper")] : PAPERS.night;
     const cs = getComputedStyle(this);
     const v = (name, fb) => cs.getPropertyValue(name).trim() || fb;
     return {
@@ -264,7 +264,7 @@ class DpTypeLandscapeStamp extends HTMLElement {
 
   /* 备好与分辨率无关的素材：词语格子的位置、颜色 */
   _prepare() {
-    const scene = SCENES[this.getAttribute("scene")] ? this.getAttribute("scene") : "ridge";
+    const scene = Object.hasOwn(SCENES, this.getAttribute("scene")) ? this.getAttribute("scene") : "ridge";
     const c = this._theme();
     const seed = Number(this.getAttribute("seed")) || [...scene].reduce((n, ch) => n * 31 + ch.charCodeAt(0), 7);
     const words = (this.getAttribute("words") || SCENES[scene].words).split(/[,，]/).map((s) => s.trim().toUpperCase()).filter(Boolean);

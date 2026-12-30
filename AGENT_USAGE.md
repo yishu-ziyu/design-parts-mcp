@@ -20,7 +20,7 @@ MCP 客户端应使用 `command: "node"`，`args` 为上面的 `server/index.js`
 
 ## 数据源
 
-- 默认直接读取本仓库自身的 `living/`（全部 126 个上墙组件、跨 113 个带 `part.json` 的组件目录，以及 `_stage/`、`showcase/`、`essays/`），无需同步副本。旧版 `library/` 快照与 `npm run sync` 已退役，仅保留在下方历史记录中作背景参考。
+- 默认直接读取本仓库自身的 `living/`（全部 127 个上墙组件、跨 114 个带 `part.json` 的组件目录，以及 `_stage/`、`showcase/`、`essays/`），无需同步副本。旧版 `library/` 快照与 `npm run sync` 已退役，仅保留在下方历史记录中作背景参考。
 - 本机存在 `~/Desktop/AI工作资料/Design note`（或显式设置 `DESIGN_NOTES_PATH`）时，自动按只读方式挂接其中的历史研究笔记、参考站和重媒体素材。
 - 设置 `DESIGN_NOTES_PATH=none` 可强制进入纯独立仓库模式，仅读取本仓库内文件。
 

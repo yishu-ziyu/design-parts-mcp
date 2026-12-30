@@ -1,0 +1,144 @@
+{
+  "diagram": {
+    "how": "把编辑风图示拆成可改数据的零件：暖橙只给一两个重点，其余用墨色和灰蓝的细线；标题衬线、节点无衬线、标注等宽小字，淡点阵底，图例放在底部分隔线下。一个组件按 type 画流程图、架构图、时间线或象限图。",
+    "params": {
+      "画布": "宽 1000（窄屏时间线与象限图 320），高度随内容",
+      "节点": "默认 144×64（架构）/ 160×48（流程），圆角 6，描边 1",
+      "连线": "1.2，主路径 1.4，虚线 4 3，拐角半径 8",
+      "字号": "节点名 12、副标 9、标注 8、图例 8.5",
+      "强调色": "浅色 #bf4520，深色 #f08a59"
+    },
+    "fit": "文章、方案页、复盘里要讲清一条判断链、几个服务的关系、一段历程或优先级取舍，节点在十个以内",
+    "avoid": "节点很多、需要自动布局或拖拽编辑的场景；手机上要求流程图、架构图一屏看全的场景",
+    "status": "可参考",
+    "aliases": [
+      "编辑风图示",
+      "流程图",
+      "架构图",
+      "时间线图",
+      "象限图",
+      "优先级矩阵",
+      "diagram",
+      "flowchart",
+      "quadrant",
+      "timeline diagram"
+    ],
+    "states": [
+      "进场绘线",
+      "静止",
+      "悬停或聚焦时只亮相关连线",
+      "减弱动效",
+      "深色"
+    ],
+    "a11y": {
+      "键盘": "节点可用 Tab 聚焦，回车或空格发出 dp-select，Esc 取消高亮",
+      "读屏": "每个节点的标签带上标题、副标和连到谁",
+      "减弱动效": "响应系统设置和 reduced-motion 属性，直接显示完成态",
+      "颜色": "节点类型同时用形状、角标或图例区分"
+    },
+    "credit": "版式与配色移植自 cathrynlavery/diagram-design（https://github.com/cathrynlavery/diagram-design，Copyright (c) 2025 Cathryn Lavery，MIT），改写为零依赖原生 Web Component。原帖：https://x.com/midudev/status/2087557291499196528",
+    "code": "component/dp-diagram.js、stage/diagrams.html",
+    "stage": {
+      "page": "stage/diagrams.html",
+      "name": "编辑风图示零件",
+      "problem": "视觉与工具",
+      "blurb": "流程图、架构图、时间线、象限图，改数据就出一张杂志插页似的图。",
+      "pitch": "方案、复盘和说明文里要配图，又不想要一排千篇一律的彩色方框时用。给数据就能画，重点只用一抹暖橙标出来。",
+      "contrast": {
+        "naive": "每个框一种颜色、粗箭头、阴影堆叠，读者看不出哪条路才是重点。",
+        "better": "发丝细线加一处暖橙，衬线标题、等宽小标注和底部图例，悬停时只亮出与它相连的部分。"
+      },
+      "tryIt": "点上方切换四种图；把鼠标停在某个节点上，或按 Tab 挨个走一遍；点「重播」看连线画出来。",
+      "formula": "/* 只有 focal / primary 用强调色，其余全靠墨色透明度分层 */\n.r-focal { fill: color-mix(in srgb, var(--d-accent) 8%, transparent); stroke: var(--d-accent); }\n.r-cloud { fill: color-mix(in srgb, var(--d-ink) 3%, transparent); stroke: color-mix(in srgb, var(--d-ink) 34%, transparent); }\n.edge    { stroke: var(--d-muted); stroke-width: 1.2; }",
+      "principles": "颜色稀缺才有指向：一张图只标一两个重点；类型交给形状和小角标；连线先画、节点后盖，拐角统一圆角。",
+      "scenarios": [
+        "技术或产品方案里的流程与服务关系图",
+        "季度复盘的时间线和优先级象限"
+      ],
+      "verbs": ["悬停", "选择"],
+      "height": 640,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-diagram",
+        "file": "component/dp-diagram.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-diagram.js 复制到项目目录后引入（保留文件头的版权声明）：\n\n<script type=\"module\" src=\"./dp-diagram.js\"></script>",
+        "usage": "<dp-diagram{{attrs}}>\n  <script type=\"application/json\">\n    {\"title\":\"要不要做\",\"nodes\":[{\"id\":\"a\",\"kind\":\"start\",\"x\":500,\"y\":48,\"title\":\"开始\"},{\"id\":\"b\",\"x\":500,\"y\":140,\"title\":\"做一次\",\"focal\":true}],\"edges\":[{\"from\":\"a\",\"to\":\"b\",\"tone\":\"primary\"}]}\n  </script>\n</dp-diagram>",
+        "attrMap": {
+          "type": "type",
+          "theme": "theme",
+          "plain": "plain",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "type",
+          "label": "版式",
+          "type": "select",
+          "value": "flowchart",
+          "options": [
+            {
+              "value": "flowchart",
+              "label": "流程图"
+            },
+            {
+              "value": "architecture",
+              "label": "架构图"
+            },
+            {
+              "value": "timeline",
+              "label": "时间线"
+            },
+            {
+              "value": "quadrant",
+              "label": "象限图"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "--dp-radius",
+          "label": "圆角",
+          "type": "range",
+          "min": 0,
+          "max": 20,
+          "step": 1,
+          "value": 6,
+          "unit": "px"
+        },
+        {
+          "name": "plain",
+          "label": "去掉点阵底",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-diagram.js",
+        "stage/diagrams.html"
+      ]
+    }
+  }
+}

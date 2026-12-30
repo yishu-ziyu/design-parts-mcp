@@ -1,6 +1,6 @@
 # Design parts · Studio 组件库索引
 
-本目录是 Studio 全部可复用上墙组件（126 件 / 113 个目录）的唯一真源。
+本目录是 Studio 全部可复用上墙组件（127 件 / 114 个目录）的唯一真源。
 命令 `design-parts search / get / source / build / open` 与 MCP 工具默认直接读取这里，无需同步副本。
 
 货架页：[index.html](index.html)（由 `design-parts build` 生成，不手改）
@@ -118,6 +118,7 @@
 | [thought-preview/index.html](thought-preview/index.html) | 输入框边打字边给含糊词和数值标色，再从框里长出抽屉，问你说的是不是这一块，并用斜线标出会改到的区域。 | 用户要描述界面改动但说不准名字，发送前想先确认智能体理解对了时。 | 复刻 |
 | [transcript-reader/index.html](transcript-reader/index.html) | 视频转录稿变成可拖动的文档，按住正文上下拖就能跳进度。 | 做长视频、播客或会议记录的阅读器时用。 | 复刻 |
 | [trace/index.html](trace/index.html) | Agent 依次查五个来源：每步长出一行在扫光，结果卡开两张收一张，答案逐词流出，最后整串收成「Ran 2 searches and read 3 sources」 | Agent / AI 助手展示工具调用过程、思考轨迹、引用来源。`?t=` 能和原视频逐秒对帧 | 复刻 |
+| [editorial-diagrams/index.html](editorial-diagrams/index.html) | 浅灰纸面上的细线图示：衬线标题、等宽小标注、底部图例，只有一两处暖橙标重点 | 文章、方案或复盘里要配流程、架构、时间线、优先级象限图，又不想要千篇一律的彩色方框时 | 可参考 |
 | [drawably-controls/index.html](drawably-controls/index.html) | 按钮、勾选框、输入框外面是现画的钢笔线，轻轻抖动，鼠标一碰换一笔 | 想让原生控件带纸和笔的手作感，又不想用图片冒充按钮时 | 可参考 |
 | [carry-along/index.html](carry-along/index.html) | 点一下把图或摘句拿在手上，一叠小卡片带着弹性跟着指针走，在收集板上双击落下，左右晃两下散掉 | 跨区域收集、搬运内容，又不想全程按住鼠标拖的时候 | 可参考 |
 | [type-landscape-stamp/index.html](type-landscape-stamp/index.html) | 一版深色齿边邮票，远看是山、河谷、松林，凑近看全是一个个词，中间有一条橙色小径 | 要做有收藏感的纪念卡、里程碑或年度回顾，或想用文字本身当插图时 | 可参考 |
@@ -563,6 +564,7 @@
 | 实时计量渐变柱图 / metering chart / 按日 API 计费 | [metering-chart#daily](metering-chart/index.html#daily) | 蓝紫渐变日柱配右端持续递增的今日脉冲柱，悬停底栏展示单日来源占比 |
 | 分厂商模型用量图 / model usage / AI 账单统计 | [model-usage#providers](model-usage/index.html#providers) | 按厂商聚合的同色阶模型堆叠柱，切 Token/费用/请求数并点击筛选任务用途 |
 | A/B 实验对比卡 / experiment card / 变体选胜 | [experiment-card#ab](experiment-card/index.html#ab) | 切指标自动翻转极性并联动左上微柱，点击变体直接锁定胜出方案且支持撤销 |
+| 编辑风图示 / 流程图 / 架构图 / 时间线图 / 象限图 / 优先级矩阵 / flowchart / quadrant | [editorial-diagrams#diagram](editorial-diagrams/index.html#diagram) | 一个组件按 type 出四种图；悬停或聚焦节点只亮相关连线，进场时连线画出 |
 
 
 ## 零件：表现型画面 / 质感 / 字
