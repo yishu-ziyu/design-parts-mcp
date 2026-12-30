@@ -392,7 +392,7 @@ class DpStreamTextStyles extends HTMLElement {
   readAttrs(changed) {
     const read = (n) => (!changed || changed === n ? this.getAttribute(n) : null);
     const e = read("effect");
-    if (EFFECTS[e]) this.effect = e;
+    if (Object.hasOwn(EFFECTS, e)) this.effect = e;
     const s = parseFloat(read("speed"));
     if (s > 0) this.speed = clamp(s, SPEED[3], SPEED[4]);
     const u = read("unit");

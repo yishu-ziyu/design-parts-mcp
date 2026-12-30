@@ -238,15 +238,21 @@ export class DpVoiceOrbStates extends HTMLElement {
   async _startMic() {
     if (this.getAttribute("source") !== "mic" || this._mic || this._micBusy) return;
     this._micBusy = true;
+    /* 授权弹窗未决时，声源、状态都可能已经变了 */
+    const stale = () => this.getAttribute("source") !== "mic" || this.state !== "listening" || !this.isConnected;
+    let stream, ac;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      if (this.state !== "listening" || !this.isConnected) { stream.getTracks().forEach((t) => t.stop()); return; }
-      const ac = new AudioContext();
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (stale()) { stream.getTracks().forEach((t) => t.stop()); return; }
+      ac = new AudioContext();
       const an = ac.createAnalyser();
       an.fftSize = 1024;
       ac.createMediaStreamSource(stream).connect(an);
       this._mic = { stream, ac, an, time: new Uint8Array(an.fftSize), freq: new Uint8Array(an.frequencyBinCount) };
     } catch (error) {
+      stream?.getTracks().forEach((t) => t.stop());
+      ac?.close();
+      if (stale()) return;
       this._emit("dp-voice-error", { message: error?.message || String(error) });
       this.state = "idle";
       this._status.textContent = "无法使用麦克风";
@@ -347,7 +353,7 @@ export class DpVoiceOrbStates extends HTMLElement {
   _mixColors(k) {
     const theme = this.getAttribute("theme") === "dark" ? "dark" : "light";
     const mood = this.getAttribute("mood");
-    const to = PALETTES[theme][mood] || PALETTES[theme].neutral;
+    const to = PALETTES[theme][Object.hasOwn(PALETTES[theme], mood) ? mood : "neutral"];
     if (!this._colors || this._theme !== theme) { this._colors = to.map((c) => c.slice()); this._theme = theme; return; }
     this._colors.forEach((c, i) => c.forEach((v, j) => { c[j] = v + (to[i][j] - v) * k; }));
   }

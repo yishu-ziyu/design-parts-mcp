@@ -29,7 +29,7 @@
     document.getElementById(v)?.replay();
     sfx("tick");
   });
-  stage.on("glow", (v) => all[0].setAttribute("glow", v === "false" ? "off" : "on"));
+  stage.on("glow", (v) => all[0].setAttribute("glow", v));
   stage.on("reduced", (v) => all.forEach((el) => el.toggleAttribute("reduced-motion", v === "true")));
   stage.onTheme((t) => all.forEach((el) => el.setAttribute("theme", t)));
   stage.onReplay(() => { all.forEach((el) => el.replay()); sfx("tick"); });

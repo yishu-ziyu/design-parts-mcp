@@ -135,6 +135,10 @@ const DEMO = {
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 let uid = 0;
 
+/* 颜色来自 data 属性，要写进 SVG 和内联样式：只收字面颜色值，挡掉注入和 var()/url() 这类间接取值 */
+const isColor = (v) =>
+  typeof v === "string" && /^[#a-z0-9\s.,%/+()-]+$/i.test(v) && !/--|(var|env|attr|if|url)\(/i.test(v) && CSS.supports("color", v);
+
 function niceStep(max, ticks) {
   const raw = max / ticks || 1;
   const pow = 10 ** Math.floor(Math.log10(raw));
@@ -247,7 +251,9 @@ export class DpGlowChart extends HTMLElement {
   _colors(s, i) {
     const f = FALLBACK[i % FALLBACK.length];
     const dark = this.getAttribute("theme") === "dark";
-    const c = dark ? s.dark || s.colors || f.dark : s.colors || f.colors;
+    const fallback = dark ? f.dark : f.colors;
+    const given = dark ? s.dark || s.colors : s.colors;
+    const c = Array.isArray(given) && given.length ? given.map((v, k) => (isColor(v) ? v : fallback[k % fallback.length])) : fallback;
     return c.length > 1 ? c : [c[0], c[0]];
   }
 
@@ -361,7 +367,7 @@ export class DpGlowChart extends HTMLElement {
     let dots = "";
     // 面积图从最大的系列画起，小系列叠在上面
     d.series.forEach((s, i) => {
-      const [a, b] = this._colors(s, i);
+      const [a, b] = this._colors(s, i).map(esc);
       defs += `<linearGradient id="${id}-s${i}" gradientUnits="userSpaceOnUse" x1="${box.l}" x2="${W - box.r}" y1="0" y2="0"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
       const pts = s.values.map((v, j) => [this._x(j), this._y(v)]);
       const path = pathOf(pts, !area);

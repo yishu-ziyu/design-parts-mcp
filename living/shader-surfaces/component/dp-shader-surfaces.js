@@ -264,7 +264,7 @@ export class DpShaderSurfaces extends HTMLElement {
   _state() {
     const surface = SURFACES.includes(this.getAttribute("surface")) ? this.getAttribute("surface") : "glass";
     const fallbackPalette = { glass: "amber", horizon: "violet", dots: "dusk", print: "honey" }[surface];
-    const name = PALETTES[this.getAttribute("palette")] ? this.getAttribute("palette") : fallbackPalette;
+    const name = Object.hasOwn(PALETTES, this.getAttribute("palette")) ? this.getAttribute("palette") : fallbackPalette;
     const dark = this.getAttribute("theme") === "dark";
     return { surface, dark, colors: PALETTES[name][dark ? "dark" : "light"] };
   }

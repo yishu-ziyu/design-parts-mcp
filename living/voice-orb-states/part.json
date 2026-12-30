@@ -79,15 +79,15 @@
           "name": "look",
           "label": "外观",
           "type": "select",
-          "value": "dither",
+          "value": "glow",
           "options": [
-            {
-              "value": "dither",
-              "label": "抖点"
-            },
             {
               "value": "glow",
               "label": "辉光"
+            },
+            {
+              "value": "dither",
+              "label": "抖点"
             },
             {
               "value": "mosaic",
