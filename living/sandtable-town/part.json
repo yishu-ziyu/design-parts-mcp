@@ -60,7 +60,7 @@
         "file": "component/dp-sandtable-town.js",
         "deps": "无依赖（单个原生 Web Component 模块文件，需要 WebGL2）",
         "install": "将 component/dp-sandtable-town.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-sandtable-town.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-sandtable-town.js';",
-        "usage": "<dp-sandtable-town{{attrs}} light=\"gold\"></dp-sandtable-town>",
+        "usage": "<dp-sandtable-town{{attrs}}></dp-sandtable-town>",
         "attrMap": {
           "light": "light",
           "scan": "scan",

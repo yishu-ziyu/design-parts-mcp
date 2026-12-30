@@ -237,7 +237,7 @@ function frame(now){if(dead)return;if(!visible){raf=0;return}const dt=Math.min(.
   drawPerson(p,px,pz,p.v?Math.atan2((p.bx-p.ax)*(fwd?1:-1),(p.bz-p.az)*(fwd?1:-1)):p.face,moving?Math.sin(now/1000*9+p.ph):0,lit)}
  const dd=new Float32Array(V),dc=dd.length/9;gl.bindBuffer(gl.ARRAY_BUFFER,dyn.b);gl.bufferData(gl.ARRAY_BUFFER,dd,gl.DYNAMIC_DRAW);
  const label=ringEl.checked?'圈内 '+inRange+' 人':'';root.getElementById('count').hidden=!label;if(label!==shown)root.getElementById('count').textContent=shown=label;
- const q=LOOK[host.getAttribute('light')]||LOOK.gold;gl.useProgram(mainP);gl.uniform3fv(U.pe,PE.flat());for(const n of['soft','sat','haze','expo'])gl.useProgram(mainP),gl.uniform1f(U[n],q[n]);gl.uniform3fv(U.hazeCol,q.hazeCol);gl.uniform3fv(U.shadowCol,q.shadow);
+ const v=host.getAttribute('light'),q=Object.hasOwn(LOOK,v)?LOOK[v]:LOOK.gold;gl.useProgram(mainP);gl.uniform3fv(U.pe,PE.flat());for(const n of['soft','sat','haze','expo'])gl.useProgram(mainP),gl.uniform1f(U[n],q[n]);gl.uniform3fv(U.hazeCol,q.hazeCol);gl.uniform3fv(U.shadowCol,q.shadow);
  const h=+sunEl.value,el=1.15-h*.8,az=-.6+h*1.5,sunDir=norm([Math.cos(el)*Math.sin(az+1.6),Math.sin(el),Math.cos(el)*Math.cos(az+1.6)]);
  const lv=look(sunDir.map(v=>v*70),[0,0,0]),L=mul(ortho(42),lv.m);
  gl.enable(gl.DEPTH_TEST);gl.viewport(0,0,SM,SM);gl.useProgram(depthP);gl.uniformMatrix4fv(UL,false,L);
