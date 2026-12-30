@@ -1,0 +1,129 @@
+{
+  "glow": {
+    "how": "原生 SVG 画的图表卡：折线版用左到右的渐变描边，在线底下叠四层不同模糊半径的同色描边做光晕；入场是一个裁切框用 1 秒匀速从左向右揭开；指针移动时吸附最近的数据点，出现毛玻璃提示和扩散圆点，贴近某条线时其他线压暗。面积版用直线分段加淡渐变底，顶部数字可点选只看一条。",
+    "params": {
+      "入场": "1000ms 匀速，从左向右",
+      "光晕层": "模糊 2.5 / 6 / 12 / 20，线宽 3 / 5 / 8 / 12，不透明度 0.7 / 0.45 / 0.28 / 0.18",
+      "线宽": "折线 2px，面积描边 1px",
+      "压暗": "悬停其他线 0.3，图例未选中 0.4",
+      "悬停吸附": "指针距线 14px 内视为指中该线",
+      "网格": "3 3 虚线，约 7 档"
+    },
+    "fit": "产品首页、仪表盘里少量关键指标，希望图表本身有记忆点；两三条走势对比或几档分位值",
+    "avoid": "密集看板或超过 4 条线（光晕互相糊在一起）；需要缩放、框选、上万个点时改用专业图表库；只要朴素对比用 trend-chart；数据含负数（纵轴从 0 起）",
+    "status": "可参考",
+    "aliases": [
+      "发光图表",
+      "发光折线图",
+      "渐变面积图",
+      "glow chart",
+      "glowing line chart",
+      "evil charts"
+    ],
+    "states": [
+      "入场揭开",
+      "静止",
+      "悬停读数",
+      "单线高亮",
+      "图例选中",
+      "减弱动效",
+      "深色"
+    ],
+    "a11y": {
+      "键盘": "绘图区可聚焦，左右方向键、Home、End 逐点读数，Esc 收起；图例是按钮并带 aria-pressed；右上按钮重播",
+      "读屏": "键盘读数经 aria-live 播报标签和各系列数值",
+      "减弱动效": "响应系统 prefers-reduced-motion 与 reduced-motion 属性：直接显示完整图形，停掉扩散圆点和过渡"
+    },
+    "credit": "改写自 legions-developer/evilcharts（https://github.com/legions-developer/evilcharts，commit 4c2dd7c，Copyright (c) 2026 Gurbinder，MIT）；原帖 https://x.com/neropursue/status/2104452032530612371",
+    "code": "component/dp-glow-chart.js、stage/glow.html",
+    "stage": {
+      "page": "stage/glow.html",
+      "name": "发光图表卡",
+      "problem": "视觉与工具",
+      "blurb": "渐变线带一层柔光从左向右画出来，指上去就读数。",
+      "pitch": "给首页和仪表盘里最重要的那张图用：入场、光晕和悬停反馈都配好了，只要填数据，不用引入图表库。",
+      "contrast": {
+        "naive": "单色细线直接出现，指上去没有反应，两条线交叉后分不清谁是谁。",
+        "better": "渐变色加同色柔光区分系列，一秒画入，指哪条哪条亮、数值贴着指针走。"
+      },
+      "tryIt": "在图上左右移动指针，贴近其中一条线看另一条变淡；切到面积版点顶部的 P95；点右上角重播。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 光晕 = 同一条路径叠几层模糊，再盖上清晰的线 */\n<path d=\"…\" stroke=\"url(#g)\" stroke-width=\"5\" opacity=\".45\" filter=\"url(#blur6)\"/>\n<path d=\"…\" stroke=\"url(#g)\" stroke-width=\"2\"/>",
+      "principles": "光晕只放在线上，网格、文字和卡片保持极轻，亮的地方才有意义；反馈跟着指针走，不抢走阅读顺序。",
+      "scenarios": [
+        "收入、回款、留存这类两条走势对比",
+        "接口延迟 P50 到 P99 的分位监控卡"
+      ],
+      "verbs": ["悬停"],
+      "height": 560,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-glow-chart",
+        "file": "component/dp-glow-chart.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-glow-chart.js 复制到项目目录后引入（保留文件头的 MIT 版权声明）：\n\n<script type=\"module\" src=\"./dp-glow-chart.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-glow-chart.js';",
+        "usage": "<dp-glow-chart{{attrs}} heading=\"回款走势\" data='{\"labels\":[\"1月\",\"2月\",\"3月\"],\"series\":[{\"label\":\"回款\",\"values\":[296,371,334]},{\"label\":\"待结\",\"values\":[552,498,557]}]}'></dp-glow-chart>",
+        "attrMap": {
+          "type": "type",
+          "glow": "glow",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "type",
+          "label": "图形",
+          "type": "select",
+          "value": "line",
+          "options": [
+            {
+              "value": "line",
+              "label": "发光折线"
+            },
+            {
+              "value": "area",
+              "label": "分层面积"
+            }
+          ]
+        },
+        {
+          "name": "glow",
+          "label": "光晕（折线）",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

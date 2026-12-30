@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>流式文字五种出现方式 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px 12px; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-stream-text-styles.js"></script>
+</head>
+<body>
+<dp-stream-text-styles id="st"></dp-stream-text-styles>
+<script type="module">
+  await customElements.whenDefined("dp-stream-text-styles");
+  const el = document.getElementById("st");
+  stage.on("effect", (v) => el.setAttribute("effect", v));
+  stage.on("locale", (v) => el.setAttribute("locale", v));
+  stage.on("layout", (v) => (v === "compare" ? el.setAttribute("layout", v) : el.removeAttribute("layout")));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

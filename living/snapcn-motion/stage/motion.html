@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>句中开窗与弧形片墙 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    gap: 14px;
+    padding: 24px 16px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-snapcn-motion.js"></script>
+</head>
+<body>
+<dp-snapcn-motion id="portal" scene="portal"></dp-snapcn-motion>
+<dp-snapcn-motion id="wall" scene="wall"></dp-snapcn-motion>
+<script type="module">
+  await customElements.whenDefined("dp-snapcn-motion");
+  const all = [...document.querySelectorAll("dp-snapcn-motion")];
+  const [portal, wall] = all;
+  stage.on("scene", (v) => { portal.hidden = v === "wall"; wall.hidden = v === "portal"; });
+  stage.on("speed", (v) => all.forEach((el) => el.setAttribute("speed", v)));
+  stage.on("frame", (v) => all.forEach((el) => el.setAttribute("frame", v)));
+  stage.on("reduced", (v) => all.forEach((el) => el.toggleAttribute("reduced-motion", v === "true")));
+  stage.onTheme((t) => all.forEach((el) => el.setAttribute("theme", t)));
+  stage.onReplay(() => all.forEach((el) => el.replay()));
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>暖色着色器材质 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 560px); justify-content: center; align-content: center; gap: 12px; padding: 20px 16px; }
+  .picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .picker button {
+    appearance: none; font: inherit; font-size: 12.5px; cursor: pointer; padding: 9px 4px; border-radius: 999px;
+    border: 1px solid rgba(128, 96, 64, .24); background: transparent; color: inherit;
+    transition: background-color .18s ease-out, border-color .18s ease-out, transform .14s ease-out;
+  }
+  .picker button[aria-pressed="true"] { background: rgba(214, 126, 48, .16); border-color: rgba(214, 126, 48, .7); }
+  .picker button:active { transform: scale(.97); }
+  .picker button:focus-visible { outline: 2px solid #c96f25; outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .picker button:hover { border-color: rgba(214, 126, 48, .7); } }
+  @media (prefers-reduced-motion: reduce) { .picker button { transition: none; } }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-shader-surfaces.js"></script>
+</head>
+<body>
+<dp-shader-surfaces id="ss" surface="glass"></dp-shader-surfaces>
+<div class="picker" role="group" aria-label="材质">
+  <button type="button" data-surface="glass" aria-pressed="true">玻璃拱</button>
+  <button type="button" data-surface="horizon" aria-pressed="false">暮色地平</button>
+  <button type="button" data-surface="dots" aria-pressed="false">点阵波</button>
+  <button type="button" data-surface="print" aria-pressed="false">网点印刷</button>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-shader-surfaces");
+  const el = document.getElementById("ss");
+  const buttons = [...document.querySelectorAll("[data-surface]")];
+  const pick = (v) => {
+    el.setAttribute("surface", v);
+    for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.surface === v));
+  };
+  for (const b of buttons) b.addEventListener("click", () => pick(b.dataset.surface));
+  stage.on("surface", pick);
+  stage.on("palette", (v) => (v === "auto" ? el.removeAttribute("palette") : el.setAttribute("palette", v)));
+  for (const name of ["speed", "intensity", "grain"]) stage.on(name, (v) => el.setAttribute(name, v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.on("fallback", (v) => el.toggleAttribute("fallback", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

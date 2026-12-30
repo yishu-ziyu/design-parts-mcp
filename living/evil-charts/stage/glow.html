@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>发光图表卡 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 520px); justify-content: center; align-content: safe center; gap: 16px; padding: 24px 16px; }
+  dp-glow-chart[hidden] { display: none; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-glow-chart.js"></script>
+</head>
+<body>
+<dp-glow-chart id="line" heading="回款走势" data='{"labels":["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"],"series":[{"label":"回款","colors":["#f97316","#ec4899"],"dark":["#fb923c","#f472b6"],"values":[296,371,334,448,512,479,566,628,590,671,622,694]},{"label":"待结","colors":["#0891b2","#7c3aed"],"dark":["#22d3ee","#a78bfa"],"values":[552,498,557,466,402,437,368,322,351,289,327,258]}],"stats":[{"label":"本月","value":"¥86,240","delta":"+7.9%","sub":"上月 79,926"},{"label":"全年","value":"¥912,600","delta":"+3.4%","sub":"去年 882,590"}],"rows":[{"label":"杭州","value":"42,180"},{"label":"成都","value":"31,760"}]}'></dp-glow-chart>
+<dp-glow-chart id="area" type="area" heading="接口延迟分位" unit="ms" axis-label="时间（UTC）" data='{"labels":["13:06","13:07","13:08","13:09","13:10","13:11","13:12","13:13","13:14","13:15","13:16","13:17","13:18","13:19","13:20","13:21","13:22","13:23","13:24","13:25","13:26","13:27","13:28","13:29","13:30","13:31","13:32","13:33","13:34"],"series":[{"label":"P99","colors":["#f87171"],"dark":["#D41F12"],"values":[186,197,183,190,207,189,178,196,212,193,200,218,229,274,309,286,250,214,203,191,188,197,209,193,182,198,207,196,206]},{"label":"P95","colors":["#fbbf24"],"dark":["#F37A00"],"values":[90,97,88,93,102,91,89,93,102,96,96,106,107,129,146,133,120,101,98,95,91,97,99,94,91,95,101,93,100]},{"label":"P75","colors":["#60a5fa"],"dark":["#62C9D4"],"values":[44,48,43,46,45,44,45,44,49,43,46,51,49,57,59,58,55,47,47,43,44,48,46,46,41,46,49,44,48]},{"label":"P50","colors":["#93c5fd"],"dark":["#007292"],"values":[21,19,20,23,20,22,18,21,23,20,22,20,22,26,24,25,21,22,23,20,22,19,21,23,19,22,19,21,23]}]}' hidden></dp-glow-chart>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-glow-chart");
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) addEventListener(t, () => (armed = true), { capture: true, once: true });
+  const sfx = (id) => armed && kit.play(id);
+  const all = [...document.querySelectorAll("dp-glow-chart")];
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.on("type", (v) => {
+    all.forEach((el) => (el.hidden = el.id !== v));
+    document.getElementById(v)?.replay();
+    sfx("tick");
+  });
+  stage.on("glow", (v) => all[0].setAttribute("glow", v === "false" ? "off" : "on"));
+  stage.on("reduced", (v) => all.forEach((el) => el.toggleAttribute("reduced-motion", v === "true")));
+  stage.onTheme((t) => all.forEach((el) => el.setAttribute("theme", t)));
+  stage.onReplay(() => { all.forEach((el) => el.replay()); sfx("tick"); });
+</script>
+</body>
+</html>

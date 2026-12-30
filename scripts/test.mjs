@@ -281,8 +281,8 @@ async function runSuite(envLabel, env) {
       const html = fs.readFileSync(tmpOut, "utf8");
       fs.rmSync(tmpOut);
       t.assert(
-        built.onWall === 122 && built.readyCount >= 121 && built.sites > 50 && html.includes("window.PARTS = ") && !html.includes("/*__DATA__*/"),
-        "build 生成网站：122 个上墙组件数据已内联",
+        built.onWall === 128 && built.readyCount >= 127 && built.sites > 50 && html.includes("window.PARTS = ") && !html.includes("/*__DATA__*/"),
+        "build 生成网站：128 个上墙组件数据已内联",
         JSON.stringify(built)
       );
       // 防止前端脚本出现语法错误导致页面空白（真实回归防护）
@@ -293,7 +293,7 @@ async function runSuite(envLabel, env) {
         try { new Function(code); } catch (err) { jsSyntaxOk = false; jsSyntaxErr = err.message; break; }
       }
       t.assert(jsSyntaxOk, "生成的 Studio 页面内联脚本全部通过 JS 语法解析", jsSyntaxErr);
-      // 全量专业化校验：全部上墙零件含变体下拉、深色支持、产品文案与可交付源码，且至少 121 个已封装独立组件
+      // 全量专业化校验：全部上墙零件含变体下拉、深色支持、产品文案与可交付源码，且至少 127 个已封装独立组件
       const dataMatch = html.match(/window\.PARTS = (\{[\s\S]*?\});\n<\/script>/);
       const galleryData = dataMatch ? JSON.parse(dataMatch[1]) : null;
       const missingMeta = (galleryData?.parts ?? []).filter(
@@ -310,8 +310,8 @@ async function runSuite(envLabel, env) {
         (x) => x?.component?.tag && x?.component?.install && x?.component?.usage
       ).length;
       t.assert(
-        galleryData?.parts?.length === 122 && readyCompCount >= 121 && missingMeta.length === 0,
-        "全部 122 个上墙零件含变体下拉、深色支持、产品文案与源码，且 ≥121 个含完整独立组件元数据",
+        galleryData?.parts?.length === 128 && readyCompCount >= 127 && missingMeta.length === 0,
+        "全部 128 个上墙零件含变体下拉、深色支持、产品文案与源码，且 ≥127 个含完整独立组件元数据",
         JSON.stringify({ total: galleryData?.parts?.length, readyCompCount, missing: missingMeta.map((x) => x.id) })
       );
       const { PROBLEM_GROUPS } = await import("../server/library.js");
@@ -696,11 +696,11 @@ async function runSuite(envLabel, env) {
         await new Promise((r) => srv.close(r));
       }
     } else {
-      // 独立仓库模式（无本机 Design note）：全部 122 个组件、旗舰样板、16 个 Web Audio 音效与公开文章均可直接运行，私人素材平滑为空
+      // 独立仓库模式（无本机 Design note）：全部 128 个组件、旗舰样板、16 个 Web Audio 音效与公开文章均可直接运行，私人素材平滑为空
       const sr = c.json((await c.callTool("search_parts", { query: "滑块" })).text);
       t.assert(Array.isArray(sr.references) && sr.references.length === 0, "独立仓库模式无参考站目录时 references 为空", sr.references?.length);
       const readyList = c.json((await c.callTool("search_parts", { query: "", readyOnly: true })).text);
-      t.assert(readyList.results?.length >= 121, "独立仓库模式直接返回全部 ≥121 个独立封装组件", readyList.results?.length);
+      t.assert(readyList.results?.length >= 127, "独立仓库模式直接返回全部 ≥127 个独立封装组件", readyList.results?.length);
       const { buildGallery } = await import("../server/gallery.js");
       const { collectStudioAssets } = await import("../server/studio-assets.js");
       const { resolveRoot } = await import("../server/library.js");
@@ -708,7 +708,7 @@ async function runSuite(envLabel, env) {
       const tmpOut = path.join(os.tmpdir(), `design-parts-standalone-${process.pid}.html`);
       const built = buildGallery(standaloneRoot, { out: tmpOut });
       fs.rmSync(tmpOut);
-      t.assert(built.onWall === 122 && built.readyCount >= 121, "独立仓库模式 buildGallery 直接构建全部 122 个上墙组件", JSON.stringify(built));
+      t.assert(built.onWall === 128 && built.readyCount >= 127, "独立仓库模式 buildGallery 直接构建全部 128 个上墙组件", JSON.stringify(built));
       const snapStudio = collectStudioAssets(standaloneRoot);
       t.assert(
         snapStudio.works?.length === 1 &&
