@@ -276,3 +276,8 @@ button.back {
   gap: 8px;
   margin-top: 14px;
 }
+
+@media (max-width: 760px) {
+  .sidebar nav.note-list { max-height: min(28vh, 220px); overflow-y: auto; }
+  main .breadcrumb { display: flex; flex-wrap: wrap; }
+}
