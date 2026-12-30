@@ -1,6 +1,6 @@
 # Design parts · Studio 组件库索引
 
-本目录是 Studio 全部可复用上墙组件（122 件 / 109 个目录）的唯一真源。
+本目录是 Studio 全部可复用上墙组件（127 件 / 114 个目录）的唯一真源。
 命令 `design-parts search / get / source / build / open` 与 MCP 工具默认直接读取这里，无需同步副本。
 
 货架页：[index.html](index.html)（由 `design-parts build` 生成，不手改）
@@ -118,6 +118,11 @@
 | [thought-preview/index.html](thought-preview/index.html) | 输入框边打字边给含糊词和数值标色，再从框里长出抽屉，问你说的是不是这一块，并用斜线标出会改到的区域。 | 用户要描述界面改动但说不准名字，发送前想先确认智能体理解对了时。 | 复刻 |
 | [transcript-reader/index.html](transcript-reader/index.html) | 视频转录稿变成可拖动的文档，按住正文上下拖就能跳进度。 | 做长视频、播客或会议记录的阅读器时用。 | 复刻 |
 | [trace/index.html](trace/index.html) | Agent 依次查五个来源：每步长出一行在扫光，结果卡开两张收一张，答案逐词流出，最后整串收成「Ran 2 searches and read 3 sources」 | Agent / AI 助手展示工具调用过程、思考轨迹、引用来源。`?t=` 能和原视频逐秒对帧 | 复刻 |
+| [glass-folder-fan/index.html](glass-folder-fan/index.html) | 磨砂玻璃文件夹扇：文件夹朝指针倾斜，点开后文件像手牌一样扇形展开，可抽一张换到最前，可上锁 | 相册、交付物、素材夹等少量值得翻看的文件或作品集合 | 可参考 |
+| [rubber-band-drawer/index.html](rubber-band-drawer/index.html) | 橡皮筋抽屉：往上硬拽越拉越沉，轻甩按手速停到收起、半开或全开，回弹途中能接住 | 地图详情、筛选、播放队列等需要手感的多档抽屉 | 可参考 |
+| [grad-nav-hover/index.html](grad-nav-hover/index.html) | 悬停加粗不撑宽的导航：指到哪一项哪一项变黑变粗，旁边的链接纹丝不动 | 导航、标签、目录想在悬停时加粗又不想整排抖动时 | 可参考 |
+| [middle-truncate/index.html](middle-truncate/index.html) | 文件名中间截断：列表变窄时长文件名省略中间，版本号和扩展名一直看得见 | 文件列表、附件、下载项里名字开头相同、区别在结尾时 | 可参考 |
+| [lenticular-card/index.html](lenticular-card/index.html) | 光栅卡：卡片跟着指针倾斜，两幅画沿细竖条一点点换过去 | 一张卡想藏两面画面（前后对比、白天黑夜、收藏卡彩蛋）又不想整张翻面时 | 可参考 |
 
 
 ## 零件：反馈 / 按压 / 控件
@@ -245,6 +250,7 @@
 | 确认识别结果的抽屉 | [food-diary-timeline#sheet](food-diary-timeline/index.html#sheet) | 点相机按钮后 |
 | 方向键提前露出下一项 / keyboard navigation / 方向键 | [list-peek#view](list-peek/index.html#view) | 面板里连按向下 |
 | 滑出摘录面板、高亮写进摘录 | [transcript-reader#panel](transcript-reader/index.html#panel) | 右边，点右上角最右的按钮 |
+| 橡皮筋抽屉 / 惯性多档抽屉 / rubber band drawer | [rubber-band-drawer#drawer](rubber-band-drawer/index.html#drawer) | 往上拽过头、下甩跨档、回弹中接住 |
 
 ### 通用控件（essentials）
 
@@ -294,6 +300,8 @@
 | 按日期串起的时间线 | [food-diary-timeline#tl](food-diary-timeline/index.html#tl) | 主页列表 |
 | 让定高列表露出半行 | [list-peek#pal](list-peek/index.html#pal) | ⌘K 打开的面板底边 |
 | 给滚动列表加渐隐 | [icon-toggles#scroll](icon-toggles/index.html#scroll) | 滚动设置列表看顶底 |
+| 磨砂玻璃收纳夹扇 / 手牌展开 / glass folder fan | [glass-folder-fan#fan](glass-folder-fan/index.html#fan) | 点开文件夹，抽一张换到最前 |
+| 中间截断 / 长名称缩略 / middle truncation | [middle-truncate#list](middle-truncate/index.html#list) | 拖卡片变窄，对比末尾省略 |
 
 ### 通用控件（essentials）
 
@@ -453,6 +461,7 @@
 | 选中段撑开的分段控件 | [food-diary-timeline#tabs](food-diary-timeline/index.html#tabs) | 顶部五个图标 |
 | 目录跟随播放和屏幕 | [transcript-reader#toc](transcript-reader/index.html#toc) | 左边的章节 |
 | 回到当前位置胶囊 / jump to live / scroll anchoring | [transcript-reader#now](transcript-reader/index.html#now) | 滚动正文后底部出现 |
+| 悬停加粗不撑宽 / 可变字体 GRAD / bold on hover without layout shift | [grad-nav-hover#nav](grad-nav-hover/index.html#nav) | 左右对照悬停，看邻居挤动读数 |
 
 ### 通用控件（essentials）
 
@@ -609,6 +618,7 @@
 | 打字时标出关键词 | [thought-preview#input](thought-preview/index.html#input) | 输入 make the side panel have 24px padding |
 | 让用户消除歧义 | [thought-preview#yn](thought-preview/index.html#yn) | 点 No，再按方向键，再点 Yes |
 | 视频置顶边看边读 | [transcript-reader#player](transcript-reader/index.html#player) | 中间顶部的视频 |
+| 光栅卡 / 变画卡 / lenticular card | [lenticular-card#flip](lenticular-card/index.html#flip) | 指针左右移动，停在中间看条纹 |
 
 ### 精选动效与微转场组件
 

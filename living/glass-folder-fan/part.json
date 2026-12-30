@@ -1,0 +1,107 @@
+{
+  "fan": {
+    "how": "文件夹分三层：彩色背板、露出一截的文件卡、磨砂玻璃前袋（clip-path 裁成带台阶的外形，backdrop-filter 模糊后面的卡）。指针位置换算成整只文件夹的 rotateX / rotateY，高光跟着走。点开后每张卡按序号算出横移、抬高和转角，弹性缓动错峰展开；点某张卡就把它换到最上层并合上。",
+    "params": {
+      "倾斜上限": "合上 11°，展开 5°（perspective 800px）",
+      "扇形": "横向最多 ±72px，转角 ±13°，抬高约 90–112px，缩到 0.84",
+      "缓动": "cubic-bezier(.3,1.32,.5,1) 0.5s，每张错开 28ms",
+      "玻璃": "blur(13px) saturate(1.55)"
+    },
+    "fit": "数量不多、值得翻一翻的文件或作品集合：相册、交付物、素材夹、收藏夹入口",
+    "avoid": "几十上百个文件的管理列表，或需要并排比较、批量选择的场景",
+    "status": "可参考",
+    "aliases": [
+      "磨砂玻璃收纳夹",
+      "收纳夹扇形展开",
+      "手牌展开",
+      "glass folder",
+      "folder fan",
+      "收纳夹倾斜"
+    ],
+    "states": [
+      "合上露出卡边",
+      "指针靠近时倾斜",
+      "扇形展开",
+      "悬停抽起单张",
+      "选中换到最前",
+      "锁定",
+      "减弱动效"
+    ],
+    "a11y": {
+      "键盘": "文件夹与右下按钮是原生 button，Enter/Space 开合；展开后 Tab 可到每张卡，聚焦即抽起；Esc 合上并把焦点还给文件夹",
+      "读屏": "文件夹按钮读名称与项数并带 aria-expanded；合上时卡片区 inert",
+      "减弱动效": "不倾斜、不过渡，开合直接切换"
+    },
+    "credit": "交互灵感来自 Himanshu Hingorani（@himanshubuildss）：https://x.com/himanshubuildss/status/2131334752519258532 。代码与卡面图案从零自写，未使用原作代码与素材。",
+    "code": "component/dp-glass-folder-fan.js、stage/folders.html",
+    "stage": {
+      "page": "stage/folders.html",
+      "name": "磨砂玻璃文件夹扇",
+      "problem": "视觉与工具",
+      "blurb": "磨砂玻璃文件夹朝指针倾斜，点开后文件像手牌一样扇形展开，可抽出一张放到最前。",
+      "pitch": "把一叠文件做成拿得起来的实物：合上时从玻璃后透出颜色和标题，点开像握牌一样摊开，选中的那张回到最上面。",
+      "contrast": {
+        "naive": "扁平文件夹图标点一下直接跳到列表页，里面有什么、刚才选了哪张都看不出来。",
+        "better": "玻璃后透出内容颜色，原地扇形摊开，抽中的一张换到最前，合上后封面跟着变。"
+      },
+      "tryIt": "指针在文件夹上移动看倾斜和高光；点开后悬停一张、点它抽到最前；中间那只点右下的锁。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* k：从左到右的序号；t 归一到 -1…1 */\nt = k / (n - 1) * 2 - 1;\nx = t * min(72, 32 * (n - 1));  y = -106 + 16 * t * t - 6 * t;  r = t * 13deg;",
+      "principles": "展开要像手里的牌：同一个支点、弧线抬高、前一张压后一张；玻璃只模糊、不抢字。",
+      "scenarios": [
+        "作品集或相册入口",
+        "项目交付物、素材包的预览",
+        "需要上锁状态的私密文件夹"
+      ],
+      "verbs": [
+        "悬停",
+        "选择"
+      ],
+      "height": 400,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-glass-folder-fan",
+        "file": "component/dp-glass-folder-fan.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-glass-folder-fan.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-glass-folder-fan.js\"></script>\n\n// Vite 等构建工具中直接导入即可注册标签\nimport './dp-glass-folder-fan.js';",
+        "usage": "<dp-glass-folder-fan{{attrs}} heading=\"采风相册\" tone=\"sand\" items='[{\"title\":\"沙丘傍晚\",\"art\":\"dunes\"},{\"title\":\"走访笔记\",\"art\":\"note\"},{\"title\":\"盐湖清晨\",\"art\":\"salt\"}]'></dp-glass-folder-fan>",
+        "attrMap": {
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

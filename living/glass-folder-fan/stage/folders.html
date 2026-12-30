@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>磨砂玻璃文件夹扇 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 100vh; margin: 0; padding: 20px 12px;
+    background: radial-gradient(120% 90% at 50% 20%, #fdfcfa, #f1ede7); }
+  :root[data-theme="dark"] body { background: radial-gradient(120% 90% at 50% 20%, #2a2522, #151312); }
+  .shelf { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 64px; row-gap: 8px; padding-bottom: 24px; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-glass-folder-fan.js"></script>
+</head>
+<body>
+<div class="shelf">
+  <dp-glass-folder-fan heading="采风相册" tone="sand" items='[{"title":"沙丘傍晚","meta":"RAW · 24 MB","art":"dunes"},{"title":"走访笔记","meta":"","art":"note"},{"title":"盐湖清晨","meta":"RAW · 31 MB","art":"salt"},{"title":"压花标本","meta":"JPG · 8 MB","art":"bloom"}]'></dp-glass-folder-fan>
+  <dp-glass-folder-fan heading="校样" tone="sage" action="lock" items='[{"title":"叶影版式","meta":"PDF · 6 MB","art":"leaf"},{"title":"版面批注","meta":"","art":"note"},{"title":"配色打样","meta":"PDF · 2 MB","art":"swatch"},{"title":"封面草案","meta":"AI · 12 MB","art":"cover"}]'></dp-glass-folder-fan>
+  <dp-glass-folder-fan heading="夜间素材" tone="night" label="top" action="none" items='[{"title":"霓虹雨巷","meta":"4K · 0:42","art":"lanes"},{"title":"环境声","meta":"WAV · 2:32","art":"wave"},{"title":"港口灯火","meta":"4K · 1:08","art":"harbour"}]'></dp-glass-folder-fan>
+</div>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-glass-folder-fan");
+  const kit = createSoundKit({ volume: 0.4 });
+  let muted = true;
+  stage.on("sound", (v) => { muted = v !== "true"; kit.setMuted(muted); });
+  const all = [...document.querySelectorAll("dp-glass-folder-fan")];
+  for (const t of ["dp-toggle", "dp-select", "dp-lock"]) addEventListener(t, () => !muted && kit.play("tick"));
+  stage.on("reduced", (v) => all.forEach((el) => el.toggleAttribute("reduced-motion", v === "true")));
+  stage.onTheme((t) => all.forEach((el) => el.setAttribute("theme", t)));
+  stage.onReplay(() => {
+    all.forEach((el) => { el.removeAttribute("locked"); el.close(); });
+    setTimeout(() => all[0].open(), 320);
+  });
+</script>
+</body>
+</html>

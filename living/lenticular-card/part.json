@@ -1,0 +1,146 @@
+{
+  "flip": {
+    "how": "卡面是一张 Canvas：两幅画面各画好一份，再按固定条距切成细竖条。每一条里第二幅占多宽由卡片转角决定，左右两端的条略有先后，切换像从一侧扫到另一侧。卡片本体用弹簧跟随指针做 3D 倾斜，上面叠一层透镜棱线和一道反光。",
+    "params": {
+      "条距": "默认 4px（pitch，2–16）",
+      "最大倾角": "水平 20°，垂直为其 0.7 倍；透视 900px",
+      "静止位置": "归一化角度 x=-0.6（完整显示第一幅），y=0.08",
+      "切换区间": "x 在 -0.24 到 0.24 之间交错",
+      "左右视差": "首尾两条相差 0.34",
+      "弹簧": "刚度 170、阻尼 24"
+    },
+    "fit": "收藏卡、会员卡、前后对比、「睡着/醒来」这类成对画面的单张重点展示",
+    "avoid": "列表里同时铺很多张（每张每帧都要重绘）；需要两幅内容都能随时读清的信息，尤其是文字",
+    "status": "可参考",
+    "aliases": [
+      "光栅卡",
+      "变画卡",
+      "立体变换卡",
+      "lenticular card",
+      "lenticular flip"
+    ],
+    "states": [
+      "静置（第一幅）",
+      "两幅条纹交错",
+      "转到位（第二幅）",
+      "回正中",
+      "减弱动效（点按直接换面）"
+    ],
+    "a11y": {
+      "键盘": "卡片是 slider：左右/上下方向键分步转动，Home/Esc 回第一面，End 到第二面，回车或空格翻面",
+      "读屏": "aria-label 含画面名，aria-valuetext 报「第一面/两面交错/第二面」",
+      "减弱动效": "不倾斜、不跟随悬停、无反光；点按或回车直接换面",
+      "触屏": "横向拖动转卡，纵向仍可滚动页面，轻点翻面"
+    },
+    "credit": "交互观感参考 X @nono_ai_archive 的演示（https://x.com/nono_ai_archive/status/2129161358646317428）。代码和四组画面均为本库自写，未使用原作源码、画面或文案；实现方式是看视频推测的。",
+    "code": "component/dp-lenticular-card.js、stage/flip.html",
+    "stage": {
+      "page": "stage/flip.html",
+      "name": "光栅卡",
+      "problem": "视觉与工具",
+      "blurb": "转一转，打盹的猫就睁眼招手：两幅画沿细竖条一点点换过去。",
+      "pitch": "想让一张卡藏两面内容时，不必整张翻过去。指针移动，卡片跟着倾斜，画面像实体光栅印刷那样按细条切换，停在中间还能看到两幅交错。",
+      "contrast": {
+        "naive": "两张图直接淡入淡出，看起来只是换图，没有实物感。",
+        "better": "按细竖条改变两幅画的占比，配上棱线、反光和倾斜，像手里真有一张光栅卡。"
+      },
+      "tryIt": "把指针从舞台左边慢慢移到右边，停在中间看条纹；点四周虚化的小卡换画面。",
+      "sounds": [],
+      "formula": "/* 每条透镜里，第二幅画面占的宽度随角度增加 */\nm  = smoothstep(-0.24, 0.24, x + (i/(n-1) - 0.5) * 0.34);\nbw = round(lensWidth * m);\nctx.drawImage(B, x0, 0, bw, H, x0, 0, bw, H); // 盖在完整的 A 上",
+      "principles": "变化由手控制、随时可停可退；静止时只露一幅完整画面，条纹只在过渡中出现。",
+      "scenarios": [
+        "收藏卡与周边展示",
+        "产品前后对比或白天/夜间预览",
+        "邀请函、纪念卡里的小彩蛋"
+      ],
+      "verbs": [
+        "悬停",
+        "拖动"
+      ],
+      "height": 560,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-lenticular-card",
+        "file": "component/dp-lenticular-card.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-lenticular-card.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-lenticular-card.js\"></script>\n\n// Vite 等项目中\nimport './dp-lenticular-card.js';",
+        "usage": "<dp-lenticular-card{{attrs}} src-a=\"./day.jpg\" src-b=\"./night.jpg\" heading=\"日与夜\"></dp-lenticular-card>",
+        "attrMap": {
+          "art": "art",
+          "pitch": "pitch",
+          "tilt": "max-tilt",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "art",
+          "label": "画面",
+          "type": "select",
+          "value": "cat",
+          "options": [
+            {
+              "value": "cat",
+              "label": "打盹的猫"
+            },
+            {
+              "value": "bloom",
+              "label": "花开"
+            },
+            {
+              "value": "night",
+              "label": "日与夜"
+            },
+            {
+              "value": "aura",
+              "label": "虹晕"
+            }
+          ]
+        },
+        {
+          "name": "pitch",
+          "label": "条距",
+          "type": "range",
+          "min": 2,
+          "max": 12,
+          "step": 1,
+          "value": 4,
+          "unit": "px"
+        },
+        {
+          "name": "tilt",
+          "label": "最大倾角",
+          "type": "range",
+          "min": 0,
+          "max": 32,
+          "step": 1,
+          "value": 20,
+          "unit": "°"
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

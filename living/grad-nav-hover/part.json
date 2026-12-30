@@ -1,0 +1,109 @@
+{
+  "nav": {
+    "how": "导航链接悬停时只调可变字体的 GRAD 轴，让笔画变粗而字宽不变，邻居不会被推动。内嵌裁剪过的 Roboto Flex（约 40KB）；中文等没有 GRAD 轴的文字改用细描边。",
+    "params": {
+      "GRAD": "静止 0，悬停 150（字体上限）",
+      "过渡": "160ms，cubic-bezier(0.22, 1, 0.36, 1)",
+      "颜色": "次级墨色 → 正墨色",
+      "宽度实测": "HomeProductsResources 的总字宽：GRAD 0 与 150 均为 23084 单位，字重 700 为 24462（宽约 6%）"
+    },
+    "fit": "横向导航、分段标签、目录等一行里挤着多个可悬停文字的地方",
+    "avoid": "必须用没有 GRAD 轴的品牌字体时；中文为主的界面只能得到描边近似",
+    "status": "可参考",
+    "aliases": [
+      "悬停加粗",
+      "导航 hover",
+      "可变字体 GRAD",
+      "bold on hover without layout shift",
+      "grade axis"
+    ],
+    "states": [
+      "静止",
+      "悬停",
+      "键盘聚焦",
+      "按下",
+      "当前页"
+    ],
+    "a11y": {
+      "键盘": "链接是原生 a 标签，可 Tab 聚焦，聚焦时同样加深并显示描边框",
+      "读屏": "外层是带名称的 nav，当前页用 aria-current=page",
+      "减弱动效": "系统设置或 reduced-motion 属性开启时去掉过渡，直接切换"
+    },
+    "credit": "做法参考 @gabriell_lab 的公开帖子（https://x.com/gabriell_lab/status/2113978631127253395），代码与画面自写（MIT）。内嵌字体 Roboto Flex，Copyright 2017 The Roboto Flex Project Authors，SIL OFL 1.1。",
+    "code": "component/dp-grad-nav-hover.js、stage/nav.html",
+    "stage": {
+      "page": "stage/nav.html",
+      "name": "悬停加粗不撑宽",
+      "problem": "基础控件",
+      "blurb": "鼠标指到哪一项，哪一项变黑变粗，旁边的链接一像素都不挪。",
+      "pitch": "想让导航悬停时更醒目，但加粗字重会把后面的链接挤开。改用可变字体的 GRAD 轴，笔画加重而字宽保持原样。",
+      "contrast": {
+        "naive": "悬停时把 font-weight 改成 700，这一项变宽，后面整排跟着抖一下。",
+        "better": "悬停时只把 GRAD 调到 150，看起来一样加粗，整排位置不变。"
+      },
+      "tryIt": "把鼠标在两张卡的链接上来回扫，看虚线参照和右上角的挤动读数。",
+      "sounds": [],
+      "formula": "a { font-variation-settings: \"GRAD\" 0; transition: font-variation-settings 160ms cubic-bezier(.22,1,.36,1); }\n@media (hover: hover) and (pointer: fine) {\n  a:hover { font-variation-settings: \"GRAD\" 150; }\n}",
+      "principles": "悬停反馈只改变墨量和颜色，不改变占位：布局稳定时，眼睛才能盯住要点的目标。",
+      "scenarios": [
+        "官网顶部导航与文档侧栏目录",
+        "标签页、面包屑等紧挨着排列的文字按钮"
+      ],
+      "verbs": [
+        "悬停"
+      ],
+      "height": 440,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-grad-nav-hover",
+        "file": "component/dp-grad-nav-hover.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件，字体内嵌，OFL 1.1）",
+        "install": "将 component/dp-grad-nav-hover.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-grad-nav-hover.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-grad-nav-hover.js';",
+        "usage": "<dp-grad-nav-hover{{attrs}}>\n  <span slot=\"brand\">品牌名</span>\n  <a href=\"/\">Home</a>\n  <a href=\"/products\">Products</a>\n  <a href=\"/resources\">Resources</a>\n</dp-grad-nav-hover>",
+        "attrMap": {
+          "theme": "theme",
+          "grade": "grade",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "grade",
+          "label": "悬停 GRAD",
+          "type": "range",
+          "min": 0,
+          "max": 150,
+          "step": 5,
+          "value": 150,
+          "unit": ""
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-grad-nav-hover.js",
+        "stage/nav.html"
+      ]
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "drawer": {
+    "how": "贴底抽屉三档停靠：拖动跟手，越过两端按橡皮筋公式越拉越沉；松手用最近约 90ms 的手速按减速度预测落点，吸到最近一档，再带着初速度做弹簧回位，半路按住立刻接手。",
+    "params": {
+      "停靠档": "26px（收起露把手）、容器高度的 0.52、0.84",
+      "橡皮筋系数": "0.55，参照长度为容器高度的 0.35",
+      "惯性衰减率": "0.998",
+      "手速窗口": "90ms，停住超过 80ms 归零，上限 6000px/s",
+      "弹簧": "周期 0.38s；手速大于 350px/s 时阻尼比 0.8，否则 1",
+      "停止条件": "偏差 < 0.3px 且速度 < 6px/s"
+    },
+    "fit": "需要手感的多档抽屉：地图详情、筛选、播放队列",
+    "avoid": "需要焦点圈定和遮罩点击关闭的正式模态框；长列表需要滚到顶后顺势下拉收起的场景",
+    "status": "可参考",
+    "aliases": [
+      "橡皮筋抽屉",
+      "手势抽屉",
+      "惯性抽屉",
+      "rubber band drawer",
+      "momentum drawer"
+    ],
+    "states": [
+      "收起",
+      "半开",
+      "全开",
+      "拖动中",
+      "越界受阻",
+      "回弹中（可接住）"
+    ],
+    "a11y": {
+      "键盘": "把手可聚焦：回车或空格循环换档，上下键逐档，Home 全开，End 或 Esc 收起",
+      "读屏": "把手同步 aria-expanded，收起时正文 inert",
+      "减弱动效": "松手直接到位，不做弹簧与过渡"
+    },
+    "credit": "自写实现（MIT）。灵感来自 Emil Kowalski 的公开帖子 https://x.com/emilkowalski/status/2119406396160540738，未使用其代码与画面。",
+    "code": "component/dp-rubber-drawer.js、stage/drawer.html",
+    "stage": {
+      "page": "stage/drawer.html",
+      "name": "橡皮筋抽屉",
+      "problem": "反馈与手势",
+      "blurb": "往上拽会发沉，轻轻一甩就换档，飞到半路还能接住。",
+      "pitch": "手机上的底部抽屉好不好用，差别全在手上：到头了要有阻力而不是撞墙，甩一下要顺着力气走，反悔时要抓得回来。旁边放了普通写法可直接对比。",
+      "contrast": {
+        "naive": "拉到头硬生生卡住，松手只看停在哪里，快速一甩照样弹回原处，动画定时长、和手速无关。",
+        "better": "到头越拉越沉，甩动按手速预测落点，回位弹簧接着手指的速度走，中途随时接手。"
+      },
+      "tryIt": "先把右边抽屉往上硬拽，再小幅快速往下甩一下，趁它没停稳时按住。",
+      "formula": "/* 越界阻尼 */\nshown = (x * d * 0.55) / (d + 0.55 * x);\n\n/* 按手速预测落点，再吸到最近一档 */\nprojected = height + (velocity / 1000) * (0.998 / (1 - 0.998));\n\n/* 带初速度的弹簧 */\nv += (-w * w * (h - target) - 2 * zeta * w * v) * dt;\nh += v * dt;",
+      "principles": "手指按着时一比一跟随，边界用渐增阻力表达「到头了」；松手把速度当作意图，落点由惯性预测而非当前位置决定；只有带力气的松手才给一点回弹。",
+      "scenarios": [
+        "地图地点详情：收起只露把手，一甩到半开看摘要",
+        "播放队列或筛选面板：用力上甩直接跨到全开"
+      ],
+      "verbs": [
+        "拖动",
+        "滑动"
+      ],
+      "height": 520,
+      "supportsDark": true,
+      "sounds": [
+        "thud"
+      ],
+      "component": {
+        "tag": "dp-rubber-drawer",
+        "file": "component/dp-rubber-drawer.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "复制 component/dp-rubber-drawer.js 到项目后引入：\n\n<script type=\"module\" src=\"./dp-rubber-drawer.js\"></script>",
+        "usage": "<dp-rubber-drawer{{attrs}}>\n  <div>背景内容</div>\n  <div slot=\"sheet\">抽屉内容</div>\n</dp-rubber-drawer>",
+        "attrMap": {
+          "theme": "theme",
+          "rubber": "rubber",
+          "momentum": "momentum",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "rubber",
+          "label": "越界松紧",
+          "type": "range",
+          "min": 0.15,
+          "max": 1,
+          "step": 0.05,
+          "value": 0.55
+        },
+        {
+          "name": "momentum",
+          "label": "惯性",
+          "type": "range",
+          "min": 0.99,
+          "max": 0.999,
+          "step": 0.001,
+          "value": 0.998
+        },
+        {
+          "name": "--dp-radius",
+          "label": "圆角",
+          "type": "range",
+          "min": 0,
+          "max": 32,
+          "step": 1,
+          "value": 22,
+          "unit": "px"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-rubber-drawer.js",
+        "stage/drawer.html"
+      ]
+    }
+  }
+}

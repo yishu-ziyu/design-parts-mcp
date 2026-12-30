@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>橡皮筋抽屉 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { padding: 16px; }
+  main { display: grid; justify-items: center; gap: 18px; }
+  .hint { margin: 0; font-size: 12px; color: var(--muted); }
+  .hint b { font-weight: 500; color: var(--accent); }
+  .row { display: flex; gap: clamp(16px, 8vw, 72px); }
+  .col { margin: 0; display: grid; justify-items: center; gap: 16px; }
+  .phone { width: 196px; padding: 5px; border-radius: 34px; background: var(--surface); box-shadow: var(--shadow-card); }
+  dp-rubber-drawer { height: 372px; border-radius: 29px; overflow: hidden; --dp-surface-subtle: #f5f4f2; }
+  :root[data-theme="dark"] dp-rubber-drawer { --dp-surface-subtle: #141517; }
+  figcaption { padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--accent-soft); color: var(--accent); }
+  .col-plain figcaption { background: var(--wash); color: var(--muted); }
+  .page { padding: 46px 18px; }
+  .body { padding: 8px 18px 20px; }
+  .bar, .block { display: block; border-radius: 999px; background: var(--wash); }
+  .bar { height: 9px; margin-bottom: 11px; }
+  .bar.t { width: 46%; height: 11px; margin-bottom: 18px; background: color-mix(in srgb, var(--ink) 15%, transparent); }
+  .bar.w { width: 82%; }
+  .bar.m { width: 60%; }
+  .block { height: 40px; margin: 22px 0 18px; border-radius: 10px; }
+  .readout { display: flex; gap: 6px; margin: 0; font-size: 11px; color: var(--muted); }
+  .readout div { width: 88px; padding: 6px 0; border-radius: 10px; background: var(--wash); text-align: center; }
+  .readout dd { margin: 1px 0 0; font-size: 12.5px; color: var(--ink); }
+  @media (max-width: 430px) { .col-plain { display: none; } }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-rubber-drawer.js"></script>
+</head>
+<body>
+  <main>
+    <p class="hint mono"><b>试手感</b>　往上硬拽 · 轻轻一甩 · 半路接住</p>
+    <div class="row">
+      <figure class="col col-plain">
+        <div class="phone">
+          <dp-rubber-drawer id="plain" plain>
+            <div class="page" aria-hidden="true"><i class="bar t"></i><i class="bar w"></i><i class="bar m"></i></div>
+            <div class="body" slot="sheet">
+              <i class="bar t"></i><i class="bar w"></i><i class="bar m"></i><i class="block"></i>
+              <i class="bar w"></i><i class="bar m"></i><i class="block"></i><i class="bar w"></i>
+            </div>
+          </dp-rubber-drawer>
+        </div>
+        <figcaption>普通写法</figcaption>
+      </figure>
+      <figure class="col">
+        <div class="phone">
+          <dp-rubber-drawer id="better">
+            <div class="page" aria-hidden="true"><i class="bar t"></i><i class="bar w"></i><i class="bar m"></i></div>
+            <div class="body" slot="sheet">
+              <i class="bar t"></i><i class="bar w"></i><i class="bar m"></i><i class="block"></i>
+              <i class="bar w"></i><i class="bar m"></i><i class="block"></i><i class="bar w"></i>
+            </div>
+          </dp-rubber-drawer>
+        </div>
+        <figcaption>橡皮筋抽屉</figcaption>
+      </figure>
+    </div>
+    <dl class="readout">
+      <div><dt>越界</dt><dd class="num" id="over">0 px</dd></div>
+      <div><dt>手速 px/s</dt><dd class="num" id="vel">0</dd></div>
+      <div><dt>停靠</dt><dd id="stop">半开</dd></div>
+    </dl>
+  </main>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-rubber-drawer");
+  const kit = createSoundKit({ volume: 0.3 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) addEventListener(t, () => (armed = true), { capture: true, once: true });
+
+  const better = document.getElementById("better");
+  const plain = document.getElementById("plain");
+  const both = [plain, better];
+  const names = ["收起", "半开", "全开"];
+  const $ = (id) => document.getElementById(id);
+  better.addEventListener("dp-drag", (e) => {
+    const d = e.detail;
+    $("over").textContent = Math.round(d.over) + " px";
+    if (d.phase === "dragging") $("vel").textContent = Math.round(d.velocity);
+    $("stop").textContent = d.phase === "dragging" ? "跟手中" : names[d.index];
+  });
+  better.addEventListener("dp-detent-change", (e) => {
+    $("vel").textContent = Math.round(e.detail.velocity);
+    $("stop").textContent = names[e.detail.index];
+    if (armed) kit.play("thud");
+  });
+
+  stage.on("rubber", (v) => better.setAttribute("rubber", v));
+  stage.on("momentum", (v) => better.setAttribute("momentum", v));
+  stage.on("--dp-radius", (v) => both.forEach((el) => el.style.setProperty("--dp-radius", parseFloat(v) + "px")));
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.on("reduced", (v) => both.forEach((el) => el.toggleAttribute("reduced-motion", v === "true")));
+  stage.onTheme((t) => both.forEach((el) => el.setAttribute("theme", t)));
+  stage.onReplay(() => {
+    both.forEach((el) => el.fling(2200));
+    setTimeout(() => both.forEach((el) => el.fling(-900)), 900);
+  });
+</script>
+</body>
+</html>
