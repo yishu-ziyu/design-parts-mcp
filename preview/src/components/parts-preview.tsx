@@ -164,39 +164,9 @@ function PressSpecimen({ lang }: { lang: Lang }) {
 }
 
 function NoteFrame({ href, title, lang }: { href: string; title: string; lang: Lang }) {
-  const [srcDoc, setSrcDoc] = useState("");
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    setSrcDoc("");
-    setFailed(false);
-    const url = new URL(`${assetPrefix()}${href}`, window.location.href);
-    const dir = url.href.replace(/[^/]*$/, "");
-    fetch(url.href)
-      .then((response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        return response.text();
-      })
-      .then((html) => {
-        if (cancelled) return;
-        const base = `<base href="${dir}"><script>history.replaceState(null,"","?lang=${lang}")<\/script>`;
-        const withBase = /<head[^>]*>/i.test(html)
-          ? html.replace(/<head[^>]*>/i, (match) => `${match}${base}`)
-          : `<!doctype html><html><head>${base}</head><body>${html}</body></html>`;
-        setSrcDoc(withBase);
-      })
-      .catch(() => {
-        if (!cancelled) setFailed(true);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [href, lang]);
-
-  if (failed) return <p className="note-fallback">这页没有打开。</p>;
-  if (!srcDoc) return <p className="note-fallback">正在打开…</p>;
-  return <iframe title={title} srcDoc={srcDoc} />;
+  const url = new URL(`${assetPrefix()}${href}`, window.location.href);
+  url.searchParams.set("lang", lang);
+  return <iframe title={title} src={url.href} />;
 }
 
 function GrowingCard({ replayKey, lang }: { replayKey: number; lang: Lang }) {
