@@ -1,5 +1,6 @@
 // serve.js — 本机静态服务：只在 127.0.0.1 监听，优先提供仓库 living/ 组件与网页，按需回退到本机 Design note 历史笔记及只读创作资产。
 // 支持 HTTP Range（206 Partial Content），确保音频与视频可顺畅拖动进度。
+import { createHash } from "node:crypto";
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -64,7 +65,12 @@ export function startServer(resolvedOrRoot, port = DEFAULT_PORT) {
   const notesRoot = resolved.notesRoot ? path.resolve(resolved.notesRoot) : null;
   const extraLivingDir = resolved.extraLivingDir ? path.resolve(resolved.extraLivingDir) : null;
   const { mounts } = resolveStudioMounts(notesRoot, resolved.livingDir);
+  const identity = libraryId(resolved);
   const server = http.createServer((req, res) => {
+    if (req.method === "HEAD" && req.url === "/__design_parts_library") {
+      res.writeHead(204, { "X-Design-Parts-Library": identity, "Cache-Control": "no-store" }).end();
+      return;
+    }
     let rel;
     try {
       rel = decodeURIComponent(new URL(req.url, "http://x").pathname);
@@ -171,10 +177,14 @@ export function startServer(resolvedOrRoot, port = DEFAULT_PORT) {
 }
 
 /** 端口上是不是已经有我们的服务在跑 */
-export async function isServing(port = DEFAULT_PORT) {
+function libraryId({root, notesRoot, extraLivingDir}) {
+  return createHash("sha256").update(JSON.stringify([root, notesRoot, extraLivingDir])).digest("hex");
+}
+
+export async function isServing(port = DEFAULT_PORT, resolved = resolveRoot()) {
   try {
-    const r = await fetch(`http://127.0.0.1:${port}/living/index.html`, { method: "HEAD", signal: AbortSignal.timeout(800) });
-    return r.ok;
+    const r = await fetch(`http://127.0.0.1:${port}/__design_parts_library`, { method: "HEAD", redirect: "error", signal: AbortSignal.timeout(800) });
+    return r.status === 204 && r.headers.get("X-Design-Parts-Library") === libraryId(resolved);
   } catch {
     return false;
   }
