@@ -197,8 +197,8 @@ button.back {
 .demo-frame.note-frame iframe {
   height: min(72vh, 720px);
 }
-.grow-in {
-  animation: grow-in 280ms ease;
+@media (prefers-reduced-motion: no-preference) {
+  .grow-in { animation: grow-in 280ms ease; }
 }
 @keyframes grow-in {
   from {
