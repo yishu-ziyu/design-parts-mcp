@@ -669,7 +669,8 @@ export function search(resolved, query, onWarn = () => {}, opts = {}) {
   const add = (entry, s, primary = "") => {
     if (!s.score) return;
     s.hitTerms.forEach((t) => seenTerms.add(t));
-    const status = entry.status ?? statusOf.get(entry.note) ?? null;
+    const part = entry.anchor ? partFiles.get(entry.note)?.[entry.anchor] : null;
+    const status = part?.status ?? entry.status ?? statusOf.get(entry.note) ?? null;
     const sm = entry.anchor ? stageMeta.get(`${entry.note}#${entry.anchor}`) : null;
     // primary：标题、「要做」列和别名。命中在这里比只出现在描述里更说明问题
     scored.push({

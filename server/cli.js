@@ -223,7 +223,7 @@ switch (cmd) {
     if (!fs.existsSync(path.join(resolved.livingDir, "index.html"))) buildGallery(resolved);
     const port = rest[0] === "--port" ? Number(rest[1]) : DEFAULT_PORT;
     const url = `http://127.0.0.1:${port}/living/index.html`;
-    if (!(await isServing(port))) {
+    if (!(await isServing(port, resolved))) {
       // 后台起服务，命令本身马上返回
       const child = spawn(process.execPath, [fileURLToPath(import.meta.url), "serve", "--port", String(port)], {
         detached: true,
@@ -231,8 +231,8 @@ switch (cmd) {
         env: { ...process.env, DESIGN_PARTS_LOG: "off" },
       });
       child.unref();
-      for (let i = 0; i < 30 && !(await isServing(port)); i++) await new Promise((r) => setTimeout(r, 100));
-      if (!(await isServing(port))) fail(`本机服务没能在端口 ${port} 启动，可能端口被占用：换一个，design-parts open --port 4181`);
+      for (let i = 0; i < 30 && !(await isServing(port, resolved)); i++) await new Promise((r) => setTimeout(r, 100));
+      if (!(await isServing(port, resolved))) fail(`本机服务没能在端口 ${port} 启动，可能端口被占用：换一个，design-parts open --port 4181`);
     }
     try {
       execFileSync("open", ["-a", "ego lite", url], { stdio: "ignore" }); // 用户默认用 ego 浏览器看本地预览
