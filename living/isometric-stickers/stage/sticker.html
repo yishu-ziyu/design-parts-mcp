@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>等距动画贴纸 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 24px 16px; }
+  .wrap { display: grid; gap: 14px; width: min(100%, 340px); }
+  .shelf { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .shelf dp-isometric-sticker[aria-current="true"] { outline: 2px solid var(--dp-accent, #2b50e0); outline-offset: 2px; border-radius: 15px; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-isometric-sticker.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <dp-isometric-sticker id="hero" name="trophy" size="240"></dp-isometric-sticker>
+  <div class="shelf" role="group" aria-label="贴纸册"></div>
+</div>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-isometric-sticker");
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) addEventListener(t, () => (armed = true), { capture: true, once: true });
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const hero = document.getElementById("hero");
+  const shelf = document.querySelector(".shelf");
+  const names = ["trophy", "coins", "gift", "heart", "bell", "mailbox", "search", "cloud", "plane", "chat"];
+  const items = names.map((name) => {
+    const el = document.createElement("dp-isometric-sticker");
+    el.setAttribute("name", name);
+    el.setAttribute("variant", "bare");
+    shelf.append(el);
+    return el;
+  });
+  const all = [hero, ...items];
+  const mark = (name) => items.forEach((el) => el.setAttribute("aria-current", String(el.getAttribute("name") === name)));
+  const pick = (name) => { hero.setAttribute("name", name); mark(name); };
+  items.forEach((el) => el.addEventListener("dp-replay", () => { pick(el.getAttribute("name")); sfx("tick"); }));
+  hero.addEventListener("dp-replay", () => sfx("tick"));
+  mark("trophy");
+
+  stage.on("name", (v) => pick(v));
+  stage.on("palette", (v) => all.forEach((el) => el.setAttribute("palette", v)));
+  stage.on("locked", (v) => hero.toggleAttribute("locked", v === "true"));
+  stage.on("reduced", (v) => all.forEach((el) => el.toggleAttribute("reduced-motion", v === "true")));
+  stage.onTheme((t) => all.forEach((el) => el.setAttribute("theme", t)));
+  stage.onReplay(() => { all.forEach((el) => el.replay()); sfx("tick"); });
+</script>
+</body>
+</html>

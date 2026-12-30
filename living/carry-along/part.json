@@ -1,0 +1,126 @@
+{
+  "carry": {
+    "how": "跟着指针走的「帮手光标」：点一下把页面里的元素拿在手上，一叠缩略卡挂在指针右下方，用弹簧追过来并按横向速度倾斜；在目标上双击放下最上面一件，沿一条线快速来回晃动丢掉，继续晃清空。能力模块用 use() 装卸，内置 Option/Alt 点出便签。",
+    "params": {
+      "灵动弹簧": "刚度 95、阻尼 14（ζ≈0.72），子步长 1/240s",
+      "倾斜": "横向速度 × 0.014 度，上限 11°，另有一条弹簧 110 / 13",
+      "沉稳与贴身": "指数趋近，速率 16 / 42 每秒",
+      "晃动识别": "1 秒内 4 次掉头（夹角约 145° 以上），每段至少 30px、220px/s；丢掉后 1.6 秒内继续晃清空",
+      "卡片": "最大 132×112，偏移 14/18px，最多露出 4 张，每层缩 5%"
+    },
+    "fit": "素材收集、看板拼装、跨区域搬运内容；鼠标或触控板为主的页面",
+    "avoid": "必须精确落点或排序的拖放；触屏为主的页面（没有跟手效果，只剩点选搬运）；操作系统级截图与录屏（网页做不到）",
+    "status": "可参考",
+    "aliases": [
+      "帮手光标",
+      "跟随光标",
+      "拿起放下",
+      "晃动丢弃",
+      "帮手指针"
+    ],
+    "states": [
+      "空手",
+      "拿着一件",
+      "叠放多件",
+      "放下（飞向目标缩小淡出）",
+      "拒收摇头",
+      "晃掉（模糊淡出）",
+      "写便签"
+    ],
+    "a11y": {
+      "键盘": "可拿起与可放下的元素可聚焦，Enter/空格拿起或放下，Backspace 丢最上面一件，Esc 清空，Ctrl/⌘+Z 找回；焦点在输入框时不拦截",
+      "读屏": "拿起、放下、丢掉、拒收用 aria-live 播报；手上的副本设 inert 与 aria-hidden",
+      "减弱动效": "系统 prefers-reduced-motion 或 reduced-motion 属性下，卡片直接到位，没有弹簧、倾斜、模糊和摇头位移",
+      "触屏": "点选拿起、点目标放下，另给一个「放开这一件」按钮代替晃动"
+    },
+    "credit": "移植自 Rrrima/fairy-cursor（https://github.com/Rrrima/fairy-cursor），Copyright (c) 2026 Rima Cao，MIT；Swift 原应用与网站演示的手感参数和交互规则以零依赖 Web Component 重写，未使用其图标、字体、图片与演示素材。",
+    "code": "component/dp-carry-along.js、stage/cursor.html",
+    "stage": {
+      "page": "stage/cursor.html",
+      "name": "帮手光标",
+      "problem": "视觉与工具",
+      "blurb": "点一下拿在手上，卡片晃晃悠悠跟着走，双击放下，甩两下丢掉。",
+      "pitch": "要把东西从页面一处搬到另一处（收集素材、拼看板、攒附件）又不想全程按住鼠标拖时用。拿起之后可以正常滚动和浏览，到地方双击放下，反悔就晃掉。",
+      "contrast": {
+        "naive": "拖放要一直按着鼠标，中途松手就前功尽弃；跟随元素死贴指针，挡住目标也没有重量感。",
+        "better": "点一下就拿住，手是松的；卡片偏在指针右下、靠边自动翻面，弹簧跟随带一点迟到和倾斜，晃一晃就能丢。"
+      },
+      "tryIt": "依次点左边三样东西，左右快速晃两下看最上面一张散掉，再把指针移到收集板上双击。",
+      "sounds": [
+        "tap",
+        "thud"
+      ],
+      "formula": "/* 欠阻尼弹簧追指针，横向速度决定倾斜 */\nv += (-95 * (x - target) - 14 * v) * h;\nx += v * h;\nwant = clamp(v * 0.014, -11, 11);\nleanV += (-110 * (lean - want) - 13 * leanV) * h;",
+      "principles": "手上的东西要让人一直知道它还在、又不挡路：偏离热点放置、层叠露边、靠边翻面。丢弃是破坏性动作，判定要严（只认沿直线的来回），并留得住找回。",
+      "scenarios": [
+        "把页面里的图、摘句、色卡收进一块看板",
+        "攒几段引用再一次次贴进不同输入区"
+      ],
+      "verbs": [
+        "拖动"
+      ],
+      "height": 470,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-carry-along",
+        "file": "component/dp-carry-along.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-carry-along.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-carry-along.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport { noteCapability } from './dp-carry-along.js';",
+        "usage": "<dp-carry-along{{attrs}}>\n  <img data-carry data-label=\"参考图\" src=\"a.jpg\" alt=\"参考图\">\n  <div data-drop>放到这里</div>\n</dp-carry-along>\n<script type=\"module\">\n  const el = document.querySelector(\"dp-carry-along\");\n  el.addEventListener(\"dp-deliver\", (e) => e.target.append(e.detail.source.cloneNode(true)));\n</script>",
+        "attrMap": {
+          "follow": "follow",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "follow",
+          "label": "跟随手感",
+          "type": "select",
+          "value": "lively",
+          "options": [
+            {
+              "value": "close",
+              "label": "贴身"
+            },
+            {
+              "value": "calm",
+              "label": "沉稳"
+            },
+            {
+              "value": "lively",
+              "label": "灵动"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-carry-along.js",
+        "stage/cursor.html"
+      ]
+    }
+  }
+}
