@@ -6,6 +6,7 @@
  * 本文件为看画面后从零自写，未使用原作者代码、素材或文案；卡面图案均为本文件内手写 SVG。
  *
  * 零依赖原生 Web Component。
+ * MIT License · Copyright (c) 2026 yishu-ziyu（许可全文见仓库根目录 LICENSE）
  *
  * 属性：heading, meta, items(JSON: [{title, meta, art, src, alt}]), tone(sand|sage|night),
  *       label(bottom|top), action(open|lock|none), open, locked, theme="dark", reduced-motion
@@ -15,6 +16,8 @@
 const W = 240, H = 196;
 const BACK = "M0 16Q0 0 16 0H90C106 0 108 18 124 18H224Q240 18 240 34V178Q240 196 222 196H18Q0 196 0 178Z";
 const FRONT = "M0 76Q0 62 14 62H108C126 62 128 48 146 48H226Q240 48 240 62V178Q240 196 222 196H18Q0 196 0 178Z";
+
+const isItem = (v) => v !== null && typeof v === "object";
 
 /* 卡面图案：全部手写矢量，viewBox 196×128 */
 const ART = {
@@ -247,7 +250,7 @@ export class DpGlassFolderFan extends HTMLElement {
   }
 
   get items() { return this._items.slice(); }
-  set items(v) { this._items = Array.isArray(v) ? v.slice() : []; if (this.isConnected) this._render(); }
+  set items(v) { this._items = Array.isArray(v) ? v.filter(isItem) : []; if (this.isConnected) this._render(); }
 
   toggle() { this.hasAttribute("open") ? this.close() : this.open(); }
   open() {
@@ -283,7 +286,8 @@ export class DpGlassFolderFan extends HTMLElement {
   _read() {
     let list;
     try { list = JSON.parse(this.getAttribute("items")); } catch { list = null; }
-    this._items = Array.isArray(list) && list.length ? list : DEFAULT_ITEMS.slice();
+    const items = Array.isArray(list) ? list.filter(isItem) : [];
+    this._items = items.length ? items : DEFAULT_ITEMS.slice();
   }
 
   /* 第 0 张在最上层；展开时它在最右、最高，与握牌顺序一致 */
@@ -307,7 +311,7 @@ export class DpGlassFolderFan extends HTMLElement {
       const el = document.createElement("button");
       el.type = "button";
       el.className = "card";
-      const art = ART[item.art] || ART.note;
+      const art = Object.hasOwn(ART, item.art) ? ART[item.art] : ART.note;
       if (item.src) {
         const img = document.createElement("img");
         img.src = item.src; img.alt = item.alt || ""; el.append(img);

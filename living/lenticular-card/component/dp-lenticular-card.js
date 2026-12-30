@@ -179,7 +179,7 @@ export const ARTS = {
 export function paintArt(canvas, art, side = 0) {
   const c = canvas.getContext("2d");
   c.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
-  (ARTS[art] || ARTS.cat).draw(c, !!side);
+  (Object.hasOwn(ARTS, art) ? ARTS[art] : ARTS.cat).draw(c, !!side);
 }
 
 const STYLES = `
@@ -398,7 +398,7 @@ export class DpLenticularCard extends HTMLElement {
   }
 
   _sync() {
-    const art = ARTS[this.getAttribute("art")] ? this.getAttribute("art") : "cat";
+    const art = Object.hasOwn(ARTS, this.getAttribute("art")) ? this.getAttribute("art") : "cat";
     this._art = art;
     this.shadowRoot.querySelector(".name").textContent = this.getAttribute("heading") || ARTS[art].name;
     this.shadowRoot.querySelector(".hint").textContent = this._reduced ? "轻点换面" : "转一转看看";

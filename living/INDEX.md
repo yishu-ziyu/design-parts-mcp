@@ -1,6 +1,6 @@
 # Design parts · Studio 组件库索引
 
-本目录是 Studio 全部可复用上墙组件（127 件 / 114 个目录）的唯一真源。
+本目录是 Studio 全部可复用上墙组件（128 件 / 115 个目录）的唯一真源。
 命令 `design-parts search / get / source / build / open` 与 MCP 工具默认直接读取这里，无需同步副本。
 
 货架页：[index.html](index.html)（由 `design-parts build` 生成，不手改）
@@ -123,6 +123,7 @@
 | [grad-nav-hover/index.html](grad-nav-hover/index.html) | 悬停加粗不撑宽的导航：指到哪一项哪一项变黑变粗，旁边的链接纹丝不动 | 导航、标签、目录想在悬停时加粗又不想整排抖动时 | 可参考 |
 | [middle-truncate/index.html](middle-truncate/index.html) | 文件名中间截断：列表变窄时长文件名省略中间，版本号和扩展名一直看得见 | 文件列表、附件、下载项里名字开头相同、区别在结尾时 | 可参考 |
 | [lenticular-card/index.html](lenticular-card/index.html) | 光栅卡：卡片跟着指针倾斜，两幅画沿细竖条一点点换过去 | 一张卡想藏两面画面（前后对比、白天黑夜、收藏卡彩蛋）又不想整张翻面时 | 可参考 |
+| [cube-motion-timing/index.html](cube-motion-timing/index.html) | 动效时序对照：常见默认写法和固定时序左右同播，下面时间条看得出进场、退场、换态、入视各差在哪 | 给界面定统一进出场时序，或解释为什么进场比退场慢 | 可参考 |
 
 
 ## 零件：反馈 / 按压 / 控件
@@ -619,6 +620,7 @@
 | 让用户消除歧义 | [thought-preview#yn](thought-preview/index.html#yn) | 点 No，再按方向键，再点 Yes |
 | 视频置顶边看边读 | [transcript-reader#player](transcript-reader/index.html#player) | 中间顶部的视频 |
 | 光栅卡 / 变画卡 / lenticular card | [lenticular-card#flip](lenticular-card/index.html#flip) | 指针左右移动，停在中间看条纹 |
+| 动效时序对照 / 进退场时长 / motion timing | [cube-motion-timing#compare](cube-motion-timing/index.html#compare) | 先点进场，再开慢放点换态 |
 
 ### 精选动效与微转场组件
 

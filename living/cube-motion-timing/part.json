@@ -1,0 +1,132 @@
+{
+  "compare": {
+    "how": "同一组元素放两栏同时播放：左边是对照用的常见默认写法（300ms、ease、一起动），右边按动作类型套固定数值：进场 640ms 错开 70ms，退场时长减半，换态逐字只动变化部分，滚动入视要进到底部 10% 以内才触发。下方时间条画出每个元素何时开始、何时结束。时长按动作类型定，不按元素大小或移动距离计算。",
+    "params": {
+      "曲线": "cubic-bezier(0.2, 0, 0, 1)",
+      "进场 rise": "640ms，上抬 12px，错开 70ms",
+      "退场 leave": "320ms，下落 12px，错开 40ms",
+      "换态 morph（图形）": "220ms，缩到 0.8，模糊 4px，新内容晚 130ms（本件只演示文字换态）",
+      "换态 morph（文字）": "每字 180ms，错开 35ms，新字晚 60ms，宽度 400ms",
+      "入视 reveal": "同 rise，错开 60ms，底部内缩 10%",
+      "常见写法（本库假设的对照值）": "300ms ease，无错开"
+    },
+    "fit": "要给一套界面定统一进出场时序，或向别人解释为什么进场比退场慢",
+    "avoid": "需要按距离或面积连续换算时长的场景（本件不做）；拖拽、跟手这类要用弹簧的交互",
+    "status": "可参考",
+    "aliases": [
+      "动效时序",
+      "时长与缓动",
+      "新旧时序对照",
+      "motion timing",
+      "easing",
+      "stagger",
+      "cube motion"
+    ],
+    "states": [
+      "进场对照",
+      "退场对照（结束后保持消失）",
+      "换态对照",
+      "滚动入视对照",
+      "四分之一慢放",
+      "减弱动效（只留透明度）"
+    ],
+    "a11y": {
+      "键盘": "动作切换、慢放、重放都是原生按钮，带 aria-pressed 与可见焦点圈",
+      "读屏": "演示画面与时间条对读屏隐藏，每栏的做法用文字写出，播放时礼貌播报当前动作",
+      "减弱动效": "位移、模糊、时间指针和标题抬升全部去掉，只保留透明度变化与原有时长"
+    },
+    "credit": "时长、曲线与四种动作的做法改写自 danielwh2/cube-motion（https://github.com/danielwh2/cube-motion，Copyright (c) 2026 Daniel Belyi，MIT）；灵感来源 https://x.com/dwhitedesign/status/2101105690085593560 。对照界面为本库自写。",
+    "code": "component/dp-cube-motion-timing.js、stage/compare.html",
+    "stage": {
+      "page": "stage/compare.html",
+      "name": "动效时序对照",
+      "problem": "视觉与工具",
+      "blurb": "同一组元素左右同时播：常见默认写法对比按动作类型定好的时序，下面的时间条看得出差在哪。",
+      "pitch": "界面动效总觉得要么闪一下、要么拖沓时，把进场、退场、换态、滚动入视四件事各定一套时长，直接照着用。",
+      "contrast": {
+        "naive": "所有动画都写 300ms ease，三张卡一起冒出来，退场和进场一样慢，文字换状态整块闪一下。",
+        "better": "进场 640ms 依次抬起，退场 320ms 快速让路，换字只动变了的字，内容真正进入视野才出现。"
+      },
+      "tryIt": "先点「进场」看两栏区别，打开「¼ 慢放」再点「换态」，盯住「保存」两个字是否原地不动。",
+      "sounds": [],
+      "formula": "/* 一条曲线，时长按动作类型定 */\nconst EASE = 'cubic-bezier(0.2, 0, 0, 1)';\n// 进场\nel.animate([{opacity:0, translate:'0 12px'}, {opacity:1, translate:'0 0'}],\n  {duration:640, delay:i*70, easing:EASE, fill:'backwards'});\n// 退场：时长减半，并停在结束状态\nel.animate([{opacity:1, translate:'0 0'}, {opacity:0, translate:'0 12px'}],\n  {duration:320, delay:i*40, easing:EASE, fill:'both'});",
+      "principles": "进场要让人读出先后顺序，退场要尽快让路；一条快起慢收的曲线贯穿全部动作；变化的部分才动。",
+      "scenarios": [
+        "给团队定动效规范时做对照演示",
+        "列表、提示条、按钮状态文字的进出场取值"
+      ],
+      "verbs": [
+        "转场"
+      ],
+      "height": 600,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-cube-motion-timing",
+        "file": "component/dp-cube-motion-timing.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-cube-motion-timing.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-cube-motion-timing.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-cube-motion-timing.js';",
+        "usage": "<dp-cube-motion-timing{{attrs}} from=\"保存草稿\" to=\"保存成功\"></dp-cube-motion-timing>",
+        "attrMap": {
+          "job": "job",
+          "theme": "theme",
+          "reduced": "reduced-motion",
+          "slow": "slow"
+        }
+      },
+      "controls": [
+        {
+          "name": "job",
+          "label": "动作类型",
+          "type": "select",
+          "value": "rise",
+          "options": [
+            {
+              "value": "rise",
+              "label": "进场"
+            },
+            {
+              "value": "leave",
+              "label": "退场"
+            },
+            {
+              "value": "morph",
+              "label": "换态"
+            },
+            {
+              "value": "reveal",
+              "label": "入视"
+            }
+          ]
+        },
+        {
+          "name": "slow",
+          "label": "四分之一慢放",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

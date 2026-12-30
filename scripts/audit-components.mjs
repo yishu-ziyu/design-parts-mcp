@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// audit-components.mjs — Studio 127 组件自动化质检（零新增 npm 依赖）。
+// audit-components.mjs — Studio 128 组件自动化质检（零新增 npm 依赖）。
 // 默认跑静态源码与数据契约检查；加 --render 时复用 server/serve.js + Node 22 原生 WebSocket 驱动本机 Chrome CDP 实测渲染、双视口双主题与陌生主题换肤。
 // 用法：
 //   node scripts/audit-components.mjs
@@ -14,7 +14,7 @@ import { startServer } from "../server/serve.js";
 
 const DEFAULT_CHROME_MAC = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-// 127 个上墙组件的显式视觉角色表（诚实区分 headless / tool / material / standard）
+// 128 个上墙组件的显式视觉角色表（诚实区分 headless / tool / material / standard）
 export const VISUAL_ROLES = {
   // AI 交互 (59)
   "context-meter#meter": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
@@ -129,7 +129,7 @@ export const VISUAL_ROLES = {
 
   "rubber-band-drawer#drawer": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "line", "accent", "radius", "font"] },
 
-  // 视觉与工具 (22)
+  // 视觉与工具 (23)
   "liquid-glass#stage": { mode: "material", tokens: ["line", "radius"] },
   "icon-toggles#slot": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "bencho#copy": { mode: "standard", tokens: ["ink", "accent", "font"] },
@@ -152,6 +152,7 @@ export const VISUAL_ROLES = {
   "glass-folder-fan#fan": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
   "middle-truncate#list": { mode: "standard", tokens: ["ink", "font"] },
   "lenticular-card#flip": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "cube-motion-timing#compare": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
 };
 
 // 禁止出现在组件运行时源码（剥离注释后）中的演示业务词与虚构人名

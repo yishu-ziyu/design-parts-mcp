@@ -4,6 +4,7 @@
 //
 // 属性：
 //   detents         露出高度列表，0~1 按容器比例，大于 1 按像素；第一个是收起态（默认 "26px,0.52,0.84"）
+//                   可以写 0（完全收起）：把手移出视口，指针点不到，需用 snapTo() 或键盘重新打开
 //   detent          当前档位序号（默认 1）
 //   rubber          越界阻尼系数，越大越好拉（默认 0.55）
 //   momentum        惯性衰减率，越接近 1 甩得越远（默认 0.998）
@@ -55,6 +56,7 @@ const STYLE = `
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overflow: clip; /* 0 档时聚焦视口外的把手，不让容器跟着滚动 */
   border-radius: inherit;
   background: var(--_bg);
   color: var(--_ink);
@@ -207,10 +209,11 @@ export class DpRubberDrawer extends HTMLElement {
     const list = (this.getAttribute("detents") || DEFAULT_DETENTS)
       .split(",")
       .map((s) => parseFloat(s))
-      .filter((n) => n > 0)
+      .filter((n) => Number.isFinite(n) && n >= 0)
       .map((n) => Math.round(Math.min(n <= 1 ? n * box : n, box)))
       .sort((a, b) => a - b);
-    this._heights = list.length > 1 ? list : [26, Math.round(box * 0.6)];
+    const stops = [...new Set(list)]; // 重复档位会让遮罩插值分母为 0
+    this._heights = stops.length > 1 ? stops : [26, Math.round(box * 0.6)];
     this._index = clamp(this._index, 0, this._heights.length - 1);
     this._sheet.style.height = `${this._heights.at(-1) + SKIRT}px`;
     this._content.style.height = `${this._heights.at(-1) - 26}px`;
