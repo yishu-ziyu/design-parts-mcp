@@ -74,7 +74,7 @@ function paint() {
       }
       r /= n; g /= n; b /= n;
       const t = (BAYER[Math.floor(y / cell) % 4][Math.floor(x / cell) % 4] + 0.5) / 16;
-      const level = (v) => (v / 255 + t > 0.5 ? 210 : 28);
+      const level = (v) => (v / 255 > t ? 210 : 28);
       ctx.fillStyle = `rgb(${level(r)},${level(g)},${level(b)})`;
       ctx.fillRect(x, y, cell, cell);
     }

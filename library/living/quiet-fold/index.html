@@ -10,9 +10,9 @@
 body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 "PingFang SC",sans-serif; }
 .lead { width:min(640px,calc(100% - 32px)); margin:36px auto 16px; }
 #stage { width:min(640px,calc(100% - 32px)); margin:0 auto; aspect-ratio:16/10; border-radius:20px; overflow:hidden; position:relative; background:linear-gradient(#8ea897,#1c2822 70%); color:#f6f5f2; }
-#extra { max-height:160px; overflow:hidden; opacity:1; transition:max-height 220ms cubic-bezier(.2,0,0,1), opacity 180ms; text-align:center; padding-top:18%; }
+#extra { max-height:160px; overflow:hidden; opacity:1; transition:max-height 220ms cubic-bezier(.2,0,0,1), opacity 180ms; text-align:center; margin-top:clamp(0px, calc(32% - 90px), 18%); }
 #stage.is-quiet #extra { max-height:0; opacity:0; }
-#clock { font-size:64px; letter-spacing:-.04em; line-height:1; }
+#clock { font-size:clamp(32px,10vw,64px); letter-spacing:-.04em; line-height:1; }
 #field { position:absolute; left:50%; bottom:18%; transform:translateX(-50%); width:min(280px,70%); }
 input { width:100%; border:0; border-radius:999px; min-height:40px; padding:0 14px; font:inherit; }
 button.toggle { margin-top:12px; border:0; border-radius:999px; background:#2f2a22; color:#f6f5f2; min-height:36px; padding:0 14px; }
