@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// audit-components.mjs — Studio 140 组件自动化质检（零新增 npm 依赖）。
+// audit-components.mjs — Studio 141 组件自动化质检（零新增 npm 依赖）。
 // 默认跑静态源码与数据契约检查；加 --render 时复用 server/serve.js + Node 22 原生 WebSocket 驱动本机 Chrome CDP 实测渲染、双视口双主题与陌生主题换肤。
 // 用法：
 //   node scripts/audit-components.mjs
@@ -14,7 +14,7 @@ import { startServer } from "../server/serve.js";
 
 const DEFAULT_CHROME_MAC = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-// 140 个上墙组件的显式视觉角色表（诚实区分 headless / tool / material / standard）
+// 141 个上墙组件的显式视觉角色表（诚实区分 headless / tool / material / standard）
 export const VISUAL_ROLES = {
   // AI 交互 (59)
   "context-meter#meter": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
@@ -77,7 +77,7 @@ export const VISUAL_ROLES = {
   "tool-calls-network#devtools": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "trace-waterfall#spans": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
 
-  // 基础控件 (32)
+  // 基础控件 (33)
   "drawably-controls#sketch": { mode: "standard", tokens: ["accent", "ink", "muted", "line", "surface", "surface-subtle", "error", "success", "font", "radius"] },
   "press-feedback#buttons": { mode: "standard", tokens: ["surface", "ink", "accent", "line", "radius"] },
   "essentials#segmented": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
@@ -110,6 +110,7 @@ export const VISUAL_ROLES = {
   "rating#score": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "stepper-form#wizard": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
 
+  "pause-plan-card#pause": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
   "grad-nav-hover#nav": { mode: "standard", tokens: ["surface", "ink", "muted", "accent", "line", "radius", "font"] },
 
   // 反馈与手势 (15)
