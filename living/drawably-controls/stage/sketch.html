@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手绘控件 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  :root { --paper: #e4e3df; --pen: #2724d1; --text: #2a2825; --soft: #66615a; }
+  :root[data-theme="dark"] { --paper: #1d1c1a; --pen: #9a98ff; --text: #efebe3; --soft: #aaa297; }
+  html, body { height: auto; min-height: 100%; }
+  body {
+    display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px;
+    color: var(--text);
+    font-family: var(--dp-font, "Chalkboard SE", "Comic Neue", "Hannotate SC", "PingFang SC", system-ui, sans-serif);
+    font-weight: 300;
+  }
+  .sheet {
+    width: min(960px, 100%); background: var(--paper); border-radius: 24px; padding: 32px 24px;
+    display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 24px; align-items: center;
+    box-shadow: var(--shadow-card);
+  }
+  .col { display: grid; justify-items: center; gap: 30px; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; }
+  .opt { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; font-size: 15px; color: var(--soft); }
+  .note { display: grid; justify-items: center; gap: 4px; margin-bottom: -18px; font-size: 13px; color: var(--soft); }
+  .hero { text-align: center; }
+  .hero h1 { margin: 0 0 14px; font: 400 56px/1.15 "Hannotate SC", "Chalkboard SE", "PingFang SC", sans-serif; color: var(--pen); }
+  .hero p { margin: 0; font-size: 16px; line-height: 2.1; color: var(--soft); }
+  .field { width: 210px; max-width: 100%; }
+  ul { list-style: none; padding: 0; margin: 0; font-size: 14px; color: var(--soft); }
+  .card p { margin: 0; max-width: 200px; font-size: 14px; line-height: 1.6; color: var(--soft); }
+  .divider { width: 90px; }
+  @media (max-width: 720px) {
+    .sheet { grid-template-columns: 1fr 1fr; gap: 28px 12px; padding: 24px 12px; }
+    .hero { grid-column: 1 / -1; order: -1; }
+    .field { width: 150px; }
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-sketch.js"></script>
+</head>
+<body>
+<main class="sheet">
+  <section class="col" aria-label="按钮与选项">
+    <div class="note"><span>悬停换一笔</span><dp-sketch kind="arrow" aria-hidden="true"></dp-sketch></div>
+    <div class="row">
+      <dp-sketch variant="solid"><button type="button">完成</button></dp-sketch>
+      <dp-sketch tone="neutral"><button type="button">取消</button></dp-sketch>
+    </div>
+    <div class="row">
+      <dp-sketch variant="scribble"><button type="button" id="save">保存</button></dp-sketch>
+      <dp-sketch state="loading"><button type="button">稍等</button></dp-sketch>
+    </div>
+    <div class="row" role="radiogroup" aria-label="笔">
+      <label class="opt"><dp-sketch><input type="radio" name="tool" checked></dp-sketch>钢笔</label>
+      <label class="opt"><dp-sketch><input type="radio" name="tool"></dp-sketch>铅笔</label>
+    </div>
+    <label class="opt"><dp-sketch><input type="checkbox" id="ship" checked></dp-sketch>可以发布</label>
+    <dp-sketch class="field"><input type="text" placeholder="你的名字" aria-label="你的名字"></dp-sketch>
+  </section>
+
+  <section class="col hero">
+    <div>
+      <h1>手绘控件</h1>
+      <p>底下是原生控件，<dp-sketch kind="highlight">上面每次现画</dp-sketch>。<br>
+      <dp-sketch kind="underline">线会轻轻抖</dp-sketch>，<dp-sketch kind="circle">不用一张图</dp-sketch>。</p>
+    </div>
+    <label class="opt">粗糙度 <dp-sketch><input type="range" id="rough" min="0" max="2.5" step="0.1" value="1"></dp-sketch></label>
+    <ul><li>✓ 零依赖</li><li>✓ 键盘与读屏照常</li><li>✓ 可关掉抖动</li></ul>
+  </section>
+
+  <section class="col" aria-label="状态与表单">
+    <div class="row">
+      <dp-sketch state="error"><button type="button">重试</button></dp-sketch>
+      <dp-sketch state="success" variant="solid"><button type="button">已保存</button></dp-sketch>
+    </div>
+    <div class="row">
+      <dp-sketch tone="danger"><button type="button">删除</button></dp-sketch>
+      <label class="opt"><dp-sketch><input type="checkbox" role="switch" aria-label="提醒"></dp-sketch></label>
+    </div>
+    <dp-sketch><select aria-label="墨水"><option>蓝墨水</option><option>铅笔灰</option><option>马克笔</option></select></dp-sketch>
+    <dp-sketch class="field"><textarea rows="2" placeholder="记一句" aria-label="记一句"></textarea></dp-sketch>
+    <dp-sketch class="divider" aria-hidden="true"><hr></dp-sketch>
+    <dp-sketch class="card"><p>每一笔都在载入时生成，同一页面刷新两次也不会一样。</p></dp-sketch>
+  </section>
+</main>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-sketch");
+  const kit = createSoundKit({ volume: 0.35 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) addEventListener(t, () => (armed = true), { capture: true, once: true });
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const all = () => document.querySelectorAll("dp-sketch");
+  const set = (name, value) => all().forEach((el) => el.setAttribute(name, value));
+  addEventListener("click", (e) => e.target.matches("button, input[type=checkbox], input[type=radio]") && sfx("tick"));
+  document.getElementById("rough").addEventListener("input", (e) => set("roughness", e.target.value));
+  stage.on("roughness", (v) => { set("roughness", v); const r = document.getElementById("rough"); r.value = v; r.closest("dp-sketch").refresh(); });
+  stage.on("boil", (v) => set("boil", v));
+  stage.on("weight", (v) => set("weight", v));
+  stage.on("reduced", (v) => all().forEach((el) => el.toggleAttribute("reduced-motion", v === "true")));
+  stage.onTheme((t) => set("theme", t));
+  stage.onReplay(() => { all().forEach((el) => el.resketch()); sfx("tick"); });
+</script>
+</body>
+</html>

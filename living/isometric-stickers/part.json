@@ -1,0 +1,197 @@
+{
+  "sticker": {
+    "how": "canvas 上把二维路径沿固定方向扫出厚度，再叠一层描边面，得到等距厚片贴纸；每个图层按关键帧做旋转、位移、缩放，入场带弹跳过冲。可当空状态卡片或奖励徽章。",
+    "params": {
+      "贴纸": "trophy / coins / gift / heart / bell / mailbox / search / cloud / plane / chat",
+      "配色": "riso / candy / matcha / sunset / clay / aqua / accent（跟随 --dp-accent）",
+      "形态": "卡片（默认）/ variant=bare 徽章 / locked 未解锁",
+      "播放": "默认循环，play=once 播一轮后定格"
+    },
+    "fit": "消费类产品的空状态、引导、成就与签到奖励",
+    "avoid": "严肃的专业工具密集界面；长文阅读页上的无限循环；把画框底色换成深色（黑描边会读不出）",
+    "status": "可参考",
+    "aliases": [
+      "等距贴纸",
+      "动画贴纸",
+      "isometric sticker",
+      "空状态插画",
+      "奖励贴纸",
+      "成就徽章"
+    ],
+    "states": [
+      "弹跳入场态",
+      "循环动画态",
+      "点按重播态",
+      "未解锁灰态",
+      "播一轮定格态",
+      "减弱动效静帧态",
+      "深色态"
+    ],
+    "a11y": {
+      "键盘": "贴纸和操作按钮都是原生 button，可 Tab 聚焦，回车或空格重播、触发操作，有可见焦点圈",
+      "读屏": "按钮读出贴纸名称和是否未解锁；canvas 标 aria-hidden；标题与说明是真实文本",
+      "减弱动效": "不做入场和循环，只画一张静帧，悬停和按压位移一并取消"
+    },
+    "credit": "改自 kelvinkn17/skills 的 fun-isometric（https://github.com/kelvinkn17/skills，Copyright (c) 2026 kelvinkn17，MIT）；原帖 https://x.com/KelvinAdithya/status/2114788369754628272。",
+    "code": "component/dp-isometric-sticker.js、stage/sticker.html",
+    "stage": {
+      "page": "stage/sticker.html",
+      "name": "等距动画贴纸",
+      "problem": "视觉与工具",
+      "blurb": "用代码画的厚片贴纸，弹跳入场后轻轻动着，做空状态或奖励徽章。",
+      "pitch": "10 枚零素材的等距动画贴纸：一个单文件组件同时给出空状态卡片、奖励徽章和未解锁灰态，放到任意尺寸都清晰，可换整套配色。",
+      "contrast": {
+        "naive": "空状态只放一行灰字，或贴一张静止的位图插画，放大发虚、换主题色要重新出图。",
+        "better": "canvas 实时画厚片和描边，任意尺寸清晰；弹跳入场加小幅循环动作，配色是参数。"
+      },
+      "tryIt": "点下面贴纸册里任意一枚放大查看，点大贴纸重播入场；再切换配色、「未解锁」和深色外观。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "厚度 = 面的路径沿 extrude=(-4,18) 连续复制扫掠\n描边 = 扫掠体与正面各以 2×线宽描边后再填色\n斜面 = 平面内旋转 -18°，纵向乘 cos36°\n入场 = scale .2→1、rotate -90°→0，1 秒，过冲约 1.14",
+      "principles": "厚度方向全套统一，看起来才是同一批贴纸；动作跟物件本身有关（铃铛摇、硬币弹、信箱立旗），幅度小、节拍慢。",
+      "scenarios": [
+        "收件箱、搜索、文件列表等空状态",
+        "成就、签到、积分到账的奖励弹层",
+        "新手引导页的配图"
+      ],
+      "verbs": ["按压", "选择"],
+      "height": 640,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-isometric-sticker",
+        "file": "component/dp-isometric-sticker.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-isometric-sticker.js 复制到项目目录后引入（文件头的 MIT 声明需保留）：\n\n<script type=\"module\" src=\"./dp-isometric-sticker.js\"></script>",
+        "usage": "<dp-isometric-sticker{{attrs}}></dp-isometric-sticker>",
+        "attrMap": {
+          "name": "name",
+          "palette": "palette",
+          "locked": "locked",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "name",
+          "label": "贴纸",
+          "type": "select",
+          "value": "trophy",
+          "options": [
+            {
+              "value": "trophy",
+              "label": "奖杯"
+            },
+            {
+              "value": "coins",
+              "label": "金币"
+            },
+            {
+              "value": "gift",
+              "label": "礼物盒"
+            },
+            {
+              "value": "heart",
+              "label": "爱心"
+            },
+            {
+              "value": "bell",
+              "label": "铃铛"
+            },
+            {
+              "value": "mailbox",
+              "label": "信箱"
+            },
+            {
+              "value": "search",
+              "label": "放大镜"
+            },
+            {
+              "value": "cloud",
+              "label": "云朵"
+            },
+            {
+              "value": "plane",
+              "label": "纸飞机"
+            },
+            {
+              "value": "chat",
+              "label": "聊天机器人"
+            }
+          ]
+        },
+        {
+          "name": "palette",
+          "label": "配色",
+          "type": "select",
+          "value": "riso",
+          "options": [
+            {
+              "value": "riso",
+              "label": "原版"
+            },
+            {
+              "value": "candy",
+              "label": "糖果"
+            },
+            {
+              "value": "matcha",
+              "label": "抹茶"
+            },
+            {
+              "value": "sunset",
+              "label": "日落"
+            },
+            {
+              "value": "clay",
+              "label": "陶土"
+            },
+            {
+              "value": "aqua",
+              "label": "水色"
+            },
+            {
+              "value": "accent",
+              "label": "跟随主题色"
+            }
+          ]
+        },
+        {
+          "name": "locked",
+          "label": "未解锁",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

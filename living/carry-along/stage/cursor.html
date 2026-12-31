@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>帮手光标 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { padding: 16px; }
+  main { width: min(680px, 100%); }
+  dp-carry-along { --dp-surface: #fffdf9; --dp-surface-subtle: #f5f1ea; --dp-ink: #2b2722; --dp-muted: #756d63; --dp-line: rgba(62,46,28,.12); --dp-accent: #3b76d6; }
+  :root[data-theme="dark"] dp-carry-along { --dp-surface: #201e1b; --dp-surface-subtle: #2b2824; --dp-ink: #f3eee6; --dp-muted: #a89f92; --dp-line: rgba(255,244,228,.12); --dp-accent: #80aaf2; }
+  .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; padding: 22px; min-height: 368px; }
+  .things { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: start; }
+  [data-carry] { border-radius: 12px; cursor: grab; box-shadow: inset 0 0 0 1px var(--dp-line, rgba(62,46,28,.12)); overflow: hidden; transition: background-color .16s; }
+  [data-carry]:focus-visible, [data-drop]:focus-visible { outline: 2px solid #3b76d6; outline-offset: 3px; }
+  .hill { grid-column: 1 / -1; display: block; width: 100%; height: 132px; }
+  .quote, .swatch { height: 112px; padding: 14px; background: #f5f1ea; color: #2b2722; }
+  .quote { font: 500 15px/1.65 "Songti SC", Georgia, serif; }
+  .swatch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .swatch i { border-radius: 8px; }
+  :root[data-theme="dark"] .quote, :root[data-theme="dark"] .swatch { background: #2b2824; color: #f3eee6; }
+  @media (hover: hover) and (pointer: fine) { .quote:hover, .swatch:hover { background: #efe8dd; } :root[data-theme="dark"] .quote:hover, :root[data-theme="dark"] .swatch:hover { background: #35312c; } }
+  [data-drop] { position: relative; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px; padding: 36px 12px 12px; border-radius: 14px; border: 1.5px dashed rgba(122,100,72,.32); }
+  [data-drop]::before { content: "收集板 · 双击放下"; position: absolute; left: 14px; top: 11px; font-size: 12px; color: #8b8175; }
+  [data-drop] > .kept { position: relative; overflow: hidden; border-radius: 9px; box-shadow: 0 0 0 1px rgba(62,46,28,.12), 0 8px 18px -10px rgba(48,34,18,.35); }
+  :root[data-theme="dark"] [data-drop] > .kept { box-shadow: 0 0 0 1px rgba(255,244,228,.2), 0 8px 18px -10px rgba(0,0,0,.6); }
+  :root[data-theme="dark"] [data-drop] { border-color: rgba(255,244,228,.24); }
+  .kept > * { position: absolute; left: 0; top: 0; margin: 0 !important; transform-origin: 0 0; }
+  .bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; color: var(--muted); }
+  .bar button { font: inherit; border: 0; border-radius: 999px; padding: 6px 13px; background: var(--wash); color: var(--ink); cursor: pointer; }
+  .bar button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+  .bar button:active { transform: scale(.97); }
+  .bar p { width: 100%; margin: 0; text-align: center; }
+  .touch { display: none; }
+  @media (hover: none) and (pointer: coarse) { [data-drop]::before { content: "收集板 · 点一下放下"; } .mouse { display: none; } .touch { display: inline; } }
+  @media (max-width: 520px) { .desk { grid-template-columns: minmax(0,1fr); } [data-drop] { min-height: 150px; } }
+</style>
+<script src="../../_stage/stage.js"></script>
+</head>
+<body>
+<main>
+  <dp-carry-along id="fc" follow="lively">
+    <div class="desk">
+      <div class="things">
+        <svg class="hill" data-carry data-label="山坡插画" aria-label="拿起山坡插画" viewBox="0 0 280 132" preserveAspectRatio="xMidYMid slice">
+          <rect width="280" height="132" fill="#f6d9b8"/><circle cx="196" cy="54" r="24" fill="#fff3da"/>
+          <path d="M0 92C46 60 92 62 138 90s98 14 142-12v54H0Z" fill="#d98f66"/><path d="M0 114c58-30 108-22 160-2s82 6 120-10v30H0Z" fill="#8a5a48"/>
+        </svg>
+        <div class="quote" data-carry data-label="摘句">慢一点，<br>手上的东西<br>才拿得稳。</div>
+        <div class="swatch" data-carry data-label="色卡" aria-label="拿起色卡"><i style="background:#d98f66"></i><i style="background:#f6d9b8"></i><i style="background:#7f9a82"></i></div>
+      </div>
+      <div data-drop aria-label="收集板，放下手上最上面一件"></div>
+    </div>
+  </dp-carry-along>
+  <div class="bar">
+    <span role="group" aria-label="跟随手感"><button type="button" data-follow="close">贴身</button> <button type="button" data-follow="calm">沉稳</button> <button type="button" data-follow="lively">灵动</button></span>
+    <button type="button" id="note">写张便签</button>
+    <button type="button" id="play">看一遍演示</button>
+    <p><span class="mouse">点一下拿起 · 双击收集板放下 · 快速左右晃丢掉 · Option / Alt 点空白写便签</span><span class="touch">点一下拿起 · 点收集板放下 · 点「放开这一件」丢掉</span></p>
+  </div>
+</main>
+<script type="module">
+  import { noteCapability } from "../component/dp-carry-along.js";
+  const fc = document.getElementById("fc");
+  const note = noteCapability();
+  fc.use(note);
+  const board = fc.querySelector("[data-drop]");
+
+  /* 放下后由页面决定内容怎么落：这里贴一张缩小的副本 */
+  board.addEventListener("dp-deliver", (e) => {
+    const src = e.detail.source;
+    if (board.querySelectorAll(".kept").length >= 6) board.querySelector(".kept").remove();
+    const w = src.getBoundingClientRect().width || 200, h = src.getBoundingClientRect().height || 112;
+    const k = Math.min(116 / w, 100 / h, 1);
+    const box = document.createElement("div"); box.className = "kept";
+    box.style.cssText = "width:" + w * k + "px;height:" + h * k + "px";
+    const copy = src.cloneNode(true);
+    for (const a of ["data-carry", "tabindex", "role", "id"]) copy.removeAttribute(a);
+    Object.assign(copy.style, { position: "absolute", visibility: "visible", width: w + "px", height: h + "px", transform: "scale(" + k + ")", cursor: "default" });
+    box.append(copy);
+    board.append(box);
+    e.detail.landOn(box);
+  });
+
+  const setFollow = (v) => {
+    fc.setAttribute("follow", v);
+    for (const b of document.querySelectorAll("[data-follow]")) b.setAttribute("aria-pressed", String(b.dataset.follow === v));
+  };
+  for (const b of document.querySelectorAll("[data-follow]")) b.addEventListener("click", () => setFollow(b.dataset.follow));
+
+  /* 演示：脚本走一遍真实接口；任何一次上手操作都会打断它 */
+  let run = 0;
+  const stop = () => { run++; };
+  fc.addEventListener("pointerdown", stop);
+  fc.addEventListener("pointermove", stop);
+  fc.addEventListener("keydown", stop);
+  const at = (el, fx = 0.5, fy = 0.5) => {
+    const r = el.getBoundingClientRect(), o = fc.getBoundingClientRect();
+    return { x: r.left - o.left + r.width * fx, y: r.top - o.top + r.height * fy };
+  };
+  async function play() {
+    const me = ++run;
+    fc.discardAll();
+    board.replaceChildren();
+    let cur = { x: fc.offsetWidth * 0.45, y: fc.offsetHeight * 0.85 };
+    const alive = () => me === run;
+    const tween = (ms, fn) => new Promise((done) => {
+      const t0 = performance.now();
+      const tick = (now) => { if (!alive()) return done(); const p = Math.min(1, (now - t0) / ms); const q = fn(p); fc.moveTo(q.x, q.y); p < 1 ? requestAnimationFrame(tick) : done(); };
+      requestAnimationFrame(tick);
+    });
+    const glide = (to, ms = 700) => { const from = cur; cur = to; return tween(ms, (p) => { const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; return { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e }; }); };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const items = [...fc.querySelectorAll("[data-carry]")];
+    for (const item of [items[0], items[1]]) {
+      await glide(at(item, 0.62, 0.55)); if (!alive()) return;
+      fc.carry(item); await wait(520);
+    }
+    await glide(at(board, 0.34, 0.42), 900); if (!alive()) return;
+    await wait(280); if (!alive()) return;
+    fc.deliver(board); await wait(900);
+    await glide({ x: fc.offsetWidth * 0.5, y: fc.offsetHeight * 0.45 }); if (!alive()) return;
+    const c = cur;
+    await tween(820, (p) => ({ x: c.x + Math.sin(p * Math.PI * 7) * 50, y: c.y }));
+    if (!alive()) return;
+    await wait(500);
+    await glide({ x: fc.offsetWidth * 0.46, y: fc.offsetHeight * 0.8 }, 500);
+  }
+  document.getElementById("play").addEventListener("click", play);
+  document.getElementById("note").addEventListener("click", () => { stop(); note.open(); });
+
+  stage.on("follow", setFollow);
+  setFollow(stage.params.follow || "lively");
+  stage.on("reduced", (v) => fc.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => fc.setAttribute("theme", t));
+  stage.onReplay(play);
+  if (!fc.still && stage.params.auto !== "0") setTimeout(() => { if (!run) play(); }, 500);
+</script>
+</body>
+</html>

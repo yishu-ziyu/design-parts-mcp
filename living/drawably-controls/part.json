@@ -1,0 +1,145 @@
+{
+  "sketch": {
+    "how": "原生按钮、勾选框、滑块、输入框照常放着，背后垫一层 SVG：按控件实际尺寸取点、随机抖动、用二次曲线连起来描两遍。同一张底稿再生成三帧轮流换，线条就像在动；鼠标移上去换一个随机种子，整张重画。",
+    "params": {
+      "取点间距": "8px（勾、箭头头部 4px）",
+      "轮廓抖幅": "1.5 与 2.1 px 两遍，乘 roughness（默认 1）",
+      "抖动帧": "3 帧，每帧 400ms；loading 时 150ms；幅度 boil 0.3px",
+      "线宽": "2px，焦点框 1.5px，实心按钮 4px",
+      "勾画入 / 圆点 / 开关": "240ms / 160ms / 160ms，cubic-bezier(.2,0,0,1)"
+    },
+    "fit": "想要纸面、草稿、手账气质的产品页、空状态、引导问卷、儿童或创作类工具；原型阶段故意让界面显得“还没定稿”",
+    "avoid": "数据密集的后台、金融与医疗确认操作；一屏上百个控件时常驻抖动耗电，应设 boil=\"0\"",
+    "status": "可参考",
+    "aliases": [
+      "手绘控件",
+      "手绘按钮",
+      "草稿风界面",
+      "sketch ui",
+      "hand drawn controls",
+      "boiling lines",
+      "drawably"
+    ],
+    "states": [
+      "静置抖动",
+      "悬停重画",
+      "按下下沉",
+      "键盘焦点圈",
+      "勾选 / 打开",
+      "加载中",
+      "出错 / 成功",
+      "禁用",
+      "减弱动效静止"
+    ],
+    "a11y": {
+      "键盘": "控件是原生元素，Tab、空格、方向键照常；键盘焦点额外画一圈手绘框",
+      "读屏": "SVG 标 aria-hidden；标签与名称由使用者照常用 label / aria-label 提供，loading 时给按钮加 aria-busy",
+      "减弱动效": "系统 prefers-reduced-motion 或 reduced-motion 属性：停止抖动、悬停不重画、取消过渡",
+      "注意": "涂鸦按钮底纹已调淡保证文字可读；loading 只改外观，防重复点击需自行 disabled"
+    },
+    "credit": "衍生自 drawably（https://github.com/danielwh2/drawably，Copyright (c) 2026 Daniel Belyi，MIT，2026-12-31 打开其 LICENSE 核实）。灵感原帖 https://x.com/dwhitedesign/status/2092954191173955797 ，其链接的演示站指向该仓库。",
+    "code": "component/dp-sketch.js、stage/sketch.html",
+    "stage": {
+      "page": "stage/sketch.html",
+      "name": "手绘控件",
+      "problem": "基础控件",
+      "blurb": "原生控件背后现画的钢笔线稿，线条轻轻抖，鼠标一碰换一笔。",
+      "pitch": "想让界面有纸和笔的温度，又不想拿图片冒充按钮时用它：按钮、勾选、开关、滑块、输入框仍是原生控件，只是外框每次载入都重新画一遍。",
+      "contrast": {
+        "naive": "用一张手绘图片当按钮：放大就糊，换尺寸会变形，每个都长得一模一样，键盘和读屏也用不了。",
+        "better": "线稿按控件真实尺寸现场生成，永不重样；底下是原生控件，表单、键盘、读屏照常。"
+      },
+      "tryIt": "把鼠标停到任一按钮上看它换一笔，勾一下“可以发布”看对勾画出来，再拖动粗糙度滑块。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "const jitter = (pts, rand, amp) =>\n  pts.map(([x, y]) => [x + (rand() * 2 - 1) * amp, y + (rand() * 2 - 1) * amp]);\n// 同一轮廓描两遍，再以固定种子生成 3 帧微扰轮换\nd = path(jitter(pts, rand, 1.5)) + path(jitter(pts, rand, 2.1));",
+      "principles": "轮廓按 8px 取点后加种子随机抖动，用中点二次曲线平滑；两遍描线模拟落笔重叠。三帧由全页同一只时钟轮换，不会错位闪空。原生控件透明覆盖或直接叠在线稿上方，交互语义零损失。",
+      "scenarios": [
+        "创作或学习类产品的首屏与引导问卷：让填写像在纸上勾画",
+        "原型评审：用草稿感提醒大家讨论流程而不是像素"
+      ],
+      "verbs": ["悬停", "按压", "选择", "拖动"],
+      "height": 600,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-sketch",
+        "file": "component/dp-sketch.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-sketch.js 复制到项目目录后引入（保留文件头的版权与许可声明）：\n\n<script type=\"module\" src=\"./dp-sketch.js\"></script>\n\n// 或在构建项目中\nimport './dp-sketch.js';",
+        "usage": "<dp-sketch{{attrs}}>\n  <button type=\"button\">完成</button>\n</dp-sketch>\n\n<label><dp-sketch><input type=\"checkbox\"></dp-sketch> 可以发布</label>",
+        "attrMap": {
+          "variant": "variant",
+          "theme": "theme",
+          "roughness": "roughness",
+          "boil": "boil",
+          "weight": "weight",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "roughness",
+          "label": "粗糙度",
+          "type": "range",
+          "min": 0,
+          "max": 2.5,
+          "step": 0.1,
+          "value": 1
+        },
+        {
+          "name": "boil",
+          "label": "抖动幅度",
+          "type": "range",
+          "min": 0,
+          "max": 1.5,
+          "step": 0.1,
+          "value": 0.3,
+          "unit": "px"
+        },
+        {
+          "name": "weight",
+          "label": "线宽",
+          "type": "range",
+          "min": 1,
+          "max": 3.5,
+          "step": 0.5,
+          "value": 2,
+          "unit": "px"
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "配套音效",
+          "type": "toggle",
+          "value": true
+        }
+      ],
+      "code": [
+        "component/dp-sketch.js",
+        "stage/sketch.html"
+      ]
+    }
+  }
+}

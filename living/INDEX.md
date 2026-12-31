@@ -1,6 +1,6 @@
 # Design parts · Studio 组件库索引
 
-本目录是 Studio 全部可复用上墙组件（129 件 / 116 个目录）的唯一真源。
+本目录是 Studio 全部可复用上墙组件（134 件 / 121 个目录）的唯一真源。
 命令 `design-parts search / get / source / build / open` 与 MCP 工具默认直接读取这里，无需同步副本。
 
 货架页：[index.html](index.html)（由 `design-parts build` 生成，不手改）
@@ -125,6 +125,11 @@
 | [shader-surfaces/index.html](shader-surfaces/index.html) | 暖色玻璃拱、暮色地平光晕、起伏的点阵和网点印刷纹样缓慢流动，带细颗粒质感 | 首屏、空状态、登录页或封面需要有温度、有材质感的动态背景时 | 可参考 |
 | [line-mask-reveal/index.html](line-mask-reveal/index.html) | 标题和引言按行、词或字从遮罩里依次升起，换行位置和静止时一模一样 | 要做文字揭示动效，又不能因为拆字而改变断行时 | 可参考 |
 | [stream-text-styles/index.html](stream-text-styles/index.html) | 对话卡片里同一段回答用柔边、解码、像素拖尾、模糊入场、上浮五种方式长出来，可调参数、可并排对比 | 给 AI 回答挑流式效果，或需要现场调节奏参数时 | 可参考 |
+| [editorial-diagrams/index.html](editorial-diagrams/index.html) | 浅灰纸面上的细线图示：衬线标题、等宽小标注、底部图例，只有一两处暖橙标重点 | 文章、方案或复盘里要配流程、架构、时间线、优先级象限图，又不想要千篇一律的彩色方框时 | 可参考 |
+| [drawably-controls/index.html](drawably-controls/index.html) | 按钮、勾选框、输入框外面是现画的钢笔线，轻轻抖动，鼠标一碰换一笔 | 想让原生控件带纸和笔的手作感，又不想用图片冒充按钮时 | 可参考 |
+| [carry-along/index.html](carry-along/index.html) | 点一下把图或摘句拿在手上，一叠小卡片带着弹性跟着指针走，在收集板上双击落下，左右晃两下散掉 | 跨区域收集、搬运内容，又不想全程按住鼠标拖的时候 | 可参考 |
+| [type-landscape-stamp/index.html](type-landscape-stamp/index.html) | 一版深色齿边邮票，远看是山、河谷、松林，凑近看全是一个个词，中间有一条橙色小径 | 要做有收藏感的纪念卡、里程碑或年度回顾，或想用文字本身当插图时 | 可参考 |
+| [isometric-stickers/index.html](isometric-stickers/index.html) | 厚片状的彩色等距贴纸弹跳着转进画框，之后铃铛摇、硬币弹、星光闪 | 空状态、引导页、成就或签到奖励需要一张可爱又清晰的动态插画时 | 可参考 |
 
 
 ## 零件：反馈 / 按压 / 控件
@@ -182,6 +187,7 @@
 | 做一组图标开关 | [icon-toggles#c-motion](icon-toggles/index.html#c-motion) | Motion 一行，点三枚图标看短线滑动 |
 | 做整条可拖的滑块 | [icon-toggles#c-size](icon-toggles/index.html#c-size) | Size 一行，拖过右端看拉长 |
 | 做开花式取色器 | [icon-toggles#slot](icon-toggles/index.html#slot) | 点左侧粉色圆点 |
+| 手绘控件 / 草稿风按钮 / 钢笔线框 / sketch ui / hand drawn controls / boiling lines | [drawably-controls#sketch](drawably-controls/index.html#sketch) | 原生控件不动，背后按实际尺寸现画两遍抖线，三帧轮换；勾选、开关、滑块、输入框同一套画法 |
 
 ### 通用控件（essentials）
 
@@ -501,6 +507,7 @@
 |------|------|----------|
 | 餐盘物理玩法 | [food-diary-timeline#stage](food-diary-timeline/index.html#stage) | Keep 之后的翻滚页 |
 | 调数值并同步回句子 | [thought-preview#row](thought-preview/index.html#row) | 横向拖 24，或点 space/xl 展开 |
+| 帮手光标 / 跟随光标 / 点一下拿起双击放下 / 晃动丢弃 | [carry-along#carry](carry-along/index.html#carry) | 卡片用欠阻尼弹簧追指针、按横向速度倾斜；键盘 Enter 拿起放下、Backspace 丢弃 |
 
 ### 通用控件（essentials）
 
@@ -567,6 +574,7 @@
 | 分厂商模型用量图 / model usage / AI 账单统计 | [model-usage#providers](model-usage/index.html#providers) | 按厂商聚合的同色阶模型堆叠柱，切 Token/费用/请求数并点击筛选任务用途 |
 | A/B 实验对比卡 / experiment card / 变体选胜 | [experiment-card#ab](experiment-card/index.html#ab) | 切指标自动翻转极性并联动左上微柱，点击变体直接锁定胜出方案且支持撤销 |
 | 发光折线图 / 渐变面积图 / glow chart | [evil-charts#glow](evil-charts/index.html#glow) | 渐变描边加多层柔光，左到右揭开，指针读数与单线高亮 |
+| 编辑风图示 / 流程图 / 架构图 / 时间线图 / 象限图 / 优先级矩阵 / flowchart / quadrant | [editorial-diagrams#diagram](editorial-diagrams/index.html#diagram) | 一个组件按 type 出四种图；悬停或聚焦节点只亮相关连线，进场时连线画出 |
 
 
 ## 零件：表现型画面 / 质感 / 字
@@ -619,6 +627,8 @@
 | 打字时标出关键词 | [thought-preview#input](thought-preview/index.html#input) | 输入 make the side panel have 24px padding |
 | 让用户消除歧义 | [thought-preview#yn](thought-preview/index.html#yn) | 点 No，再按方向键，再点 Yes |
 | 视频置顶边看边读 | [transcript-reader#player](transcript-reader/index.html#player) | 中间顶部的视频 |
+| 文字构景邮票 / 字组成山水 / 齿边邮票卡 / typographic landscape / stamp card | [type-landscape-stamp#stamp](type-landscape-stamp/index.html#stamp) | 按明暗底稿逐格排字，指针或方向键移动放大镜看词，打齿孔加纸纹 |
+| 等距动画贴纸 / 空状态插画 / 奖励徽章 / isometric sticker | [isometric-stickers#sticker](isometric-stickers/index.html#sticker) | canvas 现画厚片和描边，10 枚贴纸、多套配色、未解锁灰态，弹跳入场后轻轻循环 |
 
 ### 精选动效与微转场组件
 
