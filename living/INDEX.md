@@ -1,6 +1,6 @@
 # Design parts · Studio 组件库索引
 
-本目录是 Studio 全部可复用上墙组件（128 件 / 115 个目录）的唯一真源。
+本目录是 Studio 全部可复用上墙组件（129 件 / 116 个目录）的唯一真源。
 命令 `design-parts search / get / source / build / open` 与 MCP 工具默认直接读取这里，无需同步副本。
 
 货架页：[index.html](index.html)（由 `design-parts build` 生成，不手改）
@@ -95,6 +95,7 @@
 | [tool-calls-network/index.html](tool-calls-network/index.html) | DevTools 调用请求详情表：按全部/模型/动作/异常筛选与耗时排序，带迷你瀑布条且点行切换检视请求/返回 JSON | 工程师排查慢调用、报错重试与原始接口载荷的调试表 | 可参考 |
 | [trace-waterfall/index.html](trace-waterfall/index.html) | 调用链瀑布图：按起止毫秒绘出全链路层级瀑布条，自动标出最慢叶节点瓶颈并支持一键折叠深层子调用 | 端到端 Agent 串并行时序剖析与长尾延迟瓶颈定位 | 可参考 |
 | [blur-crossfade/index.html](blur-crossfade/index.html) | 模糊过渡自适应盒：内容切换时旧内容柔焦淡出、新内容锐化落位，同时外框高度按曲线平滑过渡零硬跳 | 状态按钮原地切换与不同长度提示/公告面板的无跳动转场 | 可参考 |
+| [sandtable-town/index.html](sandtable-town/index.html) | 高处斜俯视的原创红瓦小城：金色午后光影、弯街水渠、钟楼与行人，可打开扫描范围圈 | 首屏空间底景、俯视分布示意、范围类功能演示。需要 WebGL2 | 可参考 |
 | [grid-background/index.html](grid-background/index.html) | 漂移柔边网格背景：精细网格外扩一格实现零接缝循环慢漂，四周径向柔边淡出并配中心圆扩张显影 | 落地页首屏、空状态卡与技术封面需要克制空间底纹时 | 可参考 |
 | [number-ticker/index.html](number-ticker/index.html) | 逐位滚动数字：里程表式独立 0-9-0 纵列数字滚轮，增大向上滚、减小向下滚，符号逗号稳立不动防整行抖动 | 运营看板总额、调用总量与余额等离散更新的核心数字读数 | 可参考 |
 | [text-reveal/index.html](text-reveal/index.html) | 柔焦文字入场：基于 Intl.Segmenter 按词或逐字切分中英文，从模糊低位错峰上浮清晰落位且读屏一次读全句 | 品牌宣言、首屏大标题与引导欢迎语的轻量文字入场强调 | 可参考 |
@@ -624,6 +625,7 @@
 | 要做 | 打开 | 看哪一块 |
 |------|------|----------|
 | 模糊过渡 / 自适应高度盒 / blur crossfade | [blur-crossfade#morph](blur-crossfade/index.html#morph) | 旧内容 10px 柔焦淡出、新内容锐化落位，外框平滑过渡高度与发布按钮三态 |
+| 沙盘小城 / 俯视城市 / 低多边形 / 扫描范围圈 / isometric town | [sandtable-town#town](sandtable-town/index.html#town) | 暖色斜光、暖灰阴影、远景薄雾；零依赖 WebGL2 |
 | 漂移网格背景 / 柔边底纹 / grid background | [grid-background#drift](grid-background/index.html#drift) | 外扩一格无缝循环漂移、椭圆径向边缘淡出与中心圆扩张显影 |
 | 逐位滚动数字 / 里程表计数 / number ticker | [number-ticker#odometer](number-ticker/index.html#odometer) | 独立 0-9-0 纵列滚轮按增减方向滚动，前后缀符号不动，sr-only 完整播报 |
 | 柔焦文字入场 / 逐词逐字显现 / text reveal | [text-reveal#blur](text-reveal/index.html#blur) | Intl.Segmenter 切分中英文按词或逐字从模糊上浮清晰，读屏一次读全句 |

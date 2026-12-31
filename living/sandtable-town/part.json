@@ -1,0 +1,123 @@
+{
+  "town": {
+    "how": "高处窄视角斜俯视一座程序生成的小城；暖色直射光加暖灰阴影与远景薄雾；房子由两坡、四坡、露台体块拼成并避开街道与水渠；静态阴影只算一次，行人逐帧重建。",
+    "params": {
+      "视角": "俯角约 48 度，垂直视场 28 度",
+      "光影": "金色午后 / 晴朗清透 / 浓郁黄昏",
+      "扫描圈": "默认关闭，范围 6 到 26",
+      "阴影": "2048 阴影贴图，静态部分缓存"
+    },
+    "fit": "首屏空间底景、俯视分布示意、范围类功能演示",
+    "avoid": "低端手机、需要首屏瞬时出现或正文背景的场合",
+    "status": "可参考",
+    "aliases": [
+      "沙盘小城",
+      "俯视小城",
+      "低多边形城市",
+      "扫描范围圈",
+      "isometric town",
+      "low poly city"
+    ],
+    "states": [
+      "默认俯视态",
+      "旋转缩放态",
+      "扫描圈扩散态",
+      "减弱动效静止态"
+    ],
+    "a11y": {
+      "键盘": "画布可聚焦，方向键旋转、加减号缩放、空格扫描中心",
+      "读屏": "画布带文字说明，圈内人数以状态文本播报",
+      "减弱动效": "行人静止，镜头与扫描圈直接到位"
+    },
+    "credit": "画面风格参考 @baothiento 2026-12-26 公开帖子配图；代码与造型原创。",
+    "code": "component/dp-sandtable-town.js、stage/town.html",
+    "stage": {
+      "page": "stage/town.html",
+      "name": "沙盘小城",
+      "problem": "视觉与工具",
+      "blurb": "高处斜俯视的原创红瓦小城，暖色斜光、长影子、弯街水渠与走动的行人，可打开扫描圈。",
+      "pitch": "需要沙盘感的首屏、地图或空间数据底景时直接取用：零依赖手写 WebGL2，三种光影可切换，扫描圈用来表达范围与命中。",
+      "contrast": {
+        "naive": "方格网里摆一排一样的方盒子，阴影是中性灰，画面又平又闷。",
+        "better": "房子拼成 L 形贴在一起、街道从广场放射，暖色直射光配暖灰阴影，远景薄雾拉开层次。"
+      },
+      "tryIt": "拖动旋转；点一下画面后滚轮缩放；打开扫描圈再点地面。",
+      "formula": "颜色 = 底色 × (暖灰环境光 + 暖色太阳光 × 阴影贴图)；远处按距离混入暖雾。",
+      "principles": "阴影提亮并偏暖，保住午后感；玩法提示默认关闭，不抢画面。",
+      "scenarios": [
+        "产品首屏的空间底景",
+        "门店或设备分布的俯视示意",
+        "范围、定位类功能的演示"
+      ],
+      "verbs": [
+        "转场"
+      ],
+      "height": 560,
+      "supportsDark": true,
+      "sounds": [],
+      "component": {
+        "tag": "dp-sandtable-town",
+        "file": "component/dp-sandtable-town.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件，需要 WebGL2）",
+        "install": "将 component/dp-sandtable-town.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-sandtable-town.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-sandtable-town.js';",
+        "usage": "<dp-sandtable-town{{attrs}}></dp-sandtable-town>",
+        "attrMap": {
+          "light": "light",
+          "scan": "scan",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "light",
+          "label": "光影",
+          "type": "select",
+          "value": "gold",
+          "options": [
+            {
+              "value": "gold",
+              "label": "金色午后"
+            },
+            {
+              "value": "clear",
+              "label": "晴朗清透"
+            },
+            {
+              "value": "dusk",
+              "label": "浓郁黄昏"
+            }
+          ]
+        },
+        {
+          "name": "scan",
+          "label": "扫描圈",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}
