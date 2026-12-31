@@ -159,7 +159,7 @@ export class DpVoiceOrbStates extends HTMLElement {
     this._g = this._main.getContext("2d"); this._hg = this._halo.getContext("2d"); this._fg = this._fly.getContext("2d");
     this._t = 0; this._presence = 0; this._level = 0; this._bands = [0, 0, 0]; this._phase = 0; this._gather = 0;
     this._cells = new Map(); this._lit = []; this._flyers = []; this._pointer = null; this._colors = null;
-    this.level = null; // 宿主可传数值或返回 0–1 的函数
+    this._extLevel = null; // 直接写字段：此时 _tick 还没绑定，不能经 setter 触发重绘
     this._tick = this._tick.bind(this);
     root.addEventListener("click", (e) => {
       const act = e.target.closest?.("[data-act]")?.dataset.act;
@@ -180,6 +180,9 @@ export class DpVoiceOrbStates extends HTMLElement {
     this._card.addEventListener("pointerleave", () => { this._pointer = null; });
   }
 
+  /* 宿主可传数值或返回 0–1 的函数 */
+  get level() { return this._extLevel; }
+  set level(v) { this._extLevel = v; this._wake(); } /* 减弱动效下静止时，新给的音量也要画出来 */
   get state() { const s = this.getAttribute("state"); return STATES.includes(s) ? s : "idle"; }
   set state(v) { this.setAttribute("state", v); }
   get look() { const s = this.getAttribute("look"); return LOOKS.includes(s) ? s : "glow"; }
@@ -249,6 +252,7 @@ export class DpVoiceOrbStates extends HTMLElement {
       an.fftSize = 1024;
       ac.createMediaStreamSource(stream).connect(an);
       this._mic = { stream, ac, an, time: new Uint8Array(an.fftSize), freq: new Uint8Array(an.frequencyBinCount) };
+      this._wake(); /* 减弱动效下授权前重绘循环已停 */
     } catch (error) {
       stream?.getTracks().forEach((t) => t.stop());
       ac?.close();
@@ -330,7 +334,9 @@ export class DpVoiceOrbStates extends HTMLElement {
     }
     const [raw, ...bands] = s === "listening" ? this._sample() : [0, 0, 0, 0];
     if (reduced) {
-      this._level = s === "listening" ? (this.level != null ? raw : 0.55) : 0;
+      /* 减弱动效只停装饰性运动：真实声源的高度仍跟音量走（保留包络，避免逐帧抖动），只有演示声源取定值 */
+      const live = this.level != null || this.getAttribute("source") === "mic";
+      this._level = s !== "listening" ? 0 : live ? follow(this._level, raw, dt, 0.11, 0.42) : 0.55;
       this._bands = [0.6, 0.6, 0.6];
     } else {
       this._level = follow(this._level, raw, dt, 0.11, 0.42);
