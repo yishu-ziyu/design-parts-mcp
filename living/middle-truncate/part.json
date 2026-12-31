@@ -1,0 +1,120 @@
+{
+  "list": {
+    "how": "长文件名省略中间而不是末尾：扩展名和版本尾巴一直看得见。监听自身宽度，用二分查找决定开头能留几个字；底下垫一层透明全名，读屏和复制拿到完整文件名。",
+    "params": {
+      "尾部保留": "扩展名前最后 2 段（tail 可调）",
+      "开头下限": "先保完整尾巴（开头可缩到 2 字）；再不够时尾部逐字让位、开头保 min-head 4 字",
+      "无分隔符": "保留最后 6 个字",
+      "舞台节奏": "377px → 297px → 233px，每次约 0.65s，循环 8.2s"
+    },
+    "fit": "文件列表、附件、下载项、路径名：多个名字开头相同、区别在结尾时",
+    "avoid": "自然语言标题和正文（中间挖空读不通）；需要换行完整展示的场合",
+    "status": "可参考",
+    "aliases": [
+      "中间截断",
+      "名称省略",
+      "middle truncation",
+      "truncate middle",
+      "长名称缩略"
+    ],
+    "states": [
+      "完整显示",
+      "中间截断",
+      "极窄时只剩开头和扩展名",
+      "末尾截断对照",
+      "拖动调宽",
+      "减弱动效静止"
+    ],
+    "a11y": {
+      "键盘": "舞台拖柄是 role=slider，方向键与 Home/End 调宽度",
+      "读屏": "读完整文件名，截断版本 aria-hidden",
+      "复制": "选中复制得到完整文件名",
+      "减弱动效": "舞台不自动播放，停在 233px 对照宽度"
+    },
+    "credit": "想法与版式参照 Michael Filipiuk（https://x.com/MichaelFilipiuk/status/2129564538362290230）；代码本库自写，MIT，Copyright (c) 2026 yishu-ziyu。",
+    "code": "component/dp-middle-truncate.js、stage/list.html",
+    "stage": {
+      "page": "stage/list.html",
+      "name": "文件名中间截断",
+      "problem": "视觉与工具",
+      "blurb": "列表再窄，版本号和扩展名也不会被省略号吃掉。",
+      "pitch": "一排文件名开头都一样时，末尾省略会让它们变得一模一样。改成省略中间，开头认得出是哪个项目，结尾认得出是哪一版。",
+      "contrast": {
+        "naive": "末尾省略号：列表一收窄，四行全变成同一串开头，版本和扩展名都没了。",
+        "better": "中间省略：保住开头和结尾，宽度每变一次就重算，四个文件始终分得清。"
+      },
+      "tryIt": "按住任意一张卡片左右拖，对比上下两张在同一宽度下还能不能分清四个文件。",
+      "sounds": [],
+      "formula": "const end  = lastTwoSegments + ext;                    // v5-legal.pdf\nconst make = (k) => head.slice(0, k) + '…' + end;\n// 二分找最大的 k，使 make(k) 的实测宽度 <= 容器宽度\nnew ResizeObserver(refit).observe(el);",
+      "principles": "省略掉信息量最低的部分。文件名的开头说明是什么，结尾说明是哪一版、什么格式，中间通常是重复的。",
+      "scenarios": [
+        "云盘与附件列表在侧栏里变窄",
+        "上传队列、下载记录里一批只差版本号的文件"
+      ],
+      "verbs": [
+        "拖动"
+      ],
+      "height": 566,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-middle-truncate",
+        "file": "component/dp-middle-truncate.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-middle-truncate.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-middle-truncate.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-middle-truncate.js';",
+        "usage": "<dp-middle-truncate{{attrs}} name=\"Q2-sales-deck-final-v5-legal.pdf\"></dp-middle-truncate>",
+        "attrMap": {
+          "tail": "tail",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "width",
+          "label": "列表宽度",
+          "type": "range",
+          "min": 200,
+          "max": 440,
+          "step": 1,
+          "value": 377,
+          "unit": "px"
+        },
+        {
+          "name": "tail",
+          "label": "尾部保留段数",
+          "type": "range",
+          "min": 1,
+          "max": 3,
+          "step": 1,
+          "value": 2
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ],
+      "code": [
+        "component/dp-middle-truncate.js",
+        "stage/list.html"
+      ]
+    }
+  }
+}

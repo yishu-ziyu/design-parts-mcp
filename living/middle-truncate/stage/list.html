@@ -1,0 +1,147 @@
+<!doctype html>
+<!-- MIT License · Copyright (c) 2026 yishu-ziyu · 版式参照见 ../README.md，图标与文件名均为自制 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文件名中间截断 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  :root { --bg: var(--dp-surface-subtle, #f0f1f1); --card: var(--dp-surface, #fff); --ink: var(--dp-ink, #1d1d1f);
+    --date: var(--dp-muted, #8d8d92); --rule: var(--dp-line, rgba(0,0,0,.065)); --dot: rgba(0,0,0,.075); --glow: rgba(255,255,255,.85);
+    --shadow: 0 0 0 .5px rgba(0,0,0,.07), 0 1px 2px rgba(0,0,0,.05), 0 8px 22px -8px rgba(0,0,0,.11); }
+  :root[data-theme="dark"] { --bg: var(--dp-surface-subtle, #131416); --card: var(--dp-surface, #1d1e21); --ink: var(--dp-ink, #f2f2f0);
+    --date: var(--dp-muted, #8e8e93); --rule: var(--dp-line, rgba(255,255,255,.085)); --dot: rgba(255,255,255,.075); --glow: rgba(255,255,255,.035);
+    --shadow: 0 0 0 .5px rgba(255,255,255,.11), 0 8px 24px -8px rgba(0,0,0,.6); }
+  html, body { margin: 0; height: 100%; min-height: 0; overflow: hidden; background: var(--bg); }
+  body { padding: 0; display: block; position: relative;
+    font-family: var(--dp-font, Inter, -apple-system, "PingFang SC", system-ui, sans-serif); -webkit-font-smoothing: antialiased; }
+  body::before { content: ""; position: absolute; inset: 0; background:
+    radial-gradient(closest-side, var(--glow), transparent) center / 100% 100% no-repeat,
+    radial-gradient(circle, var(--dot) .8px, transparent 1.2px) center / 13px 13px; }
+  .scene { position: absolute; left: 50%; top: 50%; width: 470px; height: 566px; transform: translate(-50%, -50%) scale(var(--fit, 1)); }
+  .card { position: absolute; left: 50%; width: var(--w, 377px); transform: translateX(-50%); box-sizing: border-box; height: 177px; padding: 5.5px 0;
+    background: var(--card); border-radius: var(--dp-radius, 12px); box-shadow: var(--shadow); margin: 0; list-style: none; touch-action: none; cursor: ew-resize; }
+  .card.a { top: 51px; } .card.b { top: 300px; }
+  li { position: relative; display: flex; align-items: center; height: 41.5px; padding: 0 13px 0 12px; }
+  li + li::before { content: ""; position: absolute; top: 0; left: 38.5px; right: 13px; height: 1px; background: var(--rule); }
+  li svg { flex: none; width: 17px; height: 20px; margin-right: 9.5px; }
+  dp-middle-truncate { flex: 1; --dp-ink: var(--ink); font-size: 13.5px; font-weight: 450; }
+  ::selection { background: rgba(47,111,237,.26); }
+  time { flex: none; margin-left: 10px; font-size: 13px; color: var(--date); font-variant-numeric: tabular-nums; }
+  .badge { position: absolute; left: 223.5px; width: 23px; height: 23px; }
+  .badge.no { top: 242.5px; color: var(--date); } .badge.yes { top: 491.5px; color: #4ea872; }
+  .grip { position: absolute; top: 50%; right: -15px; width: 30px; height: 56px; margin-top: -28px; padding: 0; border: 0; background: none; cursor: ew-resize; opacity: 0; transition: opacity 160ms ease-out; }
+  .grip::after { content: ""; position: absolute; left: 13px; top: 10px; width: 4px; height: 36px; border-radius: 4px; background: var(--date); }
+  .card:focus-within .grip, .card.dragging .grip { opacity: .75; }
+  .grip:focus-visible { outline: 2px solid var(--dp-accent, #2f6fed); outline-offset: -4px; border-radius: 8px; }
+  @media (hover: hover) and (pointer: fine) { .card:hover .grip { opacity: .75; } }
+  @media (hover: none) { .grip { opacity: .5; } }
+  :root.reduced .grip { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .grip { transition: none; } }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-middle-truncate.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="doc" viewBox="0 0 17 20">
+    <path fill="#dd6450" d="M2.5 0H11l6 6v11.5a2.5 2.5 0 0 1-2.5 2.5h-12A2.5 2.5 0 0 1 0 17.500v-15A2.500 2.500 0 0 1 2.500 0Z"/>
+    <path fill="#fff" opacity=".55" d="M11 0l6 6h-4a2 2 0 0 1-2-2Z"/>
+    <text x="8.500" y="15.500" text-anchor="middle" font-size="5.400" font-weight="700" fill="#fff" font-family="-apple-system, system-ui, sans-serif">PDF</text>
+  </symbol>
+</svg>
+<div class="scene">
+  <ul class="card a" data-mode="end" aria-label="末尾截断（对照）"></ul>
+  <svg class="badge no" viewBox="0 0 23 23" role="img" aria-label="不推荐"><circle cx="11.5" cy="11.5" r="11.5" fill="currentColor" opacity=".85"/><path d="M8 8l7 7M15 8l-7 7" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round"/></svg>
+  <ul class="card b" data-mode="middle" aria-label="中间截断（推荐）"></ul>
+  <svg class="badge yes" viewBox="0 0 23 23" role="img" aria-label="推荐"><circle cx="11.5" cy="11.5" r="11.5" fill="currentColor"/><path d="M6.8 11.8l3.1 3.1 6.2-6.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-middle-truncate");
+  const files = [["Q2-sales-deck-final-v3.pdf", "Mar 4"], ["Q2-sales-deck-final-v4.pdf", "Mar 12"],
+    ["Q2-sales-deck-final-v4-notes.pdf", "Mar 13"], ["Q2-sales-deck-final-v5-legal.pdf", "Mar 21"]];
+  const cards = [...document.querySelectorAll(".card")];
+  for (const card of cards) {
+    card.innerHTML = files.map(([n, d]) =>
+      `<li><svg aria-hidden="true"><use href="#doc"/></svg><dp-middle-truncate mode="${card.dataset.mode}" name="${n}"></dp-middle-truncate><time>${d}</time></li>`).join("");
+    card.insertAdjacentHTML("beforeend", '<button class="grip" type="button" role="slider" aria-label="列表宽度" aria-valuemin="200" aria-valuemax="440"></button>');
+  }
+  const items = [...document.querySelectorAll("dp-middle-truncate")];
+  const grips = [...document.querySelectorAll(".grip")];
+  const scene = document.querySelector(".scene");
+  const root = document.documentElement;
+
+  let fit = 1;
+  const resize = () => { fit = Math.min(1.25, innerWidth / 470, innerHeight / 540); root.style.setProperty("--fit", fit); };
+  addEventListener("resize", resize);
+  resize();
+
+  let width = 377, raf = 0, startAt = 0, dragging = null;
+  const setWidth = (w) => {
+    width = Math.min(440, Math.max(200, w));
+    scene.style.setProperty("--w", width + "px");
+    grips.forEach((g) => g.setAttribute("aria-valuenow", Math.round(width)));
+  };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+
+  // 节奏取自原帖 8.2 秒演示：停 → 收到 297 → 停 → 收到 233 → 长停；末尾缓缓回宽（原视频是硬跳回）
+  const KEYS = [[0, 377], [1, 377], [1.65, 297], [3.2, 297], [3.85, 233], [7.4, 233], [8.2, 377]];
+  const smooth = (t) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const frame = (now) => {
+    const t = (Math.max(0, now - startAt) / 1000) % 8.2;
+    const i = KEYS.findIndex((k) => k[0] > t);
+    const [t0, a] = KEYS[i - 1], [t1, b] = KEYS[i];
+    setWidth(a + (b - a) * smooth((t - t0) / (t1 - t0)));
+    raf = requestAnimationFrame(frame);
+  };
+  const media = matchMedia("(prefers-reduced-motion: reduce)");
+  let forced = false;
+  const reduced = () => forced || media.matches;
+  const play = () => {
+    stop();
+    if (reduced()) return setWidth(233);
+    startAt = performance.now();
+    raf = requestAnimationFrame(frame);
+  };
+
+  for (const card of cards) {
+    const toWidth = (e) => {
+      const r = card.getBoundingClientRect();
+      return (Math.abs(e.clientX - (r.left + r.width / 2)) / fit) * 2;
+    };
+    let offset = 0;
+    card.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      stop();
+      dragging = card;
+      offset = width - toWidth(e);
+      card.classList.add("dragging");
+      card.setPointerCapture(e.pointerId);
+    });
+    card.addEventListener("pointermove", (e) => dragging === card && setWidth(toWidth(e) + offset));
+    card.addEventListener("lostpointercapture", () => { dragging = null; card.classList.remove("dragging"); });
+  }
+  for (const g of grips) g.addEventListener("keydown", (e) => {
+    const step = { ArrowLeft: -8, ArrowDown: -8, ArrowRight: 8, ArrowUp: 8, Home: -999, End: 999 }[e.key];
+    if (!step) return;
+    e.preventDefault(); stop(); setWidth(width + step);
+  });
+
+  const setReduced = (v) => {
+    forced = v;
+    root.classList.toggle("reduced", v);
+    items.forEach((el) => el.toggleAttribute("reduced-motion", v));
+    play();
+  };
+  play();
+  media.addEventListener("change", play);
+  stage.on("reduced", (v) => setReduced(v === "true"));
+  stage.on("width", (v) => { stop(); setWidth(Number(v)); });
+  stage.on("tail", (v) => items.forEach((el) => el.setAttribute("tail", v)));
+  stage.onTheme((t) => items.forEach((el) => el.setAttribute("theme", t)));
+  stage.onReplay(play);
+</script>
+</body>
+</html>
