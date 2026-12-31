@@ -4,7 +4,7 @@
  *
  * 属性：name（完整文件名，缺省取标签内文字）、mode="middle|end"、tail（尾部保留几段，默认 2）、
  *       min-head（开头至少几个字，默认 4）、theme="dark"、reduced-motion
- * 样式：--dp-ink、--dp-font；字号字重随外层继承。
+ * 样式：--dp-ink、--dp-font、--dp-selection（选中底色，用半透明色）；字号字重随外层继承。
  * 事件：dp-truncate（detail: { truncated, shown, name }），显示结果变化时触发。
  */
 const STYLE = `
@@ -16,6 +16,8 @@ const STYLE = `
 .full { display: block; overflow: hidden; color: transparent; }
 .shown, .probe { position: absolute; left: 0; top: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
 .probe { visibility: hidden; }
+/* 系统默认选中色会把透明的全名显出来；底色用半透明，截断后的字在上面才读得清 */
+.full::selection, slot::selection, :host::selection { color: transparent; background: var(--dp-selection, rgba(47, 111, 237, .26)); }
 @media (prefers-reduced-motion: reduce) { .shown { transition: none !important; animation: none !important; } }
 :host([reduced-motion]) .shown { transition: none !important; animation: none !important; }
 `;
