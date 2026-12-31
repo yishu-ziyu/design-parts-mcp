@@ -30,6 +30,7 @@ button{font:inherit;color:inherit;background:transparent;border:1px solid var(--
 <div id="count" role="status" hidden></div>
 <details class="panel"><summary>调节</summary>
 <label>扫描圈<input id="ring" type="checkbox"></label>
+<label>缩放<input id="zm" type="range" min="24" max="90" step="1" value="52"></label>
 <label>范围<input id="rad" type="range" min="6" max="26" step="0.5" value="15"></label>
 <label>时辰<input id="sun" type="range" min="0" max="1" step="0.01" value="0.7"></label>
 <button id="reset" type="button">回到初始视角</button>
@@ -218,14 +219,23 @@ function scanAt(x,z){center=[x,z];start=performance.now()}
 function scanScreen(cx,cy){const r=cv.getBoundingClientRect(),e=eyePos(),v=look(e,target),t=Math.tan(FOV/2),nx=((cx-r.left)/r.width*2-1)*t*r.width/r.height,ny=(1-(cy-r.top)/r.height*2)*t;
  const d=[0,1,2].map(i=>v.x[i]*nx+v.y[i]*ny-v.z[i]);if(d[1]<0){const k=-e[1]/d[1];scanAt(e[0]+d[0]*k,e[2]+d[2]*k)}}
 let down=null;
-cv.addEventListener('pointerdown',e=>{if(e.button)return;cv.setPointerCapture(e.pointerId);down={x:e.clientX,y:e.clientY,yaw:cam.ty,moved:false}});
-cv.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x;if(Math.hypot(dx,e.clientY-down.y)>5){down.moved=true;cv.classList.add('drag')}if(down.moved)cam.ty=down.yaw-dx*.006});
+cv.addEventListener('pointerdown',e=>{if(e.button)return;cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){pinch=span();down=null;cv.classList.remove('drag');return}if(pts.size>2)return;down={x:e.clientX,y:e.clientY,yaw:cam.ty,moved:false}});
+cv.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const s=span();if(s>0&&pinch>0)zoom(pinch/s);pinch=s;return}if(!down)return;const dx=e.clientX-down.x;if(Math.hypot(dx,e.clientY-down.y)>5){down.moved=true;cv.classList.add('drag')}if(down.moved)cam.ty=down.yaw-dx*.006});
+const lift=e=>pts.delete(e.pointerId);cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);cv.addEventListener('lostpointercapture',lift);
 cv.addEventListener('pointerup',e=>{if(down&&!down.moved)scanScreen(e.clientX,e.clientY);down=null;cv.classList.remove('drag')});
 cv.addEventListener('pointercancel',()=>{down=null;cv.classList.remove('drag')});
-const zoom=f=>cam.td=Math.min(90,Math.max(24,cam.td*f));
+/* 缩放滑块向右是拉近，所以取值与镜头距离相反 */
+const zmEl=root.getElementById('zm'),setDist=d=>{cam.td=Math.min(90,Math.max(24,d));zmEl.value=114-cam.td};
+zmEl.oninput=()=>setDist(114-zmEl.value);
+const zoom=f=>setDist(cam.td*f);
+/* 双指捏合 */
+const pts=new Map();let pinch=0;
+const span=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+cv.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 cv.addEventListener('wheel',e=>{if(root.activeElement!==cv)return;e.preventDefault();zoom(Math.exp(e.deltaY*.0012))},{passive:false});
 cv.addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowLeft')cam.ty-=.2;else if(k==='ArrowRight')cam.ty+=.2;else if(k==='+'||k==='=')zoom(.88);else if(k==='-')zoom(1.14);else if(k===' '){const r=cv.getBoundingClientRect();scanScreen(r.left+r.width/2,r.top+r.height/2)}else return;e.preventDefault()});
-root.getElementById('reset').onclick=()=>{cam.ty=HOME.yaw;cam.td=HOME.dist};
+root.getElementById('reset').onclick=()=>{cam.ty=HOME.yaw;setDist(HOME.dist)};
+if(matchMedia('(pointer: coarse)').matches)root.querySelector('.tip').textContent='拖动旋转 · 双指缩放';
 /* 绘制 */
 let last=performance.now(),shown='',raf=0,dead=false,visible=true;
 function frame(now){if(dead)return;if(!visible){raf=0;return}const dt=Math.min(.05,(now-last)/1000);last=now;

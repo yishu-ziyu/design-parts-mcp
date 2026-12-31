@@ -8,7 +8,7 @@
  * 许可全文见同目录上一级 README.md。
  *
  * 原理：不猜哪里换行。先让浏览器排好版，用 Range 逐字读出每个字落在哪一行，
- * 再按这些位置切开。揭示结束后放回原始结构，所以静止时就是浏览器本来的排版。
+ * 再按这些位置切开。揭示结束后直接显示原始内容，页面绑在链接上的事件和样式都还在。
  *
  * 用法：
  *   <dp-line-mask-reveal unit="lines">正文，可含 <em>、<a>、<br></dp-line-mask-reveal>
@@ -40,8 +40,8 @@ const STYLES = `
   --lm-accent-soft: var(--dp-accent-soft, rgba(240, 160, 112, 0.1));
 }
 .type { display: block; }
-a { color: var(--lm-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
-mark { color: inherit; background: var(--lm-accent-soft); }
+a, ::slotted(a) { color: var(--lm-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+mark, ::slotted(mark) { color: inherit; background: var(--lm-accent-soft); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .line { display: block; white-space: pre; }
 .line > .u { display: block; }
@@ -218,6 +218,7 @@ export class DpLineMaskReveal extends HTMLElement {
   split() {
     this.#cancel();
     const type = this.#type;
+    type.replaceChildren(...[...this.childNodes].map((n) => n.cloneNode(true)));
     const style = getComputedStyle(type);
     const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
     const scale = type.offsetWidth ? type.getBoundingClientRect().width / type.offsetWidth : 1;
@@ -383,7 +384,7 @@ export class DpLineMaskReveal extends HTMLElement {
     this.#type.classList.remove("settled");
     this.#type.removeAttribute("aria-hidden");
     this.#type.style.visibility = "";
-    this.#type.replaceChildren(...[...this.childNodes].map((n) => n.cloneNode(true)));
+    this.#type.replaceChildren(document.createElement("slot"));
   }
 }
 

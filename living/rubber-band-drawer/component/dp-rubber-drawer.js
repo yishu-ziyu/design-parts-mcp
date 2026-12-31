@@ -149,7 +149,7 @@ export class DpRubberDrawer extends HTMLElement {
     this._sheet.addEventListener("pointermove", (e) => this._move(e));
     this._sheet.addEventListener("pointerup", (e) => this._up(e, false));
     this._sheet.addEventListener("pointercancel", (e) => this._up(e, true));
-    this._sheet.addEventListener("lostpointercapture", (e) => this._up(e, true));
+    this._sheet.addEventListener("lostpointercapture", (e) => { if (e.target === this._sheet) this._up(e, true); });
     this._handle.addEventListener("click", (e) => {
       if (e.detail === 0) this._cycle(); // 键盘触发；指针点击在 pointerup 里处理
     });
@@ -275,7 +275,18 @@ export class DpRubberDrawer extends HTMLElement {
       samples: [[e.timeStamp, e.clientY]],
     };
     this._v = 0;
-    this._sheet.setPointerCapture?.(e.pointerId);
+    // 内容区要等确认是拖动才接管指针，否则里面的列表行、勾选框点不到
+    if (onHandle) this._sheet.setPointerCapture?.(e.pointerId);
+    else {
+      const end = new AbortController();
+      const done = (ev) => {
+        if (ev.pointerId !== e.pointerId) return;
+        end.abort();
+        this._up(ev, ev.type === "pointercancel");
+      };
+      window.addEventListener("pointerup", done, { signal: end.signal });
+      window.addEventListener("pointercancel", done, { signal: end.signal });
+    }
     this._root.dataset.phase = "dragging";
     this._root.removeAttribute("data-top");
     this._emit("dragging");
@@ -289,7 +300,10 @@ export class DpRubberDrawer extends HTMLElement {
     const d = this._drag;
     if (!d || e.pointerId !== d.id) return;
     const dy = (d.y - e.clientY) / d.scale;
-    if (Math.abs(dy) > SLOP) d.moved = true;
+    if (Math.abs(dy) > SLOP && !d.moved) {
+      d.moved = true;
+      if (!d.onHandle) this._sheet.setPointerCapture?.(e.pointerId);
+    }
     d.samples.push([e.timeStamp, e.clientY]);
     while (d.samples.length > 2 && e.timeStamp - d.samples[0][0] > 90) d.samples.shift();
     this._v = this._velocity(d, e.timeStamp);
