@@ -1,0 +1,138 @@
+{
+  "pause": {
+    "how": "把「要不要暂停订阅」做成一张看得见后果的卡片：选 1、2、3 个月时，月份格从左到右依次划掉价格，绿色框滑到恢复扣款的那个月，大号日期里只有变了的那一位模糊着滚过去，分段滑块平移，主按钮上只有月数滚动；确认暂停后，徽标拉长成「暂停至某日」，分段控件收起，卡片高度连续变矮，黑色主按钮变成白色描边的恢复按钮。",
+    "params": {
+      "卡片": "宽 340px，圆角 22px，内边距 20px，发丝边加两层向下的软阴影",
+      "字阶": "大日期 32px/650，标题 15px/600，正文 13px，月份格价格 12px，全部等宽数字",
+      "滑块与绿框": "300ms cubic-bezier(0.3, 1.12, 0.4, 1)",
+      "换档换字": "旧字 140ms 退场、新字 220ms 进场，无延迟，位移 0.4em、模糊 2.5px；主按钮只滚数字（120/180ms，模糊 2px）",
+      "暂停恢复换字": "旧字 70ms 淡出，新字延迟 30ms、120 到 150ms 进场；按钮底色延迟 20ms、90ms 过渡",
+      "划价": "240ms，逐格错开 55ms",
+      "暂停收起": "分段控件先 100ms 淡出，再 340ms cubic-bezier(0.23, 1, 0.32, 1) 收高度",
+      "恢复展开": "分段控件高度 240ms，淡入 40ms 起、150ms",
+      "按下": "缩放 0.97，140ms"
+    },
+    "fit": "订阅管理、会员暂停或降级挽留、任何「选时长后立刻看到扣费与日期变化」的确认卡",
+    "avoid": "按天计费、按比例退款等规则复杂的订阅（月份格表达不了）；选项超过 4 档时改用下拉或滑条",
+    "status": "可参考",
+    "aliases": [
+      "暂停订阅卡",
+      "订阅暂停",
+      "暂停会员",
+      "pause subscription",
+      "pause plan card",
+      "订阅挽留卡"
+    ],
+    "states": [
+      "生效中（选时长）",
+      "换档过渡态",
+      "拖动滑块态",
+      "已暂停态",
+      "无订阅信息空态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "分段控件是单选组，方向键换档；两个按钮可 Tab 聚焦并有描边焦点",
+      "读屏": "换档与暂停后用 aria-live 播报结果；大日期与节省金额有整体读法；月份格逐格读出不扣款或恢复扣款",
+      "减弱动效": "去掉位移、模糊和缩放，只保留短暂淡入淡出"
+    },
+    "credit": "交互形态参考 Yanis Lebzar 的公开演示视频（经 https://x.com/guanmo_ai/status/2130566869258010817 转发；无公开代码、无许可声明）。只看画面独立编写，未复制源码、素材或原文案。",
+    "frames": [
+      "default.jpg",
+      "select-mid.jpg",
+      "two-months.jpg",
+      "pause-mid.jpg",
+      "paused.jpg",
+      "dark.jpg",
+      "narrow.jpg"
+    ],
+    "code": "component/dp-pause-plan-card.js、stage/pause.html",
+    "replace": "套餐名、付款方式、价格、币种、下次扣款日期、可选月数都由属性传入；文案用 labels 覆写",
+    "stage": {
+      "page": "stage/pause.html",
+      "name": "暂停订阅卡",
+      "problem": "基础控件",
+      "blurb": "选暂停几个月，扣款日期、月份价格和按钮文字一起连续变化，后果先看清再确认。",
+      "pitch": "暂停订阅最怕用户不知道接下来会扣什么钱。这张卡把答案画出来：哪几个月不扣、哪天恢复、省多少，换档时只让变化的部分动。",
+      "contrast": {
+        "naive": "弹一个「确定暂停吗」的对话框，里面一句话写着日期，换时长整段文字瞬间跳变。",
+        "better": "月份格划价、绿框滑动、日期按位滚动、按钮同步改口，确认后在同一张卡上收成已暂停状态，可一键恢复。"
+      },
+      "tryIt": "点 1、2、3 个月，或按住滑块左右拖；再点黑色按钮暂停，看卡片怎样变矮，点「立即恢复」变回来。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "恢复扣款日 = 原定扣款日 + n 个月（月末自动收住）\n前 n 个月格划掉价格，绿框停在第 n 格\n免扣金额 = 价格 × n",
+      "principles": "后果和选择放在同一屏，选择一变后果立刻跟着变；动的只有变了的那部分，眼睛自然知道改了什么。",
+      "scenarios": [
+        "订阅管理页里的暂停入口",
+        "取消订阅前给一个更轻的选项"
+      ],
+      "verbs": [
+        "选择",
+        "拖动",
+        "按压"
+      ],
+      "height": 440,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-pause-plan-card",
+        "file": "component/dp-pause-plan-card.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-pause-plan-card.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-pause-plan-card.js\"></script>",
+        "usage": "<dp-pause-plan-card{{attrs}} plan=\"专业版\" payment=\"尾号 0317\" price=\"68\" currency=\"¥\" start=\"2027-01-18\" options=\"1,2,3\"></dp-pause-plan-card>",
+        "attrMap": {
+          "lang": "lang",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "lang",
+          "label": "文案语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            {
+              "value": "zh",
+              "label": "中文"
+            },
+            {
+              "value": "en",
+              "label": "English"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

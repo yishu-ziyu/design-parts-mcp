@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>暂停订阅卡 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: safe center; padding: 24px 16px; }
+  html:not([data-in-gallery]) body { background: #ecebe7; }
+  html[data-theme="dark"]:not([data-in-gallery]) body { background: #111112; }
+  /* 固定占位高度：暂停后卡片收短时顶边不跳 */
+  .dock { width: 100%; max-width: 340px; min-height: 378px; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-pause-plan-card.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-pause-plan-card id="pc" plan="专业版" payment="尾号 0317" price="68" currency="¥" start="2027-01-18" options="1,2,3" value="1"></dp-pause-plan-card>
+</div>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-pause-plan-card");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.4 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("pc");
+  for (const type of ["dp-change", "dp-pause", "dp-resume"]) el.addEventListener(type, () => sfx("tick"));
+  stage.on("lang", (v) => {
+    const en = v === "en";
+    el.setAttribute("plan", en ? "Studio plan" : "专业版");
+    el.setAttribute("payment", en ? "Card 0317" : "尾号 0317");
+    el.setAttribute("price", en ? "12" : "68");
+    el.setAttribute("currency", en ? "$" : "¥");
+    el.setAttribute("lang", en ? "en" : "zh");
+  });
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  let run = 0;
+  stage.onReplay(async () => {
+    const id = ++run;
+    const steps = [() => { el.paused = false; el.value = 1; }, () => el.select(2), () => el.select(3), () => el.select(2), () => el.pause(), () => el.resume(), () => el.select(1)];
+    for (const step of steps) {
+      if (id !== run) return;
+      step();
+      await wait(900);
+    }
+  });
+</script>
+</body>
+</html>
