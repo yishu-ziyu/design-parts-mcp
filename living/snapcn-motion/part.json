@@ -1,0 +1,137 @@
+{
+  "motion": {
+    "how": "两段 snapcn 动效的原生移植。句中开窗：词一个个浮起，句子中间挤出一张小图，整行先慢后快地放大，小图撑满全屏，逐字打出标题，再换成标记和名字。弧形片墙：竖版画面排在一个大半径 3D 圆环上，黑场里由静起步、缓缓匀速转动，每两帧动一次。",
+    "params": {
+      "句中开窗时长": "108 帧 @30fps（约 3.6 秒），库版停到 150 帧后淡出重播",
+      "词间隔": "6 帧",
+      "小图开窗": "第 47–49 帧两步铺满，背景由 0.63 倍、14.9px 模糊落到清晰",
+      "片墙几何": "卡 201.92×349.09，环半径 1837.36，透视 446.54，卡间角 0.1328 弧度",
+      "片墙起步": "cubic-bezier(0.344, 0.0049, 0.7833, 1.3384)，第 52 步起匀速",
+      "节拍": "24fps 一拍二"
+    },
+    "fit": "产品发布页首屏、发布视频开场、作品或模板陈列区的展示性画面",
+    "avoid": "表单、工具界面和需要反复阅读的地方；同一屏放多个会互相抢注意力",
+    "status": "可参考",
+    "aliases": [
+      "句中开窗",
+      "图片撑满全屏开场",
+      "弧形片墙",
+      "3D 视频墙",
+      "portal intro",
+      "reel wall",
+      "snapcn"
+    ],
+    "states": [
+      "逐词浮起",
+      "小图嵌进句中",
+      "小图铺满并打出标题",
+      "标记与名字落定",
+      "片墙起步与匀速转动",
+      "暂停",
+      "减弱动效静帧"
+    ],
+    "a11y": {
+      "键盘": "右下角暂停按钮可聚焦，回车或空格切换播放",
+      "读屏": "画面整体 role=img 并有一句文字说明，内部逐字节点对读屏隐藏",
+      "减弱动效": "句中开窗直接停在最后的名字画面，片墙停在一帧，不运行计时器"
+    },
+    "credit": "移植自 shadcn-labs/snapcn（https://github.com/shadcn-labs/snapcn，registry/snap-cn/portal-intro 与 reel-wall，Copyright (c) 2026 Sri Nath (snap-cn)，MIT）。灵感帖：https://x.com/shadcnlabs/status/2115912766561398794",
+    "code": "component/dp-snapcn-motion.js、stage/motion.html",
+    "stage": {
+      "page": "stage/motion.html",
+      "name": "句中开窗与弧形片墙",
+      "problem": "视觉与工具",
+      "blurb": "一句话里的小图撑成全屏开场，加一面缓缓转动的弧形竖版片墙。",
+      "pitch": "两段 snapcn 动效的原生移植。句中开窗：词一个个浮起，句子中间挤出一张小图，整行先慢后快地放大，小图撑满全屏，逐字打出标题，再换成标记和名字。弧形片墙：竖版画面排在一个大半径 3D 圆环上，黑场里由静起步、缓缓匀速转动，每两帧动一次。",
+      "contrast": {
+        "naive": "开场用整页淡入，图片墙是一排平铺卡片匀速横移，起步瞬间就是全速。",
+        "better": "小图从句子里长成全屏，转场有来处；片墙放在大半径圆环上，由静缓起，两侧带透视并压暗。"
+      },
+      "tryIt": "看句中小图撑满画面的那一下；点右下角暂停，或点重播从头看片墙起步。",
+      "formula": "/* 弧形片墙：每张卡先推到环外、转一个角度、再推回来 */\n.wall { perspective: 446.54px; perspective-origin: 356.76px 197.99px; }\n.card { transform: translateZ(-1837.36px) rotateY(calc(var(--turn) + var(--k) * .1328rad)) translateZ(1837.36px); }",
+      "principles": "节奏按参考录屏逐帧量出的时间表走，转场的下一幕从上一幕里的元素长出来。",
+      "scenarios": [
+        "产品发布页首屏或发布视频开场",
+        "模板、作品、短视频的陈列区"
+      ],
+      "verbs": [
+        "转场"
+      ],
+      "height": 760,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-snapcn-motion",
+        "file": "component/dp-snapcn-motion.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-snapcn-motion.js 和 LICENSE 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-snapcn-motion.js\"></script>",
+        "usage": "<dp-snapcn-motion{{attrs}}></dp-snapcn-motion>",
+        "attrMap": {
+          "scene": "scene",
+          "speed": "speed",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "scene",
+          "label": "场景",
+          "type": "select",
+          "value": "portal",
+          "options": [
+            {
+              "value": "portal",
+              "label": "句中开窗"
+            },
+            {
+              "value": "wall",
+              "label": "弧形片墙"
+            }
+          ]
+        },
+        {
+          "name": "speed",
+          "label": "速度",
+          "type": "select",
+          "value": "1",
+          "options": [
+            {
+              "value": "0.5",
+              "label": "0.5 倍"
+            },
+            {
+              "value": "1",
+              "label": "原速"
+            },
+            {
+              "value": "1.5",
+              "label": "1.5 倍"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

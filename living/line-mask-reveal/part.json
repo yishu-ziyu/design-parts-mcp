@@ -1,0 +1,135 @@
+{
+  "reveal": {
+    "how": "文字按行、词或字从遮罩里升起。先让浏览器排好版，用 Range 逐字读出每个字落在哪一行，再按这些位置切开，跨行的链接和强调各复制一层外壳，自动连字符补回；不自己估算换行。播完放回原始结构，静止时就是浏览器本来的排版。",
+    "params": {
+      "拆分单位": "lines / words / chars",
+      "单段时长": "1000ms，cubic-bezier(0.23, 1, 0.32, 1)",
+      "错峰间隔": "行 100ms / 词 30ms / 字 14ms，总错峰上限 1100ms",
+      "位移": "translateY(115%) 到 0，同时淡入",
+      "遮罩": "clip-path: inset(-0.14em -0.12em)"
+    },
+    "fit": "标题、引言、章节开场这类一到几行、希望保持原排版的文字",
+    "avoid": "长篇正文、流式输出或频繁改动的文字；首字下沉、浮动绕排、竖排、从右到左",
+    "status": "可参考",
+    "aliases": [
+      "逐行揭示",
+      "遮罩揭示",
+      "文字拆行",
+      "line mask reveal",
+      "split text",
+      "kugiri"
+    ],
+    "states": [
+      "等待进入视口",
+      "按行揭示",
+      "按词揭示",
+      "按字揭示",
+      "静止（原始结构）",
+      "遮罩框核对",
+      "减弱动效直接显示"
+    ],
+    "a11y": {
+      "键盘": "组件本身无交互；播完后链接回到原始结构可正常聚焦，动画期间切片链接不进 Tab 顺序",
+      "读屏": "动画期间切片标 aria-hidden，另放一份完整原文；播完只剩原文",
+      "减弱动效": "不拆分、不位移，直接显示"
+    },
+    "credit": "思路与动效参数参考 edoardolunardi/kugiri（https://github.com/edoardolunardi/kugiri，Copyright (c) 2026 Edoardo Lunardi，MIT），零依赖重写；原帖 https://x.com/edo_lunardi/status/2096176912288678308",
+    "code": "component/dp-line-mask-reveal.js、stage/reveal.html",
+    "stage": {
+      "page": "stage/reveal.html",
+      "name": "逐行遮罩揭示",
+      "problem": "视觉与工具",
+      "blurb": "照抄浏览器实际断行，把文字按行、词、字从遮罩里依次升起。",
+      "pitch": "文字按行、词或字从遮罩里升起。先让浏览器排好版，用 Range 逐字读出每个字落在哪一行，再按这些位置切开，跨行的链接和强调各复制一层外壳，自动连字符补回；不自己估算换行。播完放回原始结构，静止时就是浏览器本来的排版。",
+      "contrast": {
+        "naive": "按空格拆成一堆 inline-block 再猜哪几个在同一行，遇到均衡换行、跨行链接、连字符或中文就换错位置、丢下划线。",
+        "better": "先读浏览器画出的行再切，切完与原排版几乎重合，播完放回原文。"
+      },
+      "tryIt": "切换四种排版情况和行、词、字，拖「栏宽」后点「重播」看新的断行；点「核对换行」看遮罩框和实测偏差。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "range.setStart(node, i); range.setEnd(node, i + 1);\n// 字的中线比当前行低半个行高以上，就是新的一行\nif (rect.top + rect.height / 2 > center + lineHeight * 0.5) lines.push([]);",
+      "principles": "换行交给浏览器决定，动效只照着它的结果切；动完就把文字还回去。",
+      "scenarios": [
+        "落地页与文章的大标题、引言",
+        "章节切换时的开场句",
+        "需要在中文与西文排版下保持一致的展示文字"
+      ],
+      "verbs": [
+        "转场"
+      ],
+      "height": 430,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-line-mask-reveal",
+        "file": "component/dp-line-mask-reveal.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-line-mask-reveal.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-line-mask-reveal.js\"></script>\n\n// Vite 等工程中直接导入即可注册标签\nimport './dp-line-mask-reveal.js';",
+        "usage": "<dp-line-mask-reveal{{attrs}}>先有行，才有呼吸。</dp-line-mask-reveal>",
+        "attrMap": {
+          "unit": "unit",
+          "masks": "show-masks",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "unit",
+          "label": "拆分单位",
+          "type": "select",
+          "value": "lines",
+          "options": [
+            {
+              "value": "lines",
+              "label": "按行"
+            },
+            {
+              "value": "words",
+              "label": "按词"
+            },
+            {
+              "value": "chars",
+              "label": "按字"
+            }
+          ]
+        },
+        {
+          "name": "masks",
+          "label": "遮罩框",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}
