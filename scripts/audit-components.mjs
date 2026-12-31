@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// audit-components.mjs — Studio 122 组件自动化质检（零新增 npm 依赖）。
+// audit-components.mjs — Studio 123 组件自动化质检（零新增 npm 依赖）。
 // 默认跑静态源码与数据契约检查；加 --render 时复用 server/serve.js + Node 22 原生 WebSocket 驱动本机 Chrome CDP 实测渲染、双视口双主题与陌生主题换肤。
 // 用法：
 //   node scripts/audit-components.mjs
@@ -14,7 +14,7 @@ import { startServer } from "../server/serve.js";
 
 const DEFAULT_CHROME_MAC = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-// 122 个上墙组件的显式视觉角色表（诚实区分 headless / tool / material / standard）
+// 123 个上墙组件的显式视觉角色表（诚实区分 headless / tool / material / standard）
 export const VISUAL_ROLES = {
   // AI 交互 (59)
   "context-meter#meter": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
@@ -141,6 +141,7 @@ export const VISUAL_ROLES = {
   "model-usage#providers": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "experiment-card#ab": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "blur-crossfade#morph": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "sandtable-town#town": { mode: "standard", tokens: ["surface", "ink", "line", "accent", "radius"] },
   "grid-background#drift": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "number-ticker#odometer": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "text-reveal#blur": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },

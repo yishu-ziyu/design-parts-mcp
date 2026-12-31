@@ -2,7 +2,7 @@
 
 把一个「设计零件库」暴露成本地 stdio MCP server：AI 编码工具（Claude Desktop / Cursor / Codex / Trae 等）可以直接检索并取用可打开、可复刻的交互与动效零件。库里每篇笔记是一个自包含的 `index.html` 活笔记——零件能学能搬，先打开看它正在转的样子。
 
-仓库根目录 `living/` 直接存放全部 122 个可复用 Studio 组件（跨 109 个带 `part.json` 的组件目录）、共用舞台脚本、旗舰样板与交互文章，下载后开箱即用，无需维护额外快照。如果你的本地还有大型研究笔记或音视频素材目录，可通过 `DESIGN_NOTES_PATH` 作为只读补充源挂接（设 `DESIGN_NOTES_PATH=none` 可强制纯独立仓库模式）。
+仓库根目录 `living/` 直接存放全部 123 个可复用 Studio 组件（跨 110 个带 `part.json` 的组件目录）、共用舞台脚本、旗舰样板与交互文章，下载后开箱即用，无需维护额外快照。如果你的本地还有大型研究笔记或音视频素材目录，可通过 `DESIGN_NOTES_PATH` 作为只读补充源挂接（设 `DESIGN_NOTES_PATH=none` 可强制纯独立仓库模式）。
 
 日常不走 MCP 时，可直接用本机命令行入口 `design-parts`（`search` / `get` / `source` / `studio` / `asset` / `refs` / `used` / `build` / `open` / `serve`），与 MCP server 共用同一套检索代码。
 
@@ -76,7 +76,7 @@ npm run preview:distribution
 
 ### DESIGN_NOTES_PATH（可选）
 
-- **未设置**：默认直接读取仓库自带 `living/`（全部 122 个组件开箱即用）；如果本机存在 `~/Desktop/AI工作资料/Design note`，自动按只读方式挂接补充笔记与媒体素材。
+- **未设置**：默认直接读取仓库自带 `living/`（全部 123 个组件开箱即用）；如果本机存在 `~/Desktop/AI工作资料/Design note`，自动按只读方式挂接补充笔记与媒体素材。
 - **设为 `none` / `off`**：强制纯独立仓库模式，不读取任何外部本机目录。
 - **设为自定义路径**：按只读方式挂接该目录下的历史笔记与参考站。
 
@@ -100,7 +100,7 @@ INDEX.md 表格行里的链接指向 `living/<name>/index.html#anchor`；死链�
 新增或修改组件直接编辑仓库内 `living/<slug>/` 并登记到 `living/INDEX.md` 与 `scripts/audit-components.mjs`，提 PR 前跑完：
 
 1. `design-parts build`（生成并核验 `living/index.html`）；
-2. `npm run audit:components`（122 个组件静态检查，加 `--render` 跑 Chrome CDP 双主题双视口实测）；
+2. `npm run audit:components`（123 个组件静态检查，加 `--render` 跑 Chrome CDP 双主题双视口实测）；
 3. `npm test` 全绿（真实 stdio 协议测试，独立仓库模式与本机联合模式各跑一遍）；
 4. 确认新增文本中不含本地绝对路径、个人姓名或私有仓库名。
 
