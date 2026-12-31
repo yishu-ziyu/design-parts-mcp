@@ -14,7 +14,7 @@
 
 ## 用法
 
-给能拿起的元素加 `data-carry`（可选 `data-label` 供读屏），能放下的地方加 `data-drop`。放下时目标收到 `dp-deliver`，内容怎么落由页面决定；`preventDefault()` 表示拒收。`follow` 取 `lively`（默认）、`calm`、`close`。能力模块用 `el.use({ id, activate(host) })` 装，返回卸载函数。
+给能拿起的元素加 `data-carry`（可选 `data-label` 供读屏），能放下的地方加 `data-drop`。放下时目标收到 `dp-deliver`，内容怎么落由页面决定；`preventDefault()` 表示拒收；先把新元素放好再调 `detail.landOn(新元素)`，手上的卡片会飞到它的位置再交接，不调则缩进目标中央。`follow` 取 `lively`（默认）、`calm`、`close`。能力模块用 `el.use({ id, activate(host) })` 装，返回卸载函数。
 
 ## 和原版的差距
 

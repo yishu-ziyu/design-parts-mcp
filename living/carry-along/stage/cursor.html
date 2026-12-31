@@ -23,15 +23,17 @@
   @media (hover: hover) and (pointer: fine) { .quote:hover, .swatch:hover { background: #efe8dd; } :root[data-theme="dark"] .quote:hover, :root[data-theme="dark"] .swatch:hover { background: #35312c; } }
   [data-drop] { position: relative; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 10px; padding: 36px 12px 12px; border-radius: 14px; border: 1.5px dashed rgba(122,100,72,.32); }
   [data-drop]::before { content: "收集板 · 双击放下"; position: absolute; left: 14px; top: 11px; font-size: 12px; color: #8b8175; }
-  [data-drop] > .kept { position: relative; overflow: hidden; border-radius: 9px; box-shadow: 0 0 0 1px rgba(62,46,28,.12), 0 8px 18px -10px rgba(48,34,18,.35); animation: land .32s cubic-bezier(.22,1,.36,1) both; }
+  [data-drop] > .kept { position: relative; overflow: hidden; border-radius: 9px; box-shadow: 0 0 0 1px rgba(62,46,28,.12), 0 8px 18px -10px rgba(48,34,18,.35); }
+  :root[data-theme="dark"] [data-drop] > .kept { box-shadow: 0 0 0 1px rgba(255,244,228,.2), 0 8px 18px -10px rgba(0,0,0,.6); }
+  :root[data-theme="dark"] [data-drop] { border-color: rgba(255,244,228,.24); }
   .kept > * { position: absolute; left: 0; top: 0; margin: 0 !important; transform-origin: 0 0; }
-  @keyframes land { from { opacity: 0; transform: translateY(-6px) scale(.94); } }
-  @media (prefers-reduced-motion: reduce) { [data-drop] > .kept { animation: none; } }
   .bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; color: var(--muted); }
   .bar button { font: inherit; border: 0; border-radius: 999px; padding: 6px 13px; background: var(--wash); color: var(--ink); cursor: pointer; }
   .bar button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
   .bar button:active { transform: scale(.97); }
   .bar p { width: 100%; margin: 0; text-align: center; }
+  .touch { display: none; }
+  @media (hover: none) and (pointer: coarse) { [data-drop]::before { content: "收集板 · 点一下放下"; } .mouse { display: none; } .touch { display: inline; } }
   @media (max-width: 520px) { .desk { grid-template-columns: minmax(0,1fr); } [data-drop] { min-height: 150px; } }
 </style>
 <script src="../../_stage/stage.js"></script>
@@ -55,7 +57,7 @@
     <span role="group" aria-label="跟随手感"><button type="button" data-follow="close">贴身</button> <button type="button" data-follow="calm">沉稳</button> <button type="button" data-follow="lively">灵动</button></span>
     <button type="button" id="note">写张便签</button>
     <button type="button" id="play">看一遍演示</button>
-    <p>点一下拿起 · 双击收集板放下 · 快速左右晃丢掉 · Option / Alt 点空白写便签</p>
+    <p><span class="mouse">点一下拿起 · 双击收集板放下 · 快速左右晃丢掉 · Option / Alt 点空白写便签</span><span class="touch">点一下拿起 · 点收集板放下 · 点「放开这一件」丢掉</span></p>
   </div>
 </main>
 <script type="module">
@@ -77,7 +79,8 @@
     for (const a of ["data-carry", "tabindex", "role", "id"]) copy.removeAttribute(a);
     Object.assign(copy.style, { position: "absolute", visibility: "visible", width: w + "px", height: h + "px", transform: "scale(" + k + ")", cursor: "default" });
     box.append(copy);
-    setTimeout(() => board.append(box), fc.still ? 0 : 260);
+    board.append(box);
+    e.detail.landOn(box);
   });
 
   const setFollow = (v) => {

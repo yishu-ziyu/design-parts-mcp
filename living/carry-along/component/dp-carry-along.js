@@ -30,7 +30,7 @@
  * SOFTWARE.
  *
  * 用法：给内容里能拿起的元素加 data-carry，能放下的地方加 data-drop。
- * 事件：dp-carry、dp-deliver（在目标上 preventDefault() 表示拒收）、dp-discard。
+ * 事件：dp-carry、dp-deliver（在目标上 preventDefault() 表示拒收；detail.landOn(el) 指定落到哪个元素上）、dp-discard。
  * 扩展：el.use({ id, activate(host) { return () => {} } })，内置 noteCapability()。
  */
 
@@ -276,18 +276,22 @@ export class DpCarryAlong extends HTMLElement {
     if (!this.held) { this._shake.reset(); Object.assign(this._m, { x: this._to.x + OFFSET.x, y: this._to.y + OFFSET.y, vx: 0, vy: 0, lean: 0, lv: 0 }); }
     this._sheets.push(sheet);
     const n = this.held;
-    this._flash(n > 1 ? `手上 ${n} 件 · ${this._text("discard-hint", "晃一晃丢掉")}` : this._text("hold-hint", this._touch ? "点目标放下" : "双击放下 · 晃一晃丢掉"));
+    this._flash(n > 1
+      ? `手上 ${n} 件 · ${this._text("discard-hint", this._touch ? "点目标放下最上面一件" : "晃一晃丢掉")}`
+      : this._text("hold-hint", this._touch ? "点目标放下" : "双击放下 · 晃一晃丢掉"));
     this.say(`已拿起${sheet.label}，共 ${n} 件`);
     this.dispatchEvent(new CustomEvent("dp-carry", { bubbles: true, composed: true, detail: { source } }));
     this._wake();
     return true;
   }
 
-  /** 把最上面一件放进目标。目标监听 dp-deliver 后可 preventDefault() 拒收。 */
+  /** 把最上面一件放进目标。目标监听 dp-deliver 后可 preventDefault() 拒收，或用 detail.landOn(el) 让卡片飞到 el 的位置再交接。 */
   deliver(target) {
     const top = this._active().at(-1);
     if (!top || !target) return false;
-    const ok = target.dispatchEvent(new CustomEvent("dp-deliver", { bubbles: true, composed: true, cancelable: true, detail: { source: top.source } }));
+    let land = null;
+    const landOn = (el) => { land = el; };
+    const ok = target.dispatchEvent(new CustomEvent("dp-deliver", { bubbles: true, composed: true, cancelable: true, detail: { source: top.source, landOn } }));
     if (!ok) {
       top.no = performance.now();
       this._flash(this._text("reject-hint", "这里放不下"));
@@ -295,9 +299,13 @@ export class DpCarryAlong extends HTMLElement {
       this._wake();
       return false;
     }
-    const r = this._rect(target);
+    const r = this._rect(land ?? target), s = land ? r.w / top.w : 0.35;
     top.leaving = "drop";
-    top.to = { x: r.x + Math.min(20, r.w / 3), y: r.y + Math.min(14, r.h / 3), s: 0.35 };
+    top.to = { x: r.x + (r.w - top.w * s) / 2, y: r.y + (r.h - top.h * s) / 2, s };
+    if (land) {
+      land.style.visibility = "hidden";
+      setTimeout(() => { land.style.visibility = ""; }, this.still ? 0 : 320);
+    }
     this._release([top], 320, "drop");
     this.say(`已放下${top.label}`);
     return true;
@@ -467,7 +475,7 @@ export function noteCapability({ placeholder = "记一句…" } = {}) {
           papers.push(paper);
           paper.textContent = area.value;
           paper.setAttribute("data-label", "便签");
-          paper.style.cssText = "position:absolute;left:0;top:0;width:200px;height:112px;overflow:hidden;padding:14px 16px;box-sizing:border-box;font-size:15px;line-height:1.5;white-space:pre-wrap;visibility:hidden";
+          paper.style.cssText = "position:absolute;left:0;top:0;width:200px;height:112px;overflow:hidden;padding:14px 16px;box-sizing:border-box;font-size:15px;line-height:1.5;white-space:pre-wrap;visibility:hidden;background:var(--fc-subtle)";
           el.append(paper);
           el.carry(paper, { from: { x: note.offsetLeft, y: note.offsetTop, w: 200, h: 112 } });          area.value = "";
           close();
