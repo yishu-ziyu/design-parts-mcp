@@ -68,7 +68,7 @@ figure {
 }
 .eyebrow {
   margin: 0 0 8px;
-  font: 500 10.5px/1.4 var(--d-mono);
+  font: 500 12px/1.4 var(--d-mono);
   letter-spacing: .18em;
   text-transform: uppercase;
   color: var(--d-muted);
@@ -79,16 +79,21 @@ h3 {
   letter-spacing: -.02em;
   text-wrap: balance;
 }
+.plot {
+  background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--d-ink) 6%, transparent) .9px, transparent 1.4px) 0 0 / 22px 22px;
+}
+:host([plain]) .plot { background: none; }
 .scroll { overflow-x: auto; overscroll-behavior-x: contain; }
-svg { display: block; width: 100%; min-width: var(--dp-diagram-min, 720px); height: auto; }
+svg { display: block; height: auto; margin: 0 auto; }
+.scroll svg { min-width: var(--dp-diagram-min, 0); }
 text { fill: var(--d-ink); font-family: var(--d-sans); }
 .mono { font-family: var(--d-mono); }
 .dim { fill: var(--d-muted); }
 .hot { fill: var(--d-accent); }
-.name { font-size: 12px; font-weight: 600; }
-.sub { font-size: 9px; fill: var(--d-muted); }
-.eye { font-size: 8px; letter-spacing: .14em; fill: var(--d-muted); }
-.legend { font-size: 8.5px; fill: var(--d-muted); }
+.name { font-size: 14px; font-weight: 600; }
+.sub { font-size: 12px; fill: var(--d-muted); }
+.eye { font-size: 12px; letter-spacing: .06em; fill: var(--d-muted); }
+.legend { font-size: 12px; fill: var(--d-muted); }
 
 .paper { fill: var(--d-paper); }
 .box { stroke-width: 1; }
@@ -157,7 +162,7 @@ const delay = (i, base = 0) => `--delay:${base + i * 50}ms`;
 
 /* ───────── 节点 + 连线（架构图与流程图共用） ───────── */
 
-const SIZE = { start: [160, 48], end: [160, 48], step: [160, 48], decision: [200, 96], node: [144, 64] };
+const SIZE = { start: [160, 48], end: [160, 48], step: [160, 48], decision: [200, 96], node: [132, 80] };
 
 function sideOf(a, b, via) {
   const dx = b.x - a.x, dy = b.y - a.y;
@@ -165,13 +170,18 @@ function sideOf(a, b, via) {
   const v = dy > 0 ? ["b", "t"] : ["t", "b"];
   if (Math.abs(dy) < 1) return h;
   if (Math.abs(dx) < 1) return v;
+  /* 横着出线的那一段短到放不下标签（或拐角落进自己的框里）：改成上下边出、上下边进 */
+  if (via !== "v" && Math.abs(dx) < a.w / 2 + 40) return v;
   return via === "v" ? [v[0], h[1]] : [h[0], v[1]];
 }
+
+const canNarrow = (data) => Boolean(data.nodes?.length) && data.nodes.every((n) => n.narrow);
 
 function graph(svg, data, ctx) {
   const flow = ctx.type === "flowchart";
   const nodes = new Map();
-  for (const n of data.nodes ?? []) {
+  for (const raw of data.nodes ?? []) {
+    const n = ctx.narrow ? { ...raw, ...raw.narrow } : raw;
     const kind = flow ? n.kind || "step" : "node";
     const [w, h] = Object.hasOwn(SIZE, kind) ? SIZE[kind] : SIZE.step;
     nodes.set(n.id, { ...n, kind, w: n.w || w, h: n.h || h });
@@ -208,6 +218,13 @@ function graph(svg, data, ctx) {
     return [n.x + offset, n.y + n.h / 2];
   };
 
+  const box = { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity };
+  const cover = (l, t, r, b) => {
+    box.l = Math.min(box.l, l); box.r = Math.max(box.r, r);
+    box.t = Math.min(box.t, t); box.b = Math.max(box.b, b);
+  };
+  for (const n of nodes.values()) cover(n.x - n.w / 2 - 8, n.y - n.h / 2 - 6, n.x + n.w / 2 + 8, n.y + n.h / 2 + 6);
+
   const edgeLayer = el("g", {}, svg);
   const labelLayer = el("g", {}, svg);
 
@@ -226,7 +243,10 @@ function graph(svg, data, ctx) {
       label = startH ? [(x1 + x2) / 2, y1, "h"] : [(x1 + x2) / 2, y2, "h"];
     } else if (startH ? Math.abs(y1 - y2) > 1 : Math.abs(x1 - x2) > 1) {
       const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-      d = startH ? `M ${x1},${y1} H ${mx} V ${y2} H ${x2}` : `M ${x1},${y1} V ${my} H ${x2} V ${y2}`;
+      const sx = Math.sign(x2 - x1), sy = Math.sign(y2 - y1), r = Math.min(R, Math.abs(x2 - x1) / 2, Math.abs(y2 - y1) / 2);
+      d = startH
+        ? `M ${x1},${y1} H ${mx - sx * r} Q ${mx},${y1} ${mx},${y1 + sy * r} V ${y2 - sy * r} Q ${mx},${y2} ${mx + sx * r},${y2} H ${x2}`
+        : `M ${x1},${y1} V ${my - sy * r} Q ${x1},${my} ${x1 + sx * r},${my} H ${x2 - sx * r} Q ${x2},${my} ${x2},${my + sy * r} V ${y2}`;
       label = [mx, my, startH ? "v" : "h"];
     } else {
       d = `M ${x1},${y1} L ${x2},${y2}`;
@@ -243,16 +263,17 @@ function graph(svg, data, ctx) {
     }, g);
 
     if (e.label) {
-      const w = Math.ceil(measure(e.label, 8, 0.08) + 8);
+      const w = Math.ceil(measure(e.label, 12, 0.04) + 8);
       const lg = el("g", { class: "item", "data-ends": JSON.stringify([e.from, e.to]) }, labelLayer);
       const inner = el("g", { class: "in", style: delay(e.i, 360) }, lg);
       let [lx, ly, dir] = label;
-      const below = e.dashed || e.pa > 0;
-      if (dir === "h") ly += below ? 13 : -10;
-      else lx += w / 2 + 6;
-      el("rect", { class: "paper", x: lx - w / 2, y: ly - 7, width: w, height: 13, rx: 2 }, inner);
-      text(inner, e.label, lx, ly + 2.5, {
-        class: `mono tone-${e.tone}`, "font-size": 8, "letter-spacing": ".08em", "text-anchor": "middle",
+      const below = e.dashed || (startH && e.pa > 0);
+      if (dir === "h") ly += below ? 15 : -13;
+      else lx += (e.pa < 0 ? -1 : 1) * (w / 2 + 6);
+      cover(lx - w / 2, ly - 9, lx + w / 2, ly + 9);
+      el("rect", { class: "paper", x: lx - w / 2, y: ly - 9, width: w, height: 18, rx: 2 }, inner);
+      text(inner, e.label, lx, ly + 4, {
+        class: `mono tone-${e.tone}`, "font-size": 12, "letter-spacing": ".04em", "text-anchor": "middle",
       }).style.fill = e.tone === "primary" ? "var(--d-accent)" : e.tone === "link" ? "var(--d-link)" : "var(--d-muted)";
     }
   }
@@ -283,31 +304,29 @@ function graph(svg, data, ctx) {
     shape("halo", 3);
 
     if (!flow && n.tag) {
-      const tw = Math.max(28, Math.ceil(measure(n.tag, 7, 0.08) + 10));
+      const tw = Math.ceil(measure(n.tag, 12, 0.02) + 10);
       const c = role === "focal" ? "var(--d-accent)" : role === "external" || role === "store" ? "var(--d-muted)" : "var(--d-ink)";
-      el("rect", { x: x + 8, y: y + 8, width: tw, height: 12, rx: 2, fill: "none", "stroke-width": 0.8 }, inner)
+      el("rect", { x: x + 8, y: y + 7, width: tw, height: 17, rx: 3, fill: "none", "stroke-width": 0.8 }, inner)
         .style.stroke = `color-mix(in srgb, ${c} 45%, transparent)`;
-      text(inner, n.tag, x + 8 + tw / 2, y + 16.6, {
-        class: "mono", "font-size": 7, "letter-spacing": ".08em", "text-anchor": "middle",
+      text(inner, n.tag, x + 8 + tw / 2, y + 19.5, {
+        class: "mono", "font-size": 12, "letter-spacing": ".02em", "text-anchor": "middle",
       }).style.fill = c;
     }
     if (!flow && n.no) {
-      text(inner, n.no, x + n.w - 8, y + n.h - 4, { class: "mono", "font-size": 32, "font-weight": 600, "text-anchor": "end" })
+      text(inner, n.no, x + n.w - 8, y + 31, { class: "mono", "font-size": 28, "font-weight": 600, "text-anchor": "end" })
         .style.fill = `color-mix(in srgb, var(${n.focal ? "--d-accent" : "--d-ink"}) ${n.focal ? 11 : 6}%, transparent)`;
     }
 
     const max = n.kind === "decision" ? n.w * 0.68 : n.w - 16;
     const lines = String(n.title ?? "").split("\n");
-    const shift = !flow ? 36 : n.h / 2 + 4 - (lines.length - 1) * 7 - (n.sub ? 6 : 0);
+    const shift = !flow ? 46 : n.h / 2 + 5 - (lines.length - 1) * 9 - (n.sub ? 8 : 0);
     lines.forEach((line, i) =>
-      fit(text(inner, line, n.x, y + shift + i * 14, { class: "name", "text-anchor": "middle" }), line, 12, max));
+      fit(text(inner, line, n.x, y + shift + i * 18, { class: "name", "text-anchor": "middle" }), line, 14, max));
     if (n.sub) {
-      const sy = y + shift + (lines.length - 1) * 14 + (flow ? 14 : 16);
-      fit(text(inner, n.sub, n.x, sy, { class: "mono sub", "text-anchor": "middle" }), n.sub, 9, max);
+      const sy = y + shift + (lines.length - 1) * 18 + (flow ? 17 : 18);
+      fit(text(inner, n.sub, n.x, sy, { class: "mono sub", "text-anchor": "middle" }), n.sub, 12, max);
     }
   }
-
-  const bottom = Math.max(0, ...[...nodes.values()].map((n) => n.y + n.h / 2));
 
   const names = flow
     ? { oval: "起点 / 终点", step: "步骤", decision: "判断", focal: "重点结果" }
@@ -341,7 +360,7 @@ function graph(svg, data, ctx) {
       return w;
     },
   }));
-  return { bottom, items };
+  return { box: nodes.size ? box : { l: 0, r: 0, t: 0, b: 0 }, items };
 }
 
 /* ───────── 时间线 ───────── */
@@ -356,44 +375,47 @@ function timeline(svg, data, ctx) {
     .map((e) => ({ ...e, t: toTime(e.date) }))
     .filter((e) => Number.isFinite(e.t))
     .sort((a, b) => a.t - b.t);
-  if (!events.length) return { bottom: 0, items: [] };
-  if (ctx.narrow) return timelineNarrow(svg, events, data);
+  if (!events.length) return { box: { l: 0, r: ctx.width, t: 0, b: 0 }, items: [] };
+  if (ctx.narrow) return timelineNarrow(svg, events, data, ctx.width);
+  const W = ctx.width;
   const t0 = events[0].t, span = events.at(-1).t - t0 || 1;
-  const X = (t) => (events.length === 1 ? 500 : 100 + ((t - t0) / span) * 800);
+  for (const e of events) e.half = Math.max(measure(e.title, e.major ? 16 : 14), measure(e.sub, 12), 56) / 2;
+  const inL = Math.max(48, events[0].half + 4), inR = W - Math.max(48, events.at(-1).half + 4);
+  const X = (t) => (events.length === 1 ? W / 2 : inL + ((t - t0) / span) * (inR - inL));
 
   /* 上下交替；同侧靠得太近时换到远一层，避免标签相撞 */
-  const last = [{ x: -1e9, level: 0 }, { x: -1e9, level: 0 }];
+  const last = [{ x: -1e9, half: 0, level: 0 }, { x: -1e9, half: 0, level: 0 }];
   events.forEach((e, i) => {
     e.x = X(e.t);
     e.below = i % 2 === 0;
     const prev = last[e.below ? 1 : 0];
-    e.level = e.x - prev.x < 140 ? 1 - prev.level : 0;
-    last[e.below ? 1 : 0] = { x: e.x, level: e.level };
+    e.level = e.x - prev.x < e.half + prev.half + 16 ? 1 - prev.level : 0;
+    last[e.below ? 1 : 0] = { x: e.x, half: e.half, level: e.level };
   });
-  const lead = (e) => 56 + e.level * 68 + (e.major && !e.below ? 24 : 0);
-  const up = Math.max(80, ...events.filter((e) => !e.below).map(lead));
-  const down = Math.max(100, ...events.filter((e) => e.below).map(lead));
+  const lead = (e) => 48 + e.level * 76 + (e.major && !e.below ? 24 : 0);
+  const up = Math.max(72, ...events.filter((e) => !e.below).map(lead));
+  const down = Math.max(92, ...events.filter((e) => e.below).map(lead));
   const Y = up + 68;
 
   const y0 = new Date(t0).getUTCFullYear(), y1 = new Date(events.at(-1).t).getUTCFullYear();
   let ghostRight = -1e9;
   for (let year = y0; year <= y1; year++) {
     const start = Date.UTC(year, 0, 1);
-    const gx = Math.min(780, Math.max(60, X(start)));
+    const gx = Math.min(W - 190, Math.max(20, X(start)));
     if (gx > ghostRight) {
       text(svg, String(year), gx, Y + down + 44, { class: "mono", "font-size": 72, "font-weight": 600 })
         .style.fill = "color-mix(in srgb, var(--d-ink) 6%, transparent)";
-      ghostRight = gx + 190;
+      ghostRight = gx + 180;
     }
     if (year > y0) {
       const x = X(start);
       el("line", { x1: x, x2: x, y1: Y - 8, y2: Y + 8 }, svg).style.stroke = "color-mix(in srgb, var(--d-ink) 22%, transparent)";
-      text(svg, `${year}`, x, Y + 20, { class: "mono eye", "text-anchor": "middle" });
+      text(svg, `${year}`, x, Y + 24, { class: "mono eye", "text-anchor": "middle" });
     }
   }
-  el("path", { d: `M 80,${Y} H 920`, class: "draw", pathLength: 1, fill: "none" }, svg)
+  el("path", { d: `M 8,${Y} H ${W - 8}`, class: "draw", pathLength: 1, fill: "none" }, svg)
     .style.stroke = "color-mix(in srgb, var(--d-muted) 55%, transparent)";
-  for (const x of [80, 920])
+  for (const x of [8, W - 8])
     el("line", { x1: x, x2: x, y1: Y - 8, y2: Y + 8 }, svg).style.stroke = "color-mix(in srgb, var(--d-ink) 22%, transparent)";
 
   events.forEach((e, i) => {
@@ -411,15 +433,15 @@ function timeline(svg, data, ctx) {
     el("circle", { cx: e.x, cy: Y, r }, inner).style.fill = e.major ? "var(--d-accent)" : "var(--d-ink)";
     el("circle", { cx: e.x, cy: Y, r: r + 5, class: "halo" }, inner);
 
-    const top = e.below ? end + 16 : end - (e.sub ? 36 : 22);
+    const top = e.below ? end + 18 : end - (e.sub ? 46 : 28);
     const [yy, mm] = String(e.date).split("-");
     text(inner, e.when ?? (mm ? `${yy}.${mm}` : yy), e.x, top, { class: `mono eye${e.major ? " hot" : ""}`, "text-anchor": "middle" });
-    text(inner, e.title, e.x, top + (e.major ? 18 : 16), { class: "name", "text-anchor": "middle" })
-      .style.fontSize = e.major ? "14px" : "12px";
-    if (e.sub) text(inner, e.sub, e.x, top + 32, { class: "mono sub", "text-anchor": "middle" });
+    text(inner, e.title, e.x, top + 20, { class: "name", "text-anchor": "middle" })
+      .style.fontSize = e.major ? "16px" : "14px";
+    if (e.sub) text(inner, e.sub, e.x, top + 38, { class: "mono sub", "text-anchor": "middle" });
   });
 
-  return { bottom: Y + down + 48, items: timelineLegend(data) };
+  return { box: { l: 0, r: W, t: 0, b: Y + down + 52 }, items: timelineLegend(data) };
 }
 
 const dot = (r, color) => (g, x, y) => {
@@ -432,10 +454,10 @@ const timelineLegend = (data) => {
 };
 
 /* 窄屏时间线：轴竖起来，间距仍随时间拉开，但至少留出三行字 */
-function timelineNarrow(svg, events, data) {
+function timelineNarrow(svg, events, data, W) {
   const X = 16, span = events.at(-1).t - events[0].t || 1;
   let y = 24;
-  const ys = events.map((e, i) => (y += i ? Math.max(56, ((e.t - events[i - 1].t) / span) * 360) : 0));
+  const ys = events.map((e, i) => (y += i ? Math.max(72, ((e.t - events[i - 1].t) / span) * 380) : 0));
   el("path", { d: `M ${X},8 V ${y + 40}`, class: "draw", pathLength: 1, fill: "none" }, svg)
     .style.stroke = "color-mix(in srgb, var(--d-muted) 55%, transparent)";
   events.forEach((e, i) => {
@@ -449,17 +471,17 @@ function timelineNarrow(svg, events, data) {
     el("circle", { cx: X, cy: ys[i], r }, inner).style.fill = e.major ? "var(--d-accent)" : "var(--d-ink)";
     el("circle", { cx: X, cy: ys[i], r: r + 5, class: "halo" }, inner);
     const [yy, mm] = String(e.date).split("-");
-    text(inner, e.when ?? (mm ? `${yy}.${mm}` : yy), 40, ys[i] - 4, { class: `mono eye${e.major ? " hot" : ""}` });
-    fit(text(inner, e.title, 40, ys[i] + 13, { class: "name" }), e.title, 12, 270);
-    if (e.sub) fit(text(inner, e.sub, 40, ys[i] + 27, { class: "mono sub" }), e.sub, 9, 270);
+    text(inner, e.when ?? (mm ? `${yy}.${mm}` : yy), 40, ys[i] - 5, { class: `mono eye${e.major ? " hot" : ""}` });
+    fit(text(inner, e.title, 40, ys[i] + 15, { class: "name" }), e.title, 14, W - 44);
+    if (e.sub) fit(text(inner, e.sub, 40, ys[i] + 33, { class: "mono sub" }), e.sub, 12, W - 44);
   });
-  return { bottom: y + 40, items: timelineLegend(data) };
+  return { box: { l: 0, r: W, t: 0, b: y + 44 }, items: timelineLegend(data) };
 }
 
 /* ───────── 象限图 ───────── */
 
 function quadrant(svg, data, ctx) {
-  const [L, R, T, B] = ctx.narrow ? [8, 312, 24, 384] : [120, 880, 48, 408];
+  const [L, R, T, B] = ctx.narrow ? [0, ctx.width, 24, 420] : [24, ctx.width - 24, 28, 408];
   const CX = (L + R) / 2, CY = (T + B) / 2;
   const [xLo = "低", xHi = "高"] = data.x ?? [];
   const [yLo = "低", yHi = "高"] = data.y ?? [];
@@ -472,31 +494,53 @@ function quadrant(svg, data, ctx) {
     el("path", { d, class: "draw", pathLength: 1, fill: "none" }, svg).style.stroke =
       "color-mix(in srgb, var(--d-ink) 45%, transparent)";
   }
-  text(svg, `${xHi} →`, R, CY + 16, { class: "mono eye", "text-anchor": "end" });
-  text(svg, `← ${xLo}`, L, CY + 16, { class: "mono eye" });
-  text(svg, `↑ ${yHi}`, CX + 12, T, { class: "mono eye" });
-  text(svg, `↓ ${yLo}`, CX + 12, B + 12, { class: "mono eye" });
+  text(svg, `${xHi} →`, R, CY + 18, { class: "mono eye", "text-anchor": "end" });
+  text(svg, `← ${xLo}`, L, CY + 18, { class: "mono eye" });
+  text(svg, `↑ ${yHi}`, CX + 10, T + 2, { class: "mono eye" });
+  text(svg, `↓ ${yLo}`, CX + 10, B + 14, { class: "mono eye" });
 
   ["tl", "tr", "bl", "br"].forEach((key, i) => {
     const left = key[1] === "l", top = key[0] === "t";
-    text(svg, data.quadrants?.[i] ?? "", left ? L + 20 : R - 20, top ? T + 24 : B - 8, {
-      class: `mono${key === focus ? " hot" : " dim"}`, "font-size": 9, "letter-spacing": ".18em",
+    text(svg, data.quadrants?.[i] ?? "", left ? L + 12 : R - 12, top ? T + 24 : B - 12, {
+      class: `mono${key === focus ? " hot" : " dim"}`, "font-size": 12, "letter-spacing": ".12em",
       "font-weight": key === focus ? 600 : 400, "text-anchor": left ? "start" : "end",
     });
   });
 
   const clamp = (v) => Math.min(1, Math.max(0, Number(v) || 0));
-  const placed = [];
-  (data.points ?? []).forEach((p, i) => {
-    const cx = L + 24 + clamp(p.x) * (R - L - 48);
-    const cy = B - 24 - clamp(p.y) * (B - T - 48);
-    const w = measure(p.label, 11) + 12;
-    const flip = cx + w > R;
-    const x0 = flip ? cx - w : cx, x1 = flip ? cx : cx + w;
-    let ly = cy, tries = 0;
-    while (tries++ < 6 && placed.some((q) => x0 < q.x1 && x1 > q.x0 && Math.abs(ly - q.y) < 14)) ly += 14;
-    placed.push({ x0, x1, y: ly });
-
+  const LH = 18;
+  const pts = (data.points ?? []).map((p) => ({ p, cx: L + 24 + clamp(p.x) * (R - L - 48), cy: B - 36 - clamp(p.y) * (B - T - 72) }));
+  const span = (str, x, y, size, end) => {
+    const w = measure(str, size, 0.12);
+    return { x0: end ? x - w : x, x1: end ? x : x + w, y0: y - size, y1: y + 4 };
+  };
+  /* 字不能压到的地方：两根轴、轴名、象限名、所有圆点，以及已经放好的点名 */
+  const taken = [
+    { x0: CX - 4, x1: CX + 4, y0: T, y1: B }, { x0: L, x1: R, y0: CY - 2, y1: CY + 2 },
+    span(`${xHi} →`, R, CY + 18, 12, true), span(`← ${xLo}`, L, CY + 18, 12),
+    span(`↑ ${yHi}`, CX + 10, T + 2, 12), span(`↓ ${yLo}`, CX + 10, B + 14, 12),
+    ...["tl", "tr", "bl", "br"].map((k, i) =>
+      span(data.quadrants?.[i] ?? "", k[1] === "l" ? L + 12 : R - 12, k[0] === "t" ? T + 24 : B - 12, 12, k[1] === "r")),
+    ...pts.map(({ cx, cy }) => ({ x0: cx - 7, x1: cx + 7, y0: cy - 7, y1: cy + 7 })),
+  ];
+  const overlap = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+  const place = (label, cx, cy) => {
+    const w = measure(label, 14) + 2;
+    const [lo, hi] = cx < CX ? [L, CX - 6] : [CX + 6, R];
+    const inside = Math.max(lo, Math.min(cx - w / 2, hi - w));
+    const spots = [[cx + 12, cy], [cx - 12 - w, cy], [inside, cy + 19], [inside, cy - 19], [cx + 12, cy + LH], [cx - 12 - w, cy + LH]];
+    let best;
+    for (const [x, y] of spots) {
+      const r = { x0: x, x1: x + w, y0: y - LH / 2, y1: y + LH / 2, y };
+      const cost = taken.reduce((sum, t) => sum + overlap(r, t), 0) + (Math.max(0, L - r.x0) + Math.max(0, r.x1 - R)) * LH * 4;
+      if (!best || cost < best.cost) best = { ...r, cost };
+      if (!cost) break;
+    }
+    taken.push(best);
+    return best;
+  };
+  pts.forEach(({ p, cx, cy }, i) => {
+    const at = place(p.label, cx, cy);
     const g = el("g", {
       class: "item node", tabindex: 0, role: "button", "data-id": p.id ?? i,
       "aria-label": `${p.label}，${xHi} ${Math.round(clamp(p.x) * 100)}%，${yHi} ${Math.round(clamp(p.y) * 100)}%${p.focal ? "，重点" : ""}`,
@@ -504,23 +548,24 @@ function quadrant(svg, data, ctx) {
     const inner = el("g", { class: "in", style: delay(i, 240) }, g);
     el("circle", { cx, cy, r: p.focal ? 6 : 4 }, inner).style.fill = p.focal ? "var(--d-accent)" : "var(--d-ink)";
     el("circle", { cx, cy, r: 10, class: "halo" }, inner);
-    text(inner, p.label, cx + (flip ? -12 : 12), ly + 4, {
-      class: p.focal ? "" : "dim", "font-size": 11, "font-weight": p.focal ? 600 : 400, "text-anchor": flip ? "end" : "start",
+    text(inner, p.label, at.x0 + 1, at.y + 5, {
+      class: p.focal ? "" : "dim", "font-size": 14, "font-weight": p.focal ? 600 : 400,
     });
   });
 
   const names = { focal: "现在就做", event: "候选项", ...data.legendNames };
   return {
-    bottom: B + 14,
+    box: { l: 0, r: ctx.width, t: 0, b: B + 22 },
     items: [{ label: names.focal, draw: dot(6, "var(--d-accent)") }, { label: names.event, draw: dot(4, "var(--d-ink)") }],
   };
 }
 
 const TYPES = { architecture: graph, flowchart: graph, timeline, quadrant };
+const MIN_SCALE = 0.94;
 let uidSeq = 0;
 
 export class DpDiagram extends HTMLElement {
-  static observedAttributes = ["type", "theme", "plain", "no-legend"];
+  static observedAttributes = ["type", "no-legend"];
 
   constructor() {
     super();
@@ -529,7 +574,7 @@ export class DpDiagram extends HTMLElement {
       <figure part="surface">
         <p class="eyebrow"></p>
         <h3></h3>
-        <div class="scroll"></div>
+        <div class="plot"><div class="scroll"></div><div class="key"></div></div>
       </figure>`;
     this._uid = `dpd${++uidSeq}`;
     this._data = null;
@@ -564,17 +609,9 @@ export class DpDiagram extends HTMLElement {
   }
 
   connectedCallback() {
-    /* 窄屏时画布比容器宽：宽度一变就滚回中间，避免首屏停在左侧空白处 */
     const scroll = this.shadowRoot.querySelector(".scroll");
     this._width = 0;
-    this._resize = new ResizeObserver(() => {
-      if (scroll.clientWidth === this._width) return;
-      this._width = scroll.clientWidth;
-      /* 时间线和象限图在窄屏换版式，其余只需回到中间 */
-      const type = this.getAttribute("type");
-      if (this._isNarrow(type, scroll) !== this._narrow) this._render();
-      else this._center();
-    });
+    this._resize = new ResizeObserver(() => scroll.clientWidth !== this._width && this._render());
     this._resize.observe(scroll);
     if (Object.prototype.hasOwnProperty.call(this, "data")) {
       const value = this.data;
@@ -590,22 +627,13 @@ export class DpDiagram extends HTMLElement {
     this.replay();
   }
 
-  _isNarrow(type, scroll) {
-    return (type === "timeline" || type === "quadrant") && scroll.clientWidth > 0 && scroll.clientWidth < 520;
-  }
-
-  _center() {
-    const scroll = this.shadowRoot.querySelector(".scroll");
-    scroll.scrollLeft = (scroll.scrollWidth - scroll.clientWidth) / 2;
-  }
-
   disconnectedCallback() {
     clearTimeout(this._timer);
     this._resize?.disconnect();
   }
 
-  attributeChangedCallback(name) {
-    if (name !== "theme" && this.isConnected) this._render();
+  attributeChangedCallback() {
+    if (this.isConnected) this._render();
   }
 
   /** 重新绘制并播放一次进场 */
@@ -649,49 +677,53 @@ export class DpDiagram extends HTMLElement {
     eyebrow.hidden = !data.eyebrow;
     title.hidden = !data.title;
 
+    /* 画布 1 单位 = 屏幕 1px，字号才不会跟着容器缩小 */
     const scroll = root.querySelector(".scroll");
-    const narrow = this._isNarrow(type, scroll);
-    this._narrow = narrow;
-    const W = narrow ? 320 : 1000, pad = narrow ? 8 : 40;
-    scroll.textContent = "";
-    const svg = el("svg", { role: "group", "aria-label": data.description || data.title || "图示" }, scroll);
-    const uid = this._uid;
-    const defs = el("defs", {}, svg);
-    const dots = el("pattern", { id: `${uid}-dots`, width: 22, height: 22, patternUnits: "userSpaceOnUse" }, defs);
-    el("circle", { cx: 1, cy: 1, r: 0.9 }, dots).style.fill = "color-mix(in srgb, var(--d-ink) 10%, transparent)";
-    for (const tone of ["flow", "primary", "link"]) {
-      const m = el("marker", { id: `${uid}-${tone}`, markerWidth: 8, markerHeight: 6, refX: 7, refY: 3, orient: "auto" }, defs);
-      el("polygon", { points: "0 0, 8 3, 0 6", class: `head ${tone}` }, m);
-    }
-    const bg = el("rect", { width: "100%", height: "100%", fill: `url(#${uid}-dots)`, opacity: 0.55 }, svg);
-    if (this.hasAttribute("plain")) bg.remove();
-
-    const { bottom, items } = TYPES[type](svg, data, { type, uid, narrow });
-    if (narrow) svg.style.minWidth = "0";
-
-    let height = bottom + 24;
-    if (!this.hasAttribute("no-legend") && items.length) {
-      const y = bottom + 24;
-      const g = el("g", {}, svg);
-      el("line", { x1: pad, x2: W - pad, y1: y, y2: y }, g).style.stroke = "var(--d-line)";
-      text(g, "图例", pad, y + 17, { class: "mono eye" });
-      let x = pad, row = y + 36;
-      for (const item of items) {
-        const w = measure(item.label, 8.5) + 70;
-        if (x + w > W - 30) { x = pad; row += 20; }
-        const used = item.draw(g, x, row);
-        text(g, item.label, x + used + 8, row + 3, { class: "legend" });
-        x += used + 8 + measure(item.label, 8.5) + 28;
+    this._width = scroll.clientWidth;
+    const width = this._width || 800;
+    const paint = (narrow) => {
+      scroll.textContent = "";
+      const svg = el("svg", { role: "group", "aria-label": data.description || data.title || "图示" }, scroll);
+      const defs = el("defs", {}, svg);
+      for (const tone of ["flow", "primary", "link"]) {
+        const m = el("marker", { id: `${this._uid}-${tone}`, markerWidth: 8, markerHeight: 6, refX: 7, refY: 3, orient: "auto" }, defs);
+        el("polygon", { points: "0 0, 8 3, 0 6", class: `head ${tone}` }, m);
       }
-      if (data.note) {
-        const w = measure(data.note, 8.5);
-        if (x + w > W - pad) { x = pad; row += 20; }
-        text(g, data.note, x, row + 3, { class: "legend", "font-style": "italic" });
-      }
-      height = row + 16;
+      const { box, items } = TYPES[type](svg, data, { type, uid: this._uid, narrow, width });
+      const w = Math.ceil(box.r - box.l), h = Math.ceil(box.b - box.t);
+      svg.setAttribute("viewBox", `${Math.floor(box.l)} ${Math.floor(box.t)} ${w} ${h}`);
+      const shown = Math.max(w * MIN_SCALE, Math.min(w, width));
+      svg.style.width = `${shown}px`;
+      return { items, fits: shown <= width };
+    };
+    const isGraph = TYPES[type] === graph;
+    let { items, fits } = paint(!isGraph && width < 520);
+    if (isGraph && !fits && canNarrow(data)) ({ items } = paint(true));
+    scroll.scrollLeft = (scroll.scrollWidth - scroll.clientWidth) / 2;
+    this._drawKey(items, data.note, width);
+  }
+
+  _drawKey(items, note, width) {
+    const key = this.shadowRoot.querySelector(".key");
+    key.textContent = "";
+    if (this.hasAttribute("no-legend") || !items.length) return;
+    const svg = el("svg", { role: "group", "aria-label": "图例" }, key);
+    const pad = width < 520 ? 0 : 24;
+    el("line", { x1: pad, x2: width - pad, y1: 16, y2: 16 }, svg).style.stroke = "var(--d-line)";
+    let x = pad, row = 40;
+    for (const item of items) {
+      const w = measure(item.label, 12);
+      if (x > pad && x + 32 + w > width - pad) { x = pad; row += 24; }
+      const used = item.draw(svg, x, row);
+      text(svg, item.label, x + used + 8, row + 4, { class: "legend" });
+      x += used + 8 + w + 24;
     }
-    svg.setAttribute("viewBox", `0 0 ${W} ${Math.round(height)}`);
-    this._center();
+    if (note) {
+      if (x + measure(note, 12) > width - pad) { x = pad; row += 26; }
+      text(svg, note, x, row + 4, { class: "legend", "font-style": "italic" });
+    }
+    svg.setAttribute("viewBox", `0 0 ${width} ${row + 14}`);
+    svg.style.width = "100%";
   }
 }
 
