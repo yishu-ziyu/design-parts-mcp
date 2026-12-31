@@ -84,8 +84,10 @@ svg text { font-size: 10px; fill: var(--c-muted); }
 .tip { position: absolute; top: 0; left: 0; min-width: 124px; padding: 7px 10px 8px; border: 1px solid var(--c-line); border-radius: 8px; background: color-mix(in srgb, var(--c-bg) 72%, transparent); -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4); box-shadow: 0 8px 24px rgba(0,0,0,.09); font-size: 11.5px; pointer-events: none; opacity: 0; transition: opacity .15s ease-out, transform .15s ease-out; white-space: nowrap; z-index: 2; }
 .tip.on { opacity: 1; }
 .tip b { display: block; font-weight: 500; margin-bottom: 3px; }
-.tip div { display: flex; align-items: center; gap: 7px; line-height: 1.75; color: var(--c-muted); transition: opacity .15s ease-out; }
+.tip div { display: flex; align-items: center; gap: 7px; line-height: 1.75; color: var(--c-muted); }
 .tip em { margin-left: auto; padding-left: 14px; font: 500 11.5px var(--dp-font, ui-monospace, "SF Mono", Menlo, monospace); font-style: normal; color: var(--c-ink); }
+.tip.focus em { color: var(--c-muted); }
+.tip.focus .hot, .tip.focus .hot em { color: var(--c-ink); }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
 .stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .value { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -.025em; }
@@ -116,6 +118,8 @@ svg text { font-size: 10px; fill: var(--c-muted); }
 `;
 
 const REVEAL_MS = 1000;
+// 光晕比线多扫出去的距离：线到头后让余光走完，收尾不跳亮
+const TAIL = 90;
 // 画布版原作用 shadowBlur 5/12/24/42 叠四层；SVG 里换成同色渐变描边的高斯模糊。
 const GLOW = [
   { blur: 2.5, width: 3, opacity: 0.7 },
@@ -235,7 +239,8 @@ export class DpGlowChart extends HTMLElement {
     let start;
     const tick = (now) => {
       start ??= now;
-      this._progress = Math.min(1, (now - start) / REVEAL_MS); // 原作入场为线性从左向右
+      // 原作入场为线性从左向右；progress 走满时光晕前沿已经越过右缘 TAIL
+      this._progress = Math.min(1, (now - start) / REVEAL_MS / (1 + TAIL / (this._width || TAIL)));
       this._clip();
       if (this._progress < 1) this._raf = requestAnimationFrame(tick);
     };
@@ -243,9 +248,14 @@ export class DpGlowChart extends HTMLElement {
   }
 
   _clip() {
-    const r = this.shadowRoot.querySelector(".reveal");
-    // 裁切框向外多留 60px，光晕不会被切成直边
-    if (r) r.setAttribute("width", this._progress >= 1 ? this._width + 120 : 60 + this._width * this._progress);
+    const line = this.shadowRoot.querySelector(".reveal");
+    if (!line) return;
+    const x = this._progress * (this._width + TAIL);
+    line.setAttribute("width", 60 + x);
+    // 线头要利落，用裁切；光晕和面积底色跟着渐隐，否则会露出一条竖直的硬边
+    const [solid, fade] = this.shadowRoot.querySelectorAll(".soft rect");
+    solid.setAttribute("width", Math.max(0, 60 + x - 34));
+    fade.setAttribute("x", x - 34);
   }
 
   _colors(s, i) {
@@ -363,6 +373,9 @@ export class DpGlowChart extends HTMLElement {
         defs += `<filter id="${id}-b${k}" filterUnits="userSpaceOnUse" x="-80" y="-80" width="${W + 160}" height="${H + 160}" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${g.blur}"/></filter>`;
       });
     }
+    defs += `<linearGradient id="${id}-edge"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <mask id="${id}-soft" class="soft" maskUnits="userSpaceOnUse" x="-60" y="-80" width="${W + 180}" height="${H + 160}"><rect x="-60" y="-80" height="${H + 160}" fill="#fff"/><rect y="-80" width="56" height="${H + 160}" fill="url(#${id}-edge)"/></mask>`;
+    let under = "";
     let body = "";
     let dots = "";
     // 面积图从最大的系列画起，小系列叠在上面
@@ -379,13 +392,13 @@ export class DpGlowChart extends HTMLElement {
       if (glow) {
         g += GLOW.map((layer, k) => `<path class="stroke glow" d="${path}" stroke="url(#${id}-s${i})" stroke-width="${layer.width}" opacity="${layer.opacity}" filter="url(#${id}-b${k})"/>`).join("");
       }
-      g += `<path class="stroke" d="${path}" stroke="url(#${id}-s${i})" stroke-width="${area ? 1 : 2}"/>`;
-      body += `<g class="series" data-i="${i}">${g}</g>`;
+      under += `<g class="series" data-i="${i}">${g}</g>`;
+      body += `<g class="series" data-i="${i}"><path class="stroke" d="${path}" stroke="url(#${id}-s${i})" stroke-width="${area ? 1.5 : 2}"/></g>`;
       dots += `<g class="dot" data-i="${i}"><circle class="ping" r="4" fill="${a}"/><circle r="3.5" fill="${a}" stroke="var(--c-bg)" stroke-width="1.5"/></g>`;
     });
 
     this._svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    this._svg.innerHTML = `<defs>${defs}</defs>${grid}<line class="cursor" y1="${box.t}" y2="${base}"/><g clip-path="url(#${id}-clip)">${body}</g>${dots}`;
+    this._svg.innerHTML = `<defs>${defs}</defs>${grid}<line class="cursor" y1="${box.t}" y2="${base}"/><g mask="url(#${id}-soft)">${under}</g><g clip-path="url(#${id}-clip)">${body}</g>${dots}`;
     this.shadowRoot.querySelectorAll(".key .sw").forEach((el, i) => el.style.setProperty("--s", this._colors(d.series[i], i)[0]));
     this.shadowRoot.querySelectorAll("[data-stat]").forEach((el, i) => {
       const c = this._colors(d.series[0], 0);
@@ -461,7 +474,10 @@ export class DpGlowChart extends HTMLElement {
   _focus() {
     const on = this._hover >= 0 ? this._hover : this._selected;
     const dim = (el) => on >= 0 && Number(el.dataset.i) !== on;
-    this.shadowRoot.querySelectorAll(".series, .dot.on, .tip div").forEach((el) => { el.style.opacity = dim(el) ? 0.3 : ""; });
+    this.shadowRoot.querySelectorAll(".series, .dot.on").forEach((el) => { el.style.opacity = dim(el) ? 0.3 : ""; });
+    // 提示框里只提亮当前行，其余数值保持可读
+    this._tip.classList.toggle("focus", on >= 0);
+    this._tip.querySelectorAll("div").forEach((el) => el.classList.toggle("hot", Number(el.dataset.i) === on));
     this.shadowRoot.querySelectorAll(".dot:not(.on)").forEach((el) => { el.style.opacity = ""; });
     this.shadowRoot.querySelectorAll(".key").forEach((el) => {
       el.style.opacity = this._selected >= 0 && Number(el.dataset.i) !== this._selected ? 0.4 : "";
