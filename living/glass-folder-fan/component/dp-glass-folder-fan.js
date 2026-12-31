@@ -14,6 +14,7 @@
  */
 
 const W = 240, H = 196;
+const FAN_SCALE = 0.84;
 const BACK = "M0 16Q0 0 16 0H90C106 0 108 18 124 18H224Q240 18 240 34V178Q240 196 222 196H18Q0 196 0 178Z";
 const FRONT = "M0 76Q0 62 14 62H108C126 62 128 48 146 48H226Q240 48 240 62V178Q240 196 222 196H18Q0 196 0 178Z";
 
@@ -108,7 +109,7 @@ button { font: inherit; color: inherit; border: 0; margin: 0; padding: 0; backgr
 :host([open]) .card {
   --d: calc(var(--k) * 28ms);
   pointer-events: auto;
-  transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(.84);
+  transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(${FAN_SCALE});
 }
 :host([open]) .card:focus-visible,
 :host([open]) .card.lift { z-index: 9 !important; --d: 0ms;
@@ -213,13 +214,14 @@ export class DpGlassFolderFan extends HTMLElement {
       } else this.toggle();
     });
     this._cards.addEventListener("click", (e) => {
-      const card = e.target.closest(".card");
+      // 鼠标点的是抽起的那张；detail 为 0 是键盘触发，认焦点所在的卡
+      const card = (e.detail && this._cards.querySelector(".lift")) || e.target.closest(".card");
       if (card) this.select(Number(card.dataset.n));
     });
     // 用指针事件而不是 :hover 抬起卡片，触屏上不会粘住
-    this._cards.addEventListener("pointerover", (e) => {
-      if (e.pointerType !== "mouse") return;
-      const card = e.target.closest(".card");
+    for (const type of ["pointerover", "pointermove"]) this._cards.addEventListener(type, (e) => {
+      if (e.pointerType !== "mouse" || !this.hasAttribute("open")) return;
+      const card = this._restingAt(e) || this._cards.querySelector(".lift") || e.target.closest(".card");
       for (const c of this._cards.children) c.classList.toggle("lift", c === card);
     });
     this._cards.addEventListener("pointerout", (e) => {
@@ -302,6 +304,20 @@ export class DpGlassFolderFan extends HTMLElement {
     el.style.setProperty("--x", `${(t * spread).toFixed(1)}px`);
     el.style.setProperty("--y", `${(-106 + t * t * 16 - t * 6).toFixed(1)}px`);
     el.style.setProperty("--r", `${(t * 13).toFixed(1)}deg`);
+  }
+
+  /* 按抽起之前的扇形位置找指针下最上面的卡：抽起的卡会盖住右邻，直接用命中目标会跳过中间几张 */
+  _restingAt(e) {
+    const box = this.shadowRoot.querySelector(".scene").getBoundingClientRect();
+    const at = new DOMPoint((e.clientX - box.left) * W / box.width, (e.clientY - box.top) * H / box.height);
+    return [...this._cards.children].sort((a, b) => a.dataset.n - b.dataset.n).find((c) => {
+      const v = (name) => parseFloat(c.style.getPropertyValue(name));
+      const left = c.offsetLeft, top = c.offsetTop, w = c.offsetWidth, h = c.offsetHeight;
+      const ox = left + w / 2, oy = top + h * 1.2; // 与 .card 的 transform-origin 一致
+      const p = new DOMMatrix().translate(ox + v("--x"), oy + v("--y")).rotate(v("--r")).scale(FAN_SCALE).translate(-ox, -oy)
+        .inverse().transformPoint(at);
+      return p.x >= left && p.x <= left + w && p.y >= top && p.y <= top + h;
+    });
   }
 
   _render() {
