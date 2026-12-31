@@ -1,0 +1,161 @@
+{
+  "play": {
+    "how": "同一段回答用五种效果长出来：柔边（前沿一段蓝到粉的渐变，离前沿越远越接近正文色）、解码（末尾几个字先用浅色替身跳动再落定）、像素拖尾（新字用低分辨率重画成像素块，带几粒碎屑）、模糊入场（一个个由虚到实）、上浮（整句带虚焦上移到位）。统一按「字/秒」推进一个书写位置，每个字按离它多远决定长相；推进单位可切字、词、句，整块到齐才显示。",
+    "params": {
+      "柔边": "边宽 18 字 / 着色 85% / 色跨 140°",
+      "解码": "尾长 7 字 / 跳动 55ms / 浓度 55%",
+      "像素拖尾": "宽度 8 字 / 像素 3px / 淡度 45% / 碎屑每字 2 粒",
+      "模糊入场": "时长 400ms / 模糊 1.5px",
+      "上浮": "时长 500ms / 距离 2px / 默认逐句",
+      "速度": "110 字/秒（汉字按 2 个西文字符计）"
+    },
+    "fit": "AI 对话产品挑选和调试回答的显现效果：日常对话用逐词，长文和短回复用逐句，代理与代码场景用解码",
+    "avoid": "超长文档按字渲染（每字一个节点）；需要富文本或 Markdown 的正文；对可读性要求高的场景不要开像素拖尾和解码",
+    "status": "可参考",
+    "aliases": [
+      "流式回答",
+      "AI 打字效果",
+      "流式输出动效",
+      "流式吐字",
+      "streaming text",
+      "streaming playground"
+    ],
+    "states": [
+      "思考中",
+      "生成中（发送键变停止键）",
+      "写完落定",
+      "五种并排对比",
+      "减弱动效直接全文"
+    ],
+    "a11y": {
+      "键盘": "效果标签支持左右方向键与 Home/End；滑块是原生 range；单位、语言、重播、停止都是按钮",
+      "读屏": "整段正文放在视觉隐藏节点里一次读全，动画层 aria-hidden",
+      "减弱动效": "系统设置或 reduced-motion 属性下跳过思考与动画，直接显示全文"
+    },
+    "credit": "交互与五种效果的思路来自 X 用户 Kubai087（https://x.com/Kubai087/status/2132276886772269225）的演示视频；代码、示例文案、图标和背景渐变由本库自写，未使用原作代码或素材。",
+    "code": "component/dp-stream-text-styles.js、stage/play.html",
+    "stage": {
+      "page": "stage/play.html",
+      "name": "流式回答的五种显现效果",
+      "problem": "AI 交互",
+      "blurb": "柔边、解码、像素拖尾、模糊入场、上浮，切标签就能对比，参数和节奏现场调。",
+      "pitch": "给 AI 回答挑一种合适的显现效果：五种效果共用一套节奏控制，可单看、可并排，每种都能拖滑块微调，调好直接把同样的数值写进产品。",
+      "contrast": {
+        "naive": "每来一个 token 就硬蹦出来，前沿像被刀切开；想调又说不清该调什么。",
+        "better": "前沿做软、单位按场景选、速度独立可调，参数做成滑块后可以直接看、直接说。"
+      },
+      "tryIt": "切到「像素拖尾」把像素拉到 5；再点「五种并排」看同一句话在五种节奏下的差别。",
+      "sounds": [],
+      "formula": "/* 书写位置 head 按速度推进，每个字看自己落后多少 */\nhead += dt * speed;\na = clamp((head - due) / edge, 0, 1);\ncolor = mix(hsl(330 - 140 * a), ink, tint * (1 - a ** 2.2));\nopacity = 0.06 + a * 1.35;",
+      "principles": "日常对话逐词，读者边到边读；长文和短回复逐句，一句到齐再显示；模型快就加大单位，慢就按字。效果只作用在前沿，写完的字立刻变回普通正文。",
+      "scenarios": [
+        "AI 聊天产品确定默认的流式动效",
+        "设计与开发对齐节奏参数时现场调",
+        "代理、代码助手里强调正在生成的末尾"
+      ],
+      "verbs": [
+        "转场"
+      ],
+      "height": 980,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-stream-text-styles",
+        "file": "component/dp-stream-text-styles.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-stream-text-styles.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-stream-text-styles.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-stream-text-styles.js';",
+        "usage": "<dp-stream-text-styles{{attrs}}></dp-stream-text-styles>\n<script type=\"module\">\n  const el = document.querySelector('dp-stream-text-styles');\n  el.text = '这里放模型的回答。';\n  el.addEventListener('dp-stream-done', () => console.log('写完了'));\n</script>",
+        "attrMap": {
+          "effect": "effect",
+          "locale": "locale",
+          "layout": "layout",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "effect",
+          "label": "显现方式",
+          "type": "select",
+          "value": "soft",
+          "options": [
+            {
+              "value": "soft",
+              "label": "柔边"
+            },
+            {
+              "value": "decode",
+              "label": "解码"
+            },
+            {
+              "value": "pixel",
+              "label": "像素拖尾"
+            },
+            {
+              "value": "blur",
+              "label": "模糊入场"
+            },
+            {
+              "value": "rise",
+              "label": "上浮"
+            }
+          ]
+        },
+        {
+          "name": "layout",
+          "label": "版式",
+          "type": "select",
+          "value": "single",
+          "options": [
+            {
+              "value": "single",
+              "label": "单看一种"
+            },
+            {
+              "value": "compare",
+              "label": "五种并排"
+            }
+          ]
+        },
+        {
+          "name": "locale",
+          "label": "语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            {
+              "value": "zh",
+              "label": "中文"
+            },
+            {
+              "value": "en",
+              "label": "English"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

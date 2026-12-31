@@ -1,0 +1,151 @@
+{
+  "glow": {
+    "how": "聊天输入框底部一层随音量起伏的彩色光丘：七个光团叠成声场，可换抖点、辉光、马赛克、圆点、流线五种画法；处理中收窄成一团左右扫动并留下尘点。开启时光点从语音按钮飞入，关闭时飞回；鼠标靠近时最近的像素被吸过去再弹回。",
+    "params": {
+      "光团数": 7,
+      "抖点网格": "3.2px，4×4 有序抖动",
+      "音量跟随": "起 0.11s / 落 0.42s",
+      "呼吸周期": "5.2s",
+      "处理中扫动": "正弦往返，约 2.5s 一个来回",
+      "指针吸附": "最近 16 颗，弹簧 170 / 阻尼 13",
+      "情绪换色": "平静彩色、积极绿、消极红，约 0.35s 过渡"
+    },
+    "fit": "语音输入的聊天框、语音助手、需要让人感到“它在听、它在想”的场景",
+    "avoid": "需要精确读音量的录音或剪辑工具；同一屏放多个实例；情绪颜色不要当作唯一的信息来源",
+    "status": "可参考",
+    "aliases": [
+      "语音状态辉光",
+      "语音光效",
+      "语音输入框",
+      "voice glow",
+      "voice orb",
+      "听写状态",
+      "思考中动效"
+    ],
+    "states": [
+      "待机",
+      "聆听",
+      "处理中",
+      "悬停吸附",
+      "积极情绪",
+      "消极情绪",
+      "麦克风不可用",
+      "减弱动效静止"
+    ],
+    "a11y": {
+      "键盘": "语音、完成、取消都是原生按钮，切换后焦点落到下一步按钮；Esc 结束语音",
+      "读屏": "状态变化用 role=status 朗读，画布标 aria-hidden",
+      "减弱动效": "停掉流动、扫动和飞入飞出，只显示静止光丘；真实声源下高度仍随音量变化"
+    },
+    "credit": "改写自 Jakubantalik/Libraries.dev 的 voice-glow（https://github.com/Jakubantalik/Libraries.dev，Copyright (c) 2026 Jakub Antalik，MIT）。原帖 https://x.com/Jakubantalik/status/2123457524070273426 。部分外观与状态自写。",
+    "code": "component/dp-voice-orb-states.js、stage/voice.html",
+    "stage": {
+      "page": "stage/voice.html",
+      "name": "语音状态辉光",
+      "problem": "AI 交互",
+      "blurb": "输入框底部的光随声音起伏，想的时候左右扫动，五种画法可换。",
+      "pitch": "聊天输入框底部一层随音量起伏的彩色光丘：七个光团叠成声场，可换抖点、辉光、马赛克、圆点、流线五种画法；处理中收窄成一团左右扫动并留下尘点。",
+      "contrast": {
+        "naive": "点了麦克风只换个红色图标，用户不知道有没有收到声音，等回复时界面像卡住了。",
+        "better": "光随音量实时起伏，停顿时轻轻呼吸，处理中收窄扫动，一眼分清在听还是在想。"
+      },
+      "tryIt": "换一换五种外观；点“处理中”看它扫动；把鼠标移到光点附近；选“我的麦克风”对它说话。",
+      "sounds": [],
+      "formula": "/* 七个光团合成亮度，再用有序抖动决定每颗像素亮不亮 */\nv = (1 - Π(1 - (1 - d_i) × 0.92)) × mask;\nlit = v > bayer4x4[r % 4][c % 4] × 0.8 + 0.04;",
+      "principles": "状态要靠运动区分：听是跟着你动，想是自己动；光只占底边，不抢文字。",
+      "scenarios": [
+        "AI 聊天输入框的语音模式",
+        "语音助手、车载或智能家居的对话界面",
+        "听写笔记的录音中与整理中状态"
+      ],
+      "verbs": ["按压", "加载"],
+      "height": 340,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-voice-orb-states",
+        "file": "component/dp-voice-orb-states.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-voice-orb-states.js 复制到项目后引入：\n\n<script type=\"module\" src=\"./dp-voice-orb-states.js\"></script>",
+        "usage": "<dp-voice-orb-states{{attrs}}></dp-voice-orb-states>",
+        "attrMap": {
+          "look": "look",
+          "mood": "mood",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "look",
+          "label": "外观",
+          "type": "select",
+          "value": "glow",
+          "options": [
+            {
+              "value": "glow",
+              "label": "辉光"
+            },
+            {
+              "value": "dither",
+              "label": "抖点"
+            },
+            {
+              "value": "mosaic",
+              "label": "马赛克"
+            },
+            {
+              "value": "dots",
+              "label": "圆点"
+            },
+            {
+              "value": "lines",
+              "label": "流线"
+            }
+          ]
+        },
+        {
+          "name": "mood",
+          "label": "情绪",
+          "type": "select",
+          "value": "neutral",
+          "options": [
+            {
+              "value": "neutral",
+              "label": "平静"
+            },
+            {
+              "value": "positive",
+              "label": "积极"
+            },
+            {
+              "value": "negative",
+              "label": "消极"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "明暗",
+          "type": "select",
+          "value": "dark",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

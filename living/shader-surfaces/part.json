@@ -1,0 +1,196 @@
+{
+  "surfaces": {
+    "how": "一个画布铺满容器，片元着色器按像素算颜色。玻璃拱用圆弧的距离场当高度，算出边缘法线做高光、暗边、投影和折射；暮色地平是一颗大球边缘的内外两段光晕；点阵波把规则点阵按正弦场扭曲，点的大小和颜色跟着波峰走；网点印刷用两块不同角度的网版叠印，墨点大小跟着一片缓慢起伏的明暗走，浅处是散点，深处连片只剩纸白小孔。最后都叠颗粒防色带。",
+    "params": {
+      "材质": "glass / horizon / dots / print",
+      "配色": "amber / rose / honey / violet / dusk",
+      "速度": "0–3，默认 1",
+      "强度": "0–1，默认 0.8",
+      "颗粒": "0–1，默认 0.35",
+      "像素比上限": "1.75"
+    },
+    "fit": "首屏、空状态、登录页、专辑或活动封面等需要温度和材质感的大面积底衬",
+    "avoid": "长段正文或数据表格底下；一页同时放很多实例（每个占一个 WebGL 上下文）",
+    "status": "可参考",
+    "aliases": [
+      "着色器背景",
+      "暖色渐变背景",
+      "玻璃材质背景",
+      "shader background",
+      "地平光晕",
+      "点阵波浪",
+      "网点印刷",
+      "WebGL 背景"
+    ],
+    "states": [
+      "流动态",
+      "静止帧（减弱动效或速度为 0）",
+      "离屏暂停态",
+      "静态降级渐变",
+      "浅色与深色"
+    ],
+    "a11y": {
+      "键盘": "画布与降级层不可聚焦；插槽内链接和按钮正常聚焦",
+      "读屏": "画布标 aria-hidden，只读插槽内容",
+      "减弱动效": "系统设置或 reduced-motion 属性下只画一帧静止画面",
+      "对比度": "背景明暗起伏大，插槽文字需按实际位置核对"
+    },
+    "credit": "画面参考 shader-effects-inc/shaders 发布演示（https://x.com/npm_i_shaders/status/2107467668009963819，https://github.com/shader-effects-inc/shaders，MIT，Copyright (c) 2026 Shader Effects Inc.）；WebGL2 着色器与组件为自写。",
+    "code": "component/dp-shader-surfaces.js、stage/surfaces.html",
+    "stage": {
+      "page": "stage/surfaces.html",
+      "name": "暖色着色器材质",
+      "problem": "视觉与工具",
+      "blurb": "玻璃拱、暮色地平、点阵波、网点印刷四种缓慢流动的暖色背景，可调配色、速度、强度和颗粒。",
+      "pitch": "给首屏和空状态一块有光泽、有纸感的活底衬：单个零依赖组件，四种材质共用一套参数，不支持 WebGL2 时退回同色渐变。",
+      "contrast": {
+        "naive": "两三个颜色做线性渐变，有色带、没层次；或引入整套图形库，不支持的设备上一片空白。",
+        "better": "距离场做出有厚度的边缘光，颗粒压住色带，慢速流动不抢内容；不支持时有静态渐变接住，离屏自动停。"
+      },
+      "tryIt": "点下方四个按钮换材质，在参数栏换配色、拖强度和颗粒；打开「模拟不支持」看降级画面。",
+      "sounds": [],
+      "formula": "/* 距离场当高度：屏幕导数得到边缘法线，再做高光与折射 */\nvec2 n = normalize(vec2(dFdx(d), dFdy(d)));\nfloat edge = pow(1.0 - clamp(-d / 0.085, 0.0, 1.0), 2.0);\nvec3 body = back(p - n * edge * 0.22);\nbody = mix(body, light, edge * max(dot(n, lightDir), 0.0));",
+      "principles": "质感来自边缘的光和细颗粒，动得越慢越显贵；背景只做衬托，降级画面也要保持同一种气氛。",
+      "scenarios": [
+        "官网首屏与发布页",
+        "空状态、登录页与会员卡片",
+        "活动海报和内容封面底图"
+      ],
+      "verbs": [
+        "转场"
+      ],
+      "height": 440,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-shader-surfaces",
+        "file": "component/dp-shader-surfaces.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-shader-surfaces.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-shader-surfaces.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-shader-surfaces.js';",
+        "usage": "<dp-shader-surfaces{{attrs}}></dp-shader-surfaces>",
+        "attrMap": {
+          "surface": "surface",
+          "palette": "palette",
+          "speed": "speed",
+          "intensity": "intensity",
+          "grain": "grain",
+          "theme": "theme",
+          "reduced": "reduced-motion",
+          "fallback": "fallback"
+        }
+      },
+      "controls": [
+        {
+          "name": "surface",
+          "label": "材质",
+          "type": "select",
+          "value": "glass",
+          "options": [
+            {
+              "value": "glass",
+              "label": "玻璃拱"
+            },
+            {
+              "value": "horizon",
+              "label": "暮色地平"
+            },
+            {
+              "value": "dots",
+              "label": "点阵波"
+            },
+            {
+              "value": "print",
+              "label": "网点印刷"
+            }
+          ]
+        },
+        {
+          "name": "palette",
+          "label": "配色",
+          "type": "select",
+          "value": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "随材质"
+            },
+            {
+              "value": "amber",
+              "label": "琥珀"
+            },
+            {
+              "value": "rose",
+              "label": "蔷薇"
+            },
+            {
+              "value": "honey",
+              "label": "蜂蜜"
+            },
+            {
+              "value": "violet",
+              "label": "暮紫"
+            },
+            {
+              "value": "dusk",
+              "label": "晚霞"
+            }
+          ]
+        },
+        {
+          "name": "speed",
+          "label": "速度",
+          "type": "range",
+          "value": 1,
+          "min": 0,
+          "max": 3,
+          "step": 0.1
+        },
+        {
+          "name": "intensity",
+          "label": "强度",
+          "type": "range",
+          "value": 0.8,
+          "min": 0,
+          "max": 1,
+          "step": 0.05
+        },
+        {
+          "name": "grain",
+          "label": "颗粒",
+          "type": "range",
+          "value": 0.35,
+          "min": 0,
+          "max": 1,
+          "step": 0.05
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "fallback",
+          "label": "模拟不支持",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

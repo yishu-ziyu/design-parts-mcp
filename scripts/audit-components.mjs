@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// audit-components.mjs — Studio 128 组件自动化质检（零新增 npm 依赖）。
+// audit-components.mjs — Studio 140 组件自动化质检（零新增 npm 依赖）。
 // 默认跑静态源码与数据契约检查；加 --render 时复用 server/serve.js + Node 22 原生 WebSocket 驱动本机 Chrome CDP 实测渲染、双视口双主题与陌生主题换肤。
 // 用法：
 //   node scripts/audit-components.mjs
@@ -14,7 +14,7 @@ import { startServer } from "../server/serve.js";
 
 const DEFAULT_CHROME_MAC = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-// 128 个上墙组件的显式视觉角色表（诚实区分 headless / tool / material / standard）
+// 140 个上墙组件的显式视觉角色表（诚实区分 headless / tool / material / standard）
 export const VISUAL_ROLES = {
   // AI 交互 (59)
   "context-meter#meter": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
@@ -77,7 +77,8 @@ export const VISUAL_ROLES = {
   "tool-calls-network#devtools": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "trace-waterfall#spans": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
 
-  // 基础控件 (31)
+  // 基础控件 (32)
+  "drawably-controls#sketch": { mode: "standard", tokens: ["accent", "ink", "muted", "line", "surface", "surface-subtle", "error", "success", "font", "radius"] },
   "press-feedback#buttons": { mode: "standard", tokens: ["surface", "ink", "accent", "line", "radius"] },
   "essentials#segmented": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "food-diary-timeline#tabs": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
@@ -129,7 +130,11 @@ export const VISUAL_ROLES = {
 
   "rubber-band-drawer#drawer": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "line", "accent", "radius", "font"] },
 
-  // 视觉与工具 (23)
+  // 视觉与工具 (34)
+  "editorial-diagrams#diagram": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "link", "line", "radius", "font", "font-serif", "font-mono", "diagram-min"] },
+  "carry-along#carry": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "type-landscape-stamp#stamp": { mode: "material", tokens: ["ink", "radius", "accent"] },
+  "isometric-stickers#sticker": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
   "liquid-glass#stage": { mode: "material", tokens: ["line", "radius"] },
   "icon-toggles#slot": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "bencho#copy": { mode: "standard", tokens: ["ink", "accent", "font"] },
@@ -145,10 +150,17 @@ export const VISUAL_ROLES = {
   "model-usage#providers": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "experiment-card#ab": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "blur-crossfade#morph": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "sandtable-town#town": { mode: "standard", tokens: ["surface", "ink", "line", "accent", "radius"] },
   "grid-background#drift": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "number-ticker#odometer": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "text-reveal#blur": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "tilt-card#glare": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "evil-charts#glow": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "voice-orb-states#glow": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "snapcn-motion#motion": { mode: "standard", tokens: ["surface", "ink", "font", "radius", "line", "accent", "wall-bg", "card", "overlay"] },
+  "shader-surfaces#surfaces": { mode: "material", tokens: ["surface", "ink", "line", "accent", "radius", "font"] },
+  "line-mask-reveal#reveal": { mode: "standard", tokens: ["ink", "accent", "accent-soft", "font"] },
+  "stream-text-styles#play": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
   "glass-folder-fan#fan": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
   "middle-truncate#list": { mode: "standard", tokens: ["ink", "font"] },
   "lenticular-card#flip": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },

@@ -1,6 +1,6 @@
 # Design parts · Studio 组件库索引
 
-本目录是 Studio 全部可复用上墙组件（128 件 / 115 个目录）的唯一真源。
+本目录是 Studio 全部可复用上墙组件（140 件 / 127 个目录）的唯一真源。
 命令 `design-parts search / get / source / build / open` 与 MCP 工具默认直接读取这里，无需同步副本。
 
 货架页：[index.html](index.html)（由 `design-parts build` 生成，不手改）
@@ -95,6 +95,7 @@
 | [tool-calls-network/index.html](tool-calls-network/index.html) | DevTools 调用请求详情表：按全部/模型/动作/异常筛选与耗时排序，带迷你瀑布条且点行切换检视请求/返回 JSON | 工程师排查慢调用、报错重试与原始接口载荷的调试表 | 可参考 |
 | [trace-waterfall/index.html](trace-waterfall/index.html) | 调用链瀑布图：按起止毫秒绘出全链路层级瀑布条，自动标出最慢叶节点瓶颈并支持一键折叠深层子调用 | 端到端 Agent 串并行时序剖析与长尾延迟瓶颈定位 | 可参考 |
 | [blur-crossfade/index.html](blur-crossfade/index.html) | 模糊过渡自适应盒：内容切换时旧内容柔焦淡出、新内容锐化落位，同时外框高度按曲线平滑过渡零硬跳 | 状态按钮原地切换与不同长度提示/公告面板的无跳动转场 | 可参考 |
+| [sandtable-town/index.html](sandtable-town/index.html) | 高处斜俯视的原创红瓦小城：金色午后光影、弯街水渠、钟楼与行人，可打开扫描范围圈 | 首屏空间底景、俯视分布示意、范围类功能演示。需要 WebGL2 | 可参考 |
 | [grid-background/index.html](grid-background/index.html) | 漂移柔边网格背景：精细网格外扩一格实现零接缝循环慢漂，四周径向柔边淡出并配中心圆扩张显影 | 落地页首屏、空状态卡与技术封面需要克制空间底纹时 | 可参考 |
 | [number-ticker/index.html](number-ticker/index.html) | 逐位滚动数字：里程表式独立 0-9-0 纵列数字滚轮，增大向上滚、减小向下滚，符号逗号稳立不动防整行抖动 | 运营看板总额、调用总量与余额等离散更新的核心数字读数 | 可参考 |
 | [text-reveal/index.html](text-reveal/index.html) | 柔焦文字入场：基于 Intl.Segmenter 按词或逐字切分中英文，从模糊低位错峰上浮清晰落位且读屏一次读全句 | 品牌宣言、首屏大标题与引导欢迎语的轻量文字入场强调 | 可参考 |
@@ -118,6 +119,17 @@
 | [thought-preview/index.html](thought-preview/index.html) | 输入框边打字边给含糊词和数值标色，再从框里长出抽屉，问你说的是不是这一块，并用斜线标出会改到的区域。 | 用户要描述界面改动但说不准名字，发送前想先确认智能体理解对了时。 | 复刻 |
 | [transcript-reader/index.html](transcript-reader/index.html) | 视频转录稿变成可拖动的文档，按住正文上下拖就能跳进度。 | 做长视频、播客或会议记录的阅读器时用。 | 复刻 |
 | [trace/index.html](trace/index.html) | Agent 依次查五个来源：每步长出一行在扫光，结果卡开两张收一张，答案逐词流出，最后整串收成「Ran 2 searches and read 3 sources」 | Agent / AI 助手展示工具调用过程、思考轨迹、引用来源。`?t=` 能和原视频逐秒对帧 | 复刻 |
+| [evil-charts/index.html](evil-charts/index.html) | 两条渐变线带着柔光从左向右画出来，指到哪条哪条亮，数值跟着指针走；另有分层面积版 | 首页或仪表盘里最重要的那张走势图，想要比朴素图表更有质感时 | 可参考 |
+| [voice-orb-states/index.html](voice-orb-states/index.html) | 输入框底部一层彩色像素光丘随声音起伏，想回复时收成一团左右扫动 | 聊天框或语音助手需要让人分清“在听”和“在想”时 | 可参考 |
+| [snapcn-motion/index.html](snapcn-motion/index.html) | 一句话里的小图长成全屏并打出标题和名字；一圈竖版画面在黑场里缓缓转动 | 做产品发布页开场或作品、短视频陈列区时 | 可参考 |
+| [shader-surfaces/index.html](shader-surfaces/index.html) | 暖色玻璃拱、暮色地平光晕、起伏的点阵和网点印刷纹样缓慢流动，带细颗粒质感 | 首屏、空状态、登录页或封面需要有温度、有材质感的动态背景时 | 可参考 |
+| [line-mask-reveal/index.html](line-mask-reveal/index.html) | 标题和引言按行、词或字从遮罩里依次升起，换行位置和静止时一模一样 | 要做文字揭示动效，又不能因为拆字而改变断行时 | 可参考 |
+| [stream-text-styles/index.html](stream-text-styles/index.html) | 对话卡片里同一段回答用柔边、解码、像素拖尾、模糊入场、上浮五种方式长出来，可调参数、可并排对比 | 给 AI 回答挑流式效果，或需要现场调节奏参数时 | 可参考 |
+| [editorial-diagrams/index.html](editorial-diagrams/index.html) | 浅灰纸面上的细线图示：衬线标题、等宽小标注、底部图例，只有一两处暖橙标重点 | 文章、方案或复盘里要配流程、架构、时间线、优先级象限图，又不想要千篇一律的彩色方框时 | 可参考 |
+| [drawably-controls/index.html](drawably-controls/index.html) | 按钮、勾选框、输入框外面是现画的钢笔线，轻轻抖动，鼠标一碰换一笔 | 想让原生控件带纸和笔的手作感，又不想用图片冒充按钮时 | 可参考 |
+| [carry-along/index.html](carry-along/index.html) | 点一下把图或摘句拿在手上，一叠小卡片带着弹性跟着指针走，在收集板上双击落下，左右晃两下散掉 | 跨区域收集、搬运内容，又不想全程按住鼠标拖的时候 | 可参考 |
+| [type-landscape-stamp/index.html](type-landscape-stamp/index.html) | 一版深色齿边邮票，远看是山、河谷、松林，凑近看全是一个个词，中间有一条橙色小径 | 要做有收藏感的纪念卡、里程碑或年度回顾，或想用文字本身当插图时 | 可参考 |
+| [isometric-stickers/index.html](isometric-stickers/index.html) | 厚片状的彩色等距贴纸弹跳着转进画框，之后铃铛摇、硬币弹、星光闪 | 空状态、引导页、成就或签到奖励需要一张可爱又清晰的动态插画时 | 可参考 |
 | [glass-folder-fan/index.html](glass-folder-fan/index.html) | 磨砂玻璃文件夹扇：文件夹朝指针倾斜，点开后文件像手牌一样扇形展开，可抽一张换到最前，可上锁 | 相册、交付物、素材夹等少量值得翻看的文件或作品集合 | 可参考 |
 | [rubber-band-drawer/index.html](rubber-band-drawer/index.html) | 橡皮筋抽屉：往上硬拽越拉越沉，轻甩按手速停到收起、半开或全开，回弹途中能接住 | 地图详情、筛选、播放队列等需要手感的多档抽屉 | 可参考 |
 | [grad-nav-hover/index.html](grad-nav-hover/index.html) | 悬停加粗不撑宽的导航：指到哪一项哪一项变黑变粗，旁边的链接纹丝不动 | 导航、标签、目录想在悬停时加粗又不想整排抖动时 | 可参考 |
@@ -181,6 +193,7 @@
 | 做一组图标开关 | [icon-toggles#c-motion](icon-toggles/index.html#c-motion) | Motion 一行，点三枚图标看短线滑动 |
 | 做整条可拖的滑块 | [icon-toggles#c-size](icon-toggles/index.html#c-size) | Size 一行，拖过右端看拉长 |
 | 做开花式取色器 | [icon-toggles#slot](icon-toggles/index.html#slot) | 点左侧粉色圆点 |
+| 手绘控件 / 草稿风按钮 / 钢笔线框 / sketch ui / hand drawn controls / boiling lines | [drawably-controls#sketch](drawably-controls/index.html#sketch) | 原生控件不动，背后按实际尺寸现画两遍抖线，三帧轮换；勾选、开关、滑块、输入框同一套画法 |
 
 ### 通用控件（essentials）
 
@@ -427,6 +440,8 @@
 | Token 流向 / 损耗归因 / token flow | [token-flow#sankey](token-flow/index.html#sankey) | 三列梳理输入→模型→交付/重试/取消流向，点选卡片联动追溯并显损耗比 |
 | DevTools 调用表 / JSON 检视 / tool calls network | [tool-calls-network#devtools](tool-calls-network/index.html#devtools) | 四态筛选、搜索、耗时排序、迷你瀑布条与底部请求/返回 JSON 双页签检视 |
 | 调用链瀑布 / 瓶颈定位 / trace waterfall | [trace-waterfall#spans](trace-waterfall/index.html#spans) | 层级缩进时间轴瀑布条、自动标出最慢叶节点瓶颈并支持折叠深层调用 |
+| 语音状态光效 / 语音输入框辉光 / voice glow | [voice-orb-states#glow](voice-orb-states/index.html#glow) | 输入框底部光丘随音量起伏，处理中收窄左右扫动，五种画法可换 |
+| 流式回答效果对比 / streaming text | [stream-text-styles#play](stream-text-styles/index.html#play) | 五种流式效果切换与并排对比，下方滑块调节奏 |
 
 
 ## 零件：导航 / 切换 / 目录
@@ -502,6 +517,7 @@
 |------|------|----------|
 | 餐盘物理玩法 | [food-diary-timeline#stage](food-diary-timeline/index.html#stage) | Keep 之后的翻滚页 |
 | 调数值并同步回句子 | [thought-preview#row](thought-preview/index.html#row) | 横向拖 24，或点 space/xl 展开 |
+| 帮手光标 / 跟随光标 / 点一下拿起双击放下 / 晃动丢弃 | [carry-along#carry](carry-along/index.html#carry) | 卡片用欠阻尼弹簧追指针、按横向速度倾斜；键盘 Enter 拿起放下、Backspace 丢弃 |
 
 ### 通用控件（essentials）
 
@@ -567,6 +583,8 @@
 | 实时计量渐变柱图 / metering chart / 按日 API 计费 | [metering-chart#daily](metering-chart/index.html#daily) | 蓝紫渐变日柱配右端持续递增的今日脉冲柱，悬停底栏展示单日来源占比 |
 | 分厂商模型用量图 / model usage / AI 账单统计 | [model-usage#providers](model-usage/index.html#providers) | 按厂商聚合的同色阶模型堆叠柱，切 Token/费用/请求数并点击筛选任务用途 |
 | A/B 实验对比卡 / experiment card / 变体选胜 | [experiment-card#ab](experiment-card/index.html#ab) | 切指标自动翻转极性并联动左上微柱，点击变体直接锁定胜出方案且支持撤销 |
+| 发光折线图 / 渐变面积图 / glow chart | [evil-charts#glow](evil-charts/index.html#glow) | 渐变描边加多层柔光，左到右揭开，指针读数与单线高亮 |
+| 编辑风图示 / 流程图 / 架构图 / 时间线图 / 象限图 / 优先级矩阵 / flowchart / quadrant | [editorial-diagrams#diagram](editorial-diagrams/index.html#diagram) | 一个组件按 type 出四种图；悬停或聚焦节点只亮相关连线，进场时连线画出 |
 
 
 ## 零件：表现型画面 / 质感 / 字
@@ -619,6 +637,8 @@
 | 打字时标出关键词 | [thought-preview#input](thought-preview/index.html#input) | 输入 make the side panel have 24px padding |
 | 让用户消除歧义 | [thought-preview#yn](thought-preview/index.html#yn) | 点 No，再按方向键，再点 Yes |
 | 视频置顶边看边读 | [transcript-reader#player](transcript-reader/index.html#player) | 中间顶部的视频 |
+| 文字构景邮票 / 字组成山水 / 齿边邮票卡 / typographic landscape / stamp card | [type-landscape-stamp#stamp](type-landscape-stamp/index.html#stamp) | 按明暗底稿逐格排字，指针或方向键移动放大镜看词，打齿孔加纸纹 |
+| 等距动画贴纸 / 空状态插画 / 奖励徽章 / isometric sticker | [isometric-stickers#sticker](isometric-stickers/index.html#sticker) | canvas 现画厚片和描边，10 枚贴纸、多套配色、未解锁灰态，弹跳入场后轻轻循环 |
 | 光栅卡 / 变画卡 / lenticular card | [lenticular-card#flip](lenticular-card/index.html#flip) | 指针左右移动，停在中间看条纹 |
 | 动效时序对照 / 进退场时长 / motion timing | [cube-motion-timing#compare](cube-motion-timing/index.html#compare) | 先点进场，再开慢放点换态 |
 
@@ -627,7 +647,11 @@
 | 要做 | 打开 | 看哪一块 |
 |------|------|----------|
 | 模糊过渡 / 自适应高度盒 / blur crossfade | [blur-crossfade#morph](blur-crossfade/index.html#morph) | 旧内容 10px 柔焦淡出、新内容锐化落位，外框平滑过渡高度与发布按钮三态 |
+| 沙盘小城 / 俯视城市 / 低多边形 / 扫描范围圈 / isometric town | [sandtable-town#town](sandtable-town/index.html#town) | 暖色斜光、暖灰阴影、远景薄雾；零依赖 WebGL2 |
 | 漂移网格背景 / 柔边底纹 / grid background | [grid-background#drift](grid-background/index.html#drift) | 外扩一格无缝循环漂移、椭圆径向边缘淡出与中心圆扩张显影 |
 | 逐位滚动数字 / 里程表计数 / number ticker | [number-ticker#odometer](number-ticker/index.html#odometer) | 独立 0-9-0 纵列滚轮按增减方向滚动，前后缀符号不动，sr-only 完整播报 |
 | 柔焦文字入场 / 逐词逐字显现 / text reveal | [text-reveal#blur](text-reveal/index.html#blur) | Intl.Segmenter 切分中英文按词或逐字从模糊上浮清晰，读屏一次读全句 |
 | 3D 倾斜反光卡 / 指针高光跟随 / tilt card | [tilt-card#glare](tilt-card/index.html#glare) | rAF 驱动 10° 内透视倾斜与高光游走，离场微过冲回正，触屏自动停用 |
+| 句中开窗开场 / 弧形片墙 / portal intro / reel wall | [snapcn-motion#motion](snapcn-motion/index.html#motion) | 句中小图撑满全屏并打出标题；大半径 3D 圆环上的竖版片墙缓缓转动 |
+| 暖色着色器背景 / 玻璃拱 / 点阵波 / shader background | [shader-surfaces#surfaces](shader-surfaces/index.html#surfaces) | 四种 WebGL2 材质可调配色、速度、强度、颗粒，不支持时退回静态渐变 |
+| 逐行遮罩揭示 / line mask reveal / split text | [line-mask-reveal#reveal](line-mask-reveal/index.html#reveal) | 按行、词、字从遮罩里升起，换行位置与静止时一致 |

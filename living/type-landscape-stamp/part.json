@@ -1,0 +1,119 @@
+{
+  "stamp": {
+    "how": "先画一张只有明暗的风景底稿，再按小格子从底稿取色排字：远看是山形，近看是词；亮面反过来排成亮底暗字。中间疏排几行可直接读出的词和一个橙色高亮词，最后打齿孔、加纸纹；指针或方向键移动放大镜按矢量重画。",
+    "params": {
+      "版面坐标": "410 × 690",
+      "字格": "5.9 × 8.6，字号 8.8",
+      "齿孔": "间距约 24，半径 7.8",
+      "放大镜": "半径 92，默认 2.6 倍",
+      "显影": "1.1s 自上而下，ease-out",
+      "明暗底不透明度": 0.6
+    },
+    "fit": "纪念卡、藏品、年度总结、路线与成就展示、需要收藏感的内容封面",
+    "avoid": "正文阅读或信息密集界面；同屏几十枚以上（每枚要画数千个字符）；需要中文长词排版时",
+    "status": "可参考",
+    "aliases": [
+      "文字构景",
+      "字组成山水",
+      "邮票",
+      "齿边卡片",
+      "typographic landscape",
+      "stamp card",
+      "ASCII landscape"
+    ],
+    "states": [
+      "自上而下显影态",
+      "静止远看态",
+      "指针放大镜态",
+      "键盘放大镜态",
+      "昼版纸色",
+      "减弱动效直接呈现"
+    ],
+    "a11y": {
+      "键盘": "邮票可聚焦，方向键移动放大镜，Esc 收起",
+      "读屏": "role=img，朗读票名和组成画面的词语",
+      "减弱动效": "跳过显影和悬停抬起"
+    },
+    "credit": "灵感来自 X 用户 Xian0063 的帖子（https://x.com/Xian0063/status/2122612656901439675）；齿孔做法参考 xianxie6/stamp-edge-skill（https://github.com/xianxie6/stamp-edge-skill，Copyright (c) 2026 xianzhang，MIT）。代码自写。",
+    "code": "component/dp-type-landscape-stamp.js、stage/sheet.html",
+    "stage": {
+      "page": "stage/sheet.html",
+      "name": "文字构景邮票",
+      "problem": "视觉与工具",
+      "blurb": "近看是词语，远看是山林；齿孔、纸纹和放大镜带出收藏感。",
+      "pitch": "先画一张只有明暗的风景底稿，再按小格子从底稿取色排字：远看是山形，近看是词；亮面反过来排成亮底暗字。中间疏排几行可直接读出的词和一个橙色高亮词，最后打齿孔、加纸纹；指针或方向键移动放大镜按矢量重画。",
+      "contrast": {
+        "naive": "把风景图套一圈虚线边框，或把同一个词铺满成一块灰底。",
+        "better": "明暗底稿决定形状，字按格子取色，亮面反白排字，留几行能读的词和一条橙色小径引导视线。"
+      },
+      "tryIt": "把指针移到任意一枚上看放大镜里的词；切换「纸色」看昼版；点重播看自上而下显影。",
+      "sounds": [],
+      "formula": "const luma = 0.3*R + 0.59*G + 0.11*B;        // 底稿明暗\nif (luma > 150) { fillRect(cell, color); fillText(ch, paper) }  // 亮面：亮底暗字\nelse fillText(ch, color * gain)                  // 暗面：彩字",
+      "principles": "先保证远看成形，再保证近看可读：形状交给明暗，细节交给文字，高亮色只留给一条路径和一个词。",
+      "scenarios": [
+        "年度回顾或旅程里程碑的纪念邮票",
+        "阅读/学习成就的收藏卡",
+        "文章或歌单的文字封面"
+      ],
+      "verbs": ["悬停"],
+      "height": 620,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-type-landscape-stamp",
+        "file": "component/dp-type-landscape-stamp.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-type-landscape-stamp.js 复制到项目后引入：\n\n<script type=\"module\" src=\"./dp-type-landscape-stamp.js\"></script>",
+        "usage": "<dp-type-landscape-stamp{{attrs}} scene=\"valley\" heading=\"LOW VALLEY\" value=\"65\" issue=\"2026 / No. 02\"></dp-type-landscape-stamp>",
+        "attrMap": {
+          "paper": "paper",
+          "zoom": "zoom",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "paper",
+          "label": "纸色",
+          "type": "select",
+          "value": "night",
+          "options": [
+            {
+              "value": "night",
+              "label": "夜版"
+            },
+            {
+              "value": "day",
+              "label": "昼版"
+            }
+          ]
+        },
+        {
+          "name": "zoom",
+          "label": "放大镜倍数",
+          "type": "select",
+          "value": "2.6",
+          "options": [
+            {
+              "value": "2.6",
+              "label": "2.6 倍"
+            },
+            {
+              "value": "3.6",
+              "label": "3.6 倍"
+            },
+            {
+              "value": "0",
+              "label": "关闭"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}
