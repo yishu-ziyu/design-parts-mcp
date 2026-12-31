@@ -1,6 +1,6 @@
 # Design parts · Studio 组件库索引
 
-本目录是 Studio 全部可复用上墙组件（123 件 / 110 个目录）的唯一真源。
+本目录是 Studio 全部可复用上墙组件（129 件 / 116 个目录）的唯一真源。
 命令 `design-parts search / get / source / build / open` 与 MCP 工具默认直接读取这里，无需同步副本。
 
 货架页：[index.html](index.html)（由 `design-parts build` 生成，不手改）
@@ -119,6 +119,12 @@
 | [thought-preview/index.html](thought-preview/index.html) | 输入框边打字边给含糊词和数值标色，再从框里长出抽屉，问你说的是不是这一块，并用斜线标出会改到的区域。 | 用户要描述界面改动但说不准名字，发送前想先确认智能体理解对了时。 | 复刻 |
 | [transcript-reader/index.html](transcript-reader/index.html) | 视频转录稿变成可拖动的文档，按住正文上下拖就能跳进度。 | 做长视频、播客或会议记录的阅读器时用。 | 复刻 |
 | [trace/index.html](trace/index.html) | Agent 依次查五个来源：每步长出一行在扫光，结果卡开两张收一张，答案逐词流出，最后整串收成「Ran 2 searches and read 3 sources」 | Agent / AI 助手展示工具调用过程、思考轨迹、引用来源。`?t=` 能和原视频逐秒对帧 | 复刻 |
+| [evil-charts/index.html](evil-charts/index.html) | 两条渐变线带着柔光从左向右画出来，指到哪条哪条亮，数值跟着指针走；另有分层面积版 | 首页或仪表盘里最重要的那张走势图，想要比朴素图表更有质感时 | 可参考 |
+| [voice-orb-states/index.html](voice-orb-states/index.html) | 输入框底部一层彩色像素光丘随声音起伏，想回复时收成一团左右扫动 | 聊天框或语音助手需要让人分清“在听”和“在想”时 | 可参考 |
+| [snapcn-motion/index.html](snapcn-motion/index.html) | 一句话里的小图长成全屏并打出标题和名字；一圈竖版画面在黑场里缓缓转动 | 做产品发布页开场或作品、短视频陈列区时 | 可参考 |
+| [shader-surfaces/index.html](shader-surfaces/index.html) | 暖色玻璃拱、暮色地平光晕、起伏的点阵和网点印刷纹样缓慢流动，带细颗粒质感 | 首屏、空状态、登录页或封面需要有温度、有材质感的动态背景时 | 可参考 |
+| [line-mask-reveal/index.html](line-mask-reveal/index.html) | 标题和引言按行、词或字从遮罩里依次升起，换行位置和静止时一模一样 | 要做文字揭示动效，又不能因为拆字而改变断行时 | 可参考 |
+| [stream-text-styles/index.html](stream-text-styles/index.html) | 对话卡片里同一段回答用柔边、解码、像素拖尾、模糊入场、上浮五种方式长出来，可调参数、可并排对比 | 给 AI 回答挑流式效果，或需要现场调节奏参数时 | 可参考 |
 
 
 ## 零件：反馈 / 按压 / 控件
@@ -419,6 +425,8 @@
 | Token 流向 / 损耗归因 / token flow | [token-flow#sankey](token-flow/index.html#sankey) | 三列梳理输入→模型→交付/重试/取消流向，点选卡片联动追溯并显损耗比 |
 | DevTools 调用表 / JSON 检视 / tool calls network | [tool-calls-network#devtools](tool-calls-network/index.html#devtools) | 四态筛选、搜索、耗时排序、迷你瀑布条与底部请求/返回 JSON 双页签检视 |
 | 调用链瀑布 / 瓶颈定位 / trace waterfall | [trace-waterfall#spans](trace-waterfall/index.html#spans) | 层级缩进时间轴瀑布条、自动标出最慢叶节点瓶颈并支持折叠深层调用 |
+| 语音状态光效 / 语音输入框辉光 / voice glow | [voice-orb-states#glow](voice-orb-states/index.html#glow) | 输入框底部光丘随音量起伏，处理中收窄左右扫动，五种画法可换 |
+| 流式回答效果对比 / streaming text | [stream-text-styles#play](stream-text-styles/index.html#play) | 五种流式效果切换与并排对比，下方滑块调节奏 |
 
 
 ## 零件：导航 / 切换 / 目录
@@ -558,6 +566,7 @@
 | 实时计量渐变柱图 / metering chart / 按日 API 计费 | [metering-chart#daily](metering-chart/index.html#daily) | 蓝紫渐变日柱配右端持续递增的今日脉冲柱，悬停底栏展示单日来源占比 |
 | 分厂商模型用量图 / model usage / AI 账单统计 | [model-usage#providers](model-usage/index.html#providers) | 按厂商聚合的同色阶模型堆叠柱，切 Token/费用/请求数并点击筛选任务用途 |
 | A/B 实验对比卡 / experiment card / 变体选胜 | [experiment-card#ab](experiment-card/index.html#ab) | 切指标自动翻转极性并联动左上微柱，点击变体直接锁定胜出方案且支持撤销 |
+| 发光折线图 / 渐变面积图 / glow chart | [evil-charts#glow](evil-charts/index.html#glow) | 渐变描边加多层柔光，左到右揭开，指针读数与单线高亮 |
 
 
 ## 零件：表现型画面 / 质感 / 字
@@ -621,3 +630,6 @@
 | 逐位滚动数字 / 里程表计数 / number ticker | [number-ticker#odometer](number-ticker/index.html#odometer) | 独立 0-9-0 纵列滚轮按增减方向滚动，前后缀符号不动，sr-only 完整播报 |
 | 柔焦文字入场 / 逐词逐字显现 / text reveal | [text-reveal#blur](text-reveal/index.html#blur) | Intl.Segmenter 切分中英文按词或逐字从模糊上浮清晰，读屏一次读全句 |
 | 3D 倾斜反光卡 / 指针高光跟随 / tilt card | [tilt-card#glare](tilt-card/index.html#glare) | rAF 驱动 10° 内透视倾斜与高光游走，离场微过冲回正，触屏自动停用 |
+| 句中开窗开场 / 弧形片墙 / portal intro / reel wall | [snapcn-motion#motion](snapcn-motion/index.html#motion) | 句中小图撑满全屏并打出标题；大半径 3D 圆环上的竖版片墙缓缓转动 |
+| 暖色着色器背景 / 玻璃拱 / 点阵波 / shader background | [shader-surfaces#surfaces](shader-surfaces/index.html#surfaces) | 四种 WebGL2 材质可调配色、速度、强度、颗粒，不支持时退回静态渐变 |
+| 逐行遮罩揭示 / line mask reveal / split text | [line-mask-reveal#reveal](line-mask-reveal/index.html#reveal) | 按行、词、字从遮罩里升起，换行位置与静止时一致 |
