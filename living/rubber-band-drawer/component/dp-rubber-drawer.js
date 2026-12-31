@@ -261,8 +261,10 @@ export class DpRubberDrawer extends HTMLElement {
     // 回弹途中接住：从眼前的位置继续，不跳
     cancelAnimationFrame(this._frame);
     this._frame = 0;
-    this._sheet.style.transition = this._scrim.style.transition = "none";
+    // plain 走 CSS 过渡：关掉过渡前先量，否则量到的是终点；量完把画面定在原处
     if (this._plain) this._h = this._box - (this._sheet.getBoundingClientRect().top - this._root.getBoundingClientRect().top) / this._scale();
+    this._sheet.style.transition = this._scrim.style.transition = "none";
+    if (this._plain) this._paint();
     this._drag = {
       id: e.pointerId,
       y: e.clientY,

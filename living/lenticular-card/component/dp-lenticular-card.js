@@ -441,12 +441,16 @@ export class DpLenticularCard extends HTMLElement {
     const { x, y } = this._pos;
     const c = this._canvas.getContext("2d");
     const W2 = this._canvas.width, H2 = this._canvas.height, n = this._lenses, step = W2 / n;
+    c.clearRect(0, 0, W2, H2); // 透明图否则会留下上一帧的残影
     c.drawImage(this._a, 0, 0);
     // 每条透镜里，B 画面占的宽度随角度增加；左右透镜视角略有差，切换像扫过去
     for (let i = 0; i < n; i++) {
       const x0 = Math.round(i * step), w = Math.round((i + 1) * step) - x0;
       const bw = Math.round(w * smooth(-0.24, 0.24, x + (i / (n - 1) - 0.5) * 0.34));
-      if (bw > 0) c.drawImage(this._b, x0, 0, bw, H2, x0, 0, bw, H2);
+      if (bw > 0) {
+        c.clearRect(x0, 0, bw, H2); // B 的透明处不能透出 A
+        c.drawImage(this._b, x0, 0, bw, H2, x0, 0, bw, H2);
+      }
     }
     if (!this._reduced) {
       const tilt = clamp(Number(this.getAttribute("max-tilt") ?? 20), 0, 35);
