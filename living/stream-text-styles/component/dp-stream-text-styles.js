@@ -49,6 +49,17 @@ function segment(text, granularity) {
   if (globalThis.Intl && Intl.Segmenter) return [...new Intl.Segmenter("zh", { granularity }).segment(text)].map((s) => s.segment);
   return granularity === "word" ? text.match(/\p{sc=Han}|\s+|[^\s\p{sc=Han}]+/gu) || [] : [...text];
 }
+const TITLE = /(?:^|[^\p{L}])(?:Mrs?|Ms|Dr|Prof|St)\.\s*$/u;
+// 按句读切开；称谓缩写（Mr.）和数字、网址里的点（3.5）不算断句
+function phrases(text, marks) {
+  const out = [];
+  for (const p of text.match(new RegExp("[^" + marks + "]*[" + marks + "]+\\s*|[^" + marks + "]+", "g")) || [text]) {
+    const last = out.at(-1);
+    if (last && (TITLE.test(last) || (/[.,:]$/.test(last) && /^[a-z0-9]/i.test(p)))) out[out.length - 1] += p;
+    else out.push(p);
+  }
+  return out;
+}
 // 标点和空格并到前一块，避免行首出现标点
 function glue(parts) {
   const out = [];
@@ -99,7 +110,7 @@ class Stream {
 
   group(text, unit) {
     if (unit === "letter") return;
-    const parts = unit === "word" ? glue(segment(text, "word")) : text.match(/[^,.;:!?，。；：！？]+[,.;:!?，。；：！？]*\s*/g) || [text];
+    const parts = unit === "word" ? glue(segment(text, "word")) : phrases(text, ",.;:!?，。；：！？");
     let at = 0, i = 0;
     for (const p of parts) {
       let end = at;
@@ -509,7 +520,7 @@ class DpStreamTextStyles extends HTMLElement {
     };
     if (this.compare) {
       // 并排时只放前两句，保证五段能同屏看到
-      const short = this.text.match(/^(?:[^.。!！?？]+[.。!！?？]\s*){1,2}/)?.[0].trim() || this.text;
+      const short = phrases(this.text, ".。!！?？").slice(0, 2).join("").trim();
       for (const k of ORDER) {
         const row = document.createElement("div");
         row.className = "row";
