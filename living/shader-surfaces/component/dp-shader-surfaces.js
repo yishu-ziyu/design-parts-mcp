@@ -134,43 +134,58 @@ void main(){
   vec3 ink = mix(uC2, uC1, mx);
   ink = mix(ink, uC3, ridge*(1.0-mx)*.6*uDark);
   float lum = clamp(.3 + .95*ridge + .35*smoothstep(.9,.1,r), 0.0, 1.0);
-  float hole = smoothstep(.085,.1, length(p - vec2(.56+.02*cos(t), .02+.03*sin(t))));
   vec3 bg = uDark > .5 ? uC0*.6 : uC3;
-  vec3 col = mix(bg, ink, dot_*mix(clamp(lum*1.3+.12, 0.0, 1.0), lum, uDark)*hole);
-  col += ink*ridge*.16*hole*uDark;
+  vec3 col = mix(bg, ink, dot_*mix(clamp(lum*1.3+.12, 0.0, 1.0), lum, uDark));
+  col += ink*ridge*.16*uDark;
   frag = vec4(finish(col), 1.0);
 }`,
-  /* 错行网点 + 缓慢旋转的三角印版遮罩 */
+  /* 双色套印：两块网版各转一个角度，点的大小跟着同一片明暗起伏走 */
   print: `
-float tri(vec2 p, float r){ const float k = 1.7320508; p.x = abs(p.x) - r; p.y += r/k;
-  if(p.x + k*p.y > 0.0) p = vec2(p.x - k*p.y, -k*p.x - p.y)/2.0; p.x -= clamp(p.x, -2.0*r, 0.0); return -length(p)*sign(p.y); }
+float folds(vec2 p, float t){
+  p = mat2(.88,-.47,.47,.88)*p;
+  p += .16*vec2(sin(p.y*2.7 + t), sin(p.x*2.1 - t*.8));
+  p.y += .09*sin(p.x*4.3 + p.y*1.6 + t*1.2);
+  float a = p.y*7.6 + 1.5*sin(p.x*1.9 - t*.6) - .4;
+  float w = .5 + .5*sin(a + .75*sin(a));
+  return mix(w, w*w, .35);
+}
+/* 余弦网点：浅处是孤立的墨点，过半后墨点连片、只剩纸白的小孔 */
+float screen(vec2 px, float ang, float pitch, float tone){
+  float s = sin(ang), k = cos(ang);
+  vec2 q = mat2(k,-s,s,k)*px*(6.2831853/pitch);
+  float spot = .5 + .25*(cos(q.x) + cos(q.y));
+  float aa = 2.4/pitch;
+  return smoothstep(-aa, aa, spot - 1.0 + tone) * smoothstep(.03, .09, tone);
+}
 void main(){
   vec2 p = (gl_FragCoord.xy - .5*uRes)/uRes.y;
-  float t = uTime*.07;
-  float N = 34.0;
-  vec2 g = p*N; g.y /= .866;
-  float row = floor(g.y);
-  g.x += .5*mod(row, 2.0);
-  vec2 id = vec2(floor(g.x), row);
-  vec2 cell = vec2(fract(g.x)-.5, (fract(g.y)-.5)*.866);
-  vec2 center = vec2(id.x + .5 - .5*mod(row,2.0), (row+.5)*.866)/N;
-  float m = 0.0;
-  for(int i=0;i<6;i++){
-    float a = float(i)*1.0471976 + t;
-    vec2 q = center - vec2(cos(a), sin(a))*.37;
-    float s = sin(-a*1.0 + t*2.0), c = cos(-a*1.0 + t*2.0);
-    q = mat2(c,-s,s,c)*q;
-    m = max(m, 1.0 - smoothstep(-.004,.004, tri(q, .17)));
+  float t = 2.9 + uTime*.16;
+  float pitch = uRes.y/46.0;
+  float bleed = (noise(gl_FragCoord.xy*7.0/pitch) - .5)*.12;
+  float side = smoothstep(-.9,.9, p.x*.8 - p.y*.5);
+  float f = folds(p, t);
+  float deep = folds(p + vec2(.02,.05), t);
+  float amt = mix(.72, 1.06, uAmt);
+  float ta = clamp((.16 + .78*f)*amt, 0.0, .97);
+  float tb = clamp((pow(deep, 2.2)*mix(.95,.6,side) - .07)*amt, 0.0, .9);
+  ta += bleed*ta; tb += bleed*tb;
+  vec2 slip = vec2(.16,-.12)*pitch;
+  float ia = screen(gl_FragCoord.xy, .262, pitch, ta);
+  float ib = screen(gl_FragCoord.xy + slip, 1.047, pitch, tb);
+  float fibre = noise(gl_FragCoord.xy*vec2(.11,.5))*.5 + noise(gl_FragCoord.xy*.6)*.5;
+  vec3 paper = uDark > .5 ? uC1*.8 : mix(uC3, vec3(1.0,.97,.91), .35);
+  paper *= 1.0 - (.5 - fibre)*.09;
+  float solidA = .93 - fibre*.12, solidB = .93 - fibre*.16;
+  vec3 col;
+  if(uDark > .5){
+    col = mix(paper, mix(uC2, uC2*uC2*1.3, side*.5), ia*solidA);
+    col = mix(col, uC3, ib*solidB*.92);
+  } else {
+    vec3 inkA = mix(uC2, uC0, side);
+    vec3 inkB = mix(uC1, uC1*uC1, .45);
+    col = paper*mix(vec3(1.0), inkA, ia*solidA);
+    col *= mix(vec3(1.0), inkB, ib*solidB);
   }
-  float aa = fwidth(p.y*N);
-  float r = .47*mix(.0, 1.0, m);
-  float dot_ = (1.0 - smoothstep(r-aa, r+aa, length(cell))) * step(.01, m);
-  float under = (1.0 - smoothstep(r-aa, r+aa, length(cell + vec2(-.06,.1)*uAmt*2.0))) * step(.01, m);
-  float light = smoothstep(-.8,.9, p.x + p.y);
-  vec3 bg = mix(uC0, uC2, light);
-  vec3 col = mix(bg, mix(bg, uC1, .45), under);
-  col = mix(col, uDark > .5 ? mix(uC3, uC2, light*.5) : mix(uC1, uC0, light*.35), dot_*mix(.82, .7, uDark));
-  col *= 1.0 - (noise(gl_FragCoord.xy*.35)*.05 + noise(p*4.0)*.04);
   frag = vec4(finish(col), 1.0);
 }`,
 };
@@ -263,7 +278,7 @@ export class DpShaderSurfaces extends HTMLElement {
 
   _state() {
     const surface = SURFACES.includes(this.getAttribute("surface")) ? this.getAttribute("surface") : "glass";
-    const fallbackPalette = { glass: "amber", horizon: "violet", dots: "dusk", print: "honey" }[surface];
+    const fallbackPalette = { glass: "amber", horizon: "violet", dots: "dusk", print: "rose" }[surface];
     const name = Object.hasOwn(PALETTES, this.getAttribute("palette")) ? this.getAttribute("palette") : fallbackPalette;
     const dark = this.getAttribute("theme") === "dark";
     return { surface, dark, colors: PALETTES[name][dark ? "dark" : "light"] };
@@ -298,7 +313,7 @@ export class DpShaderSurfaces extends HTMLElement {
       glass: `radial-gradient(120% 90% at 20% 0%, ${c3}, transparent 55%), radial-gradient(90% 120% at 75% 110%, transparent 38%, ${c2} 46%, ${c3} 49%, transparent 60%), linear-gradient(25deg, ${c1}, ${c0} 50%, ${c2})`,
       horizon: `radial-gradient(75% 85% at 50% 112%, ${c1} 30%, ${c3} 50%, ${c2} 60%, ${c1} 76%, ${c0} 100%)`,
       dots: `radial-gradient(circle, ${c2} 1.4px, transparent 2px) 0 0 / 9px 9px, radial-gradient(70% 60% at 50% 45%, ${c1}, ${dotBg})`,
-      print: `radial-gradient(circle, ${c1} 3px, transparent 3.6px) 0 0 / 11px 10px, linear-gradient(45deg, ${c0}, ${c2})`,
+      print: `radial-gradient(circle, ${dark ? c3 : c1} 1.9px, transparent 2.5px) 0 0 / 7px 7px, linear-gradient(115deg, transparent 22%, ${c2} 40%, transparent 47%, transparent 66%, ${c2} 86%, transparent 93%), ${dark ? c1 : c3}`,
     }[surface];
   }
 
