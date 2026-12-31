@@ -404,8 +404,11 @@ export class DpVoiceOrbStates extends HTMLElement {
     g.fillStyle = line;
     g.fillRect(f.cx - f.half, H - (look === "glow" ? 6 : 1.5), f.half * 2, look === "glow" ? 6 : 1.5);
     if (look !== "glow") hg.drawImage(this._main, 0, 0, W, H);
-    if (this._pendingFly === "in" && this._lit.length > 20) { this._launch("in", now); this._pendingFly = null; }
-    else if (this._pendingFly === "out") { this._launch("out", now); this._pendingFly = null; }
+    /* 辉光没有像素落点，声音很轻时亮点也凑不够：光升起过半就直接起飞 */
+    if (this._pendingFly === "out" || (this._pendingFly === "in" && (this._lit.length > 20 || this._presence > 0.5))) {
+      this._launch(this._pendingFly, now, f);
+      this._pendingFly = null;
+    }
   }
 
   _drawGlow(f, dark) {
@@ -527,16 +530,20 @@ export class DpVoiceOrbStates extends HTMLElement {
   }
 
   /* 开启时光点从语音按钮飞入声场，关闭时飞回按钮 */
-  _launch(dir, now) {
+  _launch(dir, now, f) {
     if (this._reduced) return;
     const b = this.shadowRoot.querySelector(dir === "in" ? ".done" : ".start");
     const card = this._card.getBoundingClientRect(), r = b.getBoundingClientRect();
     if (!r.width) return;
     const port = { x: r.left - card.left + r.width / 2, y: r.top - card.top + r.height * 0.75 };
-    const pool = this._lit.length ? this._lit : Array.from({ length: 26 }, () => ({
-      x: this._w * (0.3 + 0.4 * Math.random()), y: this._h - 6 - 18 * Math.random(), s: 2.4,
-      c: this._colors[Math.floor(Math.random() * 7)].map(Math.round).join(","),
-    }));
+    const pool = this._lit.length > 20 ? this._lit : Array.from({ length: 26 }, (_, i) => {
+      const l = f.lobes[i % f.lobes.length];
+      const white = this._theme === "dark" ? 0.6 : 0; /* 深色底的光丘本身很艳，同色光点会糊进去 */
+      return {
+        x: l.x + (Math.random() - 0.5) * l.rx, y: this._h - 5 - Math.random() * l.ry * 1.5, s: 2.6 + Math.random(), soft: true,
+        c: l.c.map((v) => Math.round(v + (255 - v) * white)).join(","),
+      };
+    });
     this._flyers = Array.from({ length: 26 }, () => {
       const p = pool[Math.floor(Math.random() * pool.length)];
       return {
@@ -559,12 +566,14 @@ export class DpVoiceOrbStates extends HTMLElement {
       };
       const e = f.dir === "out" ? ease(u) : 1 - ease(1 - u);
       const [x, y] = at(e), [px, py] = at(Math.max(0, e - 0.07));
-      const alpha = f.dir === "out" ? clamp((1 - u) / 0.15) : clamp(u / 0.15);
+      /* 辉光里没有像素可落，飞入的光点到位前化进光里 */
+      const alpha = f.dir === "out" ? clamp((1 - u) / 0.15) : clamp(u / 0.15) * (f.p.soft ? clamp((1 - u) / 0.35) : 1);
       g.strokeStyle = `rgba(${f.p.c},${0.35 * alpha})`;
       g.lineWidth = f.p.s * 0.7;
       g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
       g.fillStyle = `rgba(${f.p.c},${alpha})`;
-      g.fillRect(x - f.p.s / 2, y - f.p.s / 2, f.p.s, f.p.s);
+      if (f.p.soft) { g.beginPath(); g.arc(x, y, f.p.s / 2, 0, Math.PI * 2); g.fill(); }
+      else g.fillRect(x - f.p.s / 2, y - f.p.s / 2, f.p.s, f.p.s);
       return true;
     });
   }
