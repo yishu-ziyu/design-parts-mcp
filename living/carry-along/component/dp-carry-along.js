@@ -356,6 +356,10 @@ export class DpCarryAlong extends HTMLElement {
   _key(e, hit) {
     if (e.composedPath()[0].matches?.("input, textarea, [contenteditable]")) return;
     const src = hit(e, "[data-carry]"), drop = hit(e, "[data-drop]");
+    // 区域里自带的按钮、链接等仍按它自己的方式响应回车和空格
+    const host = src || drop;
+    const control = e.composedPath()[0].closest?.("button, a[href], summary, select, label");
+    if ((e.key === "Enter" || e.key === " ") && control && control !== host && host?.contains(control)) return;
     if ((e.key === "Enter" || e.key === " ") && (src || drop)) {
       e.preventDefault();
       if (e.repeat) return;

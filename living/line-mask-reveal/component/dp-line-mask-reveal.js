@@ -8,7 +8,7 @@
  * 许可全文见同目录上一级 README.md。
  *
  * 原理：不猜哪里换行。先让浏览器排好版，用 Range 逐字读出每个字落在哪一行，
- * 再按这些位置切开。揭示结束后放回原始结构，所以静止时就是浏览器本来的排版。
+ * 再按这些位置切开。揭示结束后直接显示原始内容，页面绑在链接上的事件和样式都还在。
  *
  * 用法：
  *   <dp-line-mask-reveal unit="lines">正文，可含 <em>、<a>、<br></dp-line-mask-reveal>
@@ -23,6 +23,8 @@ const CJK = /[\u{3000}-\u{303f}\u{3040}-\u{30ff}\u{3400}-\u{9fff}\u{f900}-\u{faf
 const HYPHEN_SIDE = /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/u;
 const SHY = "\xad";
 const WHOLE = "\u{fffc}";
+const COPIED = ["display", "font-family", "font-size", "font-style", "font-weight", "font-stretch", "font-variant", "font-feature-settings", "font-variation-settings", "letter-spacing", "word-spacing", "line-height", "text-transform", "vertical-align", "color", "background-color", "background-image", "text-decoration-line", "text-decoration-color", "text-decoration-style", "text-decoration-thickness", "text-underline-offset"];
+const SPACING = ["padding-left", "padding-right", "margin-left", "margin-right", "border-left-width", "border-right-width"];
 
 const STYLES = `
 :host {
@@ -40,8 +42,8 @@ const STYLES = `
   --lm-accent-soft: var(--dp-accent-soft, rgba(240, 160, 112, 0.1));
 }
 .type { display: block; }
-a { color: var(--lm-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
-mark { color: inherit; background: var(--lm-accent-soft); }
+a, ::slotted(a) { color: var(--lm-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+mark, ::slotted(mark) { color: inherit; background: var(--lm-accent-soft); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .line { display: block; white-space: pre; }
 .line > .u { display: block; }
@@ -218,6 +220,7 @@ export class DpLineMaskReveal extends HTMLElement {
   split() {
     this.#cancel();
     const type = this.#type;
+    type.replaceChildren(...this.#copies());
     const style = getComputedStyle(type);
     const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
     const scale = type.offsetWidth ? type.getBoundingClientRect().width / type.offsetWidth : 1;
@@ -363,6 +366,24 @@ export class DpLineMaskReveal extends HTMLElement {
     return this.report;
   }
 
+  /** 复制原始内容；页面给里面元素写的样式进不了影子树，趁原件还显示着抄到副本上，动画和静止时排版才一致 */
+  #copies() {
+    const originals = [...this.querySelectorAll("*")];
+    const looks = originals.map((el) => {
+      const cs = getComputedStyle(el);
+      // 跨行的元素会按行拆成几份，左右留白不抄，免得每一份都多占一次
+      const names = el.getClientRects().length > 1 ? COPIED : [...COPIED, ...SPACING];
+      return names.map((name) => [name, cs.getPropertyValue(name)]);
+    });
+    const copies = [...this.childNodes].map((n) => n.cloneNode(true));
+    const holder = document.createDocumentFragment();
+    holder.append(...copies);
+    holder.querySelectorAll("*").forEach((el, i) => {
+      for (const [name, value] of looks[i] ?? []) el.style?.setProperty(name, value);
+    });
+    return copies;
+  }
+
   #rest() {
     if (this.hasAttribute("show-masks")) {
       this.split();
@@ -383,7 +404,7 @@ export class DpLineMaskReveal extends HTMLElement {
     this.#type.classList.remove("settled");
     this.#type.removeAttribute("aria-hidden");
     this.#type.style.visibility = "";
-    this.#type.replaceChildren(...[...this.childNodes].map((n) => n.cloneNode(true)));
+    this.#type.replaceChildren(document.createElement("slot"));
   }
 }
 
