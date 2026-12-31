@@ -41,7 +41,7 @@ export const PLAIN = { ease: "ease", ms: 300 };
 
 const JOBS = {
   rise: { label: "进场", line: "一个接一个，轻轻抬上来。" },
-  leave: { label: "退场", line: "用进场一半的时间让路。" },
+  leave: { label: "退场", line: "每张只用进场一半的时间，依次离开。" },
   morph: { label: "换态", line: "相同的字不动，只换变了的。" },
   reveal: { label: "入视", line: "真正滚进视野，才抬上来。" },
 };
@@ -363,7 +363,7 @@ export class DpCubeMotionTiming extends HTMLElement {
     lane.querySelector(".note").textContent = !cube
       ? {
           rise: `${PLAIN.ms}ms · ease · 三张一起动`,
-          leave: `${PLAIN.ms}ms · ease · 和进场一样慢`,
+          leave: `${PLAIN.ms}ms · ease · 三张一起走，时长和进场相同`,
           morph: `整块淡入淡出 ${PLAIN.ms}ms · 宽度直接跳`,
           reveal: `刚露边就触发 · ${PLAIN.ms}ms 一起出现`,
         }[job]
