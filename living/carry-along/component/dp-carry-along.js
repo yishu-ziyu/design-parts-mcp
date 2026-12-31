@@ -257,6 +257,12 @@ export class DpCarryAlong extends HTMLElement {
     const name = "dp-held-" + ++serial;
     const copy = source.cloneNode(true);
     for (const n of [copy, ...copy.querySelectorAll("*")]) for (const a of ["id", "data-carry", "data-drop", "tabindex", "role"]) n.removeAttribute(a);
+    /* 副本挂在宿主页面里：摘掉 name 和所属表单，免得和原控件同组抢走选中，或跟着表单提交、校验 */
+    for (const n of [copy, ...copy.querySelectorAll("*")]) {
+      if (!n.matches("input, select, textarea, button, fieldset, output, object, details") && !n.localName.includes("-")) continue;
+      n.removeAttribute("name");
+      n.setAttribute("form", "dp-no-form");
+    }
     copy.slot = name; copy.inert = true; copy.setAttribute("aria-hidden", "true");
     Object.assign(copy.style, { width: r.w + "px", height: r.h + "px", transform: `scale(${k})`, visibility: "visible" });
     const el = document.createElement("div");
