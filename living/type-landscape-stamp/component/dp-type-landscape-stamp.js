@@ -404,7 +404,7 @@ class DpTypeLandscapeStamp extends HTMLElement {
       const widths = row.map((w) => g.measureText(w).width);
       const total = widths.reduce((a, b) => a + b, 0) + sp * (row.length - 1);
       const fit = Math.min(1, max / total);
-      let x = cx - (total * fit) / 2;
+      let x = Math.max(30, Math.min(cx - (total * fit) / 2, W - 40 - total * fit));
       row.forEach((w, i) => {
         g.textAlign = "left";
         g.strokeStyle = c.paper;
