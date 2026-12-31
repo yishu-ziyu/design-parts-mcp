@@ -9,7 +9,7 @@
   :root { --floor: #fdfcfa; --ink: #231f1c; --muted: #7d746c; --paper: #fff; }
   :root[data-theme="dark"] { --floor: #17151a; --ink: #f4efe9; --muted: #a79d96; --paper: #25222a; }
   html, body { margin: 0; background: var(--floor); }
-  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+  body { display: block; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
   main { position: relative; width: 100%; min-height: max(560px, 100vh); box-sizing: border-box; overflow: hidden;
          display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px 16px; }
   h1 { margin: 0; font-size: 15px; font-weight: 500; letter-spacing: .34em; text-indent: .34em; color: var(--ink); }
@@ -44,9 +44,10 @@
   const el = document.getElementById("lc");
   const deck = document.querySelector(".deck");
   // 位置、大小、角度、虚化：近处清楚一些，远处更糊，做出景深
+  // 279px = 主卡半宽 125 + 花卡宽 124 + 间隙 30，窄屏时不压住主卡下方的标题
   const spots = {
     cat:   { x: "7%",  y: "12%", w: "104px", r: "-11deg", blur: "2.5px", side: 1 },
-    bloom: { x: "17%", y: "62%", w: "124px", r: "8deg",   blur: "1px",   side: 1 },
+    bloom: { x: "min(17%, 50% - 279px)", y: "62%", w: "124px", r: "8deg",   blur: "1px",   side: 1 },
     night: { x: "72%", y: "14%", w: "118px", r: "9deg",   blur: "1px",   side: 1 },
     aura:  { x: "81%", y: "60%", w: "100px", r: "-9deg",  blur: "3px",   side: 0 },
   };

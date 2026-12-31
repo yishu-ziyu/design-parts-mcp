@@ -314,17 +314,19 @@ export class DpLenticularCard extends HTMLElement {
     card.addEventListener("pointerup", (e) => {
       // 轻点：触屏或减弱动效下直接翻面
       if (this._drag && !this._drag.moved && (e.pointerType !== "mouse" || this._reduced)) this._flip();
+      else this._land(e);
       this._drag = null;
     }, o);
-    card.addEventListener("pointercancel", () => { this._drag = null; }, o);
+    card.addEventListener("pointercancel", (e) => { this._land(e); this._drag = null; }, o);
     card.addEventListener("pointerleave", (e) => {
       if (e.pointerType === "mouse" && !this._drag && !this._reduced && this.getAttribute("track") !== "page") this._go(REST.x, REST.y);
     }, o);
     window.addEventListener("pointermove", (e) => {
       if (this.getAttribute("track") === "page" && e.pointerType === "mouse") this._aim(e);
     }, o);
-    document.documentElement.addEventListener("pointerleave", () => {
-      if (this.getAttribute("track") === "page" && !this._reduced) this._go(REST.x, REST.y);
+    document.documentElement.addEventListener("pointerleave", (e) => {
+      // 手指抬起时浏览器也会派发 pointerleave，只有鼠标真正离开页面才回正
+      if (e.pointerType === "mouse" && this.getAttribute("track") === "page" && !this._reduced) this._go(REST.x, REST.y);
     }, o);
     card.addEventListener("keydown", (e) => {
       const k = e.key;
@@ -364,6 +366,12 @@ export class DpLenticularCard extends HTMLElement {
   }
 
   _flip() { this._go(this._to.x > 0 ? REST.x : 0.6, REST.y); }
+
+  /** 手指拖完松开：停到离得近的那一面，不留在两面交错的位置 */
+  _land(e) {
+    if (e.pointerType === "mouse" || this._reduced || !this._drag?.moved) return;
+    this._go(this._to.x > 0 ? 0.6 : REST.x, REST.y);
+  }
 
   _aim(e) {
     if (this._reduced) return;

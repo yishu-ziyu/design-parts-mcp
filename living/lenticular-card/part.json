@@ -30,7 +30,7 @@
       "键盘": "卡片是 slider：左右/上下方向键分步转动，Home/Esc 回第一面，End 到第二面，回车或空格翻面",
       "读屏": "aria-label 含画面名，aria-valuetext 报「第一面/两面交错/第二面」",
       "减弱动效": "不倾斜、不跟随悬停、无反光；点按或回车直接换面",
-      "触屏": "横向拖动转卡，纵向仍可滚动页面，轻点翻面"
+      "触屏": "横向拖动转卡，松手停在较近的一面；纵向仍可滚动页面；轻点翻面"
     },
     "credit": "交互观感参考 X @nono_ai_archive 的演示（https://x.com/nono_ai_archive/status/2129161358646317428）。代码和四组画面均为本库自写，未使用原作源码、画面或文案；实现方式是看视频推测的。",
     "code": "component/dp-lenticular-card.js、stage/flip.html",
