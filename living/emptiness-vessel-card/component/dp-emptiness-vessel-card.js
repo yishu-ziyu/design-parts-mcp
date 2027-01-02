@@ -1301,7 +1301,9 @@ class DpEmptinessVesselCard extends HTMLElement {
   }
 
   setValue(target, { animate = true, targetTracking = null, silent = false } = {}) {
-    const nextVal = clamp(Number(target), 0, 100);
+    const num = Number(target);
+    if (!Number.isFinite(num)) return;
+    const nextVal = clamp(num, 0, 100);
     const nextTrack = targetTracking !== null
       ? clamp(targetTracking, 0, 0.4)
       : (this._trackingManual ? this._tracking : defaultTrackingForValue(nextVal));
@@ -1347,8 +1349,10 @@ class DpEmptinessVesselCard extends HTMLElement {
   }
 
   setTracking(em) {
+    const num = Number(em);
+    if (!Number.isFinite(num)) return;
     this._trackingManual = true;
-    this._tracking = clamp(Number(em), 0, 0.4);
+    this._tracking = clamp(num, 0, 0.4);
     this._render();
     this._emitChange();
   }

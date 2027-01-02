@@ -2,7 +2,7 @@
 
 ## 来源与许可
 
-- 参考来源：X 收藏 209（`https://x.com/i/status/2120596265171873958` · `kosta.fyi/skills/tactile-design` 触感质感设计思路）。
+- 参考来源：X 公开帖（`https://x.com/i/status/2120596265171873958` · `kosta.fyi/skills/tactile-design` 触感质感设计思路）。
 - 许可与原创声明：仅吸收其中关于工业触感材质、金属定向光泽与物理阻尼反馈的设计思路；本目录中的原生 Web Component 代码、棘轮卡位/粘滞阻尼物理模型、25 颗微发光 LED 刻度环、金属护桥防误触拨杆结构与纯 Web Audio 合成机械音均为本库独立原创实现，零外部依赖。
 
 ## 机制拆解

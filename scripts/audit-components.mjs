@@ -16,7 +16,7 @@ const DEFAULT_CHROME_MAC = "/Applications/Google Chrome.app/Contents/MacOS/Googl
 
 // 223 个上墙组件的显式视觉角色表（诚实区分 headless / tool / material / standard）
 export const VISUAL_ROLES = {
-  // AI 交互 (78)
+  // AI 交互 (76 listed here; voice-orb-states & stream-text-styles also report AI 交互 in part.json = 78)
   "context-meter#meter": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "ai-trace-view#top": { mode: "standard", tokens: ["surface", "ink", "muted", "accent", "line", "radius"] },
   "ai-trace-view#list": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
@@ -175,7 +175,7 @@ export const VISUAL_ROLES = {
   "scroll-motion-lexicon#lexicon": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
   "micro-sound-controls#controls": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
 
-  // 视觉与工具 (70)
+  // 视觉与工具 (72 listed here; 70 non-AI entries)
   "editorial-diagrams#diagram": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "link", "line", "radius", "font", "font-serif", "font-mono", "diagram-min"] },
   "carry-along#carry": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
   "type-landscape-stamp#stamp": { mode: "material", tokens: ["ink", "radius", "accent"] },

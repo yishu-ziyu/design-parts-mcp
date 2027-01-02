@@ -2,7 +2,7 @@
 
 ## 来源与实现说明
 
-- 灵感来源：X 收藏 209（https://x.com/i/status/2077014950346953094）分享的 `makingsoftware.com/chapters/how-to-make-a-font` 交互式造字图解。
+- 灵感来源：X 公开帖（https://x.com/i/status/2077014950346953094）分享的 `makingsoftware.com/chapters/how-to-make-a-font` 交互式造字图解。
 - 许可与原创性：零外部代码拷贝与字体文件依赖。四枚 1000 UPM 字形标本（`a` / `g` / `S` / `永`）、三次贝塞尔解析曲率梳引擎、非零环绕低分像素光栅化器与实时同步预览工作台均为原创原生 Web Component 实现。
 
 ## 机制拆解

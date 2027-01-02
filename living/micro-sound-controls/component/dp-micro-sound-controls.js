@@ -1,7 +1,7 @@
 /**
  * <dp-micro-sound-controls> — 声画精工微控件
  *
- * 灵感参考 X 收藏 209（https://x.com/i/status/2131481100253835600，ronda.gg 带精密声音反馈的产品微交互合集）。
+ * 灵感参考 X 公开帖（https://x.com/i/status/2131481100253835600，ronda.gg 带精密声音反馈的产品微交互合集）。
  * 全部组件源码、物理刻度与磁阱模型、3D 机械翻盖、实时 Canvas 声波包络示波器及
  * 纯 Web Audio API 零样本合成引擎均为原创实现，零第三方依赖、零外部音频资源。
  *
@@ -160,7 +160,12 @@ class MicroSoundSynth {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
 
-    const ctx = new AudioCtx();
+    let ctx;
+    try {
+      ctx = new AudioCtx();
+    } catch {
+      return null;
+    }
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14;
     comp.knee.value = 18;

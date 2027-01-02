@@ -4,7 +4,7 @@
 
 ## 来源与许可
 
-- **灵感来源**：参考 X 收藏 209 中提及的 Allo（`https://allo.joshpuckett.me`，经 `https://x.com/i/status/2132165055827623936` 推荐）温暖手绘桌面物件与隐藏互动彩蛋体验。
+- **灵感来源**：参考 X 公开帖 中提及的 Allo（`https://allo.joshpuckett.me`，经 `https://x.com/i/status/2132165055827623936` 推荐）温暖手绘桌面物件与隐藏互动彩蛋体验。
 - **原创与许可**：本零件为独立原创实现的零依赖原生 Web Component（`<dp-warm-craft-trinkets>`），5 件桌面 SVG 图形、纸纹/手绘滤镜、5 种印章徽记、物理交互与中文寄语全部自写，未复制原站任何源码、图像或文案。
 
 ## 机制拆解

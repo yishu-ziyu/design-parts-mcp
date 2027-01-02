@@ -268,6 +268,7 @@ class DpScrollMotionLexicon extends HTMLElement {
 
   connectedCallback() {
     if (!this._built) this._build();
+    if (this._ac) this._ac.abort();
     this._ac = new AbortController();
     this._bind(this._ac.signal);
     this._render();

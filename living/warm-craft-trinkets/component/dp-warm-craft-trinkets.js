@@ -534,7 +534,10 @@ class DpWarmCraftTrinkets extends HTMLElement {
   }
 
   get lampOn() { return this._lamp; }
-  set lampOn(v) { this._setLamp(!!v, false); }
+  set lampOn(v) {
+    this._lamp = !!v;
+    if (this._built) this._setLamp(this._lamp, false);
+  }
 
   connectedCallback() {
     if (!this._built) {
@@ -698,7 +701,7 @@ class DpWarmCraftTrinkets extends HTMLElement {
   _startDrag(e, item) {
     const id = item.dataset.id;
     const d = this.$desk.getBoundingClientRect();
-    if (!id || !Object.hasOwn(this._pos, id) || !d.width) return;
+    if (!id || !Object.hasOwn(this._pos, id) || !d.width || !d.height) return;
     const p = this._pos[id];
     this._drag = {
       id, item, pid: e.pointerId, sx: e.clientX, sy: e.clientY, px: p[0], py: p[1],
@@ -1017,9 +1020,10 @@ class DpWarmCraftTrinkets extends HTMLElement {
     el.innerHTML = BADGES[this._badge % BADGES.length];
     this._badge++;
     this.$prints.appendChild(el);
-    while (this.$prints.children.length > MAX_PRINTS) this._dropPrint(this.$prints.firstElementChild);
+    const live = [...this.$prints.children].filter((n) => !n.classList.contains("out"));
+    for (let i = 0; i < live.length - MAX_PRINTS; i++) this._dropPrint(live[i]);
     this._say("盖出一枚" + INK_NAMES[this._ink] + "徽记");
-    this._emit("dp-stamp", { ink: this._ink, printed: true, count: this.$prints.children.length });
+    this._emit("dp-stamp", { ink: this._ink, printed: true, count: Math.min(live.length, MAX_PRINTS) });
   }
   _dropPrint(el) {
     if (!el || el.classList.contains("out")) return;

@@ -2,7 +2,7 @@
 
 ## 来源与实现说明
 
-- 灵感来源：X 收藏 209 公开演示（`https://x.com/i/status/2123184382659928336`，`offpolicyinc.com/draw/mcp/` Agent 白板回画标注交互）。
+- 灵感来源：X 公开帖 公开演示（`https://x.com/i/status/2123184382659928336`，`offpolicyinc.com/draw/mcp/` Agent 白板回画标注交互）。
 - 许可与原创性：零依赖独立原创编写为原生 Web Component（ES Module + Shadow DOM），所有草图结构、手绘几何算法、诊断文案与交互逻辑均为原创实现，未复制外部源码或素材。
 
 ## 机制拆解

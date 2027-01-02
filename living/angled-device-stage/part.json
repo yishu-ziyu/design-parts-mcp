@@ -35,7 +35,7 @@
       "读屏": "画布区域带有语义化实时状态描述，切模式、换色盘或点击单条法则诊断时通过 aria-live=\"polite\" 播报达标数量与对应原理；装饰性辅助线 SVG 与状态栏小图标标 aria-hidden=\"true\"",
       "减弱动效": "响应系统 prefers-reduced-motion: reduce 与 reduced-motion 属性，停用真机位移动画、阴影缓动与锚点脉冲，所有切换直接落定"
     },
-    "credit": "原创原生设计零件。构图五法则灵感源自对 Cuplore 产品宣传图视觉拆解的个人设计笔记沉淀（真机斜切一角贴近拍、图标占约五分之一、9:41 原生状态栏不造假、燕麦暖底与屏幕底色连成一片、全画只留一处深色焦点）；全部 Web Component 源码、真机壳体几何、黄金辅助线层与示例界面均从零原创编写。",
+    "credit": "原创原生设计零件。构图五法则灵感源自对 Cuplore 产品宣传图视觉拆解的设计笔记整理（真机斜切一角贴近拍、图标占约五分之一、9:41 原生状态栏不造假、燕麦暖底与屏幕底色连成一片、全画只留一处深色焦点）；全部 Web Component 源码、真机壳体几何、黄金辅助线层与示例界面均从零原创编写。",
     "code": "component/dp-angled-device-stage.js、stage/mockup.html",
     "stage": {
       "page": "stage/mockup.html",

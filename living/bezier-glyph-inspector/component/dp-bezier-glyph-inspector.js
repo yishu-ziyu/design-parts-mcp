@@ -1,7 +1,7 @@
 /**
  * <dp-bezier-glyph-inspector> — 字形贝塞尔几何解剖台
  *
- * 灵感参考 makingsoftware.com/chapters/how-to-make-a-font（X 收藏 209：做字体的交互式图解），
+ * 灵感参考 makingsoftware.com/chapters/how-to-make-a-font（X 公开帖：做字体的交互式图解），
  * 全部轮廓数据、三次贝塞尔解析曲率引擎、非零环绕光栅化器与交互界面均为原创零依赖实现。
  *
  * 核心能力：

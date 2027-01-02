@@ -33,7 +33,7 @@
       "读屏": "外框标明 role=region，视图切换采用 tablist/tab 语义，类型筛选使用 aria-pressed，聚焦节点或目录时通过 aria-live 播报路径、体积与出入向引用数",
       "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，跳过相机补间、星丛展开过渡与连线流光脉冲，即时切换至目标视图"
     },
-    "credit": "交互形态灵感参考 volund.design/releases 目录可视化星丛画布（X 收藏 209：https://x.com/i/status/2128191067959042546）。全部 Web Component 源码、力导向稳态排布引擎、Canvas 渲染器、三套示例仓库数据与文案均为本库独立原创编写（MIT 许可），零外部依赖。",
+    "credit": "交互形态灵感参考 volund.design/releases 目录可视化星丛画布（X 公开帖：https://x.com/i/status/2128191067959042546）。全部 Web Component 源码、力导向稳态排布引擎、Canvas 渲染器、三套示例仓库数据与文案均为本库独立原创编写（MIT 许可），零外部依赖。",
     "code": "component/dp-directory-constellation.js、stage/constellation.html",
     "stage": {
       "page": "stage/constellation.html",

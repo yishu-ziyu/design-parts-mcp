@@ -36,7 +36,7 @@
       "读屏": "每次拉灯、上发条、盖章、换印泥、碰咖啡杯、翻便签与复位均通过 aria-live=\"polite\" 区域播报状态变化；拉绳与折角分别维护 aria-pressed 与 aria-expanded",
       "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，关闭拖拽回弹、响铃晃动、波纹与热气循环动画，热气保留静态柔和线条"
     },
-    "credit": "灵感参考 X 收藏 209 中对 Allo（https://allo.joshpuckett.me，经 https://x.com/i/status/2132165055827623936 提及）温暖手绘桌面小物与隐藏彩蛋氛围的评价；未复制任何源码、图形或文案，5 件 SVG 物件、滤镜与物理互动全部独立原创实现。",
+    "credit": "灵感参考 X 公开帖 中对 Allo（https://allo.joshpuckett.me，经 https://x.com/i/status/2132165055827623936 提及）温暖手绘桌面小物与隐藏彩蛋氛围的评价；未复制任何源码、图形或文案，5 件 SVG 物件、滤镜与物理互动全部独立原创实现。",
     "code": "component/dp-warm-craft-trinkets.js、stage/desk.html",
     "replace": "通过 lamp / ink / notes 属性自定义初始灯光、印泥色与便签寄语（竖线分隔），通过 --dp-* 主题令牌同步整套桌面、桌垫、墨线与强调色",
     "stage": {

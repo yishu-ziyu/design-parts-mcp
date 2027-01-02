@@ -33,7 +33,7 @@
       "读屏": "每行使用原生 button 配 aria-expanded 与 aria-controls 指向对应 region；模式切换与标尺开关使用 aria-pressed，状态变更通过 aria-live=\"polite\" 播报",
       "减弱动效": "响应系统 prefers-reduced-motion: reduce 与组件 reduced-motion 属性，关闭全部过渡动画并缩短重播步进节奏"
     },
-    "credit": "版式美学与无影发丝网格规范参考 X 收藏 209（https://x.com/i/status/2090831063845380516）北欧极简设计规范与版式展示。本零件的 4 组建筑工业设计规格样本、纯 SVG 正交技术剖面图、一键前后改造对比与原生 Web Component 源码全部原创自写。",
+    "credit": "版式美学与无影发丝网格规范参考 X 公开帖（https://x.com/i/status/2090831063845380516）北欧极简设计规范与版式展示。本零件的 4 组建筑工业设计规格样本、纯 SVG 正交技术剖面图、一键前后改造对比与原生 Web Component 源码全部原创自写。",
     "code": "component/dp-nordic-grid-editorial.js、stage/editorial.html",
     "stage": {
       "page": "stage/editorial.html",

@@ -34,7 +34,7 @@
       "读屏": "画布区域具备明确 aria-label，编号徽章与底栏诊断卡暴露 aria-pressed 锁定状态，AI 完成回画或切换焦点时通过 aria-live=\"polite\" 播报诊断摘要",
       "减弱动效": "同时响应 prefers-reduced-motion 与 reduced-motion 属性，隐藏移动笔尖与逐笔描绘动画，一次性清晰显现全部手绘标注并保留双向悬停联动"
     },
-    "credit": "交互灵感源自 X 收藏 209 公开演示（https://x.com/i/status/2123184382659928336，offpolicyinc.com/draw/mcp/ Agent 白板回画标注交互）。零依赖独立原创编写为原生 Web Component，未复制外部源码或素材。",
+    "credit": "交互灵感源自 X 公开帖 公开演示（https://x.com/i/status/2123184382659928336，offpolicyinc.com/draw/mcp/ Agent 白板回画标注交互）。零依赖独立原创编写为原生 Web Component，未复制外部源码或素材。",
     "code": "component/dp-agent-draw-annotate.js、stage/draw.html",
     "stage": {
       "page": "stage/draw.html",

@@ -861,6 +861,7 @@ class DpThinkingOrbs extends HTMLElement {
     wrap.addEventListener("pointermove", (ev) => {
       if (ev.pointerType === "touch") return;
       const r = wrap.getBoundingClientRect();
+      if (!(r.width > 0 && r.height > 0)) return;
       orb.tx = ((ev.clientX - r.left) / r.width - 0.5) * 0.9;
       orb.ty = -((ev.clientY - r.top) / r.height - 0.5) * 0.9;
       this._kick();

@@ -699,6 +699,7 @@ class DpLiveFormulaTutor extends HTMLElement {
     this._tweenTo({ ...LESSONS[this._lessonId].init }, "");
   }
   applyPreset(i) {
+    if (!this._built) return;
     const L = LESSONS[this._lessonId];
     const p = L.presets[i];
     if (p) this._tweenTo(p.set, Object.keys(p.set)[0]);
@@ -946,6 +947,7 @@ class DpLiveFormulaTutor extends HTMLElement {
 
   // ---------- 流式讲解 ----------
   _startStream() {
+    if (this._tm) { clearTimeout(this._tm); this._tm = 0; }
     const L = LESSONS[this._lessonId];
     const steps = [...this._root.querySelectorAll(".step")];
     this._streamDone = false;

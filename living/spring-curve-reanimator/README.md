@@ -2,7 +2,7 @@
 
 ## 来源与许可
 
-- 灵感来源：X 收藏 209 中展示的 Reanimate 动画手感反推与弹簧拟合器（https://x.com/i/status/2116006291852423247，`reanimate.niazmorshed.dev`）。
+- 灵感来源：X 公开帖 中展示的 Reanimate 动画手感反推与弹簧拟合器（https://x.com/i/status/2116006291852423247，`reanimate.niazmorshed.dev`）。
 - 许可与原创声明：无源码搬运或外部库依赖。本组件的二阶阻尼闭式反推算法、画布双控点交互、三件同步实物预览、CSS `linear(...)` 采样简化器与文案全部原创自写。
 
 ## 机制拆解

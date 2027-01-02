@@ -485,7 +485,7 @@ class DpPlayableRuleSim extends HTMLElement {
 
   _cellAt(ev) {
     const r = this._el.layer.getBoundingClientRect();
-    if (!r.width) return -1;
+    if (!r.width || !r.height) return -1;
     const x = Math.floor(((ev.clientX - r.left) / r.width) * COLS);
     const y = Math.floor(((ev.clientY - r.top) / r.height) * ROWS);
     if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return -1;

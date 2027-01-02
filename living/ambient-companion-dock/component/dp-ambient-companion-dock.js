@@ -1232,6 +1232,7 @@ class DpAmbientCompanionDock extends HTMLElement {
     this._relayStep = 0;
     this._selectedRole = 0;
     this.setAttribute("state", "searching");
+    this._clearRelayTimer();
     this.expanded = true;
     this._syncAll();
     this._announce("已派发三角色后台接力：检索员开始作业");

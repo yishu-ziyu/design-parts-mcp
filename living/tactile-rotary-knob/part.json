@@ -33,7 +33,7 @@
       "读屏": "底部反馈条带 role=\"status\" 与 aria-live=\"polite\"，实时播报卡入档位、无极转角、护桥锁闭提醒与通断状态",
       "减弱动效": "同时响应 prefers-reduced-motion 与 reduced-motion 属性，停用阻尼惯性、弹簧微过冲与锁扣抖动，立即落位至目标角度与读数"
     },
-    "credit": "工业硬件触感材质、圆锥金属拉丝光泽与物理阻尼反馈思路参考 X 收藏 209（kosta.fyi/skills/tactile-design，https://x.com/i/status/2120596265171873958）。组件源码、物理棘轮与粘滞阻尼算法、25 LED 环、金属护桥拨杆结构及纯 Web Audio 机械音效均为本库独立原创实现。",
+    "credit": "工业硬件触感材质、圆锥金属拉丝光泽与物理阻尼反馈思路参考 X 公开帖（kosta.fyi/skills/tactile-design，https://x.com/i/status/2120596265171873958）。组件源码、物理棘轮与粘滞阻尼算法、25 LED 环、金属护桥拨杆结构及纯 Web Audio 机械音效均为本库独立原创实现。",
     "code": "component/dp-tactile-rotary-knob.js、stage/knob.html",
     "stage": {
       "page": "stage/knob.html",

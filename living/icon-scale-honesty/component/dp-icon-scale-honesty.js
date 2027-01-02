@@ -653,7 +653,7 @@ class DpIconScaleHonesty extends HTMLElement {
       const seg = e.target.closest?.("[role=radio]");
       if (!seg) return;
       const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-      if (!(e.key in keys)) return;
+      if (!Object.hasOwn(keys, e.key)) return;
       e.preventDefault();
       const all = [...seg.parentElement.querySelectorAll("[role=radio]")];
       const next = all[(all.indexOf(seg) + keys[e.key] + all.length) % all.length];

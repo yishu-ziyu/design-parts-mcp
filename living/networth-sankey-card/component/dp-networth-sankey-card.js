@@ -262,7 +262,9 @@ export class DpNetworthSankeyCard extends HTMLElement {
     const next = normalize(list);
     if (!next.length) return;
     this._samples = next;
+    this._idx = Math.min(this._idx, this._samples.length - 1);
     if (this._built) {
+      this._pickIndexFromAttr();
       this._buildSeg();
       this._applySample(true);
     }

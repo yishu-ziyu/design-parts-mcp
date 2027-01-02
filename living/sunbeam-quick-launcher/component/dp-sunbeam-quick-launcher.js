@@ -1655,6 +1655,7 @@ export class DpSunbeamQuickLauncher extends HTMLElement {
   _announce(msg) {
     if (!this.$live) return;
     this.$live.textContent = "";
+    if (this._rafId) cancelAnimationFrame(this._rafId);
     this._rafId = requestAnimationFrame(() => {
       this._rafId = 0;
       if (this.$live) this.$live.textContent = msg;

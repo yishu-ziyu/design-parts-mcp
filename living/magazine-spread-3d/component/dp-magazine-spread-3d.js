@@ -1100,11 +1100,14 @@ class DpMagazineSpread3d extends HTMLElement {
   _geom(e) {
     const r = this.$.view.getBoundingClientRect();
     const c = this._camNow;
+    const w = r.width || 1;
+    const h = r.height || 1;
+    const sc = c.sc || 1;
     return {
-      bx: (e.clientX - (r.left + r.width / 2)) / c.sc + c.cx,
-      by: (e.clientY - (r.top + r.height / 2)) / c.sc + c.cy,
-      nx: clamp((e.clientX - (r.left + r.width / 2)) / (r.width / 2), -1, 1),
-      ny: clamp((e.clientY - (r.top + r.height / 2)) / (r.height / 2), -1, 1),
+      bx: (e.clientX - (r.left + w / 2)) / sc + c.cx,
+      by: (e.clientY - (r.top + h / 2)) / sc + c.cy,
+      nx: clamp((e.clientX - (r.left + w / 2)) / (w / 2), -1, 1),
+      ny: clamp((e.clientY - (r.top + h / 2)) / (h / 2), -1, 1),
       rect: r,
     };
   }

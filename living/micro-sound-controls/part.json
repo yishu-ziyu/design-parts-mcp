@@ -33,7 +33,7 @@
       "读屏": "静音/开声按钮同步 aria-pressed，转盘与滑块实时更新 aria-valuenow 与 aria-valuetext，翻盖状态与确认回执通过 aria-live=\"polite\" 清晰播报",
       "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，关闭 3D 翻盖弹跳、刻度微跳、磁阱波纹与示波器扫线动画，保留即时状态变化、静态包络曲线与可选声效"
     },
-    "credit": "微交互声画联动灵感参考 X 收藏 209（https://x.com/i/status/2131481100253835600，ronda.gg 带精密声音反馈的产品微交互合集）。全部 Web Component 源码、物理阻尼与磁阱逻辑、Canvas 声波包络示波器及纯 Web Audio 零样本合成引擎均为本库独立原创实现。",
+    "credit": "微交互声画联动灵感参考 X 公开帖（https://x.com/i/status/2131481100253835600，ronda.gg 带精密声音反馈的产品微交互合集）。全部 Web Component 源码、物理阻尼与磁阱逻辑、Canvas 声波包络示波器及纯 Web Audio 零样本合成引擎均为本库独立原创实现。",
     "code": "component/dp-micro-sound-controls.js、stage/controls.html",
     "stage": {
       "page": "stage/controls.html",

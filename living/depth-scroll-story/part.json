@@ -31,7 +31,7 @@
       "读屏": "标尺通过 aria-valuetext 播报当前水深、海层与对应年代；到达新深度里程碑与点亮/熄灭深渊发光彩蛋时通过 aria-live 温和播报状态",
       "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，关闭粒子漂移、卡片位移错层、焦散晃动与平滑动画滚动，保留清晰光谱渐变与即时跳转"
     },
-    "credit": "交互构思参考 X 收藏 209 中 dive.artefakkita.com 下潜式视觉叙事视窗（https://x.com/i/status/2120473134294081877；无公开源码与许可声明）。组件源码、非线性水深光谱插值、逆向浮游粒子引擎、4 幅原创几何文物 SVG 与深渊发光彩蛋均为本库独立原创编写，零外部依赖。",
+    "credit": "交互构思参考 X 公开帖 中 dive.artefakkita.com 下潜式视觉叙事视窗（https://x.com/i/status/2120473134294081877；无公开源码与许可声明）。组件源码、非线性水深光谱插值、逆向浮游粒子引擎、4 幅原创几何文物 SVG 与深渊发光彩蛋均为本库独立原创编写，零外部依赖。",
     "code": "component/dp-depth-scroll-story.js、stage/dive.html",
     "stage": {
       "page": "stage/dive.html",

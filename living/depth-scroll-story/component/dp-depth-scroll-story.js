@@ -1096,6 +1096,10 @@ class DpDepthScrollStory extends HTMLElement {
     this._visited = new Set([0]);
     this._eggLit = false;
     this._autoDiving = false;
+    if (this._autoBtn) {
+      this._autoBtn.textContent = "自动下潜";
+      this._autoBtn.setAttribute("aria-pressed", "false");
+    }
     this._draggingRuler = false;
 
     this._lastScrollTop = 0;
@@ -1153,6 +1157,10 @@ class DpDepthScrollStory extends HTMLElement {
       this._diveRaf = 0;
     }
     this._autoDiving = false;
+    if (this._autoBtn) {
+      this._autoBtn.textContent = "自动下潜";
+      this._autoBtn.setAttribute("aria-pressed", "false");
+    }
     this._draggingRuler = false;
     this._scrollVelocity = 0;
     this._lastFrameTime = 0;

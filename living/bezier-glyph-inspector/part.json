@@ -35,7 +35,7 @@
       "读屏": "画布标注 role=\"application\" 与操作指引，辅助线与装饰图形标 aria-hidden；切字形、开关剖析层、切换节点平滑态与复位通过 aria-live=\"polite\" 播报",
       "减弱动效": "开启 reduced-motion 或系统 prefers-reduced-motion: reduce 时关闭过渡动画，点击重播直接展示特征手柄偏移终态而非连续摆动"
     },
-    "credit": "交互构思参考 X 收藏 209（https://x.com/i/status/2077014950346953094）分享的 makingsoftware.com/chapters/how-to-make-a-font 字体交互式图解。全部轮廓数据、解析曲率梳算法、非零环绕像素光栅化器与组件源码均为原创零依赖编写。",
+    "credit": "交互构思参考 X 公开帖（https://x.com/i/status/2077014950346953094）分享的 makingsoftware.com/chapters/how-to-make-a-font 字体交互式图解。全部轮廓数据、解析曲率梳算法、非零环绕像素光栅化器与组件源码均为原创零依赖编写。",
     "code": "component/dp-bezier-glyph-inspector.js、stage/glyph.html",
     "stage": {
       "page": "stage/glyph.html",

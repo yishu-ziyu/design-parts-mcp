@@ -189,6 +189,7 @@ class DpExpressiveMorphBar extends HTMLElement {
       this._bind();
     }
     this._build(true);
+    if (this._ro) this._ro.disconnect();
     if (typeof ResizeObserver === "function") {
       this._ro = new ResizeObserver(() => this._measure());
       this._ro.observe(this.track);

@@ -1,7 +1,7 @@
 /**
  * <dp-directory-constellation> — 目录关系星丛画布
  *
- * 交互形态灵感参考 volund.design/releases 目录可视化星丛画布（X 收藏 209：https://x.com/i/status/2128191067959042546）。
+ * 交互形态灵感参考 volund.design/releases 目录可视化星丛画布（X 公开帖：https://x.com/i/status/2128191067959042546）。
  * 全部 Web Component 源码、力导向稳态排布引擎、弹簧镜头相机、双视图联动与示例数据均为零依赖独立原创实现（MIT 许可）。
  *
  * 属性：

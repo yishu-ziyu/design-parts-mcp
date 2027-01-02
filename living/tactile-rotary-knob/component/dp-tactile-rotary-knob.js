@@ -2,7 +2,7 @@
  * <dp-tactile-rotary-knob> — 工业硬件触感旋钮与机械拨杆控制舱
  *
  * 原创原生 Web Component（零外部依赖）。
- * 触感材质层次、圆锥金属拉丝光泽与物理微阻尼设计思路参考 X 收藏 209（kosta.fyi/skills/tactile-design）。
+ * 触感材质层次、圆锥金属拉丝光泽与物理微阻尼设计思路参考 X 公开帖（kosta.fyi/skills/tactile-design）。
  * 全部代码、物理阻尼/棘轮卡位模型、SVG/CSS 硬件结构与合成机械音效均为原创实现。
  *
  * 属性：
