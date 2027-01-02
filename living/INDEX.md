@@ -1,6 +1,6 @@
 # Design parts · Studio 组件库索引
 
-本目录是 Studio 全部可复用上墙组件（181 件 / 168 个目录）的唯一真源。
+本目录是 Studio 全部可复用上墙组件（223 件 / 210 个目录）的唯一真源。
 命令 `design-parts search / get / source / build / open` 与 MCP 工具默认直接读取这里，无需同步副本。
 
 货架页：[index.html](index.html)（由 `design-parts build` 生成，不手改）
@@ -177,6 +177,48 @@
 | [playful-wait-loader/index.html](playful-wait-loader/index.html) | 温暖趣味等待动画：书页轻翻、沙漏微粒、折纸呼吸、星轨跃点四种纯矢量微叙事等待，支持单态居中与四态并排选型、标准/紧凑胶囊双尺寸切换、等待→即将完成→落定打钩完整节奏与定高文案渐换，减弱动效下停帧轻脉冲 | 内容整理、导入同步与表单提交等 1–8 秒等待场景，用克制微叙事替代单调转圈并给出明确落定回执时 | 可参考 |
 | [style-gacha-picker/index.html](style-gacha-picker/index.html) | 风格卡片抽卡选择器：8 套自带色板与微缩构图预览的视觉风格卡，支持按纸墨/栅格/光影筛选、点选或点「惊喜一下」非线性减速停格抽卡并弹出可复制色票回执 | AI 生成风格起手选型、主题配色探索与模板画廊的「帮我选一个」灵感入口 | 可参考 |
 | [code-cadence-reader/index.html](code-cadence-reader/index.html) | 代码化韵律阅读器：把密集长文按逻辑从句实时拆成 0/1/2 级代码式缩进版式，配等宽行号、1px 纵向导轨、段落折叠与轻量语义色标，支持一键切换普通段落/韵律分层/专注单句、鼠标或方向键逐句推进、三档缩进密度与中英文技术样文对照 | 技术文档精读、长篇 AI 分析结构化阅读与面向注意力友好的单句聚焦阅读 | 可参考 |
+| [thinking-orbs/index.html](thinking-orbs/index.html) | AI 思考光球：会呼吸、会旋转的液态光球：静息、倾听、推演、输出、提醒五种状态，切换时转速、波纹与色温平滑过渡。 | AI 助手的等待、听写、推理、回答、报错反馈；输入框里的迷你状态灯；需要在同一套视觉里区分多种 AI 状态的场景 | 可参考 |
+| [web-search-pill/index.html](web-search-pill/index.html) | 联网搜索胶囊：拆解检索词、扫描站点、收拢成「已读 N 篇来源」，再点开看带高亮摘录的来源卡。 | AI 回答带联网检索时的过程提示与来源收纳：问答助手、研究助手、带引用的搜索答案、任何需要先交代「查了哪些站」再给结论的界面 | 可参考 |
+| [animated-svg-avatar/index.html](animated-svg-avatar/index.html) | 动态 SVG 头像：一只由弹簧驱动的几何小精灵：眼睛和脸跟着指针转，会眨眼、会打招呼，并用五种表情说明自己在听、在想还是在答。 | AI 助手、语音或聊天产品的角色形象；个人主页、引导页、空状态里需要一点生命感的头像；需要用表情反映「在听、在想、在答」状态的界面 | 可参考 |
+| [design-principle-cards/index.html](design-principle-cards/index.html) | 设计法则实验卡：费茨、邻近、席克、隔离四条设计法则，每条都是一个几十秒能测完的小实验。 | 设计评审前的团队对齐、新人培训、向非设计同事解释「为什么按钮要大、空白要留、菜单要分组、强调要克制」，或在产品文档里给一条规则配上可亲测的证据。 | 可参考 |
+| [computer-use-stream/index.html](computer-use-stream/index.html) | 屏幕操作动作流：Agent 操作屏幕时，左边一行行动作令牌，右边迷你桌面同步准星、点击脉冲和键帽，随时回溯、接管、重播。 | 展示 Computer-Use、浏览器自动化、RPA 类 Agent 的实时操作；需要让用户看懂、回溯并随时接管 Agent 的屏幕操作的产品 | 可参考 |
+| [scrollytelling-chart/index.html](scrollytelling-chart/index.html) | 滚动叙事图表：滚过四段文字，右侧同一批圆点从散云聚成四簇、落进坐标、再叠成直方并圈出离群点。 | 需要边读边看图的数据解释：研究发现、产品复盘、指标变化的来龙去脉，尤其是同一批数据要换几种视角讲的场景 | 可参考 |
+| [ai-margin-handwriting/index.html](ai-margin-handwriting/index.html) | 页边手写批注：点一句高亮的话，波浪线、弯箭头和页边批注像真人写的一样一笔一笔出现。 | AI 在长文、论文、会议前资料、学习笔记里就某一句话给出提示、追问或反驳的阅读场景；需要让人看清「这条批注在指哪句」，又不想把答案写进正文时 | 可参考 |
+| [networth-sankey-card/index.html](networth-sankey-card/index.html) | 月度收支流向卡：一个月的钱从哪来、去哪了：流带宽度按金额真实画出，悬停任一条看上下游占比和环比。 | 个人或家庭月度账单、预算复盘、理财应用首页、团队经费分配等「一笔总额分到几处去」的概览卡 | 可参考 |
+| [rams-focal-keypad/index.html](rams-focal-keypad/index.html) | 一颗黄键键垫：能真算数的键垫：四类键压在克制色里，只有「=」一颗信号黄，一键可对照多主色失焦。 | 计算器、收银或结算键盘、数字面板、任何「一组键里只有一个是主提交动作」的硬件风控件 | 可参考 |
+| [isotype-unit-wall/index.html](isotype-unit-wall/index.html) | Isotype 单位象形墙：一枚符号代表固定数量，靠个数读数；一键对比气泡半径翻倍造成的面积膨胀。 | 向读者讲清「谁比谁多多少」的统计墙：人次、产量、库存这类可数量化的少量类别；需要让人心算倍数、或要当面澄清「图形放大会骗眼睛」时。 | 可参考 |
+| [playable-rule-sim/index.html](playable-rule-sim/index.html) | 可玩群体涌现沙盘：拖两根滑块，看每个人只要「周围有三成同类」的小要求，怎样长成整盘的隔离。 | 讲解「个体微小偏好如何涌现出群体层面的大结果」：社会分居、网络回音室、团队同质化、市场聚集；任何想让读者拖滑块自己发现规律的交互叙事、科普或产品培训页 | 可参考 |
+| [mechanical-escapement/index.html](mechanical-escapement/index.html) | 机械擒纵原理台：亲手给发条上弦，从 1 层失控泄能逐步拼出完整的瑞士杠杆擒纵机构，0.2× 慢动作看清锁面与冲面交接。 | 交互式科普长文、物理与机械原理教学页、工程可视化演示、产品核心机制的渐进式拆解说明 | 可参考 |
+| [interactive-skill-map/index.html](interactive-skill-map/index.html) | 技能路线图：指到哪个技能，整条先修路径就亮起来；点开看一句话定义、检查点，并标记学到哪了。 | 技能树、学习路线、课程先修图、新人上手清单、能力成长地图、工具链选型路径等「有先后依赖、需要自己勾选进度」的知识地图 | 可参考 |
+| [icon-scale-honesty/index.html](icon-scale-honesty/index.html) | 图标小尺寸诚实度测试台：一枚图形同屏看 128、48、24、16、12px 的真实像素，细碎线稿糊成灰团，减笔加粗版依然认得出。 | 做标志、应用图标、Favicon、标签栏或工具栏图标时，在定稿前先看 16px 是否还认得出；设计系统里给同一个图标做多档光学尺寸时。 | 可参考 |
+| [retro-wabi-dock/index.html](retro-wabi-dock/index.html) | 复古手作工具托盘：指针掠过，当前图标微倾上浮、内部零件动一下，邻居让位，顶上浮出铭牌；点一下像按键一样落锁。 | 创作类工具栏、桌面端小工具坞、带手作或复古气质的产品里的快捷入口；图标不超过 7 到 9 个的短工具条 | 可参考 |
+| [warm-craft-trinkets/index.html](warm-craft-trinkets/index.html) | 温暖手绘书桌：五件纯 SVG 手绘桌面小物件各藏一个物理彩蛋，可拉灯绳、拧发条、盖徽章、碰咖啡、翻便签，也能自由拖拽摆桌。 | 品牌首屏英雄区、创作者个人主页、工作室关于页或轻工具欢迎画布，用可把玩的桌面小物传达温度与手作质感 | 可参考 |
+| [magazine-spread-3d/index.html](magazine-spread-3d/index.html) | 3D 双页杂志跨页：按住页角跟手弯曲翻阅的 3D 双跨页画册，带中缝凹陷光影、纸叠厚度与单页放大网格检视。 | 品牌画册、设计年鉴、摄影与插画作品集、建筑/版式专题展陈、需要呈现跨页构成与翻阅手感的数字刊物 | 可参考 |
+| [handdrawn-calendar-card/index.html](handdrawn-calendar-card/index.html) | 手绘笔迹月历卡：暖纸手绘数字月历，选一枚朱砂或靛蓝小印章按在日期上，带微倾干墨与纸面压痕，翻月像撕下旧日历纸。 | 手账打卡、习惯追踪、情绪日志、个人纪念日与轻日程标记等需要温暖纸感与情感留痕的月历场景 | 可参考 |
+| [expressive-morph-bar/index.html](expressive-morph-bar/index.html) | 形变操作栏：相邻按钮圆角内聚，按下挤邻居，点亮后用弹簧变成饱满胶囊。 | 播放器控制、画布/白板工具条、富文本格式栏、筛选开关组等 3 到 5 个相邻、互相关联的按钮 | 可参考 |
+| [five-nav-patterns/index.html](five-nav-patterns/index.html) | 五种导航栏：同一份导航数据，五种气质：磁吸胶囊、聚光导轨、折角标签、浮动岛、数字目录，可单看也可同屏对比。 | 官网顶栏、应用底栏、设置页分段入口、工作台一级导航；需要在几种导航气质之间选型、向团队演示对比时。 | 可参考 |
+| [scroll-motion-lexicon/index.html](scroll-motion-lexicon/index.html) | 滚动动效术语五格对照：视差、钉住、Scrub、越线触发、松手吸附五个词，共用一根滑轨同步演出，回滚和停顿一看就分。 | 向设计师、前端或产品解释滚动动效术语；评审时确认需求说的是「视差」「吸顶」「绑定滚动」「进入时触发」还是「吸附」；写动效需求或验收说明前做一张对照表 | 可参考 |
+| [live-formula-tutor/index.html](live-formula-tutor/index.html) | 公式伴学黑板：AI 边讲边写公式，每个参数一枚彩色胶囊，右图几何同色联动，拖图或悬停符号双向同步。 | 数学、物理、信号处理、图形学的讲解页；任何「公式里的每个量都对应图上某个东西」的 AI 辅导或教程，特别是需要让学习者自己拖动参数验证直觉的场景 | 可参考 |
+| [malleable-ui-morph/index.html](malleable-ui-morph/index.html) | 可塑意图视图变形：同一组 6 条事项随意图胶囊在看板、时间轴、投入产出象限与高管三行摘要间保持身份原地 FLIP 变形。 | AI 生成式工作台、多视角项目/需求分析面板、允许用户按一句话意图实时切换同一组结构化数据呈现方式的产品界面 | 可参考 |
+| [journalist-fact-board/index.html](journalist-fact-board/index.html) | 调查记者式多源核查台：中栏 AI 分析段落以绿实线、琥珀虚线、红波浪标出三态断言，点选即由 SVG 连线对齐多方信源摘录，支持一键采纳一手信源原地消除红波浪并记回执。 | 财经研报核验、新闻事实核查、AI 深度调研报告终审、法务与投研多源交叉对数场景 | 可参考 |
+| [page-atlas-minimap/index.html](page-atlas-minimap/index.html) | 多屏全景微缩地图：可拖拽缩放的产品全流程全景地图，用 6 张矢量微缩真界面与有向贝塞尔弧线串起主路径和异常兜底分支，悬停流粒子、点击放大检视内部控件。 | 多屏产品设计评审与验收全景图、用户旅程与异常兜底分支梳理、复杂工作流交互说明书与交接总览地图 | 可参考 |
+| [cosmos-dark-matrix/index.html](cosmos-dark-matrix/index.html) | 杉浦黑底尺度矩阵：以《全宇宙誌》黑底造本法则排布 18 枚对数尺度图符，显隐骨骼线看星散与秩序切换，十字准星贯穿双轴且右下角读数卡纹丝不动。 | 跨数量级科学图谱、知识宇宙索引、编年与空间双维知识库、编辑感数据看板及需要「隐藏严密秩序的有机排布」展示场景 | 可参考 |
+| [emptiness-vessel-card/index.html](emptiness-vessel-card/index.html) | 空之容器留白推演卡：同一张海报在「填满 → 极简 → 空之容器」间连续推演，附实时留白占比、视线热区模拟层与字距呼吸调节。 | 设计规范与留白美学教学页、落地页首屏密度评审、品牌视觉克制度对比展示，以及向非设计角色直观演示「简」与「空」的差异 | 可参考 |
+| [angled-device-stage/index.html](angled-device-stage/index.html) | 斜切真机装裱台：一键对比「平庸居中手机框」与「斜切近景五法则」，可调切角、焦距、底屏同色纸感色盘与黄金比例辅助线。 | App Store 宣传图、产品发布落地页首屏视觉、独立开发作品集海报构图校对、设计团队截图装裱规范演示 | 可参考 |
+| [kanban-swimlane-card/index.html](kanban-swimlane-card/index.html) | 轻量看板泳道卡：三列紧凑看板支持落点占位拖拽、进行中超 WIP 琥珀脉冲提醒、单列折叠窄条与窄屏平滑切列。 | 轻量迭代排期、需求流转看板、个人或小团队工作台内嵌任务板、需要克制 WIP 并发上限提醒的卡片列视图 | 可参考 |
+| [sunbeam-quick-launcher/index.html](sunbeam-quick-launcher/index.html) | Sunbeam 极速动作启动器：选中带参数的动作后搜索框原地变出高亮参数胶囊槽，Tab 飞跳联动下方候选收窄，回车即出结构化回执。 | 研发与运维命令面板、SaaS 快捷动作启动器、带 1～3 个高频参数的快捷筛选/发布/调配入口、键盘优先效率工具 | 可参考 |
+| [tactile-rotary-knob/index.html](tactile-rotary-knob/index.html) | 触感旋钮与护桥拨杆：精密圆锥拉丝金属旋钮配 25 颗微发光 LED 刻度、无极阻尼/12 档齿感切换、等宽液晶屏与金属护桥防误触拨杆。 | 音频合成器、专业调色/硬件控制台、AI 生成参数精调面板及需要防误触二次确认的工业感主控开关舱 | 可参考 |
+| [nordic-grid-editorial/index.html](nordic-grid-editorial/index.html) | 北欧发丝网格规格陈列板：零阴影、1px 贯穿发丝线与等宽两位序号构建的北欧建筑规格陈列板，支持一键对比阴影堆叠卡改造前后。 | 工业设计产品规格目录、建筑材料样本清单、技术文档参数表、定价与方案细则对比，以及任何需要克制高级编辑秩序而非厚重阴影卡片的陈列界面 | 可参考 |
+| [bezier-glyph-inspector/index.html](bezier-glyph-inspector/index.html) | 字形贝塞尔解剖台：可亲手拖拽锚点与三次贝塞尔控制柄的字形几何解剖台，实时联动曲率梳刺毛、低分像素格命中、视觉过冲辅助线与小字号预览。 | 字体设计教学与互动长文插图、矢量曲线连续性（G1/G2）科普、低分辨率屏幕字体渲染与过冲原理讲解、设计系统排版说明页 | 可参考 |
+| [agent-etiquette-cards/index.html](agent-etiquette-cards/index.html) | AI 交互礼仪对照卡：四幕可实时试按的「失礼 AI vs 得体 AI」对照剧场：打字不抢焦点、把握不足标区间、改错保留原稿、等待诚实报卡点。 | AI 产品设计规范文档、Agent 交互评审工作台、提示词与界面礼仪培训页，以及需要向团队直观演示「克制式 AI 介入」与「打扰式 AI」手感差异的场景 | 可参考 |
+| [depth-scroll-story/index.html](depth-scroll-story/index.html) | 深潜滚动叙事窗：自带可滚动深潜视窗与右侧精密水深/年代标尺，随向下滚动连续穿越天青至深渊光谱、浮游粒子逆速飘升，层叠揭开 4 件几何文物图鉴并藏有 4000m 发光彩蛋。 | 品牌编年史、沉浸式产品发布页、海洋/地质/考古科普长文、年度回顾与需要强空间纵深感的章节叙事视窗 | 可参考 |
+| [semantic-canvas-lasso/index.html](semantic-canvas-lasso/index.html) | 语义画布套索归拢：在散落反馈便签的白板上画一圈套索，圈中卡片弹簧聚成带标题胶囊的语义簇，并拉出虚线红桥标出矛盾观点。 | 用户访谈便签整理、头脑风暴白板聚类、竞品/版本反馈归因、AI 辅助空间画布中的语义分组与观点冲突发现 | 可参考 |
+| [agent-draw-annotate/index.html](agent-draw-annotate/index.html) | AI 白板回画标注：在界面草图上随手圈选或点预设问题，AI 直接用动态手绘荧光框、挪移弯箭头与 ①②③ 徽章在原画面上逐笔回画，并与底栏诊断双向点亮。 | UI 评审白板、AI 设计副驾驶、前端布局诊断、架构草图批注以及任何「直接指在画面上改」比纯文字更清楚的人机协作界面 | 可参考 |
+| [ambient-companion-dock/index.html](ambient-companion-dock/index.html) | 常驻协同伙伴坞站：角落 36px 呼吸环一眼区分四态，点开原地展开三角色接力脉冲与单行速批卡，阅毕自动收拢不挡主画布。 | 文档编辑、数据巡检、方案走查等需要 AI 多角色后台协作但不希望侧栏或弹窗抢占主画布的工作区 | 可参考 |
+| [micro-sound-controls/index.html](micro-sound-controls/index.html) | 声画精工微控件：棘轮转盘、磁吸滑块与机械翻盖确认键同台呈现，配实时毫秒级声波包络示波器与默认静音的纯 Web Audio 零样本合成音。 | 音频/硬件控制台、创意设计工具参数调节区、需要防误触二次确认的高危开关、以及需要向团队直观演示声画对齐微交互的产品体验台 | 可参考 |
+| [wireframe-cinema-reveal/index.html](wireframe-cinema-reveal/index.html) | 电影感线框揭示：从三维透视构造网格、SVG 逐笔线框到中心光影晕染，镜头平滑回正落定为真实可交互的产品工作台。 | 产品发布页首屏主视觉、设计工程化能力演示、组件从线框原型到成品界面演变的交互叙事模块 | 可参考 |
+| [directory-constellation/index.html](directory-constellation/index.html) | 目录关系星丛画布：以目录为引力环、圆面积映射模块体积的力导向星丛画布；点击或搜索节点即平滑居中点亮一跳引用链，无关节点退暗为 18% 星尘，支持目录树双栏对照。 | 代码仓库结构总览、技术架构演进图谱、文档/知识目录的引用关系探索、发布说明中的模块变更地图 | 可参考 |
+| [spring-curve-reanimator/index.html](spring-curve-reanimator/index.html) | 逆向弹簧手感台：直接拖动曲线上的峰值过冲点与收敛时长手柄，反解刚度/阻尼/质量，同步驱动弹窗、滑块与卡片预览并导出 CSS linear() 与 JS 代码。 | 动效规范制定、设计师与研发对齐弹簧手感、交互原型调参工作台，以及需要将物理弹簧无缝落到纯 CSS linear(...) 或 JS rAF 引擎的场景 | 可参考 |
 
 
 ## 零件：反馈 / 按压 / 控件
@@ -737,3 +779,45 @@
 | 温暖趣味等待动画 / 趣味加载动画 / 微叙事加载器 / 书页沙漏折纸星轨加载 / playful wait loader | [playful-wait-loader#wait](playful-wait-loader/index.html#wait) | 点「演练完整节奏」体验等待→即将完成→落定打钩与文案渐换，切换「紧凑」看行内胶囊形态，或切「四态选型」同屏比较四种微叙事 |
 | 风格抽卡选择器 / 惊喜一下选卡 / 视觉风格卡片 / style gacha picker / surprise me picker | [style-gacha-picker#picker](style-gacha-picker/index.html#picker) | 直接点选 8 套微缩构图风格卡、切纸墨/栅格/光影筛选，或点「惊喜一下」/按 R 体验快速轮跳减速停格并复制底栏 HEX 色票 |
 | 代码化韵律阅读器 / 逻辑缩进阅读 / 注意力友好排版 / code cadence reader / codeshape reading | [code-cadence-reader#reader](code-cadence-reader/index.html#reader) | 一键对照普通段落、韵律分层与专注单句高亮，按 ↑↓ 逐句推进、点行号左侧箭头折叠整段并可切中英文技术样文与三档缩进密度 |
+| AI 思考光球 / 思考光球 / AI 状态球 / thinking orb / AI 呼吸灯 / 等待动效 | [thinking-orbs#orbs](thinking-orbs/index.html#orbs) | 先在「AI 状态」里从静息依次点到深度推演，看转速与读数条一起爬升；再切到「输入框迷你球」，点进输入框、打字、回车发送；发送空内容会触发阻塞提醒；最后切「五态同屏」横向对比。 |
+| 联网搜索胶囊 / 联网检索 / web search pill / 来源抽屉 / AI 搜索进度 / 已读来源 | [web-search-pill#search](web-search-pill/index.html#search) | 等胶囊读完后点它，或按 ↓ 展开来源；切到「多轮深搜」看第二轮追加检索词，切到「检索无结果」看空态；点回答里的 1、2、3 角标直接跳到对应来源卡；用「速度」选慢放逐帧看徽标轮转。 |
+| 动态 SVG 头像 / 动态头像 / SVG 头像 / 小精灵头像 / 眼神跟随 / 有机头像 | [animated-svg-avatar#avatar](animated-svg-avatar/index.html#avatar) | 晃动指针，看眼睛先动、脸再转、身体最后跟上；点头像打招呼；依次点下面五个情绪，再切换水滴、云团、方糖，观察轮廓怎样连续变形。 |
+| 设计法则实验卡 / 设计法则 / 费茨定律 / 席克定律 / 邻近性法则 / Fitts law | [design-principle-cards#principles](design-principle-cards/index.html#principles) | 先在总览挑一张卡。费茨：点起点再点方块，各换几种距离和尺寸；邻近：拖滑块看 9 行什么时候自己成 3 组，再勾上分割线；席克：两种布局各出几题；隔离：强调 1 块和 12 块各测一次。 |
+| 屏幕操作动作流 / 电脑操作流 / 屏幕动作流 / computer use stream / action stream / 接管回放 | [computer-use-stream#stream](computer-use-stream/index.html#stream) | 先看它自己跑一遍；再点左边任意一行令牌，屏幕会定格在那一步；拖底部回放条前后搜索；点「接管」后在迷你屏幕上点一点、敲几个键，看你的动作以虚线令牌记进动作流，点「交还 Agent」继续；最后点「重播」。 |
+| 滚动叙事图表 / scrollytelling / 数据叙事 / scroll-driven chart / 吸顶图表 / 图表变形叙事 | [scrollytelling-chart#story](scrollytelling-chart/index.html#story) | 在框里向下滚动，看右侧圆点一章一变；点顶部 1 到 4 的步骤圆点直达；鼠标移到圆点上看样本读数；把浏览器窗口收窄，图表会吸在顶部，文字在下面滚过。 |
+| 页边手写批注 / 页边批注 / 手写批注 / AI 批注 / margin note / handwritten annotation | [ai-margin-handwriting#margin](ai-margin-handwriting/index.html#margin) | 点正文里有底色的句子，或用鼠标选中它；点右上角的墨水换颜色；点「让助手追问一句」看新批注现场写；点「收起批注」只读原文，再点一次看笔迹重画。把窗口拖窄到 600px 以下，批注折成段落下的贴纸。 |
+| 月度收支流向卡 / 收支流向图 / 桑基图卡片 / 现金流流向 / sankey card / cashflow sankey | [networth-sankey-card#cashflow](networth-sankey-card/index.html#cashflow) | 悬停右侧「储蓄结余」的流带，看左侧三个来源里各亮起多粗的一条；再悬停「副业」看它被分到了哪几处。切到「大额支出月」和「高储蓄月」，观察流带宽度的变化，也可以用 Tab 加方向键在流带间移动。 |
+| 一颗黄键键垫 / 一颗黄键 / Braun ET66 / Rams 计算器 / 功能色分层 / 单焦点键垫 | [rams-focal-keypad#keypad](rams-focal-keypad/index.html#keypad) | 点 1 2 . 5 × 8 再按黄色「=」看结果；用键盘直接输入 3 + 4 回车；点上方「多主色 · 失焦」对照，再切回来看计量条变化；按 ÷ 再按 0 触发除零错误，AC 清除。 |
+| Isotype 单位象形墙 / Isotype 象形图 / 单位象形墙 / pictogram chart / unit chart / 象形统计图 | [isotype-unit-wall#isotype](isotype-unit-wall/index.html#isotype) | 先在「每枚代表」里切 10 / 50 / 100，看符号怎样重排；把「画法」切到并排对比，比较上排符号与下排气泡；悬停或用方向键选一行，读右侧的折算。 |
+| 可玩群体涌现沙盘 / 群体涌现沙盘 / 分居模型 / 多边形寓言 / Schelling segregation / parable of the polygons | [playable-rule-sim#sim](playable-rule-sim/index.html#sim) | 先点「自动演化」，看开局混居的棋盘几轮后长成一块一块；把偏好阈值拖到 33%、50%、75% 各试一遍；再把「追求适度多元」拖到 20% 以上重新演化；悬停任一居民看它的邻居账本；发现卡会随着你试出来逐张点亮。 |
+| 机械擒纵原理台 / 机械表擒纵机构 / 游丝摆轮演示 / 渐进式原理解说 / mechanical escapement / swiss lever watch | [mechanical-escapement#watch](mechanical-escapement/index.html#watch) | 先切到「① 仅发条盒」，按住左侧发条盒拖动上弦再松手看能量瞬间泄空；再依次切到「② + 擒纵轮」和「③ + 叉与摆轮」，点「慢动作 0.2×」观察红宝石瓦的锁止与传冲。 |
+| 技能路线图 / 技能地图 / 技能树 / 学习路线图 / roadmap / skill map | [interactive-skill-map#roadmap](interactive-skill-map/index.html#roadmap) | 指到「组件框架」看它依赖的整条链亮起；点「页面交互」展开详情，把状态切到「已掌握」，再看顶部进度条和「下一步」；用 Tab 加方向键在节点间移动；右侧切换路线或布局再试一次。 |
+| 图标小尺寸诚实度测试台 / 图标缩小测试 / favicon 测试 / 16px 测试 / 光学尺寸 / optical sizing | [icon-scale-honesty#scale](icon-scale-honesty/index.html#scale) | 先看并排对照里 16px 与 12px 那一格，再打开像素放大镜看每个像素，拨「眯眼测试」，最后切深底与反白底，换灯塔、相机、咖啡杯各试一遍。 |
+| 复古手作工具托盘 / 复古工具栏 / 手作工具托盘 / dock 放大 / macOS dock magnification / 悬停铭牌 | [retro-wabi-dock#dock](retro-wabi-dock/index.html#dock) | 把指针从左到右缓缓扫过七个图标，看剪刀开合、磁带转轮、画笔轻点和邻居让位；点一个图标看落锁，再点一次松开；用 Tab 进入后按方向键也能逛一遍。点右上角重播自动演一遍。 |
+| 温暖手绘书桌 / 桌面小物件 / 书桌彩蛋 / 手绘桌台 / warm craft trinkets / interactive desk toys | [warm-craft-trinkets#desk](warm-craft-trinkets/index.html#desk) | 试着下拉台灯拉绳开关局部暖光，拖动或点击发条钥匙倒数，按印章在纸面盖出彩色徽记（点印泥盒换色），轻碰咖啡杯看热气升起，翻开便签右下角读寄语，再拖动物件重新摆桌。 |
+| 3D 双页杂志跨页 / 3D 杂志跨页 / 3D 画册翻页 / 双页跨页阅读器 / magazine spread 3d / page flip book | [magazine-spread-3d#spread](magazine-spread-3d/index.html#spread) | 把指针移到外缘页角看纸页微微掀起，按住拖向对侧翻页；也可点左右页或用方向键翻阅，点「放大细看」与「网格」检视单页版式。 |
+| 手绘笔迹月历卡 / 手绘月历卡 / 印章日历 / 手写笔迹月历 / handdrawn calendar / stamp calendar card | [handdrawn-calendar-card#calendar](handdrawn-calendar-card/index.html#calendar) | 在底部挑一枚印章（或按键盘 1–4），点任意日期盖章、再点同一天揭掉；切一下「手写体 / 印刷体」对比数字与格线气质；点右上角箭头看撕页翻月。 |
+| 形变操作栏 / 连接按钮组 / expressive button group / morph toolbar / Material 3 Expressive / 弹性分段组 | [expressive-morph-bar#morph](expressive-morph-bar/index.html#morph) | 按住任意一颗不松手看邻居被挤开，松手看它弹成胶囊；切换场景看按钮重建；把刚度调到「柔」再连点；打开对照看普通分段组。 |
+| 五种导航栏 / 导航栏 / 导航菜单 / 磁吸导航 / 胶囊导航 / navbar | [five-nav-patterns#navs](five-nav-patterns/index.html#navs) | 先在「全部」里把指针在第一块胶囊上来回划，看它被拉长；再划过第二块的导轨看光晕；点第四块浮岛里亮着的那一项，看快捷区展开收起；最后用 Tab 进任意一个导航，左右方向键切页。上方可切到单个风格放大看。 |
+| 滚动动效术语五格对照 / 滚动动效术语 / 视差 吸顶 吸附 / scroll animation glossary / parallax pin scrub snap / 滚动术语对照 | [scroll-motion-lexicon#lexicon](scroll-motion-lexicon/index.html#lexicon) | 点「演示」看前进、停顿、回滚各一遍，盯住 Reveal 的读数（越线次数会涨，播放次数不涨）和 Snap 格（停手后才吸附）；再拖滑轨到 0 对照 Scrub 倒放。 |
+| 公式伴学黑板 / 公式伴学 / AI 辅导黑板 / live formula tutor / 公式图形联动 / 参数色标公式 | [live-formula-tutor#tutor](live-formula-tutor/index.html#tutor) | 先看左栏一行行写出公式。把鼠标放到公式里的彩色符号上，看右图哪一段脉冲。再拖右图的彩色圆点，看左栏公式里的数字和下方提示怎么变。切换上方「抛物线」「贝塞尔」换课题，或点「试试」按钮看示范。 |
+| 可塑意图视图变形 / 可塑界面 / 生成式UI视图变形 / 同源数据多视图 FLIP / malleable ui morph / generative ui morph | [malleable-ui-morph#morph](malleable-ui-morph/index.html#morph) | 先观察已锁定的 UX-14 卡片，依次点击顶部四枚意图胶囊（或按数字键 1–4），看同一张卡片如何从看板滑进时间轴、飞入象限，再原地缩成高管摘要里的胶囊；可把变形节奏调成「慢放」细看轨迹。 |
+| 调查记者式多源核查台 / 调查记者核查台 / 多源交叉核查 / AI 事实核验 / 信源冲突对照 / journalist fact board | [journalist-fact-board#factcheck](journalist-fact-board/index.html#factcheck) | 点击中栏带红波浪线的断言（或按 ← / → 键盘遍历），观察两侧原始摘录与顶部 SVG 偏差桥弧；点「采用一手财报修正」看红波浪原地转绿实线并写入底部回执，也可随时点「撤销」回退。 |
+| 多屏全景微缩地图 / 多屏全景地图 / 页面鸟瞰微缩图 / page atlas minimap / 流程全景图 / 交互全景地图 | [page-atlas-minimap#atlas](page-atlas-minimap/index.html#atlas) | 拖动画布平移、用滚轮或右上按钮缩放；把鼠标移到任意连线或触发胶囊上看发光粒子沿线流动；切顶栏「正常主路径 / 异常兜底路径」观察分支高亮；点击任意微缩屏平滑放大，在底栏切换该屏 3 种内部控件状态或按 Esc 回全景。 |
+| 杉浦黑底尺度矩阵 / 全宇宙誌矩阵 / 对数尺度图谱 / 跨页黑底星图 / cosmos dark matrix / logarithmic scale atlas | [cosmos-dark-matrix#matrix](cosmos-dark-matrix/index.html#matrix) | 点顶部「骨骼线：显 / 隐」看 18 枚图符在星云散落与精密矩阵间切换；划过图符或按方向键拉动双轴十字准星，点击锁定某枚图符；再切「校样白底」对比反转黑底的编辑气质。 |
+| 空之容器留白推演卡 / 空之容器留白卡 / 留白哲学对照 / 原研哉留白推演 / 负空间容器 / emptiness vessel card | [emptiness-vessel-card#vessel](emptiness-vessel-card/index.html#vessel) | 先打开右上角「视线热区」，再把滑块从 100 拖到 50 再拖回 0，对比 7 处散乱跳视、单点居中停滞与单锚纵深牵引的差异；最后微调「字距呼吸」感受文字松紧。 |
+| 斜切真机装裱台 / 产品宣传图构图 / 真机斜切样机 / 燕麦底手机装裱 / angled device stage / promo mockup composer | [angled-device-stage#mockup](angled-device-stage/index.html#mockup) | 先点右上角在「斜切近景」与「平庸居中」间来回切换感受冲击力；再打开「黄金辅助线」，拖动切角与焦距滑块观察图标占比实时变化，切换燕麦/象牙/雾青等底屏同色色盘，或点底部五条法则胶囊逐项点亮画布对应部位。 |
+| 轻量看板泳道卡 / 三列看板组件 / WIP 限流看板 / kanban board card / swimlane kanban / 可折叠泳道看板 | [kanban-swimlane-card#board](kanban-swimlane-card/index.html#board) | 把「待办」里的卡片拖进「进行中」观察 3/2 琥珀色脉冲阻塞提示，点列头按钮把「已完成」折叠成竖向窄条，或聚焦任意卡片按 Space 抓取再用方向键跨列移动。 |
+| Sunbeam 极速动作启动器 / 极速动作启动器 / 行内参数命令面板 / 胶囊填空启动器 / sunbeam launcher / quick launcher | [sunbeam-quick-launcher#launcher](sunbeam-quick-launcher/index.html#launcher) | 直接打字收窄区域候选或按 Tab 跳回「生产集群」槽位换环境（观察下方延迟提示联动变化），回车看底栏弹出结构化执行回执；再按 Esc 或点「全部动作」切回完整命令列表，试试 ⌘2 进入「筛选 [状态] 任务」。 |
+| 触感旋钮与护桥拨杆 / 触感旋钮 / 金属拉丝旋钮 / 卡位旋钮 / 防误触拨杆开关 / tactile rotary knob | [tactile-rotary-knob#knob](tactile-rotary-knob/index.html#knob) | 按住金属旋钮上下拖动或沿外圈 LED 环圆周滑动（按住 Shift 微调、双击复位）；切顶栏「12 档卡位 / 无极阻尼」感受差别；直接点右侧拨杆看护桥拦截，再抬起金属护桥切换 LIVE / STBY。 |
+| 北欧发丝网格规格陈列板 / 北欧发丝网格 / 北欧极简规格板 / 无影发丝版式 / 建筑编辑风清单 / nordic grid editorial | [nordic-grid-editorial#editorial](nordic-grid-editorial/index.html#editorial) | 依次点击 01–04 或用 ↑↓ / 1–4 键切换查看 4 张技术剖面与参数表；再点右上角「阴影堆叠卡」与「北欧发丝网格」来回切换，感受去影留线前后的秩序反差，也可打开「网格标尺」检查 12 列基准。 |
+| 字形贝塞尔解剖台 / 贝塞尔曲率梳 / 字体光栅化图解 / bezier glyph inspector / curvature comb / font geometry anatomy | [bezier-glyph-inspector#glyph](bezier-glyph-inspector/index.html#glyph) | 拖一拖 a 顶部圆弧的蓝色控制柄，看曲率梳刺毛怎样起峰；切到 S 观察中段脊柱的蓝/橙曲率换向；打开「像素格」把分辨率切到 16px，微调几 UPM 观察像素点翻格与右侧点阵变化。 |
+| AI 交互礼仪对照卡 / AI 礼仪指南 / 失礼与得体 AI 对照 / agent etiquette cards / agentiquette / AI 微交互规范 | [agent-etiquette-cards#etiquette](agent-etiquette-cards/index.html#etiquette) | 先在第一幕输入框随手打字或点「同步试按」，对比左侧弹窗打断与右侧页边小圆点；再依次切到「把握不足」「改错撤销」「耗时等待」，点选分支、逐条开关行内补丁或试试慢任务的缓存出口。 |
+| 深潜滚动叙事窗 / 下潜式视觉叙事 / 水深标尺滚动 / depth scroll story / abyssal scroll narrative / 海洋深度时间轴 | [depth-scroll-story#dive](depth-scroll-story/index.html#dive) | 在深潜视窗内向下滚动滚轮（或点右上「自动下潜」），观察背景从表层天青连续沉入幽墨、微光粒子随滚速逆速飘升以及 4 张几何文物卡逐层揭开；也可直接按住右侧水深标尺上下拖扫，滑到 4000m 底部点击沉睡的发光水母将其点亮。 |
+| 语义画布套索归拢 / 语义画布套索 / 白板套索聚类 / AI 便签归拢 / 观点冲突连线 / semantic canvas lasso | [semantic-canvas-lasso#lasso](semantic-canvas-lasso/index.html#lasso) | 在白板空白处按住鼠标画一圈套住几张便签后松手；或点右上角「全盘语义归拢」看 10 张便签自动分簇；点虚线红桥上的「观点冲突」看分歧双方高亮；切换「按主题聚 / 按情绪聚 / 按紧急度排」或点「拆散还原」。 |
+| AI 白板回画标注 / 白板批注 / 手绘标注 / AI 界面评审 / agent draw annotate / whiteboard critique | [agent-draw-annotate#draw](agent-draw-annotate/index.html#draw) | 先点上方「主次哪不对？」「移动端怎么折？」看 AI 逐笔落笔；再直接在点阵画布上按住鼠标随手圈出任意区块，看 AI 针对你圈的区域即时回画；悬停或点击 ① ② ③ 徽章与底栏卡片感受双向高亮。 |
+| 常驻协同伙伴坞站 / 角落呼吸状态环 / 多角色接力坞站 / 免打断速批卡 / ambient companion dock / agent handoff dock | [ambient-companion-dock#companion](ambient-companion-dock/index.html#companion) | 点击「批准」看主画布数值就地更新并在 1.6s 后自动收拢回 36px 呼吸环；点呼吸环重新展开，再点「演练接力」观察检索员 → 核查员 → 起草员的交接脉冲，或切换顶栏四态胶囊对比 36px 呼吸环差异。 |
+| 声画精工微控件 / 微交互音效控件 / 棘轮转盘 / 磁吸滑块 / 翻盖确认键 / micro sound controls | [micro-sound-controls#controls](micro-sound-controls/index.html#controls) | 先点右上角「点击开声」启用纯合成音色（可切黄铜/硬木/陶瓷）：顺逆时针拨动左侧棘轮转盘感受跨齿清响，拖动中间滑块靠近 0 体验磁阱吸附，再点击右侧掀开透明保护盖并按下确认键，同时观察上方示波器里的毫秒级波形变化。 |
+| 电影感线框揭示 / 线框到实面揭示 / 产品首屏运镜揭示 / wireframe cinema reveal / ui wireframe reveal / 3D 线框转场 | [wireframe-cinema-reveal#cinema](wireframe-cinema-reveal/index.html#cinema) | 点左下角播放或「重播」看完整四幕运镜；把时间轴拖到 60%–72% 停住细看悬浮线框与实面晕染叠合；切换右上角「推轨 / 环绕 / 俯冲」比较镜头运动；落定到 100% 后直接点工作台里的页签、节点与开关。 |
+| 目录关系星丛画布 / 目录星丛画布 / 目录关系星丛 / 代码目录可视化 / directory constellation / dependency constellation | [directory-constellation#constellation](directory-constellation/index.html#constellation) | 点击任意彩色圆点（或底部「核心枢纽」芯片、顶部搜索框）看镜头平滑推进并点亮一跳引用与被引用连线；拖动画布平移、滚轮或右下角按钮缩放，点右上「树图对照」联动折叠目录树。 |
+| 逆向弹簧手感台 / 弹簧曲线拟合器 / 动效手感反推 / spring curve reanimator / css linear spring / spring physics tuner | [spring-curve-reanimator#spring](spring-curve-reanimator/index.html#spring) | 拖动画布上的蓝色「峰值过冲点」上下改弹跳幅度，拖动右侧「落定手柄」改收敛快慢；切 0.35× 慢放观察左侧游标如何与右侧弹窗、滑块、卡片同频运行，最后切换并复制 CSS linear() 或 JS 弹簧代码。 |

@@ -1,0 +1,203 @@
+{
+  "scale": {
+    "how": "把一枚图形按 128、48、24、16、12 五个真实像素尺寸同屏光栅化（canvas 的 backing 像素 = CSS 像素 × 设备像素比），并排对照「过细碎的发丝线稿」和「按尺寸减笔、加粗、吸附像素格的诚实版」。减笔版分三档：48px 以上保留全部细节；24px 去掉次要细节；16px 及以下只留外轮廓，笔画加粗到 1.5 到 2 个像素，坐标落在 4 单位网格（16px 时正好 1 像素）。下方标签栏模拟位把 16px 与 12px 图标放进真实的标签页，像素放大镜按 1× 逻辑像素放大并画出网格，逐像素统计半透明灰边占比；眯眼测试给整组加模糊，浅底、深底、反白三种底色检验不同环境。",
+    "params": {
+      "测试尺寸": "128 / 48 / 24 / 16 / 12 px（Favicon 16px、窄标签 12px）",
+      "细线稿笔画": "1.2 / 64 单位（16px 时仅 0.30px）",
+      "减笔版笔画": "128px 3 单位，48px 4 单位，24px 5 单位，16px 与 12px 8 单位（约 2px 与 1.5px）",
+      "减笔分档": "≥48px 全细节；24px 去次要细节；≤16px 只留轮廓且吸附 4 单位网格",
+      "放大镜": "24 / 16 / 12 px，按 floor(132 / N) 倍放大，画出像素格",
+      "糊灰像素": "着墨像素中 alpha 在 0.05 到 0.85 之间的占比（1× 光栅）",
+      "眯眼模糊": "1 到 4px，默认 2px",
+      "底色": "浅底 #fff、深底 #1f2023、反白（强调色底白图形）"
+    },
+    "fit": "做标志、应用图标、Favicon、标签栏或工具栏图标时，在定稿前先看 16px 是否还认得出；设计系统里给同一个图标做多档光学尺寸时。",
+    "avoid": "照片、插画等本来就不会缩到 16px 的大图；需要完整商标细节的印刷稿（那里应看大图）。",
+    "status": "可参考",
+    "aliases": [
+      "图标缩小测试",
+      "favicon 测试",
+      "16px 测试",
+      "光学尺寸",
+      "optical sizing",
+      "缩小最诚实"
+    ],
+    "states": [
+      "并排对照",
+      "仅细线稿",
+      "仅减笔版",
+      "深底态",
+      "反白态",
+      "放大镜开启态",
+      "眯眼模糊态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "分段控件是单选组，方向键切换；放大镜与眯眼是开关按钮，Tab 聚焦并有描边焦点",
+      "读屏": "每张 canvas 有尺寸与版本的文字描述；下方结论句用 aria-live 播报糊灰与实心占比",
+      "减弱动效": "去掉模糊过渡、开关滑动与放大镜入场位移，状态直接切换"
+    },
+    "credit": "灵感来自 Paul Rand「缩小最诚实：标志和图标先看 16px，再看大图」的设计法则。示例图形（灯塔、相机、咖啡杯）、光栅化与统计代码、文案全部原创，无第三方代码或素材。",
+    "code": "component/dp-icon-scale-honesty.js、stage/scale.html",
+    "replace": "图形在组件内的 SUBJECTS 表里用 64 单位画布的 Path2D 路径和档位标记定义；换成自己的标志就改这张表。",
+    "stage": {
+      "page": "stage/scale.html",
+      "name": "图标小尺寸诚实度测试台",
+      "problem": "视觉与工具",
+      "blurb": "一枚图形同屏看 128、48、24、16、12px 的真实像素，细碎线稿糊成灰团，减笔加粗版依然认得出。",
+      "pitch": "标志在大图上好看不等于能用。这个测试台用设备真实像素光栅化同一枚图形，把发丝线稿和按尺寸减笔的版本并排，再用标签栏模拟、像素放大镜、眯眼模糊和深浅反白底一起拷问，让小尺寸下的取舍有数可查。",
+      "contrast": {
+        "naive": "在设计软件里把画板缩到 16px 的预览，线稿被双线性插值抹成一团灰，靠感觉判断还行不行。",
+        "better": "五个尺寸按真实像素同屏排开，标签栏里看 Favicon，放大镜数出多少像素是灰边，笔画低于一个像素的线稿一眼露馅。"
+      },
+      "tryIt": "先看并排对照里 16px 与 12px 那一格，再打开像素放大镜看每个像素，拨「眯眼测试」，最后切深底与反白底，换灯塔、相机、咖啡杯各试一遍。",
+      "sounds": [],
+      "formula": "像素尺寸 n → 档位 tier = n≥48 ? 2 : n≥24 ? 1 : 0\n笔画（64 单位）= 发丝 1.2；减笔 = 3 / 4 / 5 / 8\n糊灰占比 = α∈(0.05, 0.85) 的像素数 ÷ α>0.05 的像素数\n最细笔画像素 = 笔画单位 × n ÷ 64",
+      "principles": "缩小最诚实：细节要为最小的使用尺寸设计，大图只是小图的放大版。小尺寸少画、画粗、对齐像素格，比把大图缩小更清楚。",
+      "scenarios": [
+        "给产品标志定稿前检查 Favicon 与标签栏辨识度",
+        "为同一个图标设计 16px、24px、48px 多档光学尺寸",
+        "评审设计稿时快速说明线稿为什么在小尺寸上糊"
+      ],
+      "verbs": [
+        "选择",
+        "拖动"
+      ],
+      "height": 720,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-icon-scale-honesty",
+        "file": "component/dp-icon-scale-honesty.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-icon-scale-honesty.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-icon-scale-honesty.js\"></script>",
+        "usage": "<dp-icon-scale-honesty{{attrs}}></dp-icon-scale-honesty>",
+        "attrMap": {
+          "subject": "subject",
+          "mode": "mode",
+          "backdrop": "backdrop",
+          "loupeSize": "loupe-size",
+          "loupe": "loupe",
+          "squint": "squint",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "subject",
+          "label": "图形",
+          "type": "select",
+          "value": "lighthouse",
+          "options": [
+            {
+              "value": "lighthouse",
+              "label": "灯塔"
+            },
+            {
+              "value": "camera",
+              "label": "相机"
+            },
+            {
+              "value": "cup",
+              "label": "咖啡杯"
+            }
+          ]
+        },
+        {
+          "name": "mode",
+          "label": "对照",
+          "type": "select",
+          "value": "compare",
+          "options": [
+            {
+              "value": "compare",
+              "label": "并排对照"
+            },
+            {
+              "value": "fine",
+              "label": "细线稿"
+            },
+            {
+              "value": "honest",
+              "label": "减笔版"
+            }
+          ]
+        },
+        {
+          "name": "backdrop",
+          "label": "底色",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅底"
+            },
+            {
+              "value": "dark",
+              "label": "深底"
+            },
+            {
+              "value": "invert",
+              "label": "反白"
+            }
+          ]
+        },
+        {
+          "name": "loupe",
+          "label": "像素放大镜",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "loupeSize",
+          "label": "放大镜尺寸",
+          "type": "select",
+          "value": "16",
+          "options": [
+            {
+              "value": "24",
+              "label": "24px"
+            },
+            {
+              "value": "16",
+              "label": "16px"
+            },
+            {
+              "value": "12",
+              "label": "12px"
+            }
+          ]
+        },
+        {
+          "name": "squint",
+          "label": "眯眼测试",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "launcher": {
+    "how": "将命令启动器与行内参数填空合二为一：在全部动作列表中选中带参数的命令（如「部署 [环境] 到 [区域]」）后，顶部搜索框原地变形为自然句式并长出高亮参数胶囊槽；每个槽位内置实时过滤输入框，按 Tab / Shift+Tab 在槽位间飞跳并联动下方候选列表实时收窄与动态更新元数据；全部槽位就绪后回车，面板底栏即刻展开结构化执行回执卡（含任务号、耗时、参数标签、改参数与再跑一次），底部始终常驻随模式切换的快捷键提示条。",
+    "params": {
+      "面板宽度": "最大 580px，移动端自动满宽铺开零横溢，圆角继承 --dp-radius（默认 16px）",
+      "顶部光丝": "2.5px 水平渐变 Sunbeam 强调线，执行瞬间 420ms 轻脉冲反馈",
+      "槽位飞跳": "Tab / Shift+Tab 触发 240ms cubic-bezier(0.34, 1.36, 0.64, 1) 从 scale(0.95) 轻弹聚焦，配 3px 柔光焦点环",
+      "候选联动": "键入实时收窄当前槽位候选并高亮命中词；上游槽位取值变化动态刷新下游候选的集群/条目提示",
+      "无匹配兜底": "槽位输入无预设匹配时原地给出「自定义值」与「清空筛选」入口，回车可直接带入自定义参数",
+      "底栏回执": "执行后 220ms cubic-bezier(0.22, 1, 0.36, 1) 轻滑显现结构化回执卡，支持「改参数」带原值重开槽位"
+    },
+    "fit": "研发与运维命令面板、SaaS 快捷动作启动器、带 1～3 个高频参数的快捷筛选/发布/调配入口、键盘优先效率工具",
+    "avoid": "需要填写 5 个以上复杂表单字段或长文本正文的操作（应改用抽屉或独立表单）；极少使用的低频配置项",
+    "status": "可参考",
+    "aliases": [
+      "极速动作启动器",
+      "行内参数命令面板",
+      "胶囊填空启动器",
+      "sunbeam launcher",
+      "quick launcher",
+      "command bar slots"
+    ],
+    "states": [
+      "全部动作搜索态",
+      "行内胶囊槽填空态",
+      "槽位实时筛选收窄态",
+      "自定义参数兜底态",
+      "底栏结构化执行回执态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "搜索态支持 ↑↓ 导航、Enter 进入槽位或即刻执行、⌘1–5 直达参数动作；槽位态支持 Tab / Shift+Tab 在槽位间飞跳、↑↓ 选候选、Enter 填槽并自动执行、空输入按 Backspace 退回上一槽位、Esc 逐级返回",
+      "读屏": "列表容器标记 role=listbox、选项标记 role=option 与 aria-selected；打开动作、切槽、选值、执行回执与返回列表均通过 aria-live=polite 播报",
+      "减弱动效": "遵循 prefers-reduced-motion 与 reduced-motion 属性，关闭顶部光丝脉冲、胶囊飞跳缩放与回执滑入过渡，仅保留即时状态切换"
+    },
+    "credit": "交互形态与明亮轻快气质灵感参考 X 收藏 https://x.com/i/status/2116924604656836776（Sunbeam 高效动作启动器）。全部行内参数胶囊槽状态机、联动筛选逻辑、图标与原生 Web Component 代码均为零依赖原创编写。",
+    "code": "component/dp-sunbeam-quick-launcher.js、stage/launcher.html",
+    "stage": {
+      "page": "stage/launcher.html",
+      "name": "Sunbeam 极速动作启动器",
+      "problem": "基础控件",
+      "blurb": "选中带参数的动作后搜索框原地变出高亮参数胶囊槽，Tab 飞跳联动下方候选收窄，回车即出结构化回执。",
+      "pitch": "传统命令面板一旦遇到带参数的动作，要么被迫弹出一张笨重的表单弹窗，要么让用户硬背命令行语法。把参数做成句式里的行内胶囊槽，Tab 一跳、打两字收窄、回车即刻执行并给出底栏回执，双手不离键盘就能跑完复杂动作。",
+      "contrast": {
+        "naive": "命令面板里选完「部署」，跳出模态对话框再逐个点下拉框，节奏被打断，改错参数还得重走一遍。",
+        "better": "搜索框原地变成「部署 [生产集群] 到 [东京节点]」，按 Tab 在槽位间飞跳、打字实时收窄下方候选，回车直接在面板底栏亮出结构化回执，点「改参数」还能原位微调再跑。"
+      },
+      "tryIt": "直接打字收窄区域候选或按 Tab 跳回「生产集群」槽位换环境（观察下方延迟提示联动变化），回车看底栏弹出结构化执行回执；再按 Esc 或点「全部动作」切回完整命令列表，试试 ⌘2 进入「筛选 [状态] 任务」。",
+      "sounds": [],
+      "formula": "Enter(action) → 若含 slots 则搜索框原地变为 [text, slot, text, slot]\nTab / Shift+Tab → activeSlot = (activeSlot ± 1) mod slots.length，清空槽内筛选词并聚焦\nEnter(option) → 写入当前槽 → 若有空槽自动飞跳下一空槽；全满则派发 dp-execute 并展开底栏回执卡",
+      "principles": "不离开同一只搜索框就能完成结构化参数录入；把每一步的焦点、候选收窄与键盘捷径都放在视线正中，执行完就地给回执且随时可回改。",
+      "scenarios": [
+        "研发运维平台的 ⌘K 快速发布、扩缩容与巡检启动器",
+        "项目管理与表格工具的带参视图筛选与批量动作入口",
+        "桌面效率应用与 Agent 工作台的键盘优先快捷命令条"
+      ],
+      "verbs": [
+        "输入",
+        "选择",
+        "按压",
+        "转场"
+      ],
+      "height": 580,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-sunbeam-quick-launcher",
+        "file": "component/dp-sunbeam-quick-launcher.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-sunbeam-quick-launcher.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-sunbeam-quick-launcher.js\"></script>",
+        "usage": "<dp-sunbeam-quick-launcher{{attrs}} preset=\"deploy\" density=\"comfortable\"></dp-sunbeam-quick-launcher>",
+        "attrMap": {
+          "preset": "preset",
+          "density": "density",
+          "lang": "lang",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "preset",
+          "label": "起步形态",
+          "type": "select",
+          "value": "deploy",
+          "options": [
+            { "value": "deploy", "label": "填空：部署到区域" },
+            { "value": "filter", "label": "填空：筛选任务视图" },
+            { "value": "scale", "label": "填空：调配实例算力" },
+            { "value": "browse", "label": "全部命令列表" }
+          ]
+        },
+        {
+          "name": "density",
+          "label": "列表密度",
+          "type": "select",
+          "value": "comfortable",
+          "options": [
+            { "value": "comfortable", "label": "舒展" },
+            { "value": "compact", "label": "紧凑" }
+          ]
+        },
+        {
+          "name": "lang",
+          "label": "文案语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            { "value": "zh", "label": "中文" },
+            { "value": "en", "label": "English" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

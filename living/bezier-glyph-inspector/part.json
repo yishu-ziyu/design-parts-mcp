@@ -1,0 +1,170 @@
+{
+  "glyph": {
+    "how": "零依赖 1000 UPM 字形几何解剖台：内置双层小写 a、单层小写 g、大写 S 与汉字「永」四枚原创三次贝塞尔轮廓标本（外轮廓顺时针、内孔逆时针，严格匹配 OpenType 非零环绕规则）。指针或键盘拖动手柄时，实时按解析二阶导公式绘制「曲率梳（Curvature Comb）」正负刺毛、按非零环绕点在多边形测试计算低分辨率「像素格光栅化命中（Grid Fitting）」、叠加 Ascender / Cap / x-height / Baseline / Descender 与 ±18 UPM 视觉过冲微带，并同步重绘右侧 72px 实体轮廓、多字号上下文瀑布（32/20/14/11px）与低分单色点阵缩略图。",
+    "params": {
+      "字框坐标": "1000 UPM（Ascender 800、Cap 720、x-height 520、Baseline 0、Descender -200）",
+      "视觉过冲 Overshoot": "±18 UPM（圆弧顶部超 Cap/x-height +18、底部探 Baseline -18，琥珀虚线微带标出）",
+      "曲率梳采样": "每段三次贝塞尔 20 等分采样，κ(t) = (x'y'' - y'x'') / (x'^2 + y'^2)^(3/2)，双曲正切压缩上限 34px，蓝/琥珀分色标出拐点换向",
+      "像素格光栅化": "16 / 20 / 24 PPEM 可选，以像素中心点执行非零环绕数命中测试，实时同步右侧单色点阵",
+      "节点约束": "平滑节点（圆点）拖动一侧控制柄自动保持对侧共线维持 G1 连续，按住 Alt 或双击锚点可切换为独立尖角（C0）"
+    },
+    "fit": "字体设计教学与互动长文插图、矢量曲线连续性（G1/G2）科普、低分辨率屏幕字体渲染与过冲原理讲解、设计系统排版说明页",
+    "avoid": "需要导入导出完整 UFO / OpenType OTF 二进制字库或批量编辑上万字形的专业造字软件生产工作流",
+    "status": "可参考",
+    "aliases": [
+      "字形贝塞尔解剖台",
+      "贝塞尔曲率梳",
+      "字体光栅化图解",
+      "bezier glyph inspector",
+      "curvature comb",
+      "font geometry anatomy"
+    ],
+    "states": [
+      "a 双层字肚过冲默认态",
+      "g 全量程降部钩尾态",
+      "S 脊柱曲率拐点态",
+      "永 多轮廓非零环绕态",
+      "曲率梳刺毛分析态",
+      "低分辨率像素格光栅化命中态",
+      "平滑与尖角切换折断提示态",
+      "手柄拖拽实时小字号同步态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "字形单选组、剖析图层开关、PPEM 档位与复位按钮均可 Tab 聚焦；SVG 画布聚焦后支持方向键微调（Shift 大步进）、方括号 [ / ] 切换节点、空格切换锚点/入柄/出柄、C 切换平滑与尖角、R 复位",
+      "读屏": "画布标注 role=\"application\" 与操作指引，辅助线与装饰图形标 aria-hidden；切字形、开关剖析层、切换节点平滑态与复位通过 aria-live=\"polite\" 播报",
+      "减弱动效": "开启 reduced-motion 或系统 prefers-reduced-motion: reduce 时关闭过渡动画，点击重播直接展示特征手柄偏移终态而非连续摆动"
+    },
+    "credit": "交互构思参考 X 收藏 209（https://x.com/i/status/2077014950346953094）分享的 makingsoftware.com/chapters/how-to-make-a-font 字体交互式图解。全部轮廓数据、解析曲率梳算法、非零环绕像素光栅化器与组件源码均为原创零依赖编写。",
+    "code": "component/dp-bezier-glyph-inspector.js、stage/glyph.html",
+    "stage": {
+      "page": "stage/glyph.html",
+      "name": "字形贝塞尔解剖台",
+      "problem": "视觉与工具",
+      "blurb": "可亲手拖拽锚点与三次贝塞尔控制柄的字形几何解剖台，实时联动曲率梳刺毛、低分像素格命中、视觉过冲辅助线与小字号预览。",
+      "pitch": "做字体最抽象的三件事——曲率连续性、视觉过冲与低分辨率光栅化——放进同一块可手拖的画布里。拖歪一根控制柄，曲率梳立刻暴露尖峰与断层，像素格逐格翻面，右侧 11px 小字同步变丑或变稳。",
+      "contrast": {
+        "naive": "用几张静态 PNG 分别配文解释贝塞尔手柄、曲率梳和像素网格，读者看不到改一根控制柄如何同时影响曲线顺滑度与 14px 正文观感。",
+        "better": "把四枚标准 1000 UPM 原创字形标本搬进实时互动解剖台，拉动任意锚点或控制柄，曲率梳、像素命中与四档小字号预览在同一帧同步响应。"
+      },
+      "tryIt": "拖一拖 a 顶部圆弧的蓝色控制柄，看曲率梳刺毛怎样起峰；切到 S 观察中段脊柱的蓝/橙曲率换向；打开「像素格」把分辨率切到 16px，微调几 UPM 观察像素点翻格与右侧点阵变化。",
+      "sounds": [],
+      "formula": "/* 三次贝塞尔解析曲率与像素中心非零环绕光栅化 */\nκ(t) = (x'(t)y''(t) - y'(t)x''(t)) / (x'(t)² + y'(t)²)^(3/2)\nspikeLen = tanh(|κ(t)| · 145) · 34px\npixelHit(col, row) = nonzeroWinding((col + 0.5)·step, (row + 0.5)·step) ≠ 0",
+      "principles": "抽象的排版与数学概念要靠直接操作建立手感：让「几何操控」「数学诊断（曲率梳/像素格）」「真实小字结果」同屏零延迟共振。",
+      "scenarios": [
+        "技术博客或交互电子书中讲解字体构造、贝塞尔曲线与光栅化原理",
+        "设计团队培训字体视觉过冲（Overshoot）与 G1/G2 曲率连续性",
+        "图形工具或排版产品落地页中的可动手玩交互图解卡片"
+      ],
+      "verbs": [
+        "拖动",
+        "选择",
+        "按压"
+      ],
+      "height": 680,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-bezier-glyph-inspector",
+        "file": "component/dp-bezier-glyph-inspector.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-bezier-glyph-inspector.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-bezier-glyph-inspector.js\"></script>",
+        "usage": "<dp-bezier-glyph-inspector{{attrs}}></dp-bezier-glyph-inspector>",
+        "attrMap": {
+          "glyph": "glyph",
+          "comb": "comb",
+          "grid": "grid",
+          "metrics": "metrics",
+          "ppem": "ppem",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "glyph",
+          "label": "字形标本",
+          "type": "select",
+          "value": "a",
+          "options": [
+            {
+              "value": "a",
+              "label": "小写 a（字肚过冲）"
+            },
+            {
+              "value": "g",
+              "label": "小写 g（降部钩尾）"
+            },
+            {
+              "value": "S",
+              "label": "大写 S（曲率拐点）"
+            },
+            {
+              "value": "永",
+              "label": "汉字 永（多轮廓）"
+            }
+          ]
+        },
+        {
+          "name": "ppem",
+          "label": "像素密度",
+          "type": "select",
+          "value": "20",
+          "options": [
+            {
+              "value": "16",
+              "label": "16 PPEM"
+            },
+            {
+              "value": "20",
+              "label": "20 PPEM"
+            },
+            {
+              "value": "24",
+              "label": "24 PPEM"
+            }
+          ]
+        },
+        {
+          "name": "comb",
+          "label": "曲率梳",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "grid",
+          "label": "像素格命中",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "metrics",
+          "label": "度量与过冲",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

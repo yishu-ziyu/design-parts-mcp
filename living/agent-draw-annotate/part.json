@@ -1,0 +1,150 @@
+{
+  "draw": {
+    "how": "让人与 AI 在同一张点阵界面草图上「用笔协作」：用户在画布上随手圈选任意区块（或点击上方「主次哪不对？」「移动端怎么折？」等快捷问题胶囊），AI 不是在侧栏堆砌纯文字，而是直接握笔在原画面上逐笔绘出带微抖手绘感的荧光圈选框、挪移弯箭头与虚线折行提示，同步亮起可点选的 ① ② ③ 编号徽章，并与底部精炼诊断条双向悬停/聚焦点亮。",
+    "params": {
+      "白板画幅": "响应式 SVG 视口 680×356（外框最大宽 740px，移动端自适应缩放零溢出）",
+      "用户圈选": "Pointer Events 实时采样（步长 ≥4px），二次贝塞尔中点平滑成有机手绘闭合套索，松手按重叠面积匹配目标区块",
+      "手绘几何": "确定性伪随机偏移生成双笔手绘框与弯弧挪移箭头，确保每次重播笔迹一致且自带马克笔质感",
+      "逐笔绘制": "rAF 同步驱动 stroke-dashoffset 与笔尖沿 getPointAtLength 轨迹跟画，单组标注 460ms（主框 260ms + 弯箭头 200ms），组间错峰 120ms",
+      "徽章入场": "① ② ③ 编号徽章由 scale(0.92) 弹至 1（220ms cubic-bezier(0.22, 1, 0.36, 1)），非聚焦态其余标注柔退至 24% 不透明度",
+      "笔迹风格": "支持荧光彩笔（marker）、蓝图红线（blueprint）与铅笔单色（mono）三套色板，主标注始终消费宿主 --dp-accent"
+    },
+    "fit": "UI 评审白板、AI 设计副驾驶、前端布局诊断、架构草图批注以及任何「直接指在画面上改」比纯文字更清楚的人机协作界面",
+    "avoid": "纯代码语法排错、超长文本段落润色，或同时需要超过 5 处以上密集坐标批注而导致画面拥挤的复杂工程图纸",
+    "status": "可参考",
+    "aliases": [
+      "AI 白板回画标注",
+      "白板批注",
+      "手绘标注",
+      "AI 界面评审",
+      "agent draw annotate",
+      "whiteboard critique"
+    ],
+    "states": [
+      "预设问题回画态",
+      "用户自由圈选态",
+      "AI 逐笔落笔态",
+      "编号与底栏双向高亮态",
+      "单条诊断锁定态",
+      "清空待绘态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "快捷问题胶囊、重播/清空按钮、画布内 ① ② ③ 编号徽章与底栏诊断卡均为原生可聚焦按钮，支持 Tab 遍历、数字键 1–3 切换问题、R 重播笔迹、C 清空笔迹与 Esc 取消锁定",
+      "读屏": "画布区域具备明确 aria-label，编号徽章与底栏诊断卡暴露 aria-pressed 锁定状态，AI 完成回画或切换焦点时通过 aria-live=\"polite\" 播报诊断摘要",
+      "减弱动效": "同时响应 prefers-reduced-motion 与 reduced-motion 属性，隐藏移动笔尖与逐笔描绘动画，一次性清晰显现全部手绘标注并保留双向悬停联动"
+    },
+    "credit": "交互灵感源自 X 收藏 209 公开演示（https://x.com/i/status/2123184382659928336，offpolicyinc.com/draw/mcp/ Agent 白板回画标注交互）。零依赖独立原创编写为原生 Web Component，未复制外部源码或素材。",
+    "code": "component/dp-agent-draw-annotate.js、stage/draw.html",
+    "stage": {
+      "page": "stage/draw.html",
+      "name": "AI 白板回画标注",
+      "problem": "AI 交互",
+      "blurb": "在界面草图上随手圈选或点预设问题，AI 直接用动态手绘荧光框、挪移弯箭头与 ①②③ 徽章在原画面上逐笔回画，并与底栏诊断双向点亮。",
+      "pitch": "让 AI 评审界面时，只靠右侧一长段文字说「把第二个卡片往上提、右上角按钮降级」往往要反复对照。把人机双方放到同一张白板上用笔交流：你随手一圈，AI 直接在草图上画出荧光框、折行线和挪移弯箭头，看一眼就知道改哪里、往哪移。",
+      "contrast": {
+        "naive": "把截图发进侧边聊天气泡，AI 返回五百字条列式建议，用户需要逐句自己对应回画布找位置。",
+        "better": "用户圈选区块或点快捷问题后，AI 直接在原草图上逐笔绘出荧光框与挪移弯箭头，打上 ① ② ③ 徽章并与底栏短评双向悬停联动。"
+      },
+      "tryIt": "先点上方「主次哪不对？」「移动端怎么折？」看 AI 逐笔落笔；再直接在点阵画布上按住鼠标随手圈出任意区块，看 AI 针对你圈的区域即时回画；悬停或点击 ① ② ③ 徽章与底栏卡片感受双向高亮。",
+      "sounds": [
+        "tick",
+        "tap",
+        "toggle-off"
+      ],
+      "formula": "// 确定性手绘弧线与笔尖同步\nconst p = pathEl.getPointAtLength(totalLen * easeOutCubic(t));\npathEl.style.strokeDashoffset = totalLen * (1 - easeOutCubic(t));\npenTip.setAttribute(\"transform\", `translate(${p.x}, ${p.y})`);",
+      "principles": "空间问题用空间语言回答。把批注锚定回原界面坐标系，用框选、箭头和序号取代大段方位词，既降低理解门槛，又让每条建议一目了然。",
+      "scenarios": [
+        "AI 设计评审助手在原型或截图上直接标出主次失衡与动线断点",
+        "响应式布局排查时在桌面草图上直观绘出移动端折行与堆叠箭头"
+      ],
+      "verbs": [
+        "拖动",
+        "选择",
+        "悬停",
+        "按压"
+      ],
+      "height": 640,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-agent-draw-annotate",
+        "file": "component/dp-agent-draw-annotate.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-agent-draw-annotate.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-agent-draw-annotate.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-agent-draw-annotate.js';",
+        "usage": "<dp-agent-draw-annotate{{attrs}} preset=\"landing\" ink=\"marker\"></dp-agent-draw-annotate>",
+        "attrMap": {
+          "preset": "preset",
+          "ink": "ink",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "preset",
+          "label": "草图样本",
+          "type": "select",
+          "value": "landing",
+          "options": [
+            {
+              "value": "landing",
+              "label": "定价页草图"
+            },
+            {
+              "value": "workspace",
+              "label": "工作台草图"
+            }
+          ]
+        },
+        {
+          "name": "ink",
+          "label": "笔迹色板",
+          "type": "select",
+          "value": "marker",
+          "options": [
+            {
+              "value": "marker",
+              "label": "荧光彩笔"
+            },
+            {
+              "value": "blueprint",
+              "label": "蓝图红线"
+            },
+            {
+              "value": "mono",
+              "label": "铅笔单色"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

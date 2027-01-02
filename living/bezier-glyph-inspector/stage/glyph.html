@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>字形贝塞尔解剖台 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px 12px; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-bezier-glyph-inspector.js"></script>
+</head>
+<body>
+<dp-bezier-glyph-inspector id="inspector" glyph="a" comb="on" grid="off" metrics="on" ppem="20"></dp-bezier-glyph-inspector>
+<script type="module">
+  await customElements.whenDefined("dp-bezier-glyph-inspector");
+  const el = document.getElementById("inspector");
+  stage.on("glyph", (v) => el.setAttribute("glyph", v));
+  stage.on("comb", (v) => el.setAttribute("comb", v === "true" || v === "on" ? "on" : "off"));
+  stage.on("grid", (v) => el.setAttribute("grid", v === "true" || v === "on" ? "on" : "off"));
+  stage.on("metrics", (v) => el.setAttribute("metrics", v === "true" || v === "on" ? "on" : "off"));
+  stage.on("ppem", (v) => el.setAttribute("ppem", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

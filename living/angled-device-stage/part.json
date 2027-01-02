@@ -1,0 +1,157 @@
+{
+  "mockup": {
+    "how": "把产品宣传图最容易做平的「手机截图装裱」拆成可实时调校的五法则构图实验台。组件内置真实比例的钛金属边框、动态岛与原生状态栏、极简手冲计时界面与高对比主按钮，支持一键在「斜切近景一角 + 底屏同色融为一体 + 9:41 保真 + 图标约占 1/5 + 全画单一深色焦点」与「平庸远景居中 + 花哨渐变底 + 杂乱状态栏 + 多色按钮抢焦点」之间平滑过渡；同时提供切角俯仰度、镜头推进焦距、五套底屏同色联动纸感色盘及黄金比例构图辅助线，并在底部实时诊断五条法则的达标状态。",
+    "params": {
+      "构图模式": "hero（斜切近景五法则）与 flat（平庸居中反例）双态平滑转场，主位移 520ms cubic-bezier(0.22, 1, 0.36, 1)",
+      "切角俯仰": "angle 范围 -24° 至 +24°（推荐默认 -13°），联动轻微 3D 俯仰透视与纸面定向柔影",
+      "镜头焦距": "zoom 范围 0.80× 至 1.65×（推荐默认 1.34×），推近裁切设备下右角并实时测算图标占画幅比例",
+      "图标占比": "理想窗口 16%–24%（约画幅宽度五分之一），平庸远景态仅约 7% 失焦过小",
+      "同色色盘": "内置 5 套底纸与屏内同色联动色盘：燕麦暖纸 #F3EDE2、象牙棉纸 #F6F5F1、雾青灰绿 #E9EFE8、陶土微粉 #F5ECE7、暖炭暗房 #1D1C1A",
+      "黄金辅助线": "38.2% / 61.8% 黄金分割网格、随切角联动的对角视觉轴、图标 1/5 实测标尺、9:41 标点、ΔE=0 同色接缝与单焦点锚点圈"
+    },
+    "fit": "App Store 宣传图、产品发布落地页首屏视觉、独立开发作品集海报构图校对、设计团队截图装裱规范演示",
+    "avoid": "需要完整展示多列桌面端后台或超长表单滚动流程的界面（斜切近景只适合突出单一核心页面与焦点动作）；纯静态素材批量压图导出（改用本地压图工具）",
+    "status": "可参考",
+    "aliases": [
+      "斜切真机装裱台",
+      "产品宣传图构图",
+      "真机斜切样机",
+      "燕麦底手机装裱",
+      "angled device stage",
+      "promo mockup composer"
+    ],
+    "states": [
+      "斜切近景五法则态（默认）",
+      "平庸居中反例对照态",
+      "手动调角与推拉焦距态",
+      "底屏同色色盘切换态",
+      "黄金比例辅助线叠加态",
+      "单条法则聚焦高亮态",
+      "深色工作台模式",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "模式分段按钮、黄金辅助线开关、俯仰与焦距滑块、五枚色盘按钮与五条法则诊断胶囊均可 Tab 聚焦；聚焦画布后支持 ←/→ 调切角、↑/↓ 调焦距、G 开关辅助线、Space 切换对照模式、R 复位五法则",
+      "读屏": "画布区域带有语义化实时状态描述，切模式、换色盘或点击单条法则诊断时通过 aria-live=\"polite\" 播报达标数量与对应原理；装饰性辅助线 SVG 与状态栏小图标标 aria-hidden=\"true\"",
+      "减弱动效": "响应系统 prefers-reduced-motion: reduce 与 reduced-motion 属性，停用真机位移动画、阴影缓动与锚点脉冲，所有切换直接落定"
+    },
+    "credit": "原创原生设计零件。构图五法则灵感源自对 Cuplore 产品宣传图视觉拆解的个人设计笔记沉淀（真机斜切一角贴近拍、图标占约五分之一、9:41 原生状态栏不造假、燕麦暖底与屏幕底色连成一片、全画只留一处深色焦点）；全部 Web Component 源码、真机壳体几何、黄金辅助线层与示例界面均从零原创编写。",
+    "code": "component/dp-angled-device-stage.js、stage/mockup.html",
+    "stage": {
+      "page": "stage/mockup.html",
+      "name": "斜切真机装裱台",
+      "problem": "视觉与工具",
+      "blurb": "一键对比「平庸居中手机框」与「斜切近景五法则」，可调切角、焦距、底屏同色纸感色盘与黄金比例辅助线。",
+      "pitch": "多数产品宣传图之所以显廉价，是因为把整台手机缩得小小的硬摆在花哨渐变正中央。这个装裱台把高质感宣传图拆成五条可调参数：推近镜头斜切一角、让图标稳占五分之一、锁死 9:41 原生状态栏、把底纸与屏幕融成同一块燕麦色、全画只留一个深色焦点按钮。",
+      "contrast": {
+        "naive": "手机正中缩小悬浮在花哨紫粉渐变上，屏幕纯白割裂，状态栏时间随意且低电量，界面里堆满蓝绿橙三四个抢眼的按钮。",
+        "better": "镜头推近斜切真机一角，燕麦暖底与屏内底色无缝融为一体，应用图标占约 1/5 稳住视觉重心，9:41 原生状态栏保持真实比例，全画只留一枚深色主按钮作为唯一焦点。"
+      },
+      "tryIt": "先点右上角在「斜切近景」与「平庸居中」间来回切换感受冲击力；再打开「黄金辅助线」，拖动切角与焦距滑块观察图标占比实时变化，切换燕麦/象牙/雾青等底屏同色色盘，或点底部五条法则胶囊逐项点亮画布对应部位。",
+      "sounds": [],
+      "formula": "/* 斜切近景核心变换与 1/5 图标占比估算 */\ntransform: translate3d(tx, ty, 0) rotateZ(angle) rotateX(tiltX) scale(zoom);\niconRatio = (iconBasePx * zoom * fitScale) / stageWidth; // 目标区间 0.16 ~ 0.24 (≈ 1/5)\nbackdropColor === screenColor; // 底屏同色 ΔE = 0，消除贴图硬边",
+      "principles": "好宣传图靠克制与取舍赢：敢于裁掉不重要的半截机身，用底屏同色把设备融进画布，用单一深色焦点替观众决定第一眼看哪里。",
+      "scenarios": [
+        "独立应用上线前打磨 App Store 预览图与官网 Hero 视觉构图",
+        "设计评审时向团队直观解释「为什么不要把整台手机居中贴在渐变底上」",
+        "产品落地页中作为可交互的视觉装裱展示区或品牌规范教学组件"
+      ],
+      "verbs": [
+        "选择",
+        "拖动",
+        "滑动",
+        "转场"
+      ],
+      "height": 760,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-angled-device-stage",
+        "file": "component/dp-angled-device-stage.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-angled-device-stage.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-angled-device-stage.js\"></script>",
+        "usage": "<dp-angled-device-stage{{attrs}} mode=\"hero\" palette=\"oat\" angle=\"-13\" zoom=\"1.34\" guides></dp-angled-device-stage>",
+        "attrMap": {
+          "mode": "mode",
+          "palette": "palette",
+          "guides": "guides",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "构图模式",
+          "type": "select",
+          "value": "hero",
+          "options": [
+            {
+              "value": "hero",
+              "label": "斜切近景（五法则）"
+            },
+            {
+              "value": "flat",
+              "label": "平庸居中（反例）"
+            }
+          ]
+        },
+        {
+          "name": "palette",
+          "label": "底屏同色盘",
+          "type": "select",
+          "value": "oat",
+          "options": [
+            {
+              "value": "oat",
+              "label": "燕麦暖纸"
+            },
+            {
+              "value": "ivory",
+              "label": "象牙棉纸"
+            },
+            {
+              "value": "sage",
+              "label": "雾青灰绿"
+            },
+            {
+              "value": "blush",
+              "label": "陶土微粉"
+            },
+            {
+              "value": "charcoal",
+              "label": "暖炭暗房"
+            }
+          ]
+        },
+        {
+          "name": "guides",
+          "label": "黄金辅助线",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

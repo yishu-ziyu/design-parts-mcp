@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>屏幕操作动作流 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: safe center; padding: 24px 16px; }
+  html:not([data-in-gallery]) body { background: #ecebe7; }
+  html[data-theme="dark"]:not([data-in-gallery]) body { background: #111112; }
+  .dock { width: 100%; max-width: 940px; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-computer-use-stream.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-computer-use-stream id="cs"></dp-computer-use-stream>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-computer-use-stream");
+  const el = document.getElementById("cs");
+  stage.on("speed", (v) => el.setAttribute("speed", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

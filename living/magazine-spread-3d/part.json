@@ -1,0 +1,117 @@
+{
+  "spread": {
+    "how": "把 6 张双面印制的画册纸叠成真实的 3D 跨页：每张纸切成 10 道围绕中缝首尾相连的 3D 竖条，拖拽页角或翻页时逐条累加弯曲角，使书页沿弧面自然弓起；每条的明暗按法线与顶侧光夹角实时更新，书脊处叠入凹陷中缝阴影、翻动投影与左右纸叠厚度，点击放大可平滑推进到单页并显示六栏瑞士网格。",
+    "params": {
+      "纸页结构": "6 张双面纸（12 面：封面、前后环衬、目录、3 组原创瑞士网格几何版画跨页、版记、封底），单页 360×480 基准比例",
+      "弯曲离散": "每张纸 10 道嵌套竖条，最大弯曲角 34°，按 sin(π·progress)^0.85 调制",
+      "页角微掀": "桌面指针靠近外缘 30% 时轻掀 9°，阻尼时间常数 90ms",
+      "纸叠厚度": "单张 3.2px 堆叠，底边与外缘随左右页数实时增减厚度，翻动页额外抬升 7px 避免穿模",
+      "拖拽判定": "按住页角连续映射 arccos(1-2f) 翻页角；松手按进度 >50% 或甩动速度 >450px/s 决定落页或回弹",
+      "窄屏适配": "宽度 <640px 自动切换单页检视并平移镜头聚焦当前半页，支持零横向溢出"
+    },
+    "fit": "品牌画册、设计年鉴、摄影与插画作品集、建筑/版式专题展陈、需要呈现跨页构成与翻阅手感的数字刊物",
+    "avoid": "高密度长文阅读、需要频繁划词复制或检索的文档页；超过 24 张纸的厚书不适合把全部 DOM 竖条常驻在树中",
+    "status": "可参考",
+    "aliases": [
+      "3D 杂志跨页",
+      "3D 画册翻页",
+      "双页跨页阅读器",
+      "magazine spread 3d",
+      "page flip book",
+      "瑞士网格画册"
+    ],
+    "states": [
+      "封面合拢态",
+      "双跨页展开态",
+      "页角微掀悬停态",
+      "跟手拖拽弯曲态",
+      "放大检视与网格叠加态",
+      "窄屏单页检视态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "舞台可 Tab 聚焦；左右方向键或 PageUp/PageDown 翻页，Home/End 跳到封面或封底，Z 放大，G 切换版式网格，Esc 退出放大",
+      "读屏": "页码步进点标注当前跨页名称与 aria-current，翻页后通过 aria-live 播报跨页名与页码",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，关闭 3D 倾斜、页角微掀与翻页弯曲补间，改为即时切换"
+    },
+    "credit": "交互形态参考 Paper Design Mono 3D 杂志跨页展示（经 https://x.com/i/status/2107870125672013847 收藏，站点 https://paper.design/mono）。纯原生 Web Component 与矢量几何版画全部原创实现，未复制任何源码、图片或文案。",
+    "code": "component/dp-magazine-spread-3d.js、stage/spread.html",
+    "stage": {
+      "page": "stage/spread.html",
+      "name": "3D 双页杂志跨页",
+      "problem": "视觉与工具",
+      "blurb": "按住页角跟手弯曲翻阅的 3D 双跨页画册，带中缝凹陷光影、纸叠厚度与单页放大网格检视。",
+      "pitch": "普通轮播把画册裁成一张张孤立的幻灯片，丢失了跨页构图与纸张的分量。这个零件用纯 CSS 3D 嵌套竖条和实时法线明暗还原翻书的弯曲、落影与中缝深度，窄屏还能自动切到单页检视。",
+      "contrast": {
+        "naive": "用普通左右滑动轮播切图，页与页之间没有中缝衔接、厚度变化，也没有可跟手拖拽的物理反馈。",
+        "better": "按住页角连续拖拽直接驱动书页弧度、法线受光与下层落影，支持轻甩翻页、放大看六栏网格与窄屏单页无缝切换。"
+      },
+      "tryIt": "把指针移到外缘页角看纸页微微掀起，按住拖向对侧翻页；也可点左右页或用方向键翻阅，点「放大细看」与「网格」检视单页版式。",
+      "sounds": [],
+      "formula": "翻页进度 f = clamp((x0 - bx) / (x0 + PW), 0, 1)\n基准翻角 A = acos(1 - 2f)\n弯曲幅度 θ = min(34° · sin(πA/180)^0.85, 0.85A, 0.85(180°-A))\n第 j 条累计角 φ_j = A - θ · (1 - j/(N-1))\n正面阴影 = clamp((Lz - (-Lx·sinφ_j + Lz·cosφ_j)) · 0.62, 0, 0.6)",
+      "principles": "物理真实感来自联动细节而非重度渲染：弯曲角、法线受光、下层落影和左右纸叠厚度同源驱动于同一个翻页角 A；窄屏优先保证单页清晰可读而非硬缩双页。",
+      "scenarios": [
+        "设计工作室年度作品集或画册在线翻阅",
+        "品牌手册、字体样本书或版式系统展示页",
+        "策展专题里需要保留跨页节奏的图文叙事"
+      ],
+      "verbs": [
+        "拖动",
+        "选择",
+        "悬停",
+        "转场"
+      ],
+      "height": 640,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-magazine-spread-3d",
+        "file": "component/dp-magazine-spread-3d.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-magazine-spread-3d.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-magazine-spread-3d.js\"></script>",
+        "usage": "<dp-magazine-spread-3d{{attrs}} spread=\"2\"></dp-magazine-spread-3d>",
+        "attrMap": {
+          "layout": "layout",
+          "lang": "lang",
+          "grid": "grid",
+          "reduced": "reduced-motion",
+          "theme": "theme"
+        }
+      },
+      "controls": [
+        {
+          "name": "layout",
+          "label": "版面模式",
+          "type": "select",
+          "value": "auto",
+          "options": [
+            { "value": "auto", "label": "自动适应" },
+            { "value": "double", "label": "双跨页" },
+            { "value": "single", "label": "单页检视" }
+          ]
+        },
+        {
+          "name": "lang",
+          "label": "语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            { "value": "zh", "label": "中文" },
+            { "value": "en", "label": "English" }
+          ]
+        },
+        {
+          "name": "grid",
+          "label": "版式网格",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

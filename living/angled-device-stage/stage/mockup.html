@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>斜切真机装裱台 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 20px 14px;
+  }
+  @media (max-width: 480px) {
+    body { padding: 12px 10px; }
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-angled-device-stage.js"></script>
+</head>
+<body>
+<dp-angled-device-stage id="ads" mode="hero" palette="oat" angle="-13" zoom="1.34"></dp-angled-device-stage>
+<script type="module">
+  await customElements.whenDefined("dp-angled-device-stage");
+  const el = document.getElementById("ads");
+  stage.on("mode", (v) => el.setAttribute("mode", v));
+  stage.on("palette", (v) => el.setAttribute("palette", v));
+  stage.on("guides", (v) => el.toggleAttribute("guides", v === "true"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

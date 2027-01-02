@@ -1,0 +1,129 @@
+{
+  "companion": {
+    "how": "在工作区角落常驻一枚 36px 呼吸状态环，通过呼吸节律、轨道流光与右上微徽标一眼区分空闲旁听、后台检索中、1 条新发现待阅与需你拍板四态；点开后原地弹簧展开三角色接力条（检索员 → 核查员 → 起草员，带交接脉冲轨迹与单角色摘要）及单行免打断速批卡，采纳或拍板后立即给出可撤销回执并在 1.6s 细线倒计时后自动收拢回 36px 呼吸环，全程不遮挡主画布。",
+    "params": {
+      "角落呼吸环": "36×36px 圆形停靠点，四态分别映射慢呼吸点、1.35s 轨道流光弧、主题色「1」徽标脉冲环与琥珀色「!」拍板脉冲环",
+      "原地展开曲线": "340ms cubic-bezier(0.22, 1.18, 0.36, 1)，从角落锚点由 scale(0.92) 弹簧展开，绝不使用 scale(0)",
+      "多角色接力条": "检索员 → 核查员 → 起草员三节点，连线高亮 320ms 推进，交接脉冲点 1.15s 沿轨传递",
+      "免打断速批卡": "单行摘要 + 主次胶囊按钮，展开态支持 Y/N 键盘速批与 Esc 收拢",
+      "阅毕自动收拢": "操作后切回执态并启动 1.6s 底部进度细线，指针移入面板自动暂停收拢，可随时一键撤销",
+      "窄屏适配": "视口 ≤520px 时面板自动贴合左右边距（10px）并支持按钮折行，366px 移动视口零横向溢出"
+    },
+    "fit": "文档编辑、数据核对、设计评审等需要 AI 多角色后台协作但不希望侧栏或弹窗抢占主画布的工作区",
+    "avoid": "需要多轮长文来回问答、大段代码 Diff 逐行审阅或复杂表单配置的深度交互场景",
+    "status": "可参考",
+    "aliases": [
+      "常驻协同伙伴坞站",
+      "角落呼吸状态环",
+      "多角色接力坞站",
+      "免打断速批卡",
+      "ambient companion dock",
+      "agent handoff dock"
+    ],
+    "states": [
+      "空闲旁听（36px 慢呼吸环）",
+      "后台检索中（轨道流光 + 三角色接力脉冲）",
+      "有 1 条新发现待阅（计数微标 + 单行采纳卡）",
+      "需你拍板（琥珀脉冲环 + 单行速批卡）",
+      "处理回执与 1.6s 自动收拢倒计时态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "Tab 可直达 36px 呼吸环、角色节点与速批按钮；展开后按 Esc 收拢并把焦点还给呼吸环，待阅/待拍板态支持 Y/N 快捷决策",
+      "读屏": "呼吸环同步 aria-expanded 与四态完整标签，收起面板设 inert 与 aria-hidden，所有状态切换与交接进度通过 aria-live=polite 播报",
+      "减弱动效": "同时响应 prefers-reduced-motion 与 reduced-motion 属性，停用呼吸与轨道旋转动画，改为清晰静态指示与快速收拢"
+    },
+    "credit": "原创原生实现（MIT）。交互方向参考 X 收藏中的 Grok Bot 常驻角色界面思路（https://x.com/i/status/2095570958350499868：角色常驻不抢戏、状态一眼清、团队协作交接），代码、图形与文案全部原创编写。",
+    "code": "component/dp-ambient-companion-dock.js、stage/companion.html",
+    "stage": {
+      "page": "stage/companion.html",
+      "name": "常驻协同伙伴坞站",
+      "problem": "AI 交互",
+      "blurb": "角落 36px 呼吸环一眼区分四态，点开原地展开三角色接力脉冲与单行速批卡，阅毕自动收拢不挡主画布。",
+      "pitch": "多数工作区并不需要一整条常驻聊天侧栏。把协同伙伴收进角落一枚 36px 呼吸环：平时安静旁听、有进展轻提醒，点开看清检索员到起草员的接力轨迹，单行拍板后自动退回角落把画布还给人。",
+      "contrast": {
+        "naive": "固定占掉右侧 360px 聊天栏，或者任务一完成就弹全屏模态框打断当前编辑。",
+        "better": "平时只占角落 36px 呼吸环，四态一眼分辨；点开原地展开三角色接力与单行速批，确认后带撤销回执自动收拢。"
+      },
+      "tryIt": "点击「批准」看主画布数值就地更新并在 1.6s 后自动收拢回 36px 呼吸环；点呼吸环重新展开，再点「演练接力」观察检索员 → 核查员 → 起草员的交接脉冲，或切换顶栏四态胶囊对比 36px 呼吸环差异。",
+      "sounds": [],
+      "formula": "/* 角落原地弹簧展开（禁用 scale(0)） */\ntransform: translateY(8px) scale(0.92) -> translateY(0) scale(1)\n340ms cubic-bezier(0.22, 1.18, 0.36, 1)\n\n/* 阅毕自动收拢 */\napprove/defer -> receipt(1.6s countdown, pause on pointerenter) -> collapse(listening)",
+      "principles": "常驻但不抢戏：未唤起时把 95% 以上的画布留给内容本身；状态靠形状、节律与徽标一眼区分；多角色协作只交代当前接力到谁、交给下一位什么，决策压缩成单行并在阅毕后礼貌退场。",
+      "scenarios": [
+        "文档、简报或发布稿编辑页的角落 AI 协作者",
+        "数据看板或核对工作台的多角色后台巡检与免打断速批入口"
+      ],
+      "verbs": [
+        "选择",
+        "按压",
+        "加载",
+        "转场"
+      ],
+      "height": 540,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-ambient-companion-dock",
+        "file": "component/dp-ambient-companion-dock.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-ambient-companion-dock.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-ambient-companion-dock.js\"></script>",
+        "usage": "<dp-ambient-companion-dock{{attrs}} state=\"approval\" corner=\"bottom-right\" expanded></dp-ambient-companion-dock>",
+        "attrMap": {
+          "state": "state",
+          "corner": "corner",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "state",
+          "label": "伙伴状态",
+          "type": "select",
+          "value": "approval",
+          "options": [
+            { "value": "listening", "label": "空闲旁听" },
+            { "value": "searching", "label": "后台检索中" },
+            { "value": "finding", "label": "有 1 条新发现" },
+            { "value": "approval", "label": "需你拍板" }
+          ]
+        },
+        {
+          "name": "view",
+          "label": "展收形态",
+          "type": "select",
+          "value": "expanded",
+          "options": [
+            { "value": "expanded", "label": "展开接力卡" },
+            { "value": "collapsed", "label": "36px 呼吸环" }
+          ]
+        },
+        {
+          "name": "corner",
+          "label": "停靠角落",
+          "type": "select",
+          "value": "bottom-right",
+          "options": [
+            { "value": "bottom-right", "label": "右下角" },
+            { "value": "bottom-left", "label": "左下角" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

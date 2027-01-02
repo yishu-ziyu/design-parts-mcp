@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>空之容器留白推演卡 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px 12px; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-emptiness-vessel-card.js"></script>
+</head>
+<body>
+<dp-emptiness-vessel-card id="vessel" mode="vessel" overlay="off"></dp-emptiness-vessel-card>
+<script type="module">
+  await customElements.whenDefined("dp-emptiness-vessel-card");
+  const el = document.getElementById("vessel");
+  stage.on("mode", (v) => el.setAttribute("mode", v));
+  stage.on("overlay", (v) => el.setAttribute("overlay", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

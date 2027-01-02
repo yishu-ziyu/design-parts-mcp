@@ -1,0 +1,186 @@
+{
+  "orbs": {
+    "how": "一个 WebGL2 片元着色器把光球画成三层：外壳玻璃（菲涅尔边缘高光、厚度吸收、主高光随指针偏移）、折射后采样的液态能量（三维噪声做两次域扭曲，再按半径加旋涡扭转）、反向旋转的深层光芯。五种状态各自是一组连续参数（角速度、波纹频率、旋涡强度、光芯亮度、呼吸或心跳节律、色温与三色色板）；切换时所有数值按约 0.4 秒时间常数指数趋近目标，角速度与相位做积分，所以转速、波纹和颜色都是连续变化，没有跳变。三种形态：大球特写带实时读数，输入框行内迷你球随聚焦、输入、发送自动切换状态，五态同屏对比。",
+    "params": {
+      "过渡时间常数": "0.42 秒，所有状态参数按 1 - exp(-dt/τ) 趋近目标",
+      "静息呼吸": "角速度 9°/s / 波纹 1.5 周/圈 / 呼吸 0.2Hz 幅度 4.5%",
+      "专注倾听": "角速度 23°/s / 波纹 2.0 周/圈 / 随输入音量起伏 7%",
+      "深度推演": "角速度 89°/s / 波纹 3.7 周/圈 / 旋涡 2.8 弧度 / 光芯 0.85",
+      "灵光输出": "角速度 49°/s / 波纹 2.7 周/圈 / 暖色脉冲 2.4Hz 幅度 5.5%",
+      "阻塞提醒": "角速度 29°/s / 波纹 2.4 周/圈 / 双拍心跳 1.25Hz 并轻颤",
+      "色温": "深度推演约 8700K 偏冷，阻塞提醒约 3800K 偏暖",
+      "画质": "画布分辨率取设备像素比上限 2，连续掉帧时自动降到 0.5 倍"
+    },
+    "fit": "AI 助手的等待、听写、推理、回答、报错反馈；输入框里的迷你状态灯；需要在同一套视觉里区分多种 AI 状态的场景",
+    "avoid": "低端设备上同屏放很多个大球；需要逐字精确表达进度的场景（球只表达状态，不表达百分比）；纯文字且无需视觉反馈的极简界面",
+    "status": "可参考",
+    "aliases": [
+      "思考光球",
+      "AI 状态球",
+      "thinking orb",
+      "AI 呼吸灯",
+      "等待动效",
+      "orb loader"
+    ],
+    "states": [
+      "静息呼吸",
+      "专注倾听",
+      "深度推演",
+      "灵光输出",
+      "阻塞提醒",
+      "大球特写",
+      "输入框行内迷你球",
+      "五态同屏对比",
+      "四套色板",
+      "减弱动效静帧",
+      "无 WebGL2 的 2D 退路"
+    ],
+    "a11y": {
+      "键盘": "状态、色板都是单选组：Tab 进入，方向键与 Home/End 切换；输入框、发送按钮都是原生控件",
+      "读屏": "光球画布带 role=img 和当前状态名，状态说明放在 aria-live 区域，切换时播报一次",
+      "减弱动效": "系统设置或 reduced-motion 属性下停止循环：不转、不呼吸、不跳动，仅按状态显示一帧静态光球，颜色与读数照常切换"
+    },
+    "credit": "灵感来自 Jakub Antalik 的 Thinking Orbs（https://orbs.jakubantalik.com/）：动态思考光球的整体意象。本零件的着色器、状态参数、交互和全部界面为本库原创自写，没有使用原站代码、素材或配色数值。",
+    "code": "component/dp-thinking-orbs.js、stage/orbs.html",
+    "stage": {
+      "page": "stage/orbs.html",
+      "name": "AI 思考光球",
+      "problem": "AI 交互",
+      "blurb": "会呼吸、会旋转的液态光球：静息、倾听、推演、输出、提醒五种状态，切换时转速、波纹与色温平滑过渡。",
+      "pitch": "给 AI 一个有生命感的状态载体。同一个球用角速度、内部波纹频率、节律和色温区分五种状态，状态之间连续过渡，不靠文字也能一眼分清「在等、在听、在想、在答、卡住了」。大球、输入框迷你球和五态同屏三种形态共用一套着色器。",
+      "contrast": {
+        "naive": "一个固定转圈的加载图标加一句「思考中」，所有状态长得一样，切换时图形直接跳变。",
+        "better": "状态是一组连续参数：转速、波纹、节律和色温各有含义，切换时按时间常数趋近，球体始终是同一个活的对象。"
+      },
+      "tryIt": "先在「AI 状态」里从静息依次点到深度推演，看转速与读数条一起爬升；再切到「输入框迷你球」，点进输入框、打字、回车发送；发送空内容会触发阻塞提醒；最后切「五态同屏」横向对比。",
+      "sounds": [],
+      "formula": "/* 状态参数指数趋近，相位积分保证连续 */\nk = 1 - exp(-dt / 0.42);\nparam += (target - param) * k;\nrot += spin * dt;  flow += flowSpeed * dt;\n/* 球面法线 n，折射后在球内采样三维噪声 */\nrf = refract(-V, n, 0.72);\nq = rotY(rot) * rotZ(swirl * (1 - r*r)) * (n*0.9 + rf*0.35) * freq;\nf = fbm(q + amp * warp(q, flow));\ncolor = mix(A, B, f) + C * ridge(f) + fresnel(1 - n.z) * rimTint(temp);",
+      "principles": "状态差异靠运动语言而不是颜色单独承担：推演是快转加收紧的亮芯，输出是暖色脉冲，提醒是双拍心跳并轻颤，静息是几乎静止的缓慢呼吸。所有参数连续过渡，相位用积分而不是直接赋值。球体之外只放必要文字，颜色之外的线索（节律、转速、读数）让色弱用户也能分辨。",
+      "scenarios": [
+        "AI 助手输入框左侧的迷你状态球，随聚焦、输入、发送自动切换",
+        "全屏语音或对话式助手的中心主视觉",
+        "长任务等待页用深度推演态表达正在推理",
+        "出错或需要人工确认时切阻塞提醒态"
+      ],
+      "verbs": [
+        "悬停",
+        "按压",
+        "选择",
+        "输入",
+        "转场"
+      ],
+      "height": 720,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-thinking-orbs",
+        "file": "component/dp-thinking-orbs.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件，WebGL2 绘制，不支持时退回 Canvas 2D）",
+        "install": "将 component/dp-thinking-orbs.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-thinking-orbs.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-thinking-orbs.js';",
+        "usage": "<dp-thinking-orbs{{attrs}}></dp-thinking-orbs>\n<script type=\"module\">\n  const orb = document.querySelector('dp-thinking-orbs');\n  orb.state = 'thinking';            // idle | listening | thinking | speaking | alert\n  orb.level = 0.6;                   // 可选：倾听态用真实音量（0 到 1）驱动起伏\n  orb.addEventListener('dp-orb-state', (e) => console.log(e.detail.state));\n</script>",
+        "attrMap": {
+          "state": "state",
+          "form": "form",
+          "palette": "palette",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "state",
+          "label": "AI 状态",
+          "type": "select",
+          "value": "thinking",
+          "options": [
+            {
+              "value": "idle",
+              "label": "静息呼吸"
+            },
+            {
+              "value": "listening",
+              "label": "专注倾听"
+            },
+            {
+              "value": "thinking",
+              "label": "深度推演"
+            },
+            {
+              "value": "speaking",
+              "label": "灵光输出"
+            },
+            {
+              "value": "alert",
+              "label": "阻塞提醒"
+            }
+          ]
+        },
+        {
+          "name": "form",
+          "label": "形态",
+          "type": "select",
+          "value": "hero",
+          "options": [
+            {
+              "value": "hero",
+              "label": "大球特写"
+            },
+            {
+              "value": "inline",
+              "label": "输入框迷你球"
+            },
+            {
+              "value": "compare",
+              "label": "五态同屏"
+            }
+          ]
+        },
+        {
+          "name": "palette",
+          "label": "色板",
+          "type": "select",
+          "value": "aurora",
+          "options": [
+            {
+              "value": "aurora",
+              "label": "极光"
+            },
+            {
+              "value": "ember",
+              "label": "熔岩"
+            },
+            {
+              "value": "mono",
+              "label": "墨灰"
+            },
+            {
+              "value": "theme",
+              "label": "跟随主题"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "morph": {
+    "how": "把可塑界面（Malleable UI）做成同一份结构化数据的原地连续变形工作台：6 条研发与设计事项始终共用同一批持久化卡片 DOM 节点，点击顶部四枚意图胶囊（按状态排看板、按截止日排时间轴、按投入产出比排象限、收成高管三行摘要）或按数字键 1–4 时，组件在切换布局前捕获每张卡实时屏幕矩形与舞台高度，将节点原位迁入新视图形态后执行错峰 FLIP 位移缩放与高度平滑过渡；支持锁定任意卡片跨视图追踪同一身份，并在快切时零跳变打断。",
+    "params": {
+      "视图投影": "4 种同源视图形态：状态看板（3 列）、截止时间轴（含今日基准分割线与进度条）、投入产出 2×2 象限、高管三行摘要（卡片原地收成内联身份胶囊）",
+      "FLIP 变形": "标准 440ms（错峰 20ms）/ 敏捷 280ms（错峰 12ms）/ 慢放 920ms（错峰 42ms），曲线 cubic-bezier(0.22, 1, 0.36, 1)，fill: backwards 消除首帧闪烁",
+      "缩放安全钳制": "sx/sy 限制在 [0.38, 2.4]，避免跨形态剧烈变形时的过度挤压或零缩放",
+      "外框高度过渡": "舞台高度同步以 0.92× 时长平滑过渡，切换态零硬跳",
+      "窄屏适配": "容器 ≤580px 自动将意图胶囊切为 2×2 网格、看板切单列、时间轴压缩日期轨，366px 视口零溢出"
+    },
+    "fit": "AI 生成式工作台、多视角项目/需求分析面板、允许用户按一句话意图实时切换同一组结构化数据呈现方式的产品界面",
+    "avoid": "动辄上百条记录的虚拟滚动长表（逐卡 FLIP 会过载），或各视图底层数据毫无共享身份的独立页面导航",
+    "status": "可参考",
+    "aliases": [
+      "可塑意图视图变形",
+      "可塑界面",
+      "生成式UI视图变形",
+      "同源数据多视图 FLIP",
+      "malleable ui morph",
+      "generative ui morph"
+    ],
+    "states": [
+      "状态看板态",
+      "截止日时间轴态",
+      "投入产出象限态",
+      "高管三行摘要态",
+      "卡片身份锁定追踪态",
+      "FLIP 连续变形过渡态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "顶部四枚意图胶囊为标准 tablist，支持 ←/→/Home/End 切换并随焦点移动，组件内支持数字键 1–4 直达四种视图；6 张卡片与取消锁定按钮均为原生 button，可 Tab 聚焦并按 Enter/Space 锁定追踪",
+      "读屏": "每次切换视图形态与锁定/取消锁定卡片都会通过 aria-live=\"polite\" 播报意图说明与事项编号；卡片通过 aria-pressed 暴露追踪状态",
+      "减弱动效": "同时遵循 prefers-reduced-motion 与 reduced-motion 属性，关闭 FLIP 位移缩放与舞台高度过渡，瞬时落位并保留完整布局与身份高亮"
+    },
+    "credit": "原创原生设计零件。灵感源自可塑界面（Malleable UI / Generative UI，如 Jelly、Ream 等探索）：同一份底层结构化数据随用户一句话意图在多种视图形态间原地连续变形。零依赖独立原创编写为原生 Web Component，未复制外部源码或素材。",
+    "code": "component/dp-malleable-ui-morph.js、stage/morph.html",
+    "stage": {
+      "page": "stage/morph.html",
+      "name": "可塑意图视图变形",
+      "problem": "AI 交互",
+      "blurb": "同一组 6 条事项随意图胶囊在看板、时间轴、投入产出象限与高管三行摘要间保持身份原地 FLIP 变形。",
+      "pitch": "在生成式 UI 里，切换视角最怕整页白屏重绘，用户找不到刚才盯着的那条数据去了哪。这个组件让 6 张卡片保持同一 DOM 身份，点击意图胶囊即可平滑位移缩放到新布局，连收成三行摘要时都能看清每条事项的去向。",
+      "contrast": {
+        "naive": "点不同视图 Tab 后整块区域瞬间销毁重画，数据顺序和位置突然消失，眼睛必须从头重新扫一遍。",
+        "better": "6 张持久化卡片通过可打断的 FLIP 错峰滑入看板、时间轴、象限或三行摘要胶囊位，锁定任意一张即可跨视图追踪同一身份。"
+      },
+      "tryIt": "先观察已锁定的 UX-14 卡片，依次点击顶部四枚意图胶囊（或按数字键 1–4），看同一张卡片如何从看板滑进时间轴、飞入象限，再原地缩成高管摘要里的胶囊；可把变形节奏调成「慢放」细看轨迹。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "// 可打断 FLIP：先读当前视觉矩形 -> 迁移持久化节点 -> 反向位移缩放回放\nconst dx = first.left - last.left, dy = first.top - last.top;\nconst sx = clamp(first.width / last.width, 0.38, 2.4);\nconst sy = clamp(first.height / last.height, 0.38, 2.4);\ncard.animate([{ transform: `translate3d(${dx}px,${dy}px,0) scale(${sx},${sy})` }, { transform: 'none' }], { duration, delay, easing: 'cubic-bezier(0.22,1,0.36,1)', fill: 'backwards' });",
+      "principles": "可塑界面的核心不是生成更多花哨布局，而是在形态剧变时守住「物件恒常性」——让用户用眼睛跟住同一条数据的空间迁移，瞬间建立新旧视角的对应关系。",
+      "scenarios": [
+        "AI 工作台里按用户自然语言意图动态重组任务、需求或调研卡片",
+        "项目复盘页在看板、排期轴、优先级矩阵与汇报摘要间无缝切换"
+      ],
+      "verbs": [
+        "选择",
+        "转场",
+        "悬停"
+      ],
+      "height": 620,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-malleable-ui-morph",
+        "file": "component/dp-malleable-ui-morph.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-malleable-ui-morph.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-malleable-ui-morph.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-malleable-ui-morph.js';",
+        "usage": "<dp-malleable-ui-morph{{attrs}} view=\"board\" speed=\"normal\"></dp-malleable-ui-morph>",
+        "attrMap": {
+          "view": "view",
+          "speed": "speed",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "view",
+          "label": "意图视图",
+          "type": "select",
+          "value": "board",
+          "options": [
+            {
+              "value": "board",
+              "label": "按状态排看板"
+            },
+            {
+              "value": "timeline",
+              "label": "按截止日排时间轴"
+            },
+            {
+              "value": "quadrant",
+              "label": "按投入产出比排象限"
+            },
+            {
+              "value": "brief",
+              "label": "收成高管三行摘要"
+            }
+          ]
+        },
+        {
+          "name": "speed",
+          "label": "变形节奏",
+          "type": "select",
+          "value": "normal",
+          "options": [
+            {
+              "value": "normal",
+              "label": "标准 440ms"
+            },
+            {
+              "value": "slow",
+              "label": "慢放 920ms"
+            },
+            {
+              "value": "snappy",
+              "label": "敏捷 280ms"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

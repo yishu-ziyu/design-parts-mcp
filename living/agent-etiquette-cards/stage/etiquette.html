@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 交互礼仪对照卡 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 24px 16px;
+  }
+  @media (max-width: 480px) {
+    body {
+      padding: 12px 10px;
+    }
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-agent-etiquette-cards.js"></script>
+</head>
+<body>
+<dp-agent-etiquette-cards id="aec" scene="typing"></dp-agent-etiquette-cards>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-agent-etiquette-cards");
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const kit = createSoundKit({ volume: 0.34 });
+  let armed = false;
+  for (const t of ["pointerdown", "keydown"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+
+  const el = document.getElementById("aec");
+  el.addEventListener("dp-scene-change", () => sfx("tab-switch"));
+  el.addEventListener("dp-action", (e) => {
+    const act = e.detail?.action;
+    if (act === "apply" || act === "branch" || act === "cache") sfx("toggle-on");
+    else if (act === "revert" || act === "cancel" || act === "dismiss") sfx("toggle-off");
+    else sfx("tick");
+  });
+
+  stage.on("scene", (v) => {
+    if (v === "typing" || v === "uncertainty" || v === "undo" || v === "waiting") {
+      el.setAttribute("scene", v);
+    }
+  });
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+
+  let run = 0;
+  stage.onReplay(async () => {
+    const id = ++run;
+    const order = ["typing", "uncertainty", "undo", "waiting"];
+    for (const sc of order) {
+      if (id !== run) return;
+      el.selectScene(sc, { replay: true });
+      await wait(1650);
+    }
+  });
+</script>
+</body>
+</html>

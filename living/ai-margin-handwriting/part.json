@@ -1,0 +1,173 @@
+{
+  "margin": {
+    "how": "把「AI 给阅读内容写批注」做成在手写笔记本页边真的写出来：正文里的高亮思考句可以点，也可以用鼠标选中；落笔后先沿句子一行一行画出手绘波浪下划线，笔不离纸接着画一条弯箭头滑进右侧页边，最后页边短批注一个字一个字写出来，标点后会停一口气，写完后整体轻轻呼吸。每一笔都是 SVG 路径加 pathLength=1 的 stroke-dashoffset 从 1 退到 0，所以不管句子折成几行、路径多长，都用同一套时间表。窄屏没有页边，批注折成贴在段落下面的小贴纸，行格仍对齐。可切换钢笔蓝、批阅朱红、铅笔灰三种墨水（颜色、笔画粗细、透明度一起变），点「让助手追问一句」会在当前句的批注下面再写一条带弯折小箭头的追问，「收起批注」把笔迹淡出只留原文，再展开时笔迹重新画一遍。",
+    "params": {
+      "行格": "32px，正文、标题、页边批注和窄屏贴纸槽高度都按 32px 对齐，横线与方格纸同一套网格",
+      "下划线": "每行半波长约 12px，振幅 1.5 到 2.3px，带随机倾斜；时长 = 行宽 × 2.6ms，限制在 300 到 900ms，多行首尾相接重叠 14%",
+      "弯箭头": "560ms 画弯线，再 200ms 画箭头头；起点贴句尾下划线，终点指向页边批注第一行",
+      "批注书写": "每字约 44 到 70ms，逗号句号等标点后多停 170ms；字符淡入 140ms",
+      "呼吸": "批注整体 5.6s 上下 1.5px、旋转 0.5°；下划线整体 4.8s 透明度 1 到 0.74；写完后才开始",
+      "墨水": "钢笔蓝粗 2.1 不透明 0.95；批阅朱红粗 2.6；铅笔灰粗 1.5 不透明 0.82；切换 300ms 渐变",
+      "宽窄切换": "组件宽度 600px 起为页边布局，页边列宽 34%（170 到 250px）；更窄折成贴纸槽，槽高按 32px 取整，340ms 展开",
+      "减弱动效": "笔画直接出现，文字 180ms 淡入，去掉呼吸与书写光标"
+    },
+    "fit": "AI 在长文、论文、会议前资料、学习笔记里就某一句话给出提示、追问或反驳的阅读场景；需要让人看清「这条批注在指哪句」，又不想把答案写进正文时",
+    "avoid": "需要大量批注同时展开的评审场景（页边放不下，改用评论线程）；必须逐字精确排版的法务或出版校对；正文是代码或表格的页面",
+    "status": "可参考",
+    "aliases": [
+      "页边批注",
+      "手写批注",
+      "AI 批注",
+      "margin note",
+      "handwritten annotation",
+      "笔记本批注"
+    ],
+    "states": [
+      "未批注（只有底色高亮句）",
+      "落笔中（下划线与弯箭头逐笔画出）",
+      "批注书写中（页边逐字写）",
+      "批注写完（呼吸）",
+      "追问书写中",
+      "切换墨水态",
+      "窄屏贴纸态",
+      "已收起批注（只读原文）",
+      "追问已问完",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "高亮句可 Tab 聚焦，回车或空格落笔与擦掉，Esc 擦掉当前句；墨水是单选组，方向键切换；追问和收起都是普通按钮",
+      "读屏": "高亮句是带 aria-pressed 的按钮；每条批注是 role=note，屏幕阅读器读完整文字而不是逐字；落笔、擦掉、收起用 aria-live 播报",
+      "减弱动效": "去掉笔画动画、呼吸和书写光标，只保留短暂淡入；跟随系统 prefers-reduced-motion，也可用 reduced-motion 属性强制"
+    },
+    "credit": "灵感来自一条收藏的交互概念：AI 像人一样在手写笔记本页边写批注（无公开代码、无许可声明）。只取机制描述，代码、文案、路径与纸面样式全部原创。",
+    "code": "component/dp-ai-margin-handwriting.js、stage/margin.html",
+    "stage": {
+      "page": "stage/margin.html",
+      "name": "页边手写批注",
+      "problem": "AI 交互",
+      "blurb": "点一句高亮的话，波浪线、弯箭头和页边批注像真人写的一样一笔一笔出现。",
+      "pitch": "AI 给阅读内容加批注时，最怕变成一整块突然弹出的文字，既抢正文，又看不出在指哪。这张笔记本页让批注在页边写出来：线先画、箭头再画、字最后写，先后顺序本身就在告诉你它指的是哪句、说了什么。",
+      "contrast": {
+        "naive": "点句子后，旁边弹出一个带阴影的气泡，整段文字一次出现，正文被压住，收起后也看不出刚才指的是哪句。",
+        "better": "下划线沿句子逐行画出，弯箭头把视线带到页边，批注一个字一个字写完；可换墨水、追问、一键收起只读原文。"
+      },
+      "tryIt": "点正文里有底色的句子，或用鼠标选中它；点右上角的墨水换颜色；点「让助手追问一句」看新批注现场写；点「收起批注」只读原文，再点一次看笔迹重画。把窗口拖窄到 600px 以下，批注折成段落下的贴纸。",
+      "sounds": [],
+      "formula": "每笔：path[pathLength=1] 的 stroke-dasharray = 1 2，stroke-dashoffset 1.1 → 0\n时间表：下划线行 i 起点 = Σ(前几行时长 × 0.86) → 弯箭头 → 箭头头 → 批注文字\n批注字 i 的延迟 = base + Σ(44 + rand×26 + 标点 170)\n页边批注 top = floor((句首行 top + 8) / 32) × 32，逐条避让不重叠\n窄屏：槽高 = ceil((贴纸高度 + 6) / 32) × 32",
+      "principles": "笔迹的先后就是信息：先画线才知道指哪句，再画箭头才知道去哪看，最后才写字。动画用路径本身，而不是淡入一块东西；批注留在页边，不碰正文，随时可以一键收起。",
+      "scenarios": [
+        "AI 阅读助手在长文里给用户停顿的句子写提示",
+        "学习笔记应用里让助手追问「为什么」",
+        "文档评审里用手写批注和正式评论区分「建议」和「决定」"
+      ],
+      "verbs": [
+        "选择",
+        "按压",
+        "转场"
+      ],
+      "height": 700,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-ai-margin-handwriting",
+        "file": "component/dp-ai-margin-handwriting.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-ai-margin-handwriting.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-ai-margin-handwriting.js\"></script>",
+        "usage": "<dp-ai-margin-handwriting{{attrs}} ink=\"blue\" paper=\"ruled\" lang=\"zh\"></dp-ai-margin-handwriting>\n<script type=\"module\">\n  const el = document.querySelector('dp-ai-margin-handwriting');\n  // 换成自己的正文：句子对象 t 是可点的句子，n 是页边批注，f 是追问候选\n  el.data = { title: '标题', foot: '第 1 页', paras: [['前文。', { t: '要批注的句子。', n: '页边短批注', f: ['追问一', '追问二'] }, '后文。']] };\n  el.addEventListener('dp-annotate', (e) => console.log(e.detail));\n</script>",
+        "attrMap": {
+          "ink": "ink",
+          "paper": "paper",
+          "lang": "lang",
+          "theme": "theme",
+          "reduced": "reduced-motion",
+          "folded": "folded"
+        }
+      },
+      "controls": [
+        {
+          "name": "ink",
+          "label": "墨水",
+          "type": "select",
+          "value": "blue",
+          "options": [
+            {
+              "value": "blue",
+              "label": "钢笔蓝"
+            },
+            {
+              "value": "red",
+              "label": "批阅朱红"
+            },
+            {
+              "value": "pencil",
+              "label": "铅笔灰"
+            }
+          ]
+        },
+        {
+          "name": "paper",
+          "label": "纸面",
+          "type": "select",
+          "value": "ruled",
+          "options": [
+            {
+              "value": "ruled",
+              "label": "横线纸"
+            },
+            {
+              "value": "grid",
+              "label": "方格纸"
+            },
+            {
+              "value": "plain",
+              "label": "空白纸"
+            }
+          ]
+        },
+        {
+          "name": "lang",
+          "label": "文案语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            {
+              "value": "zh",
+              "label": "中文"
+            },
+            {
+              "value": "en",
+              "label": "English"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "folded",
+          "label": "收起批注（只读原文）",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

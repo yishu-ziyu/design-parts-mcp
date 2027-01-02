@@ -1,0 +1,129 @@
+{
+  "controls": {
+    "how": "将三件声画毫秒级对齐的精工微控件同台呈现并配实时微型声波包络示波器：① 24 齿棘轮刻度转盘，拖拽、滚轮或方向键每跨一齿即触发对应刻度亮跳、指针阻尼微回弹与高频短促微响（每 6 齿主刻度强化双谐波触感）；② 磁吸区间滑块，-50 至 +50 连续滑轨在中点 ±6 区间设物理磁阱，进入捕获区瞬间吸附归零并激发低频落锁音与环形波纹，挣脱阈值时释放轻脆解锁微响；③ 两段式机械翻盖确认键，须先沿 3D 顶轴掀开半透明棱纹保护盖（弹簧掀盖音），再按下露出键帽完成触发（触底键击 + 双音微鸣），随后自动合盖复位。顶部内置高清 Canvas 示波器同步绘出每次操作的真实声波与包络时长，默认静音，点击声效开关即惰性启用纯 Web Audio 零样本合成引擎，支持黄铜、硬木、陶瓷三套材质音色切换。",
+    "params": {
+      "棘轮转盘": "24 等分齿距（每齿 15°），每 6 齿主刻度加权；单齿声波 16–26ms，主频 1.5–4.4 kHz 随材质与手速微调，视觉齿标亮跳 160ms",
+      "磁吸滑块": "量程 -50..+50，中点磁阱捕获半径 ±6、挣脱阈值 ±8；落锁低频扫频 190→68Hz 叠加座底清击（62ms），解锁上扫微鸣 22ms",
+      "翻盖确认键": "保护盖沿顶轴 rotateX(0°→104°) 3D 掀开（280ms cubic-bezier(0.22, 1.18, 0.36, 1)），掀盖 42ms / 确认 96ms / 自动合盖延时 1150ms",
+      "声波示波器": "128 采样点解析包络 + 340ms 扫描收束动画，静止自动停帧零 CPU 占用；静音态同样实时呈现操作波形",
+      "合成引擎": "默认静音；纯 Web Audio 振荡器 + 滤波脉冲噪声零素材合成，黄铜/硬木/陶瓷三档音色，disconnectedCallback 完整关闭 AudioContext"
+    },
+    "fit": "音频/硬件控制台、创意设计工具参数调节区、需要防误触二次确认的高危开关、以及需要向团队直观演示声画对齐微交互的产品体验台",
+    "avoid": "高密度普通表单与高频批处理表格（连续声效与翻盖保护会拖慢批量录入效率）；无音频上下文或强安静办公场景应保持默认静音",
+    "status": "可参考",
+    "aliases": [
+      "声画精工微控件",
+      "微交互音效控件",
+      "棘轮转盘",
+      "磁吸滑块",
+      "翻盖确认键",
+      "micro sound controls"
+    ],
+    "states": [
+      "默认静音待机态（示波器就绪）",
+      "纯 Web Audio 合成声效开启态",
+      "棘轮转盘跨齿微跳态",
+      "磁吸滑块进入磁阱吸附态与挣脱态",
+      "机械翻盖掀开武装态与按下确认态",
+      "三档材质音色（黄铜 / 硬木 / 陶瓷）切换态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "棘轮转盘与磁吸滑块均为标准 role=\"slider\" 支持方向键、PageUp/PageDown 与 Home/End 调节；翻盖保护罩与内层确认键分工清晰，Space/Enter 掀盖后自动武装确认键，Esc 可直接合盖取消；音色分段为标准 radiogroup",
+      "读屏": "静音/开声按钮同步 aria-pressed，转盘与滑块实时更新 aria-valuenow 与 aria-valuetext，翻盖状态与确认回执通过 aria-live=\"polite\" 清晰播报",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，关闭 3D 翻盖弹跳、刻度微跳、磁阱波纹与示波器扫线动画，保留即时状态变化、静态包络曲线与可选声效"
+    },
+    "credit": "微交互声画联动灵感参考 X 收藏 209（https://x.com/i/status/2131481100253835600，ronda.gg 带精密声音反馈的产品微交互合集）。全部 Web Component 源码、物理阻尼与磁阱逻辑、Canvas 声波包络示波器及纯 Web Audio 零样本合成引擎均为本库独立原创实现。",
+    "code": "component/dp-micro-sound-controls.js、stage/controls.html",
+    "stage": {
+      "page": "stage/controls.html",
+      "name": "声画精工微控件",
+      "problem": "反馈与手势",
+      "blurb": "棘轮转盘、磁吸滑块与机械翻盖确认键同台呈现，配实时毫秒级声波包络示波器与默认静音的纯 Web Audio 零样本合成音。",
+      "pitch": "精密微交互的质感不只来自缓动曲线，更来自视觉位移与毫秒级声波脉冲严丝合缝的对齐。这一组三件套把跨齿棘轮、磁阱落锁与两段翻盖确认放进同一张实验台，并用示波器把每次触感的声波形状直接画给你看。",
+      "contrast": {
+        "naive": "普通滑块与按钮既无物理刻度停顿，也没有防误触两段层次；若硬加音效往往依赖外链 MP3 且存在解码延迟，声画脱节。",
+        "better": "纯 Web Audio 实时合成零样本微响并与视觉跳动、磁吸落锁、3D 翻盖同帧触发，静音时也能通过包络示波器看清每次交互的物理节奏。"
+      },
+      "tryIt": "先点右上角「点击开声」启用纯合成音色（可切黄铜/硬木/陶瓷）：顺逆时针拨动左侧棘轮转盘感受跨齿清响，拖动中间滑块靠近 0 体验磁阱吸附，再点击右侧掀开透明保护盖并按下确认键，同时观察上方示波器里的毫秒级波形变化。",
+      "sounds": [],
+      "formula": "/* 磁吸区间滑块：中点磁阱捕获与挣脱迟滞 */\nif (!locked && Math.abs(raw) <= 6) { locked = true; value = 0; fire('magnet-lock'); }\nelse if (locked && Math.abs(raw) >= 8) { locked = false; value = raw; fire('magnet-release'); }",
+      "principles": "声音是触觉的延伸而非装饰：短促高频编码精密跨齿，低频下沉编码磁阱落锁，两段式音画层级编码防误触仪式感；音频永远默认静音，仅在用户主动开启后发声并在组件卸载时彻底关闭 AudioContext。",
+      "scenarios": [
+        "音频工具、创意软件与硬件控制面板中的精密参数调节器",
+        "需要防止误点的高危发布/销毁操作的两段式翻盖确认开关",
+        "设计系统文档里演示声音反馈与动效时序对齐的互动教学卡"
+      ],
+      "verbs": [
+        "拖动",
+        "滑动",
+        "按压"
+      ],
+      "height": 580,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-micro-sound-controls",
+        "file": "component/dp-micro-sound-controls.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-micro-sound-controls.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-micro-sound-controls.js\"></script>",
+        "usage": "<dp-micro-sound-controls{{attrs}} timbre=\"brass\" dial-value=\"6\" slider-value=\"0\"></dp-micro-sound-controls>",
+        "attrMap": {
+          "timbre": "timbre",
+          "sound": "sound",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "timbre",
+          "label": "材质音色",
+          "type": "select",
+          "value": "brass",
+          "options": [
+            {
+              "value": "brass",
+              "label": "精密黄铜"
+            },
+            {
+              "value": "timber",
+              "label": "温润硬木"
+            },
+            {
+              "value": "ceramic",
+              "label": "清脆陶瓷"
+            }
+          ]
+        },
+        {
+          "name": "sound",
+          "label": "合成声效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

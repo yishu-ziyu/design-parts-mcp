@@ -1,0 +1,165 @@
+{
+  "search": {
+    "how": "回答顶部的联网检索胶囊分三段演出：先把问题拆成几条检索词，以小标签依次浮现；再进入扫描，胶囊里的文字按站点域名逐个换档，原创站点徽标从右侧错峰滑入、最旧的一枚向左淡出，形成轮转叠放，整枚胶囊带一道柔和扫光；读完后文字改成「已读 N 篇来源」，胶囊收窄、徽标收紧、检索词折起。点击胶囊，来源抽屉按高度连续展开，卡片逐张错峰浮现，每张带站点徽标、域名、可信度标签和高亮摘录。多轮深搜会在第一轮后追加检索词再扫一轮；检索无结果则收成一枚不可误读的「未找到相关来源」胶囊，抽屉里给出换说法的建议。",
+    "params": {
+      "胶囊": "高 36px，全圆角，发丝边加两层软阴影；检索中最小宽 300px，完成后按内容收窄，宽度 340ms cubic-bezier(0.23, 1, 0.32, 1)",
+      "站点徽标": "直径 24px，叠放步长 14px，最多同屏 4 枚 + 余量数字；进场从右 16px、缩放 0.92 滑入，460ms",
+      "扫光": "1.9s 循环的 100° 渐变斜扫；文字同步一道 2s 的明暗流光",
+      "换档文字": "旧字 110ms 上移 5px 淡出，新字 260ms 自下 6px 入场，模糊 2px",
+      "扫描节奏": "快搜每站 640ms，深搜每站 540ms，第二轮前停 260ms + 追加检索词",
+      "检索词": "高 24px 小标签，逐个间隔 170ms 浮现（位移 5px、模糊 2px）；完成后 380ms 折起",
+      "抽屉": "grid-template-rows 0fr → 1fr，420ms；卡片错峰 48ms，位移 8px、缩放 0.98",
+      "可信度": "官方、学术 3 格，媒体 2 格，社区、个人 1 格，格子和文字标签同时给出",
+      "速度": "speed 属性 0.25–4，慢放用来逐帧检查"
+    },
+    "fit": "AI 回答带联网检索时的过程提示与来源收纳：问答助手、研究助手、带引用的搜索答案、任何需要先交代「查了哪些站」再给结论的界面",
+    "avoid": "检索只有一步、无需交代来源的短问答（直接行内脚注即可）；来源超过十几条的长文献综述（改用独立的来源面板或深度研究双栏）",
+    "status": "可参考",
+    "aliases": [
+      "联网搜索胶囊",
+      "联网检索",
+      "web search pill",
+      "来源抽屉",
+      "AI 搜索进度",
+      "已读来源"
+    ],
+    "states": [
+      "拆解检索词",
+      "扫描站点中（徽标轮转 + 扫光）",
+      "已读 N 篇来源（收拢胶囊）",
+      "来源抽屉展开",
+      "多轮深搜（追加检索词）",
+      "检索无结果",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "胶囊是原生按钮，Enter、空格展开收起，↓ 展开并进入第一张来源卡；卡片上 ↑↓ 切换、Home、End 跳首尾，Esc 收起并回到胶囊；「重新检索」按钮可 Tab 到达；检索中胶囊带 aria-disabled",
+      "读屏": "阶段变化通过 aria-live 播报（开始检索、已读几篇或无结果）；胶囊 aria-label 含结果与展开状态，aria-expanded 同步；检索词和来源分别是带名字的列表；可信度同时有文字标签",
+      "减弱动效": "去掉扫光、流光、徽标位移、卡片位移和模糊，阶段照常推进但速度加快，只保留短暂淡入淡出"
+    },
+    "credit": "灵感来自 https://www.aicss.dev/components/web-search 展示的「AI 联网搜索」组件思路（多阶段检索胶囊加可折叠来源）。本目录的站点徽标、动效参数、版式和示例文案全部原创自写，未复制其源码、图形或文案；示例来源均为虚构站点与虚构摘录。",
+    "code": "component/dp-web-search-pill.js、stage/search.html",
+    "replace": "来源数组用 sources 属性对象传入（domain、title、excerpt、mark、trust、glyph、url），检索词用 queries 传入；mode 选择流程；文案随 lang 切换",
+    "stage": {
+      "page": "stage/search.html",
+      "name": "联网搜索胶囊",
+      "problem": "AI 交互",
+      "blurb": "拆解检索词、扫描站点、收拢成「已读 N 篇来源」，再点开看带高亮摘录的来源卡。",
+      "pitch": "联网回答最怕用户不知道答案从哪来。这枚胶囊把检索过程演出来：查了哪几条词、扫了哪些站、读了几篇，读完收成一个紧凑标签，要核对时再点开，不占回答的版面。",
+      "contrast": {
+        "naive": "一个转圈加「正在搜索…」，完成后整段消失；回答末尾挂一串看不出可信度的链接。",
+        "better": "检索词逐条浮现，站点徽标轮转叠放并带扫光，完成后收拢成「已读 N 篇来源」；展开后每张卡都有摘录高亮和可信度标签，深搜显示两轮，无结果也交代清楚。"
+      },
+      "tryIt": "等胶囊读完后点它，或按 ↓ 展开来源；切到「多轮深搜」看第二轮追加检索词，切到「检索无结果」看空态；点回答里的 1、2、3 角标直接跳到对应来源卡；用「速度」选慢放逐帧看徽标轮转。",
+      "sounds": [],
+      "formula": "窗口 = 已扫描徽标的最后 4 枚\n徽标位置 = 槽位序号 × 步长（14px）\n新徽标从 +16px、缩放 0.92 滑入；滑出窗口的向左淡出\n胶囊宽度 = 换字前宽度 → 换字后宽度（测量后过渡）\n抽屉高度 = grid-template-rows 0fr → 1fr",
+      "principles": "过程要诚实：每一步都看得见，但读完就收拢，把版面还给回答。只让变化的部分动：换站点只换域名，新徽标只动新来的一枚。来源的可信度用格子加文字双重表达，不靠颜色单独传达。",
+      "scenarios": [
+        "带引用的 AI 搜索答案顶部",
+        "研究助手的多轮检索进度",
+        "需要让用户核对信息来源的问答界面"
+      ],
+      "verbs": [
+        "加载",
+        "选择",
+        "转场"
+      ],
+      "height": 680,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-web-search-pill",
+        "file": "component/dp-web-search-pill.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-web-search-pill.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-web-search-pill.js\"></script>",
+        "usage": "<dp-web-search-pill{{attrs}} mode=\"quick\" lang=\"zh\"></dp-web-search-pill>\n\n// 自带来源与检索词\nel.queries = [\"检索词一\", \"检索词二\"];\nel.sources = [{ domain: \"example.org\", title: \"标题\", excerpt: \"摘录原文\", mark: \"要高亮的片段\", trust: \"official\" }];\nel.addEventListener(\"dp-done\", (e) => console.log(e.detail.count));",
+        "attrMap": {
+          "mode": "mode",
+          "lang": "lang",
+          "speed": "speed",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "检索类型",
+          "type": "select",
+          "value": "quick",
+          "options": [
+            {
+              "value": "quick",
+              "label": "单轮快搜"
+            },
+            {
+              "value": "deep",
+              "label": "多轮深搜"
+            },
+            {
+              "value": "none",
+              "label": "检索无结果"
+            }
+          ]
+        },
+        {
+          "name": "lang",
+          "label": "文案语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            {
+              "value": "zh",
+              "label": "中文"
+            },
+            {
+              "value": "en",
+              "label": "English"
+            }
+          ]
+        },
+        {
+          "name": "speed",
+          "label": "播放速度",
+          "type": "select",
+          "value": "1",
+          "options": [
+            {
+              "value": "1",
+              "label": "正常"
+            },
+            {
+              "value": "0.5",
+              "label": "慢放 ×2"
+            },
+            {
+              "value": "2",
+              "label": "快放 ×2"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

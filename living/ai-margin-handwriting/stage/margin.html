@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>页边手写批注 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: safe center; padding: 24px 16px; }
+  html:not([data-in-gallery]) body { background: #ebe6dc; }
+  html[data-theme="dark"]:not([data-in-gallery]) body { background: #12110f; }
+  .dock { width: 100%; max-width: 920px; min-width: 0; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-ai-margin-handwriting.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-ai-margin-handwriting id="mh" ink="blue" paper="ruled" lang="zh" open="0"></dp-ai-margin-handwriting>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-ai-margin-handwriting");
+  const el = document.getElementById("mh");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  stage.on("ink", (v) => el.setAttribute("ink", v));
+  stage.on("paper", (v) => el.setAttribute("paper", v));
+  stage.on("lang", (v) => el.setAttribute("lang", v === "en" ? "en" : "zh"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.on("folded", (v) => el.toggleAttribute("folded", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  let run = 0;
+  stage.onReplay(async () => {
+    const id = ++run;
+    el.removeAttribute("folded");
+    el.reset();
+    const steps = [
+      [() => el.reveal(0), 3400],
+      [() => el.askFollowUp(), 2600],
+      [() => el.setAttribute("ink", "red"), 900],
+      [() => el.reveal(1), 3600],
+      [() => el.setAttribute("ink", "pencil"), 900],
+      [() => el.askFollowUp(), 2600],
+      [() => el.setAttribute("folded", ""), 1600],
+      [() => el.removeAttribute("folded"), 3400],
+      [() => el.setAttribute("ink", "blue"), 600],
+    ];
+    for (const [fn, ms] of steps) {
+      if (id !== run) return;
+      fn();
+      await wait(ms);
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>技能路线图 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: safe center; padding: 24px 16px; }
+  html:not([data-in-gallery]) body { background: #ecebe7; }
+  html[data-theme="dark"]:not([data-in-gallery]) body { background: #111112; }
+  .dock { width: 100%; max-width: 1120px; min-width: 0; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-interactive-skill-map.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-interactive-skill-map id="map" selected="dom" progress='{"html":"done","js":"done","css":"learning"}'></dp-interactive-skill-map>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-interactive-skill-map");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const el = document.getElementById("map");
+
+  // 第二份示例数据：同一个组件换一张图，验证它是数据驱动的
+  const ANALYSIS = {
+    title: "数据分析入门路线",
+    nodes: [
+      { id: "sheet", title: "表格基础", needs: [], def: "用行、列和公式把零散数字整理成可以计算的表。", why: "多数分析的第一步，都是先把数据摆整齐。", checks: ["用公式算出每一类的小计", "做一张带筛选的明细表", "用数据透视表汇总一列"] },
+      { id: "sql", title: "查询语言", needs: ["sheet"], def: "用几行声明式语句，从大表里挑出、分组并汇总你要的数据。", why: "数据量一大，表格就打不开，查询是你和数据之间的通道。", checks: ["写一条带条件和排序的查询", "用分组算出每月总量", "把两张表按编号连起来"] },
+      { id: "stat", title: "统计思维", needs: ["sheet"], def: "用平均数、分布和误差，判断一个差异是真的还是碰巧。", why: "没有统计思维，图再好看也可能在讲一个偶然。", checks: ["说清平均数和中位数何时不同", "画出一组数据的分布直方图", "解释样本量为什么会影响结论"] },
+      { id: "clean", title: "数据清洗", needs: ["sql"], def: "处理缺失值、重复行和格式混乱，让数据可以被信任。", why: "分析的大半时间花在这里，这里出错，后面全错。", checks: ["找出并处理一列缺失值", "去掉重复记录并记下数量", "统一日期和金额的写法"] },
+      { id: "script", title: "脚本处理", optional: true, needs: ["sql"], def: "用脚本把重复的整理步骤写成一次运行。", why: "每周都要做的事，值得只做一次。", checks: ["读入一张表并统计行数", "写一个清洗函数并复用", "把结果导出成新表"] },
+      { id: "infer", title: "假设检验", optional: true, needs: ["stat"], def: "先设一个「没有差异」的假设，再看数据有多不支持它。", why: "它给「有没有效果」一个可复核的回答。", checks: ["说出原假设和备择假设", "对两组数据做一次检验", "把结果翻译成一句业务语言"] },
+      { id: "viz", title: "可视化", needs: ["clean", "stat"], def: "选对图形，把对比、趋势和构成一眼讲清。", why: "读者只给你几秒，图要替你说完重点。", checks: ["为趋势选折线、为对比选柱状", "去掉图里所有多余装饰", "给图加一句直接的标题结论"] },
+      { id: "model", title: "预测建模", optional: true, needs: ["clean", "infer"], def: "用历史数据拟合规律，再去预测还没发生的事。", why: "从描述过去走向估计未来，是分析的进阶方向。", checks: ["拆出训练集和测试集", "拟合一个最简单的基线模型", "用一个指标评估它好在哪"] },
+      { id: "story", title: "数据叙事", needs: ["viz"], def: "把发现串成有起承转合的一页纸，让人愿意据此行动。", why: "分析只有被采纳才产生价值。", checks: ["用一句话写出核心结论", "为结论配两张最有力的图", "向一位外行讲一遍并记录他的疑问"] },
+    ],
+  };
+
+  stage.on("topic", (v) => { el.data = v === "analysis" ? ANALYSIS : null; el.select(v === "analysis" ? "viz" : "dom"); });
+  stage.on("layout", (v) => el.setAttribute("orientation", v || "auto"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+
+  let run = 0;
+  stage.onReplay(async () => {
+    const id = ++run;
+    el.reset();
+    const web = !el.data;
+    const steps = web
+      ? [() => el.select("html"), () => el.setStatus("html", "done"), () => el.select("css"), () => el.setStatus("css", "learning"), () => el.select("fw"), () => el.setStatus("js", "done"), () => el.select("deploy"), () => el.clearSelection()]
+      : [() => el.select("sheet"), () => el.setStatus("sheet", "done"), () => el.select("sql"), () => el.setStatus("sql", "learning"), () => el.select("story"), () => el.clearSelection()];
+    for (const step of steps) {
+      if (id !== run) return;
+      step();
+      await wait(900);
+    }
+  });
+</script>
+</body>
+</html>
