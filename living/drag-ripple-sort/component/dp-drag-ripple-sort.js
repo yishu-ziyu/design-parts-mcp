@@ -500,7 +500,7 @@ function parseItems(raw) {
         id: String(entry.id ?? `item-${idx}`),
         title: String(entry.title ?? `条目 ${idx + 1}`),
         meta: entry.meta ? String(entry.meta) : "",
-        icon: entry.icon && ICONS[entry.icon] ? entry.icon : "layers",
+        icon: typeof entry.icon === "string" && Object.hasOwn(ICONS, entry.icon) ? entry.icon : "layers",
       }));
     }
   } catch {}
@@ -541,7 +541,8 @@ export class DpDragRippleSort extends HTMLElement {
   }
 
   disconnectedCallback() {
-    this._cleanupPointerListeners();
+    this._pendingCommit = null;
+    this._cancelActive(false);
     this._stopRaf();
     this._demoToken++;
   }
@@ -640,9 +641,10 @@ export class DpDragRippleSort extends HTMLElement {
       );
       el.dataset.index = String(idx);
       el.dataset.id = item.id;
+      const iconMarkup = Object.hasOwn(ICONS, item.icon) ? ICONS[item.icon] : ICONS.layers;
       el.innerHTML = `
         <span class="icon-wrap" aria-hidden="true">
-          <svg viewBox="0 0 24 24">${ICONS[item.icon] || ICONS.layers}</svg>
+          <svg viewBox="0 0 24 24">${iconMarkup}</svg>
         </span>
         <span class="copy">
           <span class="title">${escapeHtml(item.title)}</span>

@@ -16,7 +16,7 @@ const DEFAULT_CHROME_MAC = "/Applications/Google Chrome.app/Contents/MacOS/Googl
 
 // 159 个上墙组件的显式视觉角色表（诚实区分 headless / tool / material / standard）
 export const VISUAL_ROLES = {
-  // AI 交互 (59)
+  // AI 交互 (62)
   "context-meter#meter": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "ai-trace-view#top": { mode: "standard", tokens: ["surface", "ink", "muted", "accent", "line", "radius"] },
   "ai-trace-view#list": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
@@ -80,7 +80,7 @@ export const VISUAL_ROLES = {
   "image-gen-loading#reveal": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
   "message-bubbles#bubbles": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
 
-  // 基础控件 (33)
+  // 基础控件 (35)
   "drawably-controls#sketch": { mode: "standard", tokens: ["accent", "ink", "muted", "line", "surface", "surface-subtle", "error", "success", "font", "radius"] },
   "press-feedback#buttons": { mode: "standard", tokens: ["surface", "ink", "accent", "line", "radius"] },
   "essentials#segmented": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
@@ -118,7 +118,7 @@ export const VISUAL_ROLES = {
   "cascade-menu#menu": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
   "skeuo-buttons#buttons": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
 
-  // 反馈与手势 (15)
+  // 反馈与手势 (19)
   "essentials#toast": { mode: "standard", tokens: ["surface", "ink", "muted", "accent", "line", "radius"] },
   "triage#archive-collapse": { mode: "headless", tokens: [] },
   "drag-panel#panel": { mode: "standard", tokens: ["surface", "ink", "muted", "accent", "line", "radius"] },
@@ -140,7 +140,7 @@ export const VISUAL_ROLES = {
   "drag-ripple-sort#sort": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
   "elastic-entrances#enter": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
 
-  // 视觉与工具 (34)
+  // 视觉与工具 (43)
   "editorial-diagrams#diagram": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "link", "line", "radius", "font", "font-serif", "font-mono", "diagram-min"] },
   "carry-along#carry": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
   "type-landscape-stamp#stamp": { mode: "material", tokens: ["ink", "radius", "accent"] },

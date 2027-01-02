@@ -1116,9 +1116,13 @@ export class DpLayeredWaveLight extends HTMLElement {
   disconnectedCallback() {
     this._stopLoop();
     clearTimeout(this._replayTimer);
+    this._replayTimer = 0;
     this._mql?.removeEventListener?.("change", this._onMqlChange);
+    this._mql = null;
     this._ro?.disconnect();
+    this._ro = null;
     this._io?.disconnect();
+    this._io = null;
     this._destroyWebGL();
   }
 
@@ -1714,6 +1718,10 @@ export class DpLayeredWaveLight extends HTMLElement {
 
   _destroyWebGL() {
     this._stopLoop();
+    if (this._canvas && this._onContextLost) {
+      this._canvas.removeEventListener("webglcontextlost", this._onContextLost);
+      this._onContextLost = null;
+    }
     if (this._gl) {
       if (this._vao) this._gl.deleteVertexArray(this._vao);
       if (this._prog) this._gl.deleteProgram(this._prog);

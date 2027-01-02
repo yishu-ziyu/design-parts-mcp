@@ -2099,11 +2099,43 @@ class DpImageGenLoading extends HTMLElement {
     this._colorSyncCounter = 0;
 
     this._renderer = null;
+    this._onContextLost = null;
     this._ro = null;
     this._io = null;
     this._mql = null;
     this._onMqlChange = null;
     this._built = false;
+  }
+
+  _initRenderer() {
+    if (this._renderer || !this.$canvas) return;
+    if (this._onContextLost) {
+      this.$canvas.removeEventListener("webglcontextlost", this._onContextLost);
+      this._onContextLost = null;
+    }
+    try {
+      this._renderer = new GlRenderer(this.$canvas);
+      this._onContextLost = (e) => {
+        e.preventDefault();
+        if (this._onContextLost) {
+          this.$canvas.removeEventListener("webglcontextlost", this._onContextLost);
+          this._onContextLost = null;
+        }
+        this._renderer?.destroy();
+        this._renderer = null;
+        const fresh = document.createElement("canvas");
+        fresh.className = "stage-canvas";
+        fresh.setAttribute("aria-hidden", "true");
+        this.$canvas.replaceWith(fresh);
+        this.$canvas = fresh;
+        this._renderer = new Canvas2DRenderer(this.$canvas);
+        this._uploadScene();
+        this._requestFrame();
+      };
+      this.$canvas.addEventListener("webglcontextlost", this._onContextLost);
+    } catch {
+      this._renderer = new Canvas2DRenderer(this.$canvas);
+    }
   }
 
   _defaultsFor(patId) {
@@ -2121,19 +2153,25 @@ class DpImageGenLoading extends HTMLElement {
 
   connectedCallback() {
     if (!this._built) this._build();
+    this._mountTs = performance.now();
+    this._inView = true;
+    this._initRenderer();
     this._syncFromAttrs();
 
     if (typeof window !== "undefined" && window.matchMedia) {
+      this._mql?.removeEventListener?.("change", this._onMqlChange);
       this._mql = window.matchMedia("(prefers-reduced-motion: reduce)");
       this._onMqlChange = () => this._requestFrame();
       this._mql.addEventListener?.("change", this._onMqlChange);
     }
 
     if (typeof ResizeObserver !== "undefined") {
+      this._ro?.disconnect();
       this._ro = new ResizeObserver(() => this._requestFrame());
       this._ro.observe(this.$frame);
     }
     if (typeof IntersectionObserver !== "undefined") {
+      this._io?.disconnect();
       this._io = new IntersectionObserver((entries) => {
         this._inView = entries.some((e) => e.isIntersecting);
         if (this._inView) this._ensureLoop();
@@ -2150,8 +2188,16 @@ class DpImageGenLoading extends HTMLElement {
     if (this._raf) cancelAnimationFrame(this._raf);
     this._raf = 0;
     this._ro?.disconnect();
+    this._ro = null;
     this._io?.disconnect();
+    this._io = null;
     this._mql?.removeEventListener?.("change", this._onMqlChange);
+    this._mql = null;
+    this._onMqlChange = null;
+    if (this._onContextLost && this.$canvas) {
+      this.$canvas.removeEventListener("webglcontextlost", this._onContextLost);
+      this._onContextLost = null;
+    }
     this._renderer?.destroy();
     this._renderer = null;
   }
@@ -2343,14 +2389,7 @@ class DpImageGenLoading extends HTMLElement {
     this.$sliders = root.querySelector('[data-el="sliders"]');
     this.$live = root.querySelector('[data-el="live"]');
 
-    // 初始化 WebGL2（不可用时自动降级到 Canvas 2D）
-    try {
-      this._renderer = new GlRenderer(this.$canvas);
-    } catch {
-      this._renderer = new Canvas2DRenderer(this.$canvas);
-    }
-
-    // 事件绑定
+    // 事件绑定（渲染器在 connectedCallback 中统一初始化，保证重挂可重建）
     this.$btnRegen.addEventListener("click", () => this.regenerate());
     this.$btnRetry.addEventListener("click", () => this.replay());
     this.$btnPause.addEventListener("click", () => (this._paused ? this.resume() : this.pause()));

@@ -684,19 +684,28 @@ class DpSkeuoButtons extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
+    this._initialized = false;
     this._activeVariant = null;
     this._lastMessage = "";
     this._pulseTimer = null;
   }
 
   connectedCallback() {
-    this._render();
-    this._bindEvents();
+    if (!this._initialized) {
+      this._render();
+      this._bindEvents();
+      this._initialized = true;
+    }
     this._syncUI();
   }
 
   disconnectedCallback() {
-    if (this._pulseTimer) clearTimeout(this._pulseTimer);
+    if (this._pulseTimer) {
+      clearTimeout(this._pulseTimer);
+      this._pulseTimer = null;
+    }
+    this._activeVariant = null;
+    this.shadowRoot?.querySelectorAll(".btn.is-pressed").forEach((b) => b.classList.remove("is-pressed"));
   }
 
   attributeChangedCallback() {
@@ -749,6 +758,7 @@ class DpSkeuoButtons extends HTMLElement {
     this._activeVariant = variant;
     this._syncTelemetry();
     this._pulseTimer = setTimeout(() => {
+      this._pulseTimer = null;
       btn.classList.remove("is-pressed");
       this._activeVariant = null;
       const t = COPY[this.lang];

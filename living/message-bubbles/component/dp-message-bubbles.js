@@ -817,6 +817,7 @@ class DpMessageBubbles extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
+    this._initialized = false;
     this._messages = [];
     this._nextId = 1;
     this._meIdx = 0;
@@ -825,20 +826,48 @@ class DpMessageBubbles extends HTMLElement {
     this._springRaf = 0;
     this._matrixRaf = 0;
     this._replyTimer = null;
+    this._leaveTimers = new Map();
     this._typing = false;
   }
 
   connectedCallback() {
-    this._renderShell();
-    this._bindEvents();
-    this.resetThread();
+    if (!this._initialized) {
+      this._renderShell();
+      this._bindEvents();
+      this._initialized = true;
+      this.resetThread();
+    }
     this._syncUI();
   }
 
   disconnectedCallback() {
-    if (this._springRaf) cancelAnimationFrame(this._springRaf);
-    if (this._matrixRaf) cancelAnimationFrame(this._matrixRaf);
-    if (this._replyTimer) clearTimeout(this._replyTimer);
+    if (this._springRaf) {
+      cancelAnimationFrame(this._springRaf);
+      this._springRaf = 0;
+    }
+    for (const [row] of this._springs) row.style.transform = "";
+    this._springs.clear();
+    if (this._replyTimer) {
+      clearTimeout(this._replyTimer);
+      this._replyTimer = null;
+    }
+    this._stopTyping();
+    this._clearLeaveTimers(true);
+  }
+
+  _clearLeaveTimers(finalize = false) {
+    for (const [timer, { id, row }] of this._leaveTimers) {
+      clearTimeout(timer);
+      if (finalize) {
+        const curIdx = this._messages.findIndex((m) => m.id === id);
+        if (curIdx !== -1) this._messages.splice(curIdx, 1);
+        if (row?.isConnected) row.remove();
+      }
+    }
+    this._leaveTimers.clear();
+    if (finalize && this.shadowRoot?.querySelector(".thread")) {
+      this._recomputeGroups();
+    }
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
@@ -879,7 +908,12 @@ class DpMessageBubbles extends HTMLElement {
       clearTimeout(this._replyTimer);
       this._replyTimer = null;
     }
+    this._clearLeaveTimers(false);
     this._stopTyping();
+    if (this._springRaf) {
+      cancelAnimationFrame(this._springRaf);
+      this._springRaf = 0;
+    }
     this._springs.clear();
     const t = COPY[this.lang];
     this._meIdx = 0;
@@ -968,7 +1002,8 @@ class DpMessageBubbles extends HTMLElement {
     // Play material exit, then remove from flow and spring-settle messages above with stagger + bounce
     row.classList.add("is-leaving");
     const leaveMs = this.material === "light" ? 200 : 260;
-    setTimeout(() => {
+    const timer = setTimeout(() => {
+      this._leaveTimers.delete(timer);
       const curIdx = this._messages.findIndex((m) => m.id === id);
       if (curIdx === -1) return;
       const beforeRects = this._measureRows();
@@ -981,6 +1016,7 @@ class DpMessageBubbles extends HTMLElement {
       this._updateGradientSlices();
       this.dispatchEvent(new CustomEvent("dp-delete", { detail: { id }, bubbles: true, composed: true }));
     }, leaveMs);
+    this._leaveTimers.set(timer, { id, row });
   }
 
   _renderShell() {

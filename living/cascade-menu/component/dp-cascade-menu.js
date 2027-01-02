@@ -221,7 +221,7 @@ function renderItemIcon(item, isFolder) {
       </svg>
     `;
   }
-  const key = item.icon && ICON_PATHS[item.icon] ? item.icon : "dot";
+  const key = typeof item.icon === "string" && Object.hasOwn(ICON_PATHS, item.icon) ? item.icon : "dot";
   return `<svg class="icon" viewBox="0 0 18 18" fill="none" aria-hidden="true">${ICON_PATHS[key]}</svg>`;
 }
 

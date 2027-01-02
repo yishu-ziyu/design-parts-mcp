@@ -1196,6 +1196,7 @@ export class DpScrollCards extends HTMLElement {
     this._playing = false;
     this._rafScroll = 0;
     this._rafPlay = 0;
+    this._rafInit = 0;
     this._lastFrameTime = 0;
     this._lastMeasuredWidth = 0;
     this._lastMeasuredHeight = 0;
@@ -1210,6 +1211,18 @@ export class DpScrollCards extends HTMLElement {
   }
 
   connectedCallback() {
+    if (this._rafInit) {
+      cancelAnimationFrame(this._rafInit);
+      this._rafInit = 0;
+    }
+    if (this._rafScroll) {
+      cancelAnimationFrame(this._rafScroll);
+      this._rafScroll = 0;
+    }
+    this._ro?.disconnect();
+    this._lastMeasuredWidth = 0;
+    this._lastMeasuredHeight = 0;
+
     this._syncAttrs();
     this._buildShell();
     this._renderMode();
@@ -1230,7 +1243,9 @@ export class DpScrollCards extends HTMLElement {
     this._ro.observe(this._viewport);
 
     this._mediaReduce?.addEventListener?.("change", this._onMediaReduceChange);
-    requestAnimationFrame(() => {
+    this._rafInit = requestAnimationFrame(() => {
+      this._rafInit = 0;
+      if (!this.isConnected) return;
       this._measureLayout();
       if (this.hasAttribute("progress")) {
         const p = parseFloat(this.getAttribute("progress"));
@@ -1243,8 +1258,16 @@ export class DpScrollCards extends HTMLElement {
 
   disconnectedCallback() {
     this.pause();
-    if (this._rafScroll) cancelAnimationFrame(this._rafScroll);
+    if (this._rafScroll) {
+      cancelAnimationFrame(this._rafScroll);
+      this._rafScroll = 0;
+    }
+    if (this._rafInit) {
+      cancelAnimationFrame(this._rafInit);
+      this._rafInit = 0;
+    }
     this._ro?.disconnect();
+    this._ro = null;
     this._viewport?.removeEventListener("scroll", this._onScroll);
     this._viewport?.removeEventListener("wheel", this._onUserInterrupt);
     this._viewport?.removeEventListener("touchstart", this._onUserInterrupt);

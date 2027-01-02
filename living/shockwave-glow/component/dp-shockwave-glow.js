@@ -642,12 +642,20 @@ export class DpShockwaveGlow extends HTMLElement {
     this._waveWidth = 110; // 60 - 180 px
     this._dispersion = 45; // 0 - 100 %
     this._raf = 0;
+    this._dipTimer = 0;
     this._running = false;
     this._gl = null;
     this._prog = null;
+    this._vbo = null;
     this._texPage = null;
     this._texLines = null;
+    this._u = null;
     this._glFailed = false;
+    this._onContextLost = (e) => {
+      e.preventDefault();
+      this._stopAnim();
+      this._destroyWebGL();
+    };
     this._currentColors = PALETTES.aurora.light.map((c) => c.map((v) => v / 255));
     this._lastOrigin = { xRatio: 0.5, yRatio: 0.92, mode: "bottom" };
 
@@ -827,8 +835,12 @@ export class DpShockwaveGlow extends HTMLElement {
 
   _dipPill() {
     if (this._reducedMotion() || !this._pill) return;
+    clearTimeout(this._dipTimer);
     this._pill.classList.add("dip");
-    setTimeout(() => this._pill?.classList.remove("dip"), 90);
+    this._dipTimer = setTimeout(() => {
+      this._dipTimer = 0;
+      this._pill?.classList.remove("dip");
+    }, 90);
   }
 
   connectedCallback() {
@@ -845,7 +857,11 @@ export class DpShockwaveGlow extends HTMLElement {
   disconnectedCallback() {
     window.removeEventListener("keydown", this._onWindowKey);
     this._ro?.disconnect();
+    this._ro = null;
+    clearTimeout(this._dipTimer);
+    this._dipTimer = 0;
     this._stopAnim();
+    this._destroyWebGL();
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
@@ -1166,8 +1182,31 @@ export class DpShockwaveGlow extends HTMLElement {
     return { pageCanvas, linesCanvas };
   }
 
+  _destroyWebGL() {
+    if (this._canvas) {
+      this._canvas.removeEventListener("webglcontextlost", this._onContextLost, false);
+    }
+    const gl = this._gl;
+    if (gl && !gl.isContextLost()) {
+      if (this._texPage) gl.deleteTexture(this._texPage);
+      if (this._texLines) gl.deleteTexture(this._texLines);
+      if (this._vbo) gl.deleteBuffer(this._vbo);
+      if (this._prog) gl.deleteProgram(this._prog);
+    }
+    this._gl = null;
+    this._prog = null;
+    this._vbo = null;
+    this._texPage = null;
+    this._texLines = null;
+    this._u = null;
+    this._glFailed = false;
+  }
+
   _ensureWebGL(pw, ph, pageCanvas, linesCanvas) {
     if (this._glFailed) return false;
+    if (this._gl && this._gl.isContextLost()) {
+      this._destroyWebGL();
+    }
     if (this._canvas.width !== pw || this._canvas.height !== ph) {
       this._canvas.width = pw;
       this._canvas.height = ph;
@@ -1180,7 +1219,7 @@ export class DpShockwaveGlow extends HTMLElement {
       } catch {
         gl = null;
       }
-      if (!gl) {
+      if (!gl || gl.isContextLost()) {
         this._glFailed = true;
         return false;
       }
@@ -1198,6 +1237,8 @@ export class DpShockwaveGlow extends HTMLElement {
       const vs = compile(gl.VERTEX_SHADER, VERT_SRC);
       const fs = compile(gl.FRAGMENT_SHADER, FRAG_SRC);
       if (!vs || !fs) {
+        if (vs) gl.deleteShader(vs);
+        if (fs) gl.deleteShader(fs);
         this._glFailed = true;
         return false;
       }
@@ -1205,7 +1246,10 @@ export class DpShockwaveGlow extends HTMLElement {
       gl.attachShader(prog, vs);
       gl.attachShader(prog, fs);
       gl.linkProgram(prog);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        gl.deleteProgram(prog);
         this._glFailed = true;
         return false;
       }
@@ -1227,8 +1271,12 @@ export class DpShockwaveGlow extends HTMLElement {
         return tex;
       };
 
+      this._canvas.removeEventListener("webglcontextlost", this._onContextLost, false);
+      this._canvas.addEventListener("webglcontextlost", this._onContextLost, false);
+
       this._gl = gl;
       this._prog = prog;
+      this._vbo = buf;
       this._texPage = makeTex();
       this._texLines = makeTex();
       this._u = {
@@ -1251,6 +1299,10 @@ export class DpShockwaveGlow extends HTMLElement {
     const gl = this._gl;
     gl.viewport(0, 0, pw, ph);
     gl.useProgram(this._prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this._vbo);
+    const loc = gl.getAttribLocation(this._prog, "a_pos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this._texPage);
@@ -1275,7 +1327,10 @@ export class DpShockwaveGlow extends HTMLElement {
     this._canvas.classList.add("active");
 
     const tick = (now) => {
-      if (!this._running) return;
+      if (!this._running || !this._gl || this._gl.isContextLost()) {
+        this._stopAnim();
+        return;
+      }
       const t = clamp((now - start) / duration, 0, 1);
 
       // 平滑跟进深浅色切换（不硬切）
