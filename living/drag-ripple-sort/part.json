@@ -1,0 +1,127 @@
+{
+  "sort": {
+    "how": "拖拽某一项时，它立刻向侧边或上方抬起并微缩，原槽位收拢，绝不遮挡落点。落点处从中间长出一条细淡的指示线并随目标间隙滑动；指示线两侧的邻居按距离 n 产生 A × 0.7^n 的避让位移，并错开 24ms × n 触发弹簧，像水波一样从缝隙向外荡开。松手后所有条目弹簧落位；按 Esc 或拖出列表外自动取消并回弹归位。同时支持空格抓取 + 方向键重排与 Alt + 方向键快移。",
+    "params": {
+      "抬起形态": "纵向列表侧移 14px 并缩至 0.90；横向卡片栏上浮 28px 并缩至 0.94",
+      "落点线": "2px 圆头细线（约 20% 墨色），从中心向外展开，经过自身原位时不显示",
+      "邻居波纹": "偏移 A × 0.7^n（列表默认 A=8px，卡片栏 A=10px），逐项延迟 24ms × n",
+      "弹簧参数": "跟手 k=520/d=44，邻居波纹 k=360/d=29（约 0.25s 稳定），落位回弹 k=420/d=36",
+      "越界取消": "离开容器边缘 76px 或按 Escape 取消拖拽并弹簧复位"
+    },
+    "fit": "图层顺序、步骤编排、导航栏排序、工作流节点与快捷工具栏（4–12 项）的直接拖拽重排",
+    "avoid": "数百条需要虚拟滚动的长表格，或需要跨多个分组容器嵌套拖拽的树形大纲",
+    "status": "可参考",
+    "aliases": [
+      "拖拽排序",
+      "波纹避让排序",
+      "邻居波纹拖拽",
+      "drag ripple sort",
+      "drag to reorder",
+      "手势重排列表"
+    ],
+    "states": [
+      "静止待拖态",
+      "抬起跟手态",
+      "落点线与波纹扩散态",
+      "原位静默态",
+      "越界待取消态",
+      "键盘抓取挪位态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "Tab 聚焦条目后按 Space/Enter 抓取，方向键移动落点，Enter 确认，Esc 取消；也支持 Alt+方向键一步快移",
+      "读屏": "条目声明 aria-roledescription 与当前序号；抓取、移动目标位、确认落位与取消均通过 aria-live 播报",
+      "减弱动效": "关闭邻居波纹位移与弹簧过冲，仅保留清晰的落点指示线与直接落位"
+    },
+    "credit": "机制与参数思路参考 @Kubai087 的 Vibe Design Tips 第 005 期（https://vibedesign.tips/005-drag-ripple/）。全部组件代码、图标与示例文案均为原创自写。",
+    "code": "component/dp-drag-ripple-sort.js、stage/sort.html",
+    "stage": {
+      "page": "stage/sort.html",
+      "name": "波纹避让拖拽排序",
+      "problem": "反馈与手势",
+      "blurb": "拖动时条目侧移微缩不挡落点，缝隙长出细线并让两侧邻居按衰减波纹让开位置。",
+      "pitch": "普通拖拽排序往往把卡片盖在目标位置上、邻居要么纹丝不动要么生硬跳格。这个零件把物理反馈拆成四层：抬起避让、跟手落点线、衰减邻居波纹与可随时取消的弹簧落位。",
+      "contrast": {
+        "naive": "拖拽卡片紧贴原轨挡住插入线，邻居只在松手后瞬间跳位，中途想取消也不知道拖去哪儿。",
+        "better": "拖拽项微缩抬开让出视线，落点细线从中间展开，越近的邻居让得越早越远，按 Esc 或拖出边界即可弹簧撤回。"
+      },
+      "tryIt": "按住任意一行上下拖动，观察落点线两侧的邻居如何逐层让开；也可以拖到框外或按 Esc 取消，或在右侧切到横向卡片栏体验。",
+      "sounds": [],
+      "formula": "offset(n) = side * A * 0.7^n\ndelay(n)  = 24ms * n\n/* 自身原位 gap === dragIdx 时隐去落点线且零波纹 */",
+      "principles": "全程只改 transform 不触发布局重排；跟手、抬起与落位各用独立弹簧刚度；减弱动效时只留落点线。",
+      "scenarios": [
+        "修图与音频处理链路的图层/滤镜排序",
+        "顶部快捷卡片栏或底部 Dock 图标重排",
+        "待办优先级与多步任务清单调序"
+      ],
+      "verbs": [
+        "拖动",
+        "按压"
+      ],
+      "height": 560,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-drag-ripple-sort",
+        "file": "component/dp-drag-ripple-sort.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-drag-ripple-sort.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-drag-ripple-sort.js\"></script>",
+        "usage": "<dp-drag-ripple-sort{{attrs}}></dp-drag-ripple-sort>",
+        "attrMap": {
+          "layout": "layout",
+          "ripple": "ripple",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "layout",
+          "label": "排列方向",
+          "type": "select",
+          "value": "list",
+          "options": [
+            {
+              "value": "list",
+              "label": "纵向列表"
+            },
+            {
+              "value": "dock",
+              "label": "横向卡片栏"
+            }
+          ]
+        },
+        {
+          "name": "ripple",
+          "label": "波纹幅度 (px)",
+          "type": "range",
+          "value": 8,
+          "min": 4,
+          "max": 18,
+          "step": 2
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

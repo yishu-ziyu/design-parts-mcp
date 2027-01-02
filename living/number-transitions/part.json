@@ -1,0 +1,119 @@
+{
+  "modes": {
+    "how": "将 6 种数字变化动效（滚轮 Odometer、插值递增 Count up、拆位滑入 Slide、弹跳缩放 Pop、模糊切换 Blur morph、翻牌 Flip）接入同一个实时数值源，以单条 requestAnimationFrame 循环同步驱动。全卡采用 tabular-nums 等宽数字与 Intl.NumberFormat 格式化；增减、跨格式跃迁或连续快速点击时，6 种动效均可中途无缝打断并从当前状态平滑接续，同屏直观看清适用场景与手感差异。",
+    "params": {
+      "滚轮 Odometer": "700ms back-out (c=0.66)，个位先行向左错峰 45ms，上下 18% 遮罩渐隐，符号稳立不动",
+      "插值递增 Count up": "1200ms expo-out (1 - 2^-10t)，每帧按精度取整，底部进度条同曲线联动",
+      "拆位滑入 Slide": "380ms cubic-bezier(0.4, 0, 0.2, 1)，仅变化位滑动 70% 槽高并伴 2px 轻模糊",
+      "弹跳缩放 Pop": "420ms 阻尼余弦 s = 1 + 0.3(1-u)cos(1.25πu)，计数 70% 跟随，600ms 描边波扩至 2.1×",
+      "模糊切换 Blur morph": "460ms 6px 柔焦重叠 50%（0.94 退 / 1.06 进），超 10,000 自动切换紧凑格式如 10.4K",
+      "翻牌 Flip": "560ms perspective(300px)，前半程顶叶 -90deg 暗化 45%，后半程底叶 back-out (c=0.45) 落下"
+    },
+    "fit": "为余额、报表、步进器、点赞计数、紧凑缩写和倒计时挑选匹配的数字变化动效，或在设计评审时同屏比对六种手感",
+    "avoid": "每秒刷新多次的高频读数（如上传速度、毫秒计时、滚动像素）和密集数据大表不要加动效，仅保留 tabular-nums 即可",
+    "status": "可参考",
+    "aliases": [
+      "数字变化动效",
+      "数字滚动对比",
+      "翻牌计数",
+      "数字过渡六种",
+      "number transitions",
+      "odometer flip morph"
+    ],
+    "states": [
+      "六种同屏静止态",
+      "上升递增过渡态",
+      "下降递减过渡态",
+      "跨格式跃迁态（千分位 ↔ 紧凑 K）",
+      "0.5× 慢放观察态",
+      "中途打断无缝续接态",
+      "减弱动效（直接更新）"
+    ],
+    "a11y": {
+      "键盘": "增减按钮、跨格式按钮、随机按钮、倍速切换与每张单卡重播均可 Tab 聚焦并用回车或空格触发",
+      "读屏": "统一在 aria-live=\"polite\" 区域播报最终数值与涨跌差值；滚轮列、翻牌半叶等动画节点标记 aria-hidden 且不可误选中复制",
+      "减弱动效": "开启 reduced-motion 或系统 prefers-reduced-motion: reduce 时关闭滚动、翻转、滑动、缩放与模糊，数值即时落定"
+    },
+    "credit": "六种数字变化方式、适用场景判断矩阵与时长/缓动公式参考 Vibe Design Tips 035（作者 @Kubai087，https://vibedesign.tips/035-number-transitions/）。组件代码、同屏对照台、翻牌与轮廓波绘制及示例文案全部原创自写。",
+    "code": "component/dp-number-transitions.js、stage/modes.html",
+    "stage": {
+      "page": "stage/modes.html",
+      "name": "数字变化六种动效对照台",
+      "problem": "视觉与工具",
+      "blurb": "滚轮、插值递增、拆位滑入、弹跳缩放、模糊切换、翻牌六种数字动效同屏并排，一键增减或跨格式对比手感。",
+      "pitch": "不是所有数字都该用同一种动画。谁改了数字、往哪边变、格式变没变，决定了它该滚轮、插值、滑入、弹跳、模糊还是翻牌。点一下增减或跨格式，六种机制同一帧响应，差异立现。",
+      "contrast": {
+        "naive": "全站数字要么一帧硬切让人漏看变化，要么不管余额、点赞还是紧凑缩写全塞同一个从零数上去的计数动画。",
+        "better": "按来源与格式匹配六种专门动效，配合 tabular-nums 等宽防抖与可中断 rAF 引擎，快点连按依然顺滑不跳位。"
+      },
+      "tryIt": "先点「+1」和「+100」看局部进位与整行响应，再点「跨格式」看 9,980 跳到 10.4K 时模糊切换为何比滚轮更自然，也可切 0.5× 慢放细看翻牌遮光。",
+      "sounds": [],
+      "formula": "/* back-out (滚轮 c=0.66 / 翻牌底叶 c=0.45) */\np = 1 + (c + 1)(t - 1)^3 + c(t - 1)^2;\n/* expo-out (插值递增 1200ms) */\np = 1 - 2^(-10 * t);\n/* 阻尼余弦 (弹跳缩放 420ms) */\ns = 1 + 0.3 * (1 - u) * cos(1.25 * pi * u);",
+      "principles": "用户自己点出来的反馈要短（滑入 380ms、弹跳 420ms）；外部推送或汇总可稍长（滚轮 700ms、插值 1200ms）；格式变化用模糊切换，高频与大表只用等宽数字不加动画。",
+      "scenarios": [
+        "金融余额、数据看板、购物车步进器、互动计数与倒计时的动效选型",
+        "设计规范文档中并排展示数字变化模式与 tabular-nums 防抖效果",
+        "验证连续快速更新与跨千分位/紧凑格式时的无缝打断表现"
+      ],
+      "verbs": [
+        "悬停",
+        "按压"
+      ],
+      "height": 640,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-number-transitions",
+        "file": "component/dp-number-transitions.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-number-transitions.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-number-transitions.js\"></script>",
+        "usage": "<dp-number-transitions{{attrs}} value=\"1248\"></dp-number-transitions>",
+        "attrMap": {
+          "value": "value",
+          "speed": "speed",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "speed",
+          "label": "播放倍率",
+          "type": "select",
+          "value": "1",
+          "options": [
+            {
+              "value": "1",
+              "label": "1× 正常"
+            },
+            {
+              "value": "0.5",
+              "label": "0.5× 慢放"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

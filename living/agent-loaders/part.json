@@ -1,0 +1,216 @@
+{
+  "loaders": {
+    "how": "用一条等弧长重采样为 240 点的闭合数学曲线承载 AI Agent 全部运行状态：底轨以 16% 墨色不透明混色铺满全轨，光首沿等弧长匀速推进并从 2.8u 渐宽至 5.2u、色阶按 s^1.6 渐深；状态在思考、检索、工具调用、写入、等待间切换时，曲线逐点 520ms 缓出变形，速率与自转按帧平滑逼近不跳帧；进入完成或异常态时，轨迹 240ms 淡出，140ms 起逐笔绘出对勾或带阻尼轻抖的叉号。",
+    "params": {
+      "坐标系": "64×64 逻辑方框（半径 ≤ 25.5u，2×~3× 像素密度）",
+      "重采样点数": "240 等弧长点，任意状态与曲线族直接逐点变形",
+      "思考 / 检索 / 工具调用 / 写入 / 等待": "速率 60 / 82 / 96 / 72 / 26 u/s，自转 0 / 0.42 / 0.90 / 0.22 / 0 rad/s",
+      "尾迹与导轨": "导轨 2.8u（16% 不透明混色），光首 5.2u（s^1.1 渐宽、s^1.6 渐深）",
+      "状态变形与终态": "变形 520ms cubic-out；终态淡出 240ms、落笔 420ms、叉号阻尼抖动 1.6·sin(14πt)·e^(-7t)",
+      "曲线族": "玫瑰线、双纽线、万花尺、超椭圆、波纹环、月相、三体轨、进动轨、洛伦兹、极简环（10 套）"
+    },
+    "fit": "AI Agent 对话底栏、多步任务进度条、后台作业状态指示与设计评审选型，用一个克制的单色图形区分思考、检索、工具调用、写入、等待与完成/异常",
+    "avoid": "需要精确百分比进度条的文件传输或长耗时批处理；同时在单屏平铺超过十余个高频动画指示器的密集表格",
+    "status": "可参考",
+    "aliases": [
+      "AI 状态加载器",
+      "Agent 加载动画",
+      "单曲线变形指示器",
+      "思考检索工具调用动画",
+      "agent loaders",
+      "morphing curve loader"
+    ],
+    "states": [
+      "思考（平静基准形态）",
+      "检索（扩展扫描形态）",
+      "工具调用（高频提速自转）",
+      "写入（顺滑长尾输出）",
+      "等待（低频淡轨待确认）",
+      "完成（淡出逐笔绘勾）",
+      "异常（绘叉并阻尼轻抖）",
+      "全态并排对比与减弱动效静止态"
+    ],
+    "a11y": {
+      "键盘": "状态标签支持左右方向键与 Home/End 切换；视图切换、曲线族按钮、演练与确认按钮均为原生 button，参数滑块为原生 range",
+      "读屏": "实时状态条设置 role=status 与 aria-live=polite 播报当前阶段语义文案，全部 canvas 均设 aria-hidden=true",
+      "减弱动效": "系统 prefers-reduced-motion 或 reduced-motion 属性下静止停帧、跳过变形与逐笔动画、关闭文字扫光，直接呈现当前态图形与终态记号"
+    },
+    "credit": "机制与参数思路源自 Vibe Design Tips 031（@Kubai087，https://vibedesign.tips/031-agent-loaders/）；全部曲线数学算法、画布渲染器、交互组件源码与中文语义示例均由本库原创自写，零第三方依赖。",
+    "code": "component/dp-agent-loaders.js、stage/loaders.html",
+    "stage": {
+      "page": "stage/loaders.html",
+      "name": "AI Agent 单曲线多态加载器",
+      "problem": "AI 交互",
+      "blurb": "一套等弧长变形曲线承接思考、检索、工具调用、写入、等待与完成/异常，内置 10 种曲线族与全态并排对比。",
+      "pitch": "别再用同一个转圈应付 AI 的所有阶段，也别在每一步硬切不同图标。一条连续变形的闭合轨迹就能让用户一眼分辨 Agent 是在推理、调工具还是停下来等你拍板，且只靠单色墨迹自然融入任意浅深主题。",
+      "contrast": {
+        "naive": "全过程一个通用转圈，或者每步换一张静态图标，用户分不清 Agent 是在思考、执行工具还是卡在等待确认。",
+        "better": "统一 240 点闭合曲线按状态连续变形并改变速率、自转与导轨明度，终态落笔绘勾或轻抖叉号，一眼可读且视觉零跳变。"
+      },
+      "tryIt": "依次点选「思考 → 检索 → 工具调用 → 写入 → 等待 → 完成 / 异常」观察 520ms 连续变形与逐笔落墨；点「全态对比」同屏检视七态节奏，或切「月相 / 三体轨 / 进动轨 / 洛伦兹」换一套数学性格。",
+      "sounds": [],
+      "formula": "/* 任意闭合曲线等弧长重采样 N=240 点后逐点变形 */\np[i] = lerp(from[i], to[i], easeOutCubic(morphT));\n/* 不透明表面混色，避免圆端叠加结珠 */\ntone = guide * 0.16 + (1 - guide * 0.16) * (s ** 1.6);\nwidth = 2.8 + 2.4 * (s ** 1.1);\n/* 异常叉号阻尼轻抖 */\nshakeX = 1.6 * sin(2 * PI * 7 * t) * exp(-7 * t);",
+      "principles": "一个产品只选定一套曲线族贯穿全部 Agent 进度位；颜色坚持单色墨迹与背景不透明混色，只在异常文案用红；所有可见画布共享单一 rAF 循环并在离屏或静止时停帧省电。",
+      "scenarios": [
+        "AI 编程与工作流 Agent 对话底栏的实时运行状态指示",
+        "多步工具调用与审批卡切换时的连续视觉过渡",
+        "设计团队为产品选定专属 Agent 动效性格与节奏参数"
+      ],
+      "verbs": [
+        "按压",
+        "转场"
+      ],
+      "height": 680,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-agent-loaders",
+        "file": "component/dp-agent-loaders.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-agent-loaders.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-agent-loaders.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-agent-loaders.js';",
+        "usage": "<dp-agent-loaders{{attrs}}></dp-agent-loaders>\n<script type=\"module\">\n  const el = document.querySelector('dp-agent-loaders');\n  el.setState('tooling');\n  el.setFamily('rose');\n  el.addEventListener('dp-state-change', (e) => console.log(e.detail.state));\n</script>",
+        "attrMap": {
+          "state": "state",
+          "family": "family",
+          "layout": "layout",
+          "pace": "pace",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "state",
+          "label": "运行状态",
+          "type": "select",
+          "value": "thinking",
+          "options": [
+            {
+              "value": "thinking",
+              "label": "思考"
+            },
+            {
+              "value": "searching",
+              "label": "检索"
+            },
+            {
+              "value": "tooling",
+              "label": "工具调用"
+            },
+            {
+              "value": "writing",
+              "label": "写入"
+            },
+            {
+              "value": "waiting",
+              "label": "等待"
+            },
+            {
+              "value": "done",
+              "label": "完成"
+            },
+            {
+              "value": "error",
+              "label": "异常"
+            }
+          ]
+        },
+        {
+          "name": "family",
+          "label": "曲线风格",
+          "type": "select",
+          "value": "rose",
+          "options": [
+            {
+              "value": "rose",
+              "label": "玫瑰线"
+            },
+            {
+              "value": "lemniscate",
+              "label": "双纽线"
+            },
+            {
+              "value": "spirograph",
+              "label": "万花尺"
+            },
+            {
+              "value": "superellipse",
+              "label": "超椭圆"
+            },
+            {
+              "value": "ripple",
+              "label": "波纹环"
+            },
+            {
+              "value": "moon",
+              "label": "月相"
+            },
+            {
+              "value": "three-bodies",
+              "label": "三体轨"
+            },
+            {
+              "value": "precession",
+              "label": "进动轨"
+            },
+            {
+              "value": "lorenz",
+              "label": "洛伦兹"
+            },
+            {
+              "value": "circle",
+              "label": "极简环"
+            }
+          ]
+        },
+        {
+          "name": "layout",
+          "label": "版式",
+          "type": "select",
+          "value": "single",
+          "options": [
+            {
+              "value": "single",
+              "label": "单态聚焦"
+            },
+            {
+              "value": "compare",
+              "label": "全态对比"
+            }
+          ]
+        },
+        {
+          "name": "pace",
+          "label": "节奏倍率",
+          "type": "range",
+          "value": 1,
+          "min": 0.4,
+          "max": 2,
+          "step": 0.05,
+          "unit": "×"
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

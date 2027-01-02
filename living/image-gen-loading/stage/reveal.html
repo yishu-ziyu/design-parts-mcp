@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 生图点阵等待与显影 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px 12px; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-image-gen-loading.js"></script>
+</head>
+<body>
+<dp-image-gen-loading id="demo" pattern="fbm" reveal="halftone" aspect="4:3" wait="2200"></dp-image-gen-loading>
+<script type="module">
+  await customElements.whenDefined("dp-image-gen-loading");
+  const el = document.getElementById("demo");
+  stage.on("pattern", (v) => el.setAttribute("pattern", v));
+  stage.on("reveal", (v) => el.setAttribute("reveal", v));
+  stage.on("aspect", (v) => el.setAttribute("aspect", v));
+  stage.on("wait", (v) => el.setAttribute("wait", v));
+  stage.on("locale", (v) => el.setAttribute("locale", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.regenerate());
+</script>
+</body>
+</html>

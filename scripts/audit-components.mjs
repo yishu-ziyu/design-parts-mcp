@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// audit-components.mjs — Studio 141 组件自动化质检（零新增 npm 依赖）。
+// audit-components.mjs — Studio 159 组件自动化质检（零新增 npm 依赖）。
 // 默认跑静态源码与数据契约检查；加 --render 时复用 server/serve.js + Node 22 原生 WebSocket 驱动本机 Chrome CDP 实测渲染、双视口双主题与陌生主题换肤。
 // 用法：
 //   node scripts/audit-components.mjs
@@ -14,7 +14,7 @@ import { startServer } from "../server/serve.js";
 
 const DEFAULT_CHROME_MAC = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-// 141 个上墙组件的显式视觉角色表（诚实区分 headless / tool / material / standard）
+// 159 个上墙组件的显式视觉角色表（诚实区分 headless / tool / material / standard）
 export const VISUAL_ROLES = {
   // AI 交互 (59)
   "context-meter#meter": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
@@ -76,6 +76,9 @@ export const VISUAL_ROLES = {
   "token-flow#sankey": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "tool-calls-network#devtools": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
   "trace-waterfall#spans": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
+  "agent-loaders#loaders": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "image-gen-loading#reveal": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "message-bubbles#bubbles": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
 
   // 基础控件 (33)
   "drawably-controls#sketch": { mode: "standard", tokens: ["accent", "ink", "muted", "line", "surface", "surface-subtle", "error", "success", "font", "radius"] },
@@ -112,6 +115,8 @@ export const VISUAL_ROLES = {
 
   "pause-plan-card#pause": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
   "grad-nav-hover#nav": { mode: "standard", tokens: ["surface", "ink", "muted", "accent", "line", "radius", "font"] },
+  "cascade-menu#menu": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "skeuo-buttons#buttons": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
 
   // 反馈与手势 (15)
   "essentials#toast": { mode: "standard", tokens: ["surface", "ink", "muted", "accent", "line", "radius"] },
@@ -130,6 +135,10 @@ export const VISUAL_ROLES = {
   "skeleton#loader": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius"] },
 
   "rubber-band-drawer#drawer": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "line", "accent", "radius", "font"] },
+  "card-delete-fx#delete": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "scroll-cards#scroll": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "drag-ripple-sort#sort": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "elastic-entrances#enter": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
 
   // 视觉与工具 (34)
   "editorial-diagrams#diagram": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "link", "line", "radius", "font", "font-serif", "font-mono", "diagram-min"] },
@@ -166,6 +175,15 @@ export const VISUAL_ROLES = {
   "middle-truncate#list": { mode: "standard", tokens: ["ink", "font"] },
   "lenticular-card#flip": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
   "cube-motion-timing#compare": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "glasswork-lens#lens": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "pro-threads#threads": { mode: "material", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "layered-wave-light#wave": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "ascii-dither#filter": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "shockwave-glow#glow": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "book-flip-cards#books": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "holo-flip-card#card": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "ring-depth-cards#ring": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
+  "number-transitions#modes": { mode: "standard", tokens: ["surface", "surface-subtle", "ink", "muted", "accent", "line", "radius", "font"] },
 };
 
 // 禁止出现在组件运行时源码（剥离注释后）中的演示业务词与虚构人名

@@ -1,0 +1,147 @@
+{
+  "enter": {
+    "how": "将「生硬默认入场」与「弹性分层入场」左右同屏并排，统一时间轴同步播放。弹性一侧按元素体量与触发方向计算 transform-origin、轴向压扁与位移偏移，采用带可控微过冲的 cubic-bezier / 弹簧曲线；不透明度以位移一半的时长提前落定，内部内容与列表行滞后 24–36ms 错峰跟进，并在底部绘制实时位移曲线与游标，支持 0.25×/0.5×/1× 慢放与滑块现场微调。",
+    "params": {
+      "卡片入场": "320ms 弹簧过冲 +5.0%，起态 translateY(8px) scale(0.94)，不透明度 140ms 先成，背景轻退 scale(0.97)",
+      "按钮菜单": "origin 贴触发角，起态 translateY(-6px) scale(0.96, 0.86)，360ms cubic-bezier(0.2, 1.45, 0.35, 1)（+6.6% 过冲），不透明度 170ms",
+      "徽章提醒": "origin 贴停靠边，起态 translateY(-10px) scale(0.94, 0.90)，340ms 微弹落位，既有徽章同曲线顺滑让位",
+      "列表错峰": "逐行 translateY(8px) + blur(3px) 清晰上浮，280ms cubic-bezier(0.22, 1, 0.36, 1)，行间错峰 32ms（上限 5 项）",
+      "生硬对照": "240ms ease-out，中心缩放 0.96，无压扁、无方向原点、无内容错峰",
+      "慢放倍率": "1× / 0.5× / 0.25×，支持随时打断重播"
+    },
+    "fit": "为弹层、菜单、通知徽章、卡片与列表制定产品级入场动效规范，或在设计评审时直观对比参数差异",
+    "avoid": "全屏路由切换和大面积抽屉不要使用过冲弹跳；高频刷新数据行不要叠加模糊与错峰延迟",
+    "status": "可参考",
+    "aliases": [
+      "弹性入场",
+      "入场动效对照",
+      "微过冲动效",
+      "错峰入场",
+      "elastic entrances",
+      "spring entrance compare"
+    ],
+    "states": [
+      "卡片入场对照",
+      "按钮菜单入场对照",
+      "徽章提醒让位对照",
+      "列表错峰柔焦对照",
+      "0.25× 慢放检视态",
+      "参数微调已改动（可重置）",
+      "减弱动效（仅淡入）"
+    ],
+    "a11y": {
+      "键盘": "元素类型标签组支持左右方向键与 Home/End；倍速按钮、重播按钮、重置按钮与参数滑块均可 Tab 聚焦操作",
+      "读屏": "状态区使用 aria-live=\"polite\" 播报当前对照类型、倍率与重播动作；演示装饰卡片标记 aria-hidden 避免重复朗读",
+      "减弱动效": "开启 reduced-motion 或系统 prefers-reduced-motion: reduce 时移除压扁、位移、模糊、错峰与过冲，仅做短促淡入"
+    },
+    "credit": "入场五原则、过冲曲线与微调思路参考 Vibe Design Tips 027（作者 @Kubai087，https://vibedesign.tips/027-elastic-entrances/）。组件代码、对照界面、曲线绘制与示例文案全部原创自写，未复制原站源码或素材。",
+    "code": "component/dp-elastic-entrances.js、stage/enter.html",
+    "stage": {
+      "page": "stage/enter.html",
+      "name": "弹性入场动效对照台",
+      "problem": "反馈与手势",
+      "blurb": "微弹性、压扁方向、错峰柔焦与生硬默认左右同播，支持 0.25× 慢放与曲线实时微调。",
+      "pitch": "好入场不是多加一个淡入，而是方向、压扁、透明度节奏和层间滞后配合的结果。打开 0.25× 慢放，看清卡片、按钮菜单、徽章和列表在默认写法与弹性写法下每一帧的差别。",
+      "contrast": {
+        "naive": "所有组件都用同一条 240ms 平淡缓动，从原地硬显出来，没有触发方向也没有内外层次。",
+        "better": "按元素体量给克制过冲，从触发边缘压扁弹出，透明度提前落定，内容滞后错峰跟进，邻居同曲线让位。"
+      },
+      "tryIt": "切到 0.25× 慢放并点「重播」，依次切换卡片、按钮、徽章、列表，再拖下方滑块看曲线峰值变化。",
+      "sounds": [],
+      "formula": "/* 触发边压扁 + 透明度先于位移完成 */\ntransform-origin: top left;\nfrom: translateY(-6px) scale(0.96, 0.86) -> to: none;\ntransform: 360ms cubic-bezier(0.2, 1.45, 0.35, 1); /* +6.6% */\nopacity:   170ms ease-out; /* 位移时长的一半 */\ncontent delay: +28ms; list stagger: i * 32ms;",
+      "principles": "小浮层可微弹、大面板少弹、文字和背景绝不弹；透明度先到齐再等形态回落；容器先动内容后跟，层间微弱滞后才有物理弹性。",
+      "scenarios": [
+        "梳理产品动效规范并确定菜单、弹层与列表的默认入场曲线",
+        "评审与验收时用 0.25× 慢放向团队展示普通淡入与弹性入场的差异",
+        "现场微调过冲幅度、压扁比例与错峰延迟后直接复用参数"
+      ],
+      "verbs": [
+        "按压",
+        "转场"
+      ],
+      "height": 680,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-elastic-entrances",
+        "file": "component/dp-elastic-entrances.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-elastic-entrances.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-elastic-entrances.js\"></script>",
+        "usage": "<dp-elastic-entrances{{attrs}}></dp-elastic-entrances>",
+        "attrMap": {
+          "kind": "kind",
+          "speed": "speed",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "kind",
+          "label": "元素类型",
+          "type": "select",
+          "value": "card",
+          "options": [
+            {
+              "value": "card",
+              "label": "卡片"
+            },
+            {
+              "value": "button",
+              "label": "按钮菜单"
+            },
+            {
+              "value": "badge",
+              "label": "徽章提醒"
+            },
+            {
+              "value": "list",
+              "label": "列表错峰"
+            }
+          ]
+        },
+        {
+          "name": "speed",
+          "label": "播放倍率",
+          "type": "select",
+          "value": "1",
+          "options": [
+            {
+              "value": "1",
+              "label": "1× 正常"
+            },
+            {
+              "value": "0.5",
+              "label": "0.5× 半速"
+            },
+            {
+              "value": "0.25",
+              "label": "0.25× 慢放"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

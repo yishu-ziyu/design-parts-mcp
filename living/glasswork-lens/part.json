@@ -1,0 +1,221 @@
+{
+  "lens": {
+    "how": "完整移植 MIT 开源项目 kubai087/glasswork 的四套核心机制：一是浅/深双态液态玻璃材质与 9 层内阴影高光斜面（不靠高模糊糊白，而是 2px 轻模糊叠加高饱和与亮度提拉/压暗）；二是厚边缘向内折射与 RGB 三通道色散，按圆角矩形距离场沿内法线做 (1 - depth)^power 衰减弯折，内置 WebGL2 实时折射着色器（跨 Chrome / Safari / Firefox）与九宫格 SVG feDisplacementMap 透镜引擎；三是 5×3 网格去极值采样背后亮度，带 ±0.05 滞回区间自动切换浅玻深墨与深玻浅墨，并用 16 步二分计算 WCAG 4.5:1 对比度最低底色保底；四是一键导出当前参数对应的生产级 CSS 片段。",
+    "params": {
+      "浅色玻璃": "tint #ffffff、薄/浓 6%–22%、blur 2px、saturate 180%、brightness 1.06、multiply 混合",
+      "深色玻璃": "tint #1e1e22、薄/浓 16%–38%、blur 2px、saturate 160%、brightness 0.80、plus-lighter 混合",
+      "棱边厚度 (rim)": "8–80 px（默认 40 px，窄元素按短边自动收窄保留平直中心）",
+      "折射强度 (edge)": "0–2.2×（默认 1.1×，衰减指数 power = 2.6）",
+      "边缘色散 (dispersion)": "0–35%（默认 15%，红通道多弯、蓝通道少弯）",
+      "自适应采样": "5×3 网格（丢弃最亮 2 点与最暗 2 点），阈值 0.5 ± 0.05 滞回，WCAG AA 4.5:1 保底"
+    },
+    "fit": "需要厚玻璃质感与光学折射反馈的悬浮面板、工具胶囊、播放控件、设计材质调参台，以及需要在复杂明暗背景上自动保证文字可读性的玻璃浮层",
+    "avoid": "纯信息密集的长表格或表单正文区域；同屏超过 4–6 块大面积实时折射玻璃会增加 GPU 像素采样开销；低对比度极简扁平风格不适合强棱边色散",
+    "status": "可参考",
+    "aliases": [
+      "厚边缘液态玻璃",
+      "glasswork",
+      "折射液态玻璃",
+      "自适应墨色玻璃",
+      "液态玻璃调参台",
+      "liquid glass refraction"
+    ],
+    "states": [
+      "浅玻深墨（亮背景）",
+      "深玻浅墨（暗背景）",
+      "拖动实时折射与换墨",
+      "滑块调参无延迟跟手",
+      "展开或复制 CSS 片段",
+      "减弱动效静态落位"
+    ],
+    "a11y": {
+      "键盘": "两块玻璃均支持 Tab 聚焦、方向键 12px 微调、Shift+方向键 28px 加速、Home 键复位；所有底图、预设、滑块与操作按钮均为原生可聚焦控件",
+      "读屏": "画布与滤镜节点标记 aria-hidden；分组按钮带 role=group 与 aria-pressed；展开代码区同步 aria-expanded",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性：暂停深海流光背景动画、关闭材质过渡与重播滑行，保留实时折射与自适应对比度"
+    },
+    "credit": "核心液态玻璃材质（glass.css）、九宫格棱边折射（lens.js）、WebGL2 折射着色器（refract.js）与背景亮度自适应采样（adapt.js）移植自 MIT 开源项目 kubai087/glasswork（https://github.com/kubai087/glasswork，Copyright (c) 2026 Kubai087，详见同目录 LICENSE）。严格遵循上游 NOTICE，未搬运任何 Apple macOS 壁纸图片或视频，演示底图全部改由纯 Canvas 程序化原创绘制。",
+    "code": "component/dp-glasswork-lens.js、stage/lens.html",
+    "stage": {
+      "page": "stage/lens.html",
+      "name": "厚边缘液态玻璃透镜",
+      "problem": "视觉与工具",
+      "blurb": "拖动厚边缘玻璃块跨过明暗底图：棱边真实弯折色散，文字按背后亮度自动切换深浅墨色并一键复制 CSS。",
+      "pitch": "把普通的半透明毛玻璃升级为具备物理厚度的液态玻璃：棱边向内弯折并带红蓝色散，中心保持清晰，且能按背后画面明暗自动切换深浅墨色、守住 4.5:1 可读对比度，调完参数直接复制生产 CSS。",
+      "contrast": {
+        "naive": "只写 backdrop-filter: blur(16px) 加固定白色半透明底，整块均匀发灰发糊，移到深色背景时黑字看不清，边缘也没有玻璃厚度感。",
+        "better": "2px 轻模糊叠加提饱和、9 层内阴影高光斜面、沿圆角距离场衰减的棱边折射与色散，再配 5×3 背景亮度采样与 4.5:1 对比度兜底，让玻璃清澈且处处可读。"
+      },
+      "tryIt": "按住玻璃块在「高对比排版」中线左右拖动，看它跨过明暗边界自动切换深浅墨色；再切到「几何海报」或「厚切」预设，把色散拉到 25% 观察边缘红青棱光，最后点「复制 CSS」导出当前材质代码。",
+      "sounds": [],
+      "formula": "/* 棱边内弯与三通道色散（lens.js & refract.js 同源公式） */\ndepth = clamp(-sdRoundedBox(local, hb, r) / rim, 0, 1);\namount = edge * rim * pow(1 - depth, power);\nR = sample(p + inward * amount * (1 + dispersion));\nG = sample(p + inward * amount);\nB = sample(p + inward * amount * (1 - dispersion));\n\n/* 背后亮度 5×3 采样 + 滞回自动切墨色 + 4.5:1 底色保底 */\nink = luma < 0.5 + (prev === 'light' ? 0.05 : -0.05) ? 'light' : 'dark';",
+      "principles": "好的液态玻璃不是糊得越重越像，而是靠克制的低模糊、高饱和色彩承接、紧贴边缘的 9 层高光斜面与棱边折射建立体积感；同时每块玻璃独立采样背后亮度并做滞回防抖与 WCAG 4.5:1 保底，避免为了透明牺牲文字可读性。",
+      "scenarios": [
+        "桌面端与浏览器扩展的悬浮工具栏、播放器、搜索胶囊与状态浮层",
+        "设计系统调校浅色/深色液态玻璃参数并直接导出可复用 CSS 声明",
+        "需要在动态或明暗混杂背景上保持文字高对比可读性的自适应玻璃卡片"
+      ],
+      "verbs": [
+        "拖动",
+        "悬停"
+      ],
+      "height": 640,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-glasswork-lens",
+        "file": "component/dp-glasswork-lens.js",
+        "deps": "无依赖（单个原生 Web Component ES Module，内置 WebGL2 折射、九宫格 SVG 透镜、5×3 亮度采样与 4 种 Canvas 底图）",
+        "install": "将 component/dp-glasswork-lens.js 复制到项目目录后引入：\n\n<!-- 原生网页 -->\n<script type=\"module\" src=\"./dp-glasswork-lens.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-glasswork-lens.js';",
+        "usage": "<dp-glasswork-lens{{attrs}}></dp-glasswork-lens>\n<script type=\"module\">\n  const el = document.querySelector('dp-glasswork-lens');\n  el.addEventListener('dp-css-copy', (e) => console.log(e.detail.css));\n</script>",
+        "attrMap": {
+          "scene": "scene",
+          "preset": "preset",
+          "ink": "ink",
+          "rim": "rim",
+          "edge": "edge",
+          "blur": "blur",
+          "dispersion": "dispersion",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "scene",
+          "label": "底图",
+          "type": "select",
+          "value": "paper",
+          "options": [
+            {
+              "value": "paper",
+              "label": "暖纸网格"
+            },
+            {
+              "value": "ocean",
+              "label": "深海流光"
+            },
+            {
+              "value": "poster",
+              "label": "几何海报"
+            },
+            {
+              "value": "type",
+              "label": "高对比排版"
+            }
+          ]
+        },
+        {
+          "name": "preset",
+          "label": "预设",
+          "type": "select",
+          "value": "lumno",
+          "options": [
+            {
+              "value": "lumno",
+              "label": "经典"
+            },
+            {
+              "value": "clear",
+              "label": "净玻"
+            },
+            {
+              "value": "frosted",
+              "label": "磨砂"
+            },
+            {
+              "value": "thick",
+              "label": "厚切"
+            },
+            {
+              "value": "vivid",
+              "label": "流彩"
+            }
+          ]
+        },
+        {
+          "name": "ink",
+          "label": "墨色",
+          "type": "select",
+          "value": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "自动适配"
+            },
+            {
+              "value": "theme",
+              "label": "跟随主题"
+            },
+            {
+              "value": "light",
+              "label": "锁定浅玻"
+            },
+            {
+              "value": "dark",
+              "label": "锁定深玻"
+            }
+          ]
+        },
+        {
+          "name": "rim",
+          "label": "棱边厚度",
+          "type": "range",
+          "min": 8,
+          "max": 80,
+          "step": 1,
+          "value": 40,
+          "unit": "px"
+        },
+        {
+          "name": "edge",
+          "label": "折射强度",
+          "type": "range",
+          "min": 0,
+          "max": 2.2,
+          "step": 0.05,
+          "value": 1.1
+        },
+        {
+          "name": "blur",
+          "label": "背景模糊",
+          "type": "range",
+          "min": 0,
+          "max": 30,
+          "step": 0.5,
+          "value": 2,
+          "unit": "px"
+        },
+        {
+          "name": "dispersion",
+          "label": "边缘色散",
+          "type": "range",
+          "min": 0,
+          "max": 0.35,
+          "step": 0.01,
+          "value": 0.15
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

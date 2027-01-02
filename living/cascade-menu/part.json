@@ -1,0 +1,129 @@
+{
+  "menu": {
+    "how": "用「安全三角区 + 三段延时」让多级级联菜单稳如桌面原生：悬停 220ms 才展开下级（触屏零延时）；展开子菜单后，以上一帧指针位置为顶点、子菜单近边上下角为底边构成三角形，斜向移向子菜单时途经兄弟行既不高亮也不切换，每 80ms 复检并在停留满 1200ms 后放行；短暂滑出全部层级 360ms 内回来不关闭；拖拽悬停文件夹 420ms 自动打开；每级放进 Top Layer（popover=\"manual\"）并支持贴边自动向左翻转，文件夹图标展开时平滑翻盖。",
+    "params": {
+      "开启延时": "220ms（悬停文件夹展开、悬停普通行收起更深层；移开取消；触屏 0ms）",
+      "安全三角区": "上一帧指针位置 → 子菜单近边顶/底角；父级活跃安全带宽度 min(90px, max(56px, 43% × 父宽))",
+      "安全窗复检与上限": "每 80ms 复检一次，最长保护 1200ms（停稳仍可切换）；进入子菜单立即解除保护",
+      "离场关闭宽限": "360ms（离开触发器、全部层级与安全区后延迟关闭；点击外部立即关闭）",
+      "拖拽悬停展开": "420ms（拖动物件经过文件夹行时自动打开下级）",
+      "层级几何": "宽 210–260px，最大高 min(420px, 100vh - 24px)，内边距 6px，圆角 12px，与父级横向重叠 8px，首行与父行齐平",
+      "行尺寸": "高 32px，圆角 8px，行距 4px，18px 图标 + 14px/500 字 + 16px 箭头；标题 11px/600",
+      "展开动效": "透明度 170ms，位缩放 360ms cubic-bezier(0.2, 1.45, 0.35, 1)（子菜单从 translateX(±8px) scale(0.88, 0.98) 进场，根级从 translateY(-6px) scale(0.96, 0.86) 进场）",
+      "文件夹翻盖": "460ms cubic-bezier(0.22, 1, 0.36, 1) 闭合与翻开状态连续过渡",
+      "主题过渡": "浅色与中性无蓝偏深色之间，色值、边框与阴影 500ms ease-out 交叉淡化"
+    },
+    "fit": "多级动作菜单、设计或创作软件的顶部导航下拉、文件/图层/导出分类树、右键二级与三级子菜单",
+    "avoid": "单层扁平选项（用普通弹出菜单即可）；选项极多需要搜索过滤时改用命令面板或可搜索下拉框；纯触屏深层级（超过 3 层应改用钻入式列表抽屉）",
+    "status": "可参考",
+    "aliases": [
+      "级联菜单",
+      "多级菜单",
+      "安全三角区菜单",
+      "cascade menu",
+      "safe triangle menu",
+      "nested submenu"
+    ],
+    "states": [
+      "收起态",
+      "根级展开态",
+      "多级级联展开态（向右 / 贴边向左翻转）",
+      "安全三角区保护态（兄弟行跳过不高亮）",
+      "拖拽悬停 420ms 展开态",
+      "调试层可视态（安全三角区与实时计时器）",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "触发器支持 Enter/Space/↓ 展开；↑↓ 循环移焦点，Home/End 跳首尾，→/Enter 打开文件夹并落焦首项，← 退回上级并归位焦点，Esc 全关并把焦点还回触发器",
+      "读屏": "各级带 role=\"menu\" 与 aria-label，行项带 role=\"menuitem\"，文件夹行动态维护 aria-haspopup=\"menu\" 与 aria-expanded；选中结果经 aria-live 播报",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，关闭弹性缩放与翻盖形变，仅保留即时切换"
+    },
+    "credit": "机制与时序参数源自 @Kubai087 的 Vibe Design Tips #002（https://vibedesign.tips/002-cascade-menu/）。源码、图标、示例数据结构与安全区调试层全部原创独立编写。",
+    "code": "component/dp-cascade-menu.js、stage/menu.html",
+    "stage": {
+      "page": "stage/menu.html",
+      "name": "级联菜单（安全三角区）",
+      "problem": "基础控件",
+      "blurb": "指针斜向移向子菜单时自动构建安全三角区，配合三段延时防误触、防闪退与贴边翻转。",
+      "pitch": "普通多级菜单只要鼠标走斜线就会擦到隔壁行、瞬间切掉刚打开的子菜单。这套级联菜单用叉积判定安全三角区、状态驱动行高亮，并把开启、安全窗、离场三个延时独立调准，让鼠标斜切和轻微滑出都稳如桌面原生。",
+      "contrast": {
+        "naive": "用 CSS :hover 直接显隐子菜单：路过即乱闪，斜着移进子菜单必经过下一行导致立刻切换，擦出边框 1 像素整棵菜单消失。",
+        "better": "用组件状态代替 :hover 高亮；斜向移动命中安全三角区时冻结切换并每 80ms 复检；220ms 开启防抖 + 360ms 离场宽限 + 420ms 拖拽展开，靠近视口右边自动向左翻转。"
+      },
+      "tryIt": "点「显示安全三角区调试层」，展开「版面布局」后把鼠标斜着移向右侧子菜单，观察蓝色虚线三角区怎样保护路径不误切；再点「切换右侧贴边翻转」看子菜单自动向左展开，或把拖拽卡拖到文件夹行上停 420ms。",
+      "sounds": [],
+      "formula": "安全带宽度 = min(90, max(56, 0.43 × 父菜单宽))\n安全三角形 = (上一帧指针位置, 子菜单近边顶角, 子菜单近边底角)\n叉积同号判定 pointInTriangle(p, a, b, c) => 冻结切换，80ms 复检，最长 1200ms 放行\n延时表：开启 220ms · 离场关闭 360ms · 拖拽展开 420ms",
+      "principles": "用几何意图替代机械碰撞：光标的移动方向比当前悬停在哪个像素更能说明用户想去哪里；行高亮必须由状态机而非 CSS :hover 驱动。",
+      "scenarios": [
+        "桌面感 Web 应用与设计工具的多级菜单栏",
+        "文件或资源的分类嵌套操作菜单",
+        "需要拖拽投放到深层目录的快捷菜单"
+      ],
+      "verbs": [
+        "选择",
+        "转场",
+        "按压"
+      ],
+      "height": 580,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-cascade-menu",
+        "file": "component/dp-cascade-menu.js",
+        "deps": "无依赖（单个原生 Web Component ES Module，附纯函数安全三角区算法导出）",
+        "install": "将 component/dp-cascade-menu.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-cascade-menu.js\"></script>",
+        "usage": "<dp-cascade-menu{{attrs}} label=\"工作区导航\" root-title=\"工作区导航\"></dp-cascade-menu>",
+        "attrMap": {
+          "debug": "debug",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "debug",
+          "label": "安全三角区调试层",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "align",
+          "label": "触发器位置",
+          "type": "select",
+          "value": "left",
+          "options": [
+            {
+              "value": "left",
+              "label": "常规靠左"
+            },
+            {
+              "value": "right",
+              "label": "右侧贴边翻转"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

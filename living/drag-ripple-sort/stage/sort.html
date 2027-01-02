@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>波纹避让拖拽排序 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 24px 16px;
+  }
+  .dock {
+    width: 100%;
+    max-width: 560px;
+    display: grid;
+    justify-items: center;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-drag-ripple-sort.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-drag-ripple-sort id="sorter"></dp-drag-ripple-sort>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-drag-ripple-sort");
+  const el = document.getElementById("sorter");
+  stage.on("layout", (v) => {
+    if (v === "dock") el.setAttribute("layout", "dock");
+    else el.removeAttribute("layout");
+  });
+  stage.on("ripple", (v) => el.setAttribute("ripple", String(v)));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

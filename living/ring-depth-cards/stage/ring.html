@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 景深环形卡片 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 20px 14px;
+  }
+  .dock {
+    width: 100%;
+    max-width: 720px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-ring-depth-cards.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-ring-depth-cards
+    id="rc"
+    view="inside"
+    flow="20"
+    blur="12"
+    rim="96"
+  ></dp-ring-depth-cards>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-ring-depth-cards");
+  const el = document.getElementById("rc");
+  stage.on("view", (v) => el.setAttribute("view", v));
+  stage.on("flow", (v) => el.setAttribute("flow", v));
+  stage.on("blur", (v) => el.setAttribute("blur", v));
+  stage.on("rim", (v) => el.setAttribute("rim", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

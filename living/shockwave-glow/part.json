@@ -1,0 +1,128 @@
+{
+  "glow": {
+    "how": "点击画布任意落点或按空格键后，在内容区实时捕获界面像素层与 1px 线框掩码层，由单通道 WebGL2 片元着色器向外推出一圈指数快启缓停的四色高斯光环：整体作为一个统一透镜微幅拉伸与挤压画面、按色散强度微距分束红蓝通道、仅在波峰经过处点亮卡片 1px 边框与分隔线，并在触及左右与底边 60px 玻璃倒角区时产生内拉折射与细亮缘余辉。静止时完全零开销，顶栏始终保持清晰不遮挡，不支持 WebGL2 时平滑回退 2D 光环。",
+    "params": {
+      "扩散曲线": "radius = r0 + span × (1 − 2⁻⁹ᵗ) / (1 − 2⁻⁹)，基础时长 1000ms（波速 0.5×–2.0× 可调）",
+      "强度包络": "strength = min(1, t / 0.03) × (1 − t^2.2)，瞬时亮起并在慢速尾段自然隐去",
+      "四环色带": "中心位于 x = −1.5 / −0.5 / +0.5 / +1.5，高斯权 exp(−((x−c)/0.8)²)，波宽 60–180px",
+      "统一透镜": "z = 0.75x，push = bend × 2.33 × z × exp(−z²)，近边 56px 平滑归零防折边",
+      "边界倒角": "左右与底边 60px 内拉 22 × (1 − d/60)² 像素并叠加 exp(−d/7) 亮缘余辉",
+      "配色模式": "极光 / 日晕 / 霜青 / 紫金四套深浅双调色板，浅色柔混、深色滤色增亮"
+    },
+    "fit": "命令唤起、AI 输入框展开、关键状态确认或快捷动作触发时的全画布轻盈空间回响",
+    "avoid": "高频率连续触发的按钮反馈；需要持久常驻发光而不能静默退场的背景装饰",
+    "status": "可参考",
+    "aliases": [
+      "冲击波光环",
+      "边界折射余辉",
+      "透镜光波",
+      "shockwave glow",
+      "refraction halo",
+      "chromatic pulse"
+    ],
+    "states": [
+      "静止零开销态",
+      "点击落点圆波扩散态",
+      "空格底部宽弧波态",
+      "边界倒角余辉态",
+      "深色滤色增亮态",
+      "减弱动效柔和闪光态"
+    ],
+    "a11y": {
+      "键盘": "聚焦画布或页面空白处按空格即可释放冲击波；配色胶囊与释放按钮可 Tab 聚焦；波速、波宽、色散为原生 range 滑块",
+      "读屏": "画布提供明确的操作提示，每次触发与切换配色后通过 aria-live 播报当前状态",
+      "减弱动效": "在 prefers-reduced-motion 或 reduced-motion 属性下移除透镜弯曲、色散与扫波，改为 600ms 原地半透明柔和光晕淡入淡出"
+    },
+    "credit": "光学透镜形变、四环色带、1px 描边亮缘与边界倒角折射思路参考 @Kubai087 的 Vibe Design Tips #013（https://vibedesign.tips/013-shockwave-glow/）。全部 WebGL2 着色器、离屏双层捕获、2D 回退渲染与交互面板均为本库原创编写，零外部依赖。",
+    "code": "component/dp-shockwave-glow.js、stage/glow.html",
+    "stage": {
+      "page": "stage/glow.html",
+      "name": "冲击波光环与边界折射余辉",
+      "problem": "视觉与工具",
+      "blurb": "点击任意落点或按空格释放一圈折射冲击波：统一透镜微弯画面、红蓝轻色散、1px 描边随波点亮，触边泛起玻璃倒角余辉。",
+      "pitch": "比生硬的脉冲圆圈更克制而立体：波前按指数曲线起势快、尾段柔，只在波峰经过时弯曲画面并点亮边框与边缘玻璃倒角，动画结束立刻撤下画布、静止零消耗。",
+      "contrast": {
+        "naive": "用 CSS 放大一个半透明大圆或套多层模糊阴影，既盖住顶栏又让文字发糊，动画还反复重绘主线程。",
+        "better": "只在触发瞬间启用单通道 WebGL2 透镜着色器，把弯曲收敛在波宽内、顶栏完全清澈，描边逐像素亮起并在减弱动效下自动降级为柔和原地微光。"
+      },
+      "tryIt": "在画布任意卡片上点击释放圆波，或直接按空格键从底部胶囊推出宽弧波；切换「极光 / 日晕 / 霜青 / 紫金」并拉高色散强度观察红蓝分束与贴边亮缘。",
+      "sounds": [],
+      "formula": "/* 指数波前 + 统一单透镜形变 + 边界倒角 */\nr(t) = r0 + span * (1 - 2^(-9*t)) / (1 - 2^(-9));\npush = bend * 2.33 * (0.75*x) * exp(-(0.75*x)^2);\nbevel = 22 * (1 - dEdge / 60)^2 * ringAlpha;\nrim = exp(-dEdge / 7);",
+      "principles": "整个光环必须作为一枚统一透镜而非多道水波涟漪去弯曲页面；工具栏始终清澈不被波及；静止时完全不运行动画帧，只在触发的 1 秒内存在。",
+      "scenarios": [
+        "AI 快捷输入栏或命令面板唤起时的空间反馈",
+        "产品落地页或创意工具的点击光学交互演示",
+        "深浅双主题下的高端边界折射质感参考"
+      ],
+      "verbs": [
+        "按压",
+        "悬停"
+      ],
+      "height": 620,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-shockwave-glow",
+        "file": "component/dp-shockwave-glow.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-shockwave-glow.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-shockwave-glow.js\"></script>",
+        "usage": "<dp-shockwave-glow{{attrs}}></dp-shockwave-glow>",
+        "attrMap": {
+          "palette": "palette",
+          "speed": "speed",
+          "width": "width",
+          "dispersion": "dispersion",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "palette",
+          "label": "配色模式",
+          "type": "select",
+          "value": "aurora",
+          "options": [
+            {
+              "value": "aurora",
+              "label": "极光"
+            },
+            {
+              "value": "halo",
+              "label": "日晕"
+            },
+            {
+              "value": "frost",
+              "label": "霜青"
+            },
+            {
+              "value": "spark",
+              "label": "紫金"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

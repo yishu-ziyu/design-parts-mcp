@@ -1,0 +1,244 @@
+{
+  "reveal": {
+    "how": "把 AI 生图从等待到成图拆成三个连贯阶段：先在同心圆角画框内亮起按 20px 方阵排布的呼吸点阵（支持 fBm 呼吸、静态颗粒、水波涟漪、双螺旋、螺旋臂、烟雾域扭、正弦等离子、斜向光带、六角雪花 9 种形态，每点只算一次写入小纹理）；等待后半段点阵轻染最粗层潜色进入去噪细化；图像就绪后按 cubic-bezier(0.16, 1, 0.3, 1) 用 9 种光学显影方式穿点阵入场，叠加 10% 放大回落、mipmap 由虚到实、边缘与前沿玻璃倒角折射、仅发生在位移处的红蓝微色散，以及半调/去噪/晶格三种显影自带的径向冲击波。顶部状态行用 96px 双向位移动画扫光，落定后自动停循环零 GPU 空转。",
+    "params": {
+      "点阵网格": "默认间距 20px（12–34px），点半径 0.55px 到 15% 间距，边缘暗角 8–72px 淡至 45%",
+      "深色微光": "点阵 3×3 邻域 σ=0.3×pitch 无接缝高斯光晕；双层反向旋转边缘光（2.4s/8s 顺时针与 3.7s/11s 逆时针），显影前 1/3 淡出",
+      "显影曲线": "默认 1400ms（400–3000ms），cubic-bezier(0.16, 1, 0.3, 1) 快入长落定",
+      "光学参数": "进场放大 10%、模糊 3–6 级 mipmap、边缘玻璃倒角 26px（折射 6px）、仅位移处红蓝 ±30% 色散",
+      "快速直出": "等待 ≤300ms 自动跳过点阵直接淡入，避免加载态闪烁；失败时冻结当前点阵并提示重试",
+      "主题过渡": "浅色/深色主题 480ms 连续交叉淡变，画框底色与点阵同步响应 --dp-* 令牌"
+    },
+    "fit": "AI 文生图、图生图、局部重绘与多图生成画廊中的占位等待和出图落地；需要在漫长生图等待中保持克制质感与明确阶段感知的界面",
+    "avoid": "普通静态相册缩略图加载（直接用轻量渐显即可）；低端嵌入式设备大批量同屏超过 12 个独立 WebGL 上下文时应合并单画布视口",
+    "status": "可参考",
+    "aliases": [
+      "AI 生图等待",
+      "点阵生图显影",
+      "AI 出图动效",
+      "扩散去噪过渡",
+      "image loading",
+      "image gen loading"
+    ],
+    "states": [
+      "构图采样中（点阵呼吸等待）",
+      "逐层去噪细化（点阵潜色过渡）",
+      "光学显影中（九种显影 + 折射色散）",
+      "清晰落定（停循环零空转）",
+      "暂停与滑轨拖拽观察中间态",
+      "快速直出（≤300ms 跳过点阵）",
+      "失败冻结态（提示原因与重试）",
+      "减弱动效态（静止点阵 + 200ms 淡入）"
+    ],
+    "a11y": {
+      "键盘": "暂停、重新生成、光学调参、画幅与等待分段按钮及点阵/显影下拉均为原生可聚焦控件；进度滑轨支持方向键逐帧步进观察中间态",
+      "读屏": "阶段文案变化通过 aria-live=\"polite\" 播报；画布与扫光副本均标 aria-hidden=\"true\" 避免重复朗读",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，停用点阵呼吸、扫光、缩放折射、色散与冲击波，成图改为 200ms 平滑淡入"
+    },
+    "credit": "交互机制、9×9 点阵与显影参数思路参考 Vibe Design Tips 第 024 期（https://vibedesign.tips/024-image-loading/，作者 @Kubai087）。组件源码、WebGL2 双通道着色器、Canvas 2D 回退渲染、三幅程序化插画与示例文案均为本库原创自写，不含外链图片与原作源码。",
+    "code": "component/dp-image-gen-loading.js、stage/reveal.html",
+    "stage": {
+      "page": "stage/reveal.html",
+      "name": "AI 生图点阵等待与显影",
+      "problem": "AI 交互",
+      "blurb": "点阵呼吸等待、逐层去噪细化到玻璃折射光学显影的三阶段 AI 生图体验，支持暂停拖拽观察任意中间帧。",
+      "pitch": "AI 生图往往要等好几秒，干转圈或硬弹成品都会打断期待感。这个零件把等待做成有呼吸感的点阵场，再让成图带着微缩放、mipmap 对焦、边缘折射和微色散穿过点阵落定，既耐看又在落定后零空转。",
+      "contrast": {
+        "naive": "空白灰框配一个旋转菊花，图一回包瞬间硬切换出来，等待过程枯燥且出图生硬。",
+        "better": "呼吸点阵 → 潜色去噪 → 光学显影三段流畅衔接，≤300ms 自动跳过点阵防闪烁，失败原地定格可重试。"
+      },
+      "tryIt": "点「暂停观察」再拖动下方进度滑轨，可定格细看半调生长、逆向去噪、边缘折射与四色冲击波；切「0.2s」看快速直出跳过点阵，或切不同画幅与 9×9 组合。",
+      "sounds": [],
+      "formula": "/* Pass 1: 每点只算一次点阵强度 v(p, t) 写入小纹理 */\nr_dot = mix(0.55, pitch * dotScale, v);\n/* Pass 2: 显影进度 R = cubicBezier(0.16, 1, 0.3, 1) */\nzoom = 1 + zoomAmt * (1 - R);\nbend_edge = bend * 2 * (1 - R)^0.7 * (1 - dEdge / 26)^2;\nuvR = uv + disp * (1 + dispAmt); uvB = uv + disp * (1 - dispAmt);",
+      "principles": "点阵噪声每点只算一次、绝不逐像素求值；色散只跟随真实折射位移，静止画面绝不强画彩边；快速返回的图跳过等待态防闪烁；落定后立刻停止渲染循环省电省 GPU。",
+      "scenarios": [
+        "AI 文生图与图生图工作台的单图生成卡",
+        "多图批量生成画廊中错峰落定的每张预览框",
+        "设计与前端对齐生图等待节奏与显影参数的实时调参台"
+      ],
+      "verbs": [
+        "按压",
+        "转场"
+      ],
+      "height": 740,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-image-gen-loading",
+        "file": "component/dp-image-gen-loading.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件，内置 WebGL2 着色器与 Canvas 2D 自动回退）",
+        "install": "将 component/dp-image-gen-loading.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-image-gen-loading.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-image-gen-loading.js';",
+        "usage": "<dp-image-gen-loading{{attrs}} pattern=\"fbm\" reveal=\"halftone\" aspect=\"4:3\" wait=\"2200\"></dp-image-gen-loading>\n<script type=\"module\">\n  const el = document.querySelector('dp-image-gen-loading');\n  el.addEventListener('dp-complete', (e) => console.log('出图完成', e.detail));\n</script>",
+        "attrMap": {
+          "pattern": "pattern",
+          "reveal": "reveal",
+          "aspect": "aspect",
+          "wait": "wait",
+          "locale": "locale",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "pattern",
+          "label": "点阵形态",
+          "type": "select",
+          "value": "fbm",
+          "options": [
+            {
+              "value": "fbm",
+              "label": "fBm 呼吸"
+            },
+            {
+              "value": "grain",
+              "label": "静态颗粒"
+            },
+            {
+              "value": "ripple",
+              "label": "水波涟漪"
+            },
+            {
+              "value": "helix",
+              "label": "双螺旋"
+            },
+            {
+              "value": "spiral",
+              "label": "螺旋臂"
+            },
+            {
+              "value": "warp",
+              "label": "烟雾域扭"
+            },
+            {
+              "value": "plasma",
+              "label": "正弦等离子"
+            },
+            {
+              "value": "band",
+              "label": "斜向光带"
+            },
+            {
+              "value": "snow",
+              "label": "六角雪花"
+            }
+          ]
+        },
+        {
+          "name": "reveal",
+          "label": "显影方式",
+          "type": "select",
+          "value": "halftone",
+          "options": [
+            {
+              "value": "halftone",
+              "label": "半调生长"
+            },
+            {
+              "value": "denoise",
+              "label": "逆向去噪"
+            },
+            {
+              "value": "fisheye",
+              "label": "鱼眼透镜"
+            },
+            {
+              "value": "unzip",
+              "label": "波纹拉开"
+            },
+            {
+              "value": "spiral",
+              "label": "螺旋扫入"
+            },
+            {
+              "value": "dissolve",
+              "label": "噪点溶解"
+            },
+            {
+              "value": "interference",
+              "label": "干涉波纹"
+            },
+            {
+              "value": "stream",
+              "label": "自上流式"
+            },
+            {
+              "value": "cell",
+              "label": "晶格绽放"
+            }
+          ]
+        },
+        {
+          "name": "aspect",
+          "label": "画幅比例",
+          "type": "select",
+          "value": "4:3",
+          "options": [
+            {
+              "value": "4:3",
+              "label": "4:3"
+            },
+            {
+              "value": "1:1",
+              "label": "1:1"
+            },
+            {
+              "value": "3:4",
+              "label": "3:4"
+            },
+            {
+              "value": "16:9",
+              "label": "16:9"
+            }
+          ]
+        },
+        {
+          "name": "wait",
+          "label": "等待时长 (ms)",
+          "type": "range",
+          "min": 200,
+          "max": 4000,
+          "step": 200,
+          "value": 2200
+        },
+        {
+          "name": "locale",
+          "label": "语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            {
+              "value": "zh",
+              "label": "中文"
+            },
+            {
+              "value": "en",
+              "label": "English"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

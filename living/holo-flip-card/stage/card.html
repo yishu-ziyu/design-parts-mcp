@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>镭射翻转收藏卡 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 20px 14px;
+  }
+  .dock {
+    width: 100%;
+    max-width: 380px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-holo-flip-card.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-holo-flip-card
+    id="hc"
+    finish="prism"
+    feel="standard"
+    depth="standard"
+    title="天轨典藏卡"
+    subtitle="EDITION 018 · ASTROLABE"
+    serial="NO. 0428 / 1000"
+    holder="DESIGN STUDIO ARCHIVE"
+  ></dp-holo-flip-card>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-holo-flip-card");
+  const el = document.getElementById("hc");
+  stage.on("finish", (v) => el.setAttribute("finish", v));
+  stage.on("feel", (v) => el.setAttribute("feel", v));
+  stage.on("depth", (v) => el.setAttribute("depth", v));
+  stage.on("sway", (v) => el.setAttribute("sway", v === "true" ? "on" : "off"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

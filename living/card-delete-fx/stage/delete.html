@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>卡片删除的四种消失效果 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 20px 14px;
+  }
+  .dock {
+    width: 100%;
+    max-width: 460px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-card-delete-fx.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-card-delete-fx id="fx" effect="burn"></dp-card-delete-fx>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-card-delete-fx");
+  const el = document.getElementById("fx");
+
+  stage.on("effect", (v) => {
+    if (["burn", "plume", "blocks", "peel"].includes(v)) {
+      el.setAttribute("effect", v);
+    }
+  });
+  stage.on("neighbors", (v) => {
+    el.setAttribute("neighbors", v === "false" ? "false" : "true");
+  });
+  stage.on("lang", (v) => {
+    el.setAttribute("lang", v === "en" ? "en" : "zh");
+  });
+  stage.on("reduced", (v) => {
+    el.toggleAttribute("reduced-motion", v === "true");
+  });
+  stage.onTheme((t) => {
+    el.setAttribute("theme", t);
+  });
+  stage.onReplay(() => {
+    el.replay();
+  });
+</script>
+</body>
+</html>

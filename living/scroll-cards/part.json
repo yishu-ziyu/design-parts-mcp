@@ -1,0 +1,153 @@
+{
+  "scroll": {
+    "how": "把同一条连续滚动进度 p = clamp((scrollTop - start) / distance, 0, 1) 映射到五种卡片交互，停在中途即定格在中途，回拉即按原轨迹可逆复原：叠卡（新卡依次吸顶露 14px 顶边，旧卡按到达进度缩放 0.05 并压暗 0.12）、飞牌堆（首四张按抛物线左右交替飞出并绕底边旋 16°，后排最多三层依次递进浮起）、定格横廊（吸顶把纵向滚动 1:1 线性转成横向位移配 2px 进度细线）、封面流（smoothstep 让每张无字方封在中央短暂停驻，邻封按距离做 30° 透视旋转与压暗）、画幅展开（clip-path inset 配合 cubic-bezier(0.45,0,0.25,1) 由框内扩至满屏，前景山脊遮挡后景大字形成双速景深，末段由下一章顶圆角展平接管）。",
+    "params": {
+      "进度公式": "p = clamp((scrollTop - start) / distance, 0, 1)，全程可逆、零滚轮劫持",
+      "叠卡": "4 卡吸顶错位 14px；每压入一张缩放 -0.05（底至 0.85）、暗罩 +0.12",
+      "飞牌堆": "5 卡居中堆叠；t = clamp(raw - i, 0, 1)，交替抛物线飞出 + 16° 底轴旋转，后排递进 14px / 0.05 缩放 / 0.04 压暗",
+      "定格横廊": "7 张卡片 1:1 线性 translateX(-p * overflow)，底配 2px 进度细条",
+      "封面流": "7 张无字方封，perspective 1400px，c = floor(r) + smoothstep(fract(r))，旋转 ±30°、缩放下限 0.6、压暗 0.15/位",
+      "画幅展开": "5:3 居中画框 clip-path inset 展开，cubic-bezier(0.45,0,0.25,1)；背景/前景 1.2→1、后景大字 1.25→1（0.25× 视差）、前景句 1.4→1（0.5× 视差）；末章上盖压暗 35%",
+      "节奏档位": "紧凑（0.72× 行程）/ 标准（1.0× 行程）/ 舒缓（1.35× 行程）"
+    },
+    "fit": "品牌长页、产品发布叙事、案例作品集、专辑/图书画廊与章节视觉转场，需要让读者用自然滚动掌控节奏的场景",
+    "avoid": "需要快速扫读、横向比价或 Ctrl+F 检索的信息密集表格与文档正文；同一页面同时堆砌超过一种相同吸顶效果",
+    "status": "可参考",
+    "aliases": [
+      "滚动卡片",
+      "滚动驱动动效",
+      "叠卡飞牌封面流",
+      "scroll cards",
+      "scroll-driven cards",
+      "cover flow stack deck"
+    ],
+    "states": [
+      "叠卡（stack）",
+      "飞牌堆（deck）",
+      "定格横廊（gallery）",
+      "封面流（coverflow）",
+      "画幅展开（expand）",
+      "自动滚播与手动拖动",
+      "减弱动效静态流"
+    ],
+    "a11y": {
+      "键盘": "顶部五模式切换为标准 tablist（左右方向键、Home/End 切换）；滚动舞台可 Tab 聚焦并用方向键/PageUp/PageDown/空格滚动；进度滑块支持原生键盘步进",
+      "读屏": "模式切换与当前焦点卡片通过 aria-live 轻量播报；纯装饰图形设 aria-hidden，封面流圆点提供可点击的项次标签",
+      "减弱动效": "在 prefers-reduced-motion 或 reduced-motion 属性下取消吸顶锁屏与 3D/缩放/飞出动画，退化为普通纵向卡片流、原生横向吸附行与完整静态画幅"
+    },
+    "credit": "交互机制、数学关系与预设节奏整理自 Vibe Design Tips 第 019 期《Scroll cards》（作者 @Kubai087，https://vibedesign.tips/019-scroll-cards/）。组件源码、五套交互引擎、矢量插画与中文示例文案全部原创自写，未复用原作代码或媒体素材。",
+    "code": "component/dp-scroll-cards.js、stage/scroll.html",
+    "stage": {
+      "page": "stage/scroll.html",
+      "name": "滚动驱动的五种卡片交互",
+      "problem": "反馈与手势",
+      "blurb": "一条连续滚动进度驱动叠卡、飞牌堆、定格横廊、封面流与画幅展开，随时停住、回拉可逆。",
+      "pitch": "滚动交互最怕做成「滚到某处才触发的定时动画」或劫持滚轮。这个零件把五种长页卡片机制收进同一可滚舞台，用单一进度 p 实时映射位置、缩放、旋转与裁切，方便直接试手感、调行程节奏并检查减弱动效退化。",
+      "contrast": {
+        "naive": "用 IntersectionObserver 触发一次性的 CSS 过渡，滚快了卡住、往回滚不复原，或劫持滚轮做假惯性。",
+        "better": "所有变换都是滚动进度 p 的纯函数，只动 transform、opacity 与 clip-path；停在半路不跳帧，反向回拉原路退回，减弱动效自动退回普通流。"
+      },
+      "tryIt": "直接在舞台框内上下滚动滚轮/触控板，或拖动底部进度条、点击「自动滚」；依次切换顶部五种模式，再打开「减弱动效」看退化方案。",
+      "sounds": [],
+      "formula": "p = clamp((scrollTop - start) / distance, 0, 1)\n/* 叠卡 */ scale = 1 - k * 0.05; shade = k * 0.12\n/* 飞牌 */ x = side * t² * throwX; y = t * (liftDown * t - liftUp); rot = side * t * 16deg\n/* 横廊 */ translateX(-p * overflow)\n/* 封面 */ c = floor(r) + smoothstep(fract(r)); rotY = clamp(d, -1, 1) * -30deg\n/* 展开 */ clip-path: inset(insets * (1 - ease(growP)))",
+      "principles": "滚动即时间轴：读者永远握着方向盘。只给 transform、opacity、clip-path 做连续映射，不动影响排版的属性；窄屏与减弱动效必须有自然可读的退化版式。",
+      "scenarios": [
+        "产品落地页中为不同章节挑选最匹配的滚动节奏",
+        "作品集与设计展示页里的定格横廊或封面流浏览",
+        "长篇专题页的章节全屏画幅展开与视差过渡"
+      ],
+      "verbs": [
+        "按压",
+        "转场",
+        "悬停"
+      ],
+      "height": 620,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-scroll-cards",
+        "file": "component/dp-scroll-cards.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-scroll-cards.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-scroll-cards.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-scroll-cards.js';",
+        "usage": "<dp-scroll-cards{{attrs}}></dp-scroll-cards>\n<script type=\"module\">\n  const el = document.querySelector('dp-scroll-cards');\n  el.addEventListener('dp-progress', (e) => console.log(e.detail));\n</script>",
+        "attrMap": {
+          "mode": "mode",
+          "pace": "pace",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "交互模式",
+          "type": "select",
+          "value": "stack",
+          "options": [
+            {
+              "value": "stack",
+              "label": "叠卡"
+            },
+            {
+              "value": "deck",
+              "label": "飞牌堆"
+            },
+            {
+              "value": "gallery",
+              "label": "定格横廊"
+            },
+            {
+              "value": "coverflow",
+              "label": "封面流"
+            },
+            {
+              "value": "expand",
+              "label": "画幅展开"
+            }
+          ]
+        },
+        {
+          "name": "pace",
+          "label": "滚动行程",
+          "type": "select",
+          "value": "standard",
+          "options": [
+            {
+              "value": "short",
+              "label": "紧凑"
+            },
+            {
+              "value": "standard",
+              "label": "标准"
+            },
+            {
+              "value": "long",
+              "label": "舒缓"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

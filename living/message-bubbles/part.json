@@ -1,0 +1,139 @@
+{
+  "bubbles": {
+    "how": "把 AI 聊天消息气泡的材质、分组圆角合并、尾巴过渡和弹簧位移做成一个统一方案：同一发送者连续消息自动压紧为 4px 组内间距、合并相邻侧圆角（20px 收至 6px，200ms 过渡），并只在组尾气泡用 160ms 淡入双层拟裁切尾巴；发送、AI 5×5 物理点阵回复展开以及从中间删除消息时，其余气泡全部通过基于阻尼谐振子的 FLIP translateY 弹簧协同位移，既不动画 height/margin 也不互相重叠，且支持浅色实面、深色高度映射渐变与玻璃霜雾三种材质一键切换。",
+    "params": {
+      "分组间距": "同发送者组内 4px，不同发送者组间 14px",
+      "圆角合并": "单条与外侧圆角 20px，同组相邻侧收紧至 6px，200ms cubic-bezier(0.23, 1, 0.32, 1)",
+      "尾巴过渡": "浅色与深色风格由 ::before 弧块与 ::after 底色挖空组成，仅 single/last 显示，160ms 淡入淡出交接",
+      "弹簧参数": "浅色 response 0.36s / damping 0.82；深色 0.44s / 0.88；玻璃 0.42s / 0.84；删除空位后上方气泡错峰 55ms 落位并带 22–30% 落地微弹",
+      "物理点阵": "5×5 连续亮度矩阵（浅色拨弦波 / 深色双星轨 / 玻璃温热扩散），760ms 后平滑展开为错峰显字回复"
+    },
+    "fit": "AI 对话窗口、即时通讯消息流、需要明确区分连续消息分组与高级材质质感的聊天产品",
+    "avoid": "高密度日志控制台、纯文本终端流或需要表格化对齐的工单评论清单",
+    "status": "可参考",
+    "aliases": [
+      "消息气泡",
+      "聊天气泡材质",
+      "分组圆角合并",
+      "message bubbles",
+      "chat bubble motion",
+      "AI 对话气泡"
+    ],
+    "states": [
+      "浅色实面带尾巴态",
+      "深色高度映射渐变态",
+      "玻璃霜雾合并圆角态",
+      "连发消息分组与尾巴交接态",
+      "5×5 物理点阵思考与回复落位态",
+      "中间删除错峰弹簧补位态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "材质切换、快捷发送、输入框、发送按钮及每条气泡的删除键均可 Tab 聚焦；回车直接发送新消息",
+      "读屏": "消息流使用 role=\"log\" 与 aria-live=\"polite\" 自动播报新增消息；物理点阵标有 aria-label，删除键标明操作含义",
+      "减弱动效": "支持 prefers-reduced-motion 与 reduced-motion 属性，关闭位移动画、弹簧回弹与天光漂移，仅保留即时落位与轻淡入"
+    },
+    "credit": "气泡分组圆角合并、双伪元素尾巴交接、三种材质表达、物理点阵与弹簧整体位移机制参考 @Kubai087 的 Vibe Design Tips #012（https://vibedesign.tips/012-message-bubbles/）。全部组件源码、天光背景、物理点阵与示例文案均为原创编写。",
+    "code": "component/dp-message-bubbles.js、stage/bubbles.html",
+    "stage": {
+      "page": "stage/bubbles.html",
+      "name": "消息气泡材质",
+      "problem": "AI 交互",
+      "blurb": "支持浅色、深色渐变与玻璃霜雾三种材质的聊天气泡，含分组圆角合并、尾巴过渡与弹簧落位动效。",
+      "pitch": "普通聊天气泡增删时整页硬跳，连发消息既没有分组感也没有材质呼应。这个零件让气泡在发送、AI 回复和中间删除时作为整体沿弹簧运动，同时自动处理相邻圆角合并与尾巴交接。",
+      "contrast": {
+        "naive": "消息直接 append 到列表里，新气泡生硬顶开上方内容，连续发言圆角和间距一成不变，删掉一条上方瞬间塌陷。",
+        "better": "所有气泡由统一弹簧 FLIP 驱动，同组自动收紧间距并合并圆角，尾巴随组尾切换在 160ms 内柔和交接，删除中间气泡时上方错峰轻弹落位。"
+      },
+      "tryIt": "点「+ 连发一条」看圆角合并与尾巴交接；点「+ AI 回复」看 5×5 点阵展开；点任意气泡旁的 × 删除中间消息；在右上角切换「浅色 / 深色 / 玻璃」对比三种材质。",
+      "sounds": [],
+      "formula": "groupGap = sameSender ? 4px : 14px\nradius(join) = 20px -> 6px (200ms)\ntailOpacity = (pos === single || last) ? 1 : 0 (160ms)\nspring: a = -(2π/r)²·y - 2ζ(2π/r)·v",
+      "principles": "绝不对 top、height 或 margin 做动画；始终在最终排版宽度下生成气泡防止动画途中断行；所有动效服从材质物理直觉并随时可被打断。",
+      "scenarios": [
+        "AI 助手与多轮对话产品的核心消息流组件",
+        "需要区分浅色默认、深色品牌渐变与半透明玻璃主题的聊天界面",
+        "支持消息撤回或删除后丝滑补位的对话体验"
+      ],
+      "verbs": [
+        "按压",
+        "转场",
+        "悬停"
+      ],
+      "height": 600,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-message-bubbles",
+        "file": "component/dp-message-bubbles.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-message-bubbles.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-message-bubbles.js\"></script>",
+        "usage": "<dp-message-bubbles{{attrs}} material=\"light\"></dp-message-bubbles>",
+        "attrMap": {
+          "material": "material",
+          "lang": "lang",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "material",
+          "label": "材质风格",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色实面"
+            },
+            {
+              "value": "dark",
+              "label": "深色渐层"
+            },
+            {
+              "value": "glass",
+              "label": "玻璃霜雾"
+            }
+          ]
+        },
+        {
+          "name": "lang",
+          "label": "文案语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            {
+              "value": "zh",
+              "label": "中文"
+            },
+            {
+              "value": "en",
+              "label": "English"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}
