@@ -1,0 +1,143 @@
+{
+  "switches": {
+    "how": "将 6 条渐进增强的 CSS 排版润色属性（text-wrap: balance、text-wrap: pretty、font-variant-numeric: tabular-nums、text-autospace: normal、text-spacing-trim / hanging-punctuation、overflow-wrap: anywhere + min-width: 0）做成可逐项实时勾选对比的交互实验室。每张标本卡自带参照标尺或边界线，实时渲染真实 CSS 规则的前后形态，并配有「全部开启 / 全部关闭」一键对照及随勾选动态合并的 CSS 代码预览与一键复制。",
+    "params": {
+      "标题均衡断行": "text-wrap: balance（短标题 ≤ 6 行按视觉均分断行，消除末行孤词）",
+      "段落防孤字": "text-wrap: pretty（优化段尾两行断行分布，避免单字或短词独自落尾）",
+      "滚动数字等宽": "font-variant-numeric: tabular-nums（实时计数与列对齐数字等宽不抖，正文保持比例宽）",
+      "中西文微距": "text-autospace: normal（汉字与拉丁字母/数字交界自动补约 1/8 全角微距，无需手敲空格）",
+      "标点挤压悬挂": "text-spacing-trim: trim-start + hanging-punctuation: first allow-end last（行首开引号消半格空白并与左侧基准线齐平）",
+      "防长串撑破": "overflow-wrap: anywhere + min-width: 0（在保留避头尾规则前提下拦截超长链接或令牌撑破弹性容器）"
+    },
+    "fit": "前端设计系统基础排版层配置、设计评审时直观看清 6 条排版 CSS 开关前后差异、以及需要快速勾选并复制标准排版基线样式时",
+    "avoid": "不要对长正文套用 text-wrap: balance（性能开销大且仅作用于短文本），也不要用 line-break: anywhere 替代 overflow-wrap: anywhere（前者会破坏中文避头尾标点规则）",
+    "status": "可参考",
+    "aliases": [
+      "排版润色开关",
+      "CSS 排版开关",
+      "中英文排版润色",
+      "type polish switches",
+      "typography css switches",
+      "防孤字等宽数字微距"
+    ],
+    "states": [
+      "全部开启态（6/6 润色生效）",
+      "全部关闭态（原始默认排版对照）",
+      "单项勾选组合态",
+      "中英文标本切换态",
+      "动态数字计时运行 / 暂停态",
+      "CSS 已复制回执态",
+      "减弱动效态（停用自动跳数与过渡）"
+    ],
+    "a11y": {
+      "键盘": "全部开启/关闭按钮、6 枚 role=\"switch\" 开关、数字暂停/步进按钮与复制 CSS 按钮均支持 Tab 聚焦及 Enter/Space 触发",
+      "读屏": "开关使用原生 button + role=\"switch\" 与 aria-checked 同步状态；勾选变动、一键全开/全关与复制结果通过 aria-live=\"polite\" 播报",
+      "减弱动效": "开启 reduced-motion 或系统 prefers-reduced-motion: reduce 时关闭过渡动画并自动暂停滚动数字计时器，保留手动步进对比等宽对齐"
+    },
+    "credit": "6 项中英文 CSS 排版润色清单与避坑原则参考 Vibe Design Tips 007 · Type switches（作者 @Kubai087，https://vibedesign.tips/007-type-switches/）及 X 收藏讨论（https://x.com/i/status/2116555520274493582）。交互实验室界面、实时标本卡、标尺参照与 CSS 生成器代码全部原创自写。",
+    "code": "component/dp-type-polish-switches.js、stage/switches.html",
+    "stage": {
+      "page": "stage/switches.html",
+      "name": "排版润色 CSS 开关台",
+      "problem": "视觉与工具",
+      "blurb": "把 6 条立竿见影的 CSS 排版开关做成实时勾选实验室，一键全开/全关对照并复制生成的 CSS。",
+      "pitch": "界面文字看着粗糙，往往不是字体选错，而是少了六行渐进增强 CSS。在真实标题、段落、跳动数字、中西混排、行首引号与超长链接上逐项拨动开关，差异立刻落在参照线上，勾选完直接复制落库。",
+      "contrast": {
+        "naive": "全站默认换行导致标题尾行孤词、跳动数字左右发抖、中文行首引号凹进半格、长链接撑破卡片，或粗暴写 line-break: anywhere 破坏标点避头尾。",
+        "better": "用 6 条零依赖渐进增强 CSS 精准分治标题、正文、数字、混排、标点与溢出，同屏验证前后效果并按需导出最小 CSS 片段。"
+      },
+      "tryIt": "先点右上角「全部关闭」再点「全部开启」对比 6 张标本的参照线变化；单独拨动每张卡上的开关细看细节，确认组合后点底部「复制 CSS」带走代码。",
+      "sounds": [],
+      "formula": "h1, h2, h3 { text-wrap: balance; }\np, li { text-wrap: pretty; }\n.tabular { font-variant-numeric: tabular-nums; }\n:lang(zh) { text-autospace: normal; text-spacing-trim: trim-start; }\n.quote { hanging-punctuation: first allow-end last; }\n.wrap-safe { min-width: 0; overflow-wrap: anywhere; }",
+      "principles": "每条开关都是原生渐进增强：浏览器支持即生效，不支持则平滑忽略，不引入重型 JS 折行脚本；中文专属规则用 :lang(zh) 隔离，保护英文段落节奏。",
+      "scenarios": [
+        "新项目初始化全局排版样式基线（base CSS / Tailwind Typography）",
+        "设计评审时直观演示 tabular-nums、text-wrap 与标点挤压的实际收益",
+        "排查超长 URL 或代码令牌在 Flex 容器中撑破布局的根因"
+      ],
+      "verbs": [
+        "选择",
+        "按压"
+      ],
+      "height": 840,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-type-polish-switches",
+        "file": "component/dp-type-polish-switches.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-type-polish-switches.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-type-polish-switches.js\"></script>",
+        "usage": "<dp-type-polish-switches{{attrs}} preset=\"all\" lang=\"zh\"></dp-type-polish-switches>",
+        "attrMap": {
+          "preset": "preset",
+          "lang": "lang",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "preset",
+          "label": "开关预设",
+          "type": "select",
+          "value": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": "全部开启 (6/6)"
+            },
+            {
+              "value": "off",
+              "label": "全部关闭 (0/6)"
+            },
+            {
+              "value": "cjk",
+              "label": "中文混排优先"
+            },
+            {
+              "value": "reading",
+              "label": "标题与长文"
+            }
+          ]
+        },
+        {
+          "name": "lang",
+          "label": "标本语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            {
+              "value": "zh",
+              "label": "中文"
+            },
+            {
+              "value": "en",
+              "label": "English"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "layers": {
+    "how": "用纯 CSS 3D 透视变换与 4 张精细 SVG 线框板构建可交互的等距解剖图：四层（底板层 / 状态引擎层 / 表面材质层 / 交互反馈层）沿 Z 轴对称排布并由四角公告牌化虚线导轨串联，支持指针拖拽或方向键自由旋转俯仰角、拖动「拆层间距」滑块在 0–72px 间连续拉开层距、在「爆炸图 / 收合」与「极简线框 / 工程蓝图 / 半透实面」之间实时切换，并可点选任意图层或按 1–4 键聚焦查看对应解剖说明。",
+    "params": {
+      "透视与默认视角": "perspective 1100px；默认俯仰 pitch 56°（范围 18°–78°）、水平偏航 yaw -34°",
+      "Z 轴拆层间距": "0–72px 连续滑块（爆炸图 46px / 收合 4px），四层按 (i - 1.5) × spread 居中对称展开",
+      "四角对齐导轨": "4 根公告牌化虚线导轨（rotateZ(-yaw) rotateX(90deg)），任意视角均正对观察者且收合时自动隐去",
+      "阻尼跟踪": "拖拽中平滑系数 0.34、松手与复位 0.16，收敛至 <0.04 即自动停帧，静止零消耗",
+      "渲染风格": "3 套（wireframe 极简线框 / blueprint 工程蓝图 / translucent 半透实面），全量响应 --dp-* 令牌"
+    },
+    "fit": "技术架构拆解、设计系统分层说明、产品原理可视化、工程文档与发布会中的多层交互结构图解",
+    "avoid": "需要真实光追材质或复杂多边形建模的工业 CAD 场景（应使用 WebGL/Three.js）；层级超过 6 层时等距遮挡会降低可读性",
+    "status": "可参考",
+    "aliases": [
+      "等距线框解剖图",
+      "3D 拆层图解",
+      "爆炸图组件",
+      "isometric wireframe",
+      "exploded layers",
+      "分层架构图"
+    ],
+    "states": [
+      "爆炸图展开态",
+      "收合堆叠态",
+      "拖拽旋转俯仰态",
+      "单层聚焦高亮态",
+      "三套线框风格切换态",
+      "减弱动效直达态"
+    ],
+    "a11y": {
+      "键盘": "3D 视口可 Tab 聚焦，方向键旋转俯仰与偏航，+/- 调拆层间距，1–4 切图层，Space 切爆炸图/收合，0 或 R 复位；右侧图层列表遵循 tablist 方向键导航",
+      "读屏": "图层选项卡与详情面板绑定 aria-selected / aria-controls，状态与视角操作通过 aria-live 区域播报",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，关闭惯性平滑与脉冲动画，交互与切换即时直达"
+    },
+    "credit": "交互形态参考 X 公开演示（https://x.com/i/status/2109182449179836579，无公开源码与许可声明）。本组件 4 层解剖结构、SVG 线框图元、CSS 3D 公告牌导轨与交互代码全部独立原创编写，零外部依赖。",
+    "code": "component/dp-iso-wireframe-anatomy.js、stage/layers.html",
+    "stage": {
+      "page": "stage/layers.html",
+      "name": "等距线框解剖图",
+      "problem": "视觉与工具",
+      "blurb": "可拖动旋转与 Z 轴拆层的四层等距 SVG 线框解剖图，支持点选聚焦与爆炸图、蓝图、半透实面切换。",
+      "pitch": "讲清复杂界面的分层职责时，静态平面示意图既看不出空间叠放关系，也无法逐层聚焦。这个零依赖组件把四层精细 SVG 线框放进真正的 CSS 3D 坐标系，可自由拖拽旋转、拖滑块拉开层距并逐层查看解剖规格。",
+      "contrast": {
+        "naive": "贴一张固定角度的静态导出图，文字和连线挤在一起，读者既不能转动视角也分不清各层边界。",
+        "better": "纯 CSS 3D 实时驱动四层线框与四角 Z 轴导轨，拖拽旋转不丢清晰度，点选任一层即刻柔化背景并展开对应规格卡片。"
+      },
+      "tryIt": "在左侧 3D 画布拖动旋转俯仰视角，拖底部「拆层间距」滑块拉开四层，点任意一层线框板或按 1–4 键查看说明，并切换「爆炸图 / 收合」与三种线框风格。",
+      "sounds": [],
+      "formula": "/* 四层居中对称 Z 轴展开 + 公告牌化四角垂直导轨 */\nplateZ(i) = (i - 1.5) * spread;\nzRailTransform = translate3d(cx, cy, -1.5 * spread) rotateZ(-yaw) rotateX(90deg);",
+      "principles": "等距拆层图的核心是空间层次清晰：展开时以对称中心缩放避免画面跳动，选中单层时用透明度和强调色建立焦点，同时保持 SVG 矢量线框在任意角度锐利可读。",
+      "scenarios": [
+        "技术方案书、工程博客或架构文档中拆解分层职责",
+        "设计规范站点展示底板栅格、状态流、材质令牌与交互动效的叠层关系"
+      ],
+      "verbs": [
+        "拖动",
+        "滑动",
+        "选择"
+      ],
+      "height": 640,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-iso-wireframe-anatomy",
+        "file": "component/dp-iso-wireframe-anatomy.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-iso-wireframe-anatomy.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-iso-wireframe-anatomy.js\"></script>",
+        "usage": "<dp-iso-wireframe-anatomy{{attrs}} mode=\"exploded\" wire-style=\"wireframe\" spread=\"46\" selected=\"feedback\"></dp-iso-wireframe-anatomy>",
+        "attrMap": {
+          "mode": "mode",
+          "wireStyle": "wire-style",
+          "selected": "selected",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "展开形态",
+          "type": "select",
+          "value": "exploded",
+          "options": [
+            {
+              "value": "exploded",
+              "label": "爆炸图"
+            },
+            {
+              "value": "collapsed",
+              "label": "收合"
+            }
+          ]
+        },
+        {
+          "name": "wireStyle",
+          "label": "线框风格",
+          "type": "select",
+          "value": "wireframe",
+          "options": [
+            {
+              "value": "wireframe",
+              "label": "极简线框"
+            },
+            {
+              "value": "blueprint",
+              "label": "工程蓝图"
+            },
+            {
+              "value": "translucent",
+              "label": "半透实面"
+            }
+          ]
+        },
+        {
+          "name": "selected",
+          "label": "聚焦图层",
+          "type": "select",
+          "value": "feedback",
+          "options": [
+            {
+              "value": "feedback",
+              "label": "04 交互反馈层"
+            },
+            {
+              "value": "surface",
+              "label": "03 表面材质层"
+            },
+            {
+              "value": "state",
+              "label": "02 状态引擎层"
+            },
+            {
+              "value": "base",
+              "label": "01 底板层"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

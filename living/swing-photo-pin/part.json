@@ -1,0 +1,121 @@
+{
+  "pins": {
+    "how": "在原创矢量浅纹地图或软木底板上固定 4 枚图钉，每枚图钉下垂挂一张纯 SVG 风景与建筑迷你卡片。鼠标划过卡片时按指针横向速度与触点力臂施加角速度冲量，卡片顺着移动方向轻轻晃动；按住卡片向下或向侧面拉扯时，图钉针脚稳固不动，弹性系绳随位移拉长并施加渐进阻力；松手后由二阶阻尼摆锤与弹簧系绳耦合求解自然回弹摆动，支持「柔和阻尼 / 轻快弹性」两档手感、键盘方向键轻拨与点击展开大图详情。",
+    "params": {
+      "柔和阻尼 (soft)": "摆锤刚度 kAng=145、阻尼 cAng=5.4（ζ≈0.22，2–3 次舒缓余摆）；系绳刚度 kPos=220、阻尼 cPos=20（ζ≈0.67，柔稳回弹）",
+      "轻快弹性 (bouncy)": "摆锤刚度 kAng=235、阻尼 cAng=3.6（ζ≈0.12，4–5 次清脆摇摆）；系绳刚度 kPos=340、阻尼 cPos=15.5（ζ≈0.42，轻快过冲）",
+      "拉扯阻尼": "渐进橡皮筋公式 limit * (1 - exp(-|d| / (limit * 1.35)))，横向极限 44px，向下极限 52px，向上极限 14px",
+      "划过力臂": "按卡片纵向触点位置 y 计算力臂系数 0.45 + 0.55 * normY，拂过下缘比靠近图钉摆幅更明显",
+      "摆角上限": "±38° 柔和夹紧，静止判定阈值 |θ|<0.0008 rad 且位移 <0.08px 时自动停帧零功耗",
+      "阴影联动": "下拉与倾斜时同步调节投影纵偏、扩散与模糊度，模拟照片离开底板的悬浮纵深"
+    },
+    "fit": "旅行足迹地图、创意作品集软木墙、地点打卡图集、需要实体物理触感的轻交互画布",
+    "avoid": "承载数十上百条高密度信息检索列表，或需要精准对齐阅读的长文资料页",
+    "status": "可参考",
+    "aliases": [
+      "地图图钉摇摆照片",
+      "图钉照片墙",
+      "摇摆挂牌卡片",
+      "摆锤照片钉",
+      "swing photo pin",
+      "map photo pin"
+    ],
+    "states": [
+      "静置零功耗态",
+      "鼠标划过轻晃态",
+      "按住拉扯拉伸态",
+      "松手阻尼回弹态",
+      "点击放大详情态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "每枚照片卡片可 Tab 聚焦；← / → 左右轻拨摆动，↓ 向下拉扯回弹，Enter / Space 展开详情，Esc 收起详情并还回焦点",
+      "读屏": "每个图钉卡片具备地点与坐标完整朗读标签，手感切换、拨动与详情开合通过 aria-live 礼貌播报",
+      "减弱动效": "监听 prefers-reduced-motion 与 reduced-motion 属性，关闭摇摆物理与弹簧位移，保留静态高亮与瞬时详情切换"
+    },
+    "credit": "交互形态灵感参考 X 收藏 Stoppy 地图贴照片拉扯摇摆演示（https://x.com/i/status/2121160663016124701；无公开代码与许可）。本组件之物理求解器、矢量地图、软木纹样与 4 幅 SVG 插画均从零原创编写。",
+    "code": "component/dp-swing-photo-pin.js、stage/pins.html",
+    "replace": "可通过 items 属性传入自定义 JSON 地点与文案数组；内置 lighthouse / clocktower / alps / canal 四幅原创 SVG 插画，也可切换 feel 与 board 预设",
+    "stage": {
+      "page": "stage/pins.html",
+      "name": "地图图钉摇摆照片",
+      "problem": "反馈与手势",
+      "blurb": "钉在矢量地图上的照片挂牌，划过轻晃、按住拉扯针脚不动、松手按阻尼摆锤回弹，点击展开大图。",
+      "pitch": "地图上的静态大头针只告诉你坐标，却少了随手翻看明信片的实体温度。给每张挂牌接上固定针脚与二阶阻尼摆锤后，划过像微风拂动，拉扯能感受到系绳张力，松手回弹自带重量感。",
+      "contrast": {
+        "naive": "点击静态圆形定位点直接硬弹出信息气泡，鼠标经过或拖动时毫无物理反馈。",
+        "better": "针脚钉死在地图坐标点，照片挂牌随划过速度轻晃、拉扯时系绳拉伸并抬高投影、松手按二阶阻尼自然回摆，轻点原地展开详情。"
+      },
+      "tryIt": "先用鼠标从左右快速拂过四张照片看它们顺势摇摆，再按住任意一张往下或向侧方拉扯后松手；切换「柔和阻尼 / 轻快弹性」对比手感，轻点卡片看大图，或按 Tab 后用方向键轻拨。",
+      "sounds": [],
+      "formula": "τ = -kAng · θ - cAng · ω + coupling · ax\nF = -kPos · Δp - cPos · v\nrubber(d, L) = sign(d) · L · (1 - exp(-|d| / (1.35·L)))",
+      "principles": "锚点纹丝不动才能建立空间可信度；划过速度决定初始动量，拉扯阻力让边界可感知，松手回弹完毕后停帧归零。",
+      "scenarios": [
+        "旅行路线与城市地标地图中的照片记忆锚点",
+        "设计工作室作品集与灵感软木板展示区",
+        "空间笔记或纪念日时间地图的交互卡片墙"
+      ],
+      "verbs": [
+        "悬停",
+        "拖动",
+        "按压",
+        "选择"
+      ],
+      "height": 620,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-swing-photo-pin",
+        "file": "component/dp-swing-photo-pin.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-swing-photo-pin.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-swing-photo-pin.js\"></script>",
+        "usage": "<dp-swing-photo-pin{{attrs}} feel=\"soft\" board=\"map\"></dp-swing-photo-pin>",
+        "attrMap": {
+          "feel": "feel",
+          "board": "board",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "feel",
+          "label": "回弹手感",
+          "type": "select",
+          "value": "soft",
+          "options": [
+            {
+              "value": "soft",
+              "label": "柔和阻尼"
+            },
+            {
+              "value": "bouncy",
+              "label": "轻快弹性"
+            }
+          ]
+        },
+        {
+          "name": "board",
+          "label": "底板材质",
+          "type": "select",
+          "value": "map",
+          "options": [
+            {
+              "value": "map",
+              "label": "浅纹地图"
+            },
+            {
+              "value": "cork",
+              "label": "暖感软木"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

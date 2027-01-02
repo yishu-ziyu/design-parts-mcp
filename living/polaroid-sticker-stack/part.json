@@ -1,0 +1,147 @@
+{
+  "camera": {
+    "how": "点击快门按钮或按空格键触发顶灯闪光微反馈与镜头微缩，一张拍立得白边相纸随即从机身底部槽口匀速吐出，并在数秒内从暗灰模糊的化学显影态逐渐锐化为清晰的彩色原创矢量画面。显影完成后，点「裁成白边贴纸」把主体沿白边轮廓裁离相纸，沿抛物线飞落进贴纸收集堆；收集堆内每张贴纸都支持拖拽排布、点击置顶、拖拽角标或按钮微旋，并可随时一键清空重拍。",
+    "params": {
+      "机身尺寸": "宽 224px，上壳高 112px，底部出片槽宽 186px，72px 多层光学镜头与 34px 主色快门键",
+      "闪光微反馈": "340ms 径向暖光闪爆（opacity 0.98→0，scale 1.18→1.36），镜头光圈同步 160ms 微缩",
+      "相纸吐出": "默认 560ms cubic-bezier(0.22, 1, 0.36, 1) 从槽口滑出（快速 360ms / 慢显 720ms）",
+      "化学显影": "blur(13px) saturate(0.06) brightness(0.30) 经 1380ms 显影至清晰彩色，配斜向柔光扫过",
+      "白边贴纸飞落": "460ms easeOutCubic 抛物线飞行（顶点抬升 46px）并同步旋转至落位角，落地 220ms 弹簧微弹",
+      "贴纸手感": "拖拽态抬升 scale(1.06) 与随水平速度 ±7° 轻倾，点选或聚焦显示旋转手柄与底栏 ±12° 微旋"
+    },
+    "fit": "作品集互动彩蛋、拍照纪念卡片、个人收藏板、活动打卡贴纸墙与需要「拍摄—显影—收集」仪式感的轻创意界面",
+    "avoid": "高密度照片管理、大批量图库浏览或要求精确像素级裁剪的专业修图工具",
+    "status": "可参考",
+    "aliases": [
+      "拍立得贴纸堆",
+      "拍立得相机",
+      "相纸显影贴纸",
+      "polaroid sticker stack",
+      "instant camera stickers",
+      "白边贴纸收集"
+    ],
+    "states": [
+      "待机就绪态",
+      "快门闪光态",
+      "相纸匀速出片态",
+      "化学显影过渡态",
+      "显影完成可裁切态",
+      "白边贴纸抛物线飞落态",
+      "收集堆拖拽微旋置顶态",
+      "清空空态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "按 Space 触发快门；Tab 可依次聚焦快门、裁切按钮、清空按钮与每张贴纸；贴纸聚焦后支持方向键移位、[ / ] 旋转与 Enter/Space 置顶",
+      "读屏": "快门、裁切、旋转与清空均提供明确 aria-label，出片、显影完成、贴纸入堆、置顶与清空通过 aria-live 实时播报",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，跳过闪光爆发、慢速显影与抛物线飞行，直接呈现清晰画面并即时落位"
+    },
+    "credit": "交互形态参考 X 收藏演示（https://x.com/i/status/2119767506093232191；无公开代码与许可声明）。组件源码、六幅原创矢量插画与白边贴纸交互全部从零独立编写，未复制外部代码或素材。",
+    "code": "component/dp-polaroid-sticker-stack.js、stage/camera.html",
+    "stage": {
+      "page": "stage/camera.html",
+      "name": "拍立得贴纸堆",
+      "problem": "反馈与手势",
+      "blurb": "按快门出片显影，再把清晰画面一键裁成白边贴纸飞进可拖动、可微旋、可置顶的收集堆。",
+      "pitch": "普通图片上传或收藏按钮缺少「把瞬间留下来」的实体手感。这个零件把拍摄拆成三段有呼吸感的反馈：快门闪光、相纸慢速显影、裁切飞落成可随意摆弄的白边贴纸。",
+      "contrast": {
+        "naive": "点击按钮后直接往网格里硬塞一张缩略图，既无等待期待感，也不能自由叠放和把玩。",
+        "better": "快门闪光后相纸从槽口匀速滑出并由暗灰渐显，显影后一键裁成白边贴纸抛物线入堆，在画板上自由拖动、微旋和点击置顶。"
+      },
+      "tryIt": "点红色快门或按空格拍一张，等相纸由暗灰显影清晰后点「裁成白边贴纸」看它飞进右侧画板；在画板上拖任意贴纸、拖右上角旋钮或用底部按钮微旋，也可点「清空重拍」。",
+      "sounds": [],
+      "formula": "eject: translateY(-112% -> 0) 560ms cubic-bezier(0.22, 1, 0.36, 1)\ndevelop: blur(13px -> 0) saturate(0.06 -> 1) brightness(0.30 -> 1)\nfly(t): y = lerp(y0, y1, easeOut(t)) - 46 * sin(pi * t)",
+      "principles": "把机械出片、化学显影与手动摆弄拆成清晰可打断的阶段；拖拽只改 transform 且随速度微倾，零布局抖动。",
+      "scenarios": [
+        "个人主页或作品集里的互动纪念贴纸墙",
+        "活动打卡、里程碑收集与轻社交贴纸板",
+        "创意工具中把生成画面转为可自由拼贴的白边贴纸"
+      ],
+      "verbs": [
+        "按压",
+        "拖动",
+        "选择",
+        "转场"
+      ],
+      "height": 580,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-polaroid-sticker-stack",
+        "file": "component/dp-polaroid-sticker-stack.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-polaroid-sticker-stack.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-polaroid-sticker-stack.js\"></script>",
+        "usage": "<dp-polaroid-sticker-stack{{attrs}}></dp-polaroid-sticker-stack>",
+        "attrMap": {
+          "film": "film",
+          "develop": "develop",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "film",
+          "label": "相纸风格",
+          "type": "select",
+          "value": "classic",
+          "options": [
+            {
+              "value": "classic",
+              "label": "经典白边"
+            },
+            {
+              "value": "warm",
+              "label": "暖纸胶片"
+            },
+            {
+              "value": "mono",
+              "label": "黑白银盐"
+            }
+          ]
+        },
+        {
+          "name": "develop",
+          "label": "显影速度",
+          "type": "select",
+          "value": "normal",
+          "options": [
+            {
+              "value": "fast",
+              "label": "快速 (0.6s)"
+            },
+            {
+              "value": "normal",
+              "label": "标准 (1.4s)"
+            },
+            {
+              "value": "slow",
+              "label": "慢显 (2.3s)"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

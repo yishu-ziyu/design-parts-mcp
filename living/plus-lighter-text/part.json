@@ -1,0 +1,128 @@
+{
+  "blend": {
+    "how": "并排对比同一块高饱和彩色底面上的普通半透明文字（rgba / opacity）与加色混合文字（mix-blend-mode: plus-lighter）。普通 source-over 混合会把底色乘以 (1 - α) 再叠白，导致底色饱和度坍塌、文字边缘发灰显脏；plus-lighter 采用 Porter-Duff 加色公式 min(1, 底色 + α)，直接抬升明度并保留底色色相。内置高饱和渐变、照片色块、玻璃标签三种程序化底景，提供色相/饱和度/透明度实时滑块、光学色度读数、内层玻璃胶囊 isolation: isolate 穿透截断开关与一键复制 CSS 片段。",
+    "params": {
+      "混合模式": "mix-blend-mode: plus-lighter（Porter-Duff additive lighter）",
+      "文字透明度": "默认 0.58（可调范围 0.20–0.95，最明显区间 0.40–0.70）",
+      "底景模式": "gradient（高饱和渐变）/ photo（照片色块）/ glass（玻璃标签）",
+      "色相与饱和度": "默认色相 225°、饱和度 86%，支持 5 枚精选色标直达与连续调节",
+      "外层隔离": "彩色画布容器默认设 isolation: isolate，防止加色外溢到浅色页面背景",
+      "内层隔离演示": "isolate 属性切换内层半透明玻璃胶囊的 isolation: auto / isolate，实时观察穿透彩光与被截断成死灰的差异"
+    },
+    "fit": "高饱和渐变卡片、专辑/海报封面叠字、照片色块上的次级元数据、多彩底上的半透明玻璃徽章与状态标签",
+    "avoid": "纯白或极浅色背景（加色会直接截断为纯白导致文字消失）；需要严格达到 WCAG AAA 固定对比度下限的正文长阅读区；深纯黑底色（与普通 rgba 视觉几乎无差）",
+    "status": "可参考",
+    "aliases": [
+      "彩底加色混合文字",
+      "加色通透文字",
+      "plus-lighter 文字",
+      "彩底文字不发灰",
+      "plus-lighter text",
+      "mix-blend-mode plus-lighter"
+    ],
+    "states": [
+      "高饱和渐变并排对照态",
+      "照片色块并排对照态",
+      "玻璃标签并排对照态",
+      "内层玻璃胶囊隔离截断态（isolation: isolate）",
+      "复制 CSS 成功回执态",
+      "深色主题与减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "底景切换按钮组支持左右方向键与 Home/End；色标、隔离开关与复制按钮均可 Tab 聚焦并具明显焦点环；色相/饱和度/透明度为原生 range 滑块",
+      "读屏": "控件具备中文标签与当前数值读数；隔离状态切换与复制成功通过 aria-live 礼貌播报；装饰性彩底图层标记 aria-hidden",
+      "减弱动效": "系统 prefers-reduced-motion 或 reduced-motion 属性下取消过渡动画与按钮缩放"
+    },
+    "credit": "灵感来源为 X 收藏帖子（https://x.com/i/status/2132510977698783668，演示使用 mix-blend-mode: plus-lighter 让彩色底上的文字更干净通透）。对照台交互、程序化底景、光学色度计算、isolation 演示与全部源码均由本库原创独立编写。",
+    "code": "component/dp-plus-lighter-text.js、stage/blend.html",
+    "stage": {
+      "page": "stage/blend.html",
+      "name": "彩底加色通透文字",
+      "problem": "视觉与工具",
+      "blurb": "并排对照普通 rgba 半透明文字与 mix-blend-mode: plus-lighter，一眼看清彩底叠字怎样摆脱发灰脏浊。",
+      "pitch": "在鲜艳渐变、照片色块或玻璃标签上放半透明白字，普通 rgba 会把底色拉灰发闷；换成一行 mix-blend-mode: plus-lighter 即可直接加光提亮并保住色相。现场调色相、饱和度、透明度与 isolation: isolate，调好直接复制 CSS。",
+      "contrast": {
+        "naive": "直接给彩底上的次级文字写 color: rgba(255, 255, 255, 0.58)，底色被 (1 - α) 压暗稀释，文字像蒙了一层灰雾；或在玻璃胶囊上随手加 isolation 导致混合失效。",
+        "better": "外层彩底用 isolation: isolate 封边，文字改用 mix-blend-mode: plus-lighter 加色提亮，内层半透明玻璃胶囊保持 isolation: auto 让文字穿透叠加底光，通透干净。"
+      },
+      "tryIt": "先拖动透明度滑块到 45%–65% 对比左右通透度，再切到「玻璃标签」打开「隔离玻璃层（isolation: isolate）」看右侧胶囊内文字如何瞬间变灰。",
+      "sounds": [],
+      "formula": "/* 普通 source-over：底色被 (1 - α) 稀释发灰 */\nC_normal = α * 1 + (1 - α) * C_bg\n\n/* plus-lighter：直接加色提亮，保住底色色度 */\nC_plus   = min(1, C_bg + α)\n\n/* 关键配套 */\n.color-surface { isolation: isolate; }\n.luminous-text { color: rgba(255, 255, 255, 0.58); mix-blend-mode: plus-lighter; }",
+      "principles": "彩色中明度底面用加色提亮代替不透明度覆盖；外层彩色容器设 isolation: isolate 防止向白底外溢，内层半透明装饰容器避免形成隔离层，否则 plus-lighter 无法触达底层彩光。",
+      "scenarios": [
+        "渐变海报卡、会员权益卡与媒体封面的次级说明文字",
+        "照片色块之上的角标、拍摄参数与轻提示层",
+        "多彩背景上的半透明玻璃标签与悬浮胶囊文案"
+      ],
+      "verbs": [
+        "选择",
+        "滑动"
+      ],
+      "height": 760,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-plus-lighter-text",
+        "file": "component/dp-plus-lighter-text.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-plus-lighter-text.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-plus-lighter-text.js\"></script>",
+        "usage": "<dp-plus-lighter-text{{attrs}} backdrop=\"gradient\" hue=\"225\" saturation=\"86\" alpha=\"0.58\"></dp-plus-lighter-text>",
+        "attrMap": {
+          "backdrop": "backdrop",
+          "isolate": "isolate",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "backdrop",
+          "label": "底景类型",
+          "type": "select",
+          "value": "gradient",
+          "options": [
+            {
+              "value": "gradient",
+              "label": "高饱和渐变"
+            },
+            {
+              "value": "photo",
+              "label": "照片色块"
+            },
+            {
+              "value": "glass",
+              "label": "玻璃标签"
+            }
+          ]
+        },
+        {
+          "name": "isolate",
+          "label": "隔离玻璃层",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "widget": {
+    "how": "一张可直接挂在桌面或仪表盘的便签待办小组件：主体模拟真实微粒纸面与顶部柔和受光，支持暖黄、雾蓝、淡绿、暖纸 4 种纸色与小/中两种尺寸平滑切换；右上角叠放一枚纯 SVG 裁切白边微翘贴纸，悬停折角轻掀、点击弹跳换款；列表支持原地勾选绘勾并从左向右平滑划掉文字、底部输入框回车即时新增待办以及单条淡出删除。",
+    "params": {
+      "尺寸": "中号最大宽 376px，小号最大宽 268px，窄屏自动缩至 100% 零溢出",
+      "纸色": "4 套浅/深双主题纸色（暖黄 #fef6cc、雾蓝 #e4f1fc、淡绿 #e4f4e7、暖纸消费 --dp-surface）",
+      "贴纸角": "60px（小号 50px）纯 SVG 白边贴纸，静止倾斜 7°，悬停抬至 11° 且折角轻掀，点击 320ms 轻弹换款",
+      "勾选划线": "对勾路径 220ms 绘出，文字删除线以 background-size 0%→100% 240ms 左起划过",
+      "新增与删除": "新增行 translateY(6px) scale(0.96) 210ms 入场；删除行右移淡出 180ms 后移除并自动更新进度条"
+    },
+    "fit": "桌面小组件、个人仪表盘轻量便签、工作台侧边随手待办卡、需要柔和纸感与轻量贴纸情绪点的清单卡片",
+    "avoid": "需要多人协同、复杂子任务层级、截止时间甘特图或上百条任务的专业项目管理系统",
+    "status": "可参考",
+    "aliases": [
+      "桌面便签待办卡",
+      "便签小组件",
+      "贴纸便签",
+      "sticky note widget",
+      "sticky todo card",
+      "纸感待办便签"
+    ],
+    "states": [
+      "默认便签态（暖黄中号）",
+      "四纸色切换态（暖黄/雾蓝/淡绿/暖纸）",
+      "双尺寸切换态（小号/中号）",
+      "贴纸微翘悬停与点击换款态",
+      "勾选完成划线态",
+      "全部清空空态（可恢复示例）",
+      "深色模式与减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "勾选框、删除键、贴纸按钮、纸色单选组（左右方向键切换）与尺寸按钮均可完整键盘聚焦，输入框回车提交",
+      "读屏": "所有操作通过 aria-live=\"polite\" 播报状态变更，勾选框使用 role=\"checkbox\" 与 aria-checked，纸色组使用 role=\"radiogroup\"",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，关闭贴纸弹跳、行入场与删除延时，直接完成状态切换"
+    },
+    "credit": "交互灵感参考 X 收藏 https://x.com/i/status/2132407750840004667（Memoro 桌面便签小组件与照片贴纸概念）。全部代码、纯 SVG 裁切贴纸插画与示例文案均为原创独立编写，未复用任何外部源码或图片素材。",
+    "code": "component/dp-sticky-todo-widget.js、stage/widget.html",
+    "stage": {
+      "page": "stage/widget.html",
+      "name": "桌面便签待办卡",
+      "problem": "基础控件",
+      "blurb": "可切暖黄/雾蓝/淡绿/暖纸四色与小/中尺寸的桌面便签待办，右上角带可点击微翘白边贴纸。",
+      "pitch": "普通待办清单容易显得冰冷像后台表格。把轻量待办做成可换纸色、带微粒纸纹与右上角微翘贴纸的桌面便签，原地勾选划线和回车速记既顺手又有随手贴在桌面的亲切感。",
+      "contrast": {
+        "naive": "一张白底灰框的普通复选框列表，勾选瞬间变灰，没有纸面质感，也缺少桌面小组件的尺寸与情绪表达。",
+        "better": "用四套浅深双主题纸色和细点纸纹营造真实便签手感，右上角可点纯 SVG 微翘贴纸提供轻量装饰乐趣，勾选绘勾、左起划线、回车新增与单条退场一气呵成。"
+      },
+      "tryIt": "勾选任意待办看左起划线，在底部输入框打字回车新增一条，悬停或点击右上角微翘贴纸换款，再用底栏切换四种纸色与小/中尺寸。",
+      "sounds": [],
+      "formula": "完成度 = 已勾选条数 / 总条数 × 100%\n贴纸悬停：rotate(7deg) → rotate(11deg) translateY(-2px)，折角微掀\n勾选划线：background-size 0% 1.4px → 100% 1.4px（240ms ease-out）",
+      "principles": "保留实体便签一眼扫清的克制密度：视觉情绪交给纸色与一枚角标贴纸，交互主路径只保留勾选、回车新增与单删三件事，深色模式下用低饱和暗色纸基守住阅读对比度。",
+      "scenarios": [
+        "个人桌面与新标签页的随手待办小组件",
+        "工作台首页或侧边栏的轻量每日备忘卡",
+        "需要纸感温度与多主题换肤的笔记/清单产品"
+      ],
+      "verbs": [
+        "选择",
+        "输入",
+        "按压",
+        "悬停"
+      ],
+      "height": 520,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-sticky-todo-widget",
+        "file": "component/dp-sticky-todo-widget.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-sticky-todo-widget.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-sticky-todo-widget.js\"></script>",
+        "usage": "<dp-sticky-todo-widget{{attrs}} paper=\"yellow\" size=\"medium\" sticker=\"sun\" title=\"今日便签\" subtitle=\"桌面待办\"></dp-sticky-todo-widget>",
+        "attrMap": {
+          "paper": "paper",
+          "size": "size",
+          "sticker": "sticker",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "paper",
+          "label": "便签纸色",
+          "type": "select",
+          "value": "yellow",
+          "options": [
+            { "value": "yellow", "label": "暖黄" },
+            { "value": "blue", "label": "雾蓝" },
+            { "value": "green", "label": "淡绿" },
+            { "value": "paper", "label": "暖纸" }
+          ]
+        },
+        {
+          "name": "size",
+          "label": "小组件尺寸",
+          "type": "select",
+          "value": "medium",
+          "options": [
+            { "value": "medium", "label": "中号" },
+            { "value": "small", "label": "小号" }
+          ]
+        },
+        {
+          "name": "sticker",
+          "label": "贴纸样式",
+          "type": "select",
+          "value": "sun",
+          "options": [
+            { "value": "sun", "label": "晴日" },
+            { "value": "coffee", "label": "手冲杯" },
+            { "value": "camera", "label": "胶片机" },
+            { "value": "plane", "label": "纸飞机" },
+            { "value": "none", "label": "隐藏贴纸" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>风格卡片抽卡选择器 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 20px 14px;
+  }
+  .dock {
+    width: 100%;
+    max-width: 740px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-style-gacha-picker.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-style-gacha-picker id="picker" value="editorial-warm" filter="all"></dp-style-gacha-picker>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-style-gacha-picker");
+  const el = document.getElementById("picker");
+
+  stage.on("filter", (v) => el.setAttribute("filter", v || "all"));
+  stage.on("columns", (v) => {
+    if (v === "compact") el.setAttribute("columns", "compact");
+    else el.removeAttribute("columns");
+  });
+  stage.on("lang", (v) => el.setAttribute("lang", v === "en" ? "en" : "zh"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.roll());
+</script>
+</body>
+</html>

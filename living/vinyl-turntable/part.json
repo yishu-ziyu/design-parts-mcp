@@ -1,0 +1,145 @@
+{
+  "player": {
+    "how": "以单帧 requestAnimationFrame 刚体角速度物理驱动的纯代码黑胶唱片机：108 道同心微沟槽与双排频闪测速点离屏预渲染在高清 Canvas 上，叠静止各向异性蝴蝶高光形成真实盘面光学；SVG 金属唱臂与转盘共享 440×286 等比坐标系，播放时先旋入沟槽再收紧落针投影，停转时先抬针再按阻尼滑行归位；按住盘面施加摩擦制动或切向搓盘，松手后由马达力矩拉回 33⅓ / 45 RPM；底部三张原创配色封套联动切换标签与 Web Audio 纯合成温暖底噪及和弦进行（默认静音，点击才激活）。",
+    "params": {
+      "转速与惯性": "33⅓ RPM = 3.49 rad/s，45 RPM = 4.71 rad/s；马达启动 1 - exp(-3.1·dt)，断电自由滑行 exp(-1.9·dt)",
+      "搓盘阻尼": "按住盘面静止制动 exp(-16·dt)，切向拖拽角速度钳制在 ±14 rad/s，松手交回马达力矩回弹",
+      "唱臂几何": "440×286 统一视口坐标；枢轴 (342, 66)，停靠角 0°，外圈落针 35.5° 至内圈 51.5°，落针时投影由 (7.2, 11.5) 收紧至 (2.4, 4.3)",
+      "黑胶光学": "496×496 离屏 Canvas 预绘 72 颗双排频闪点、108 道微沟槽与 3 段曲目宽环，实时叠 ±0.34 rad 静止蝴蝶高光",
+      "可选合成音": "默认静音；激活后惰性创建 AudioContext，3 秒粉红噪与稀疏爆豆循环 + 四和弦低通模拟电钢琴，音高与滤波随实时角速度联动"
+    },
+    "fit": "音乐播放卡片、播客与电台着陆页主角件、创意工作室个人页或需要实体物理触感与声音彩蛋的展示模块",
+    "avoid": "信息流列表内批量重复放置（单屏仅适合一台主角唱机）；强依赖真实音轨精准时间轴拖拽的专业 DAW 波形编辑器",
+    "status": "可参考",
+    "aliases": [
+      "物理黑胶唱片机",
+      "黑胶唱盘",
+      "黑胶播放器",
+      "vinyl turntable",
+      "record player",
+      "搓盘唱机"
+    ],
+    "states": [
+      "落针旋转态（33⅓ / 45 RPM）",
+      "抬针滑行停转态",
+      "按住盘面制动与搓盘态",
+      "拖拽唱臂选轨态",
+      "三封套换片过渡态",
+      "可选合成暖音开启态",
+      "减弱动效静帧态"
+    ],
+    "a11y": {
+      "键盘": "转盘可 Tab 聚焦，Space/Enter 切播停，左右方向键微调盘角；唱臂可聚焦点击落针；转速与封套栏均为标准 radiogroup 支持方向键切换",
+      "读屏": "播停与暖音按钮同步 aria-pressed，转盘提供 slider 角度读数，切转速、换片与开关声音通过 aria-live 播报",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，停用连续旋转动画与过渡缩放，保留即时状态切换与可选音频"
+    },
+    "credit": "物理黑胶唱盘交互灵感参考 X 收藏（https://x.com/i/status/2119536313712230802）与参考演示页（https://vinyl-gl.vercel.app）。全部组件源码、Canvas 沟槽频闪绘制、SVG 金属唱臂与原创封套、惯性物理引擎及 Web Audio 合成均由本库独立原创编写，零外部音视频资源。",
+    "code": "component/dp-vinyl-turntable.js、stage/player.html",
+    "stage": {
+      "page": "stage/player.html",
+      "name": "物理黑胶唱片机",
+      "problem": "视觉与工具",
+      "blurb": "精绘同心微沟槽高光转盘与金属唱臂，支持真实角速度惯性启停、按住搓盘制动、33/45 RPM 切换、三张原创封套与可选 Web Audio 黑胶暖音。",
+      "pitch": "相比只能匀速 CSS 旋转的圆形封面图，这台黑胶唱机把角速度惯性、落针阴影变化、手指按盘制动与切向搓盘、33/45 变速以及零素材合成的黑胶底噪和弦收进一个原生组件，在桌面与 366px 窄屏上都能精准对位。",
+      "contrast": {
+        "naive": "用一张圆图配无限 CSS rotate 动画，暂停立刻僵硬卡停，没有唱臂落针联动、没有高光物理静止感，也无法用手按住搓盘。",
+        "better": "静止蝴蝶高光与旋转微沟槽分层渲染，启停带真实马达扭矩与滑行阻尼，按盘即刹即搓、松手回弹，可选开启随转速变调的纯合成黑胶暖音。"
+      },
+      "tryIt": "直接按住旋转中的唱片感受刹停与左右搓盘，松手看马达拉回转速；点唱臂或按钮切换抬针滑行停转，切换 33⅓ / 45 RPM 与下方三张封套，点击「静音」按钮可开启纯合成黑胶暖音。",
+      "sounds": [],
+      "formula": "/* 角速度惯性：马达启动 vs 断电滑行 vs 按盘制动 */\nif (scratching) omega *= exp(-16 * dt);\nelse if (playing) omega += (targetOmega - omega) * (1 - exp(-3.1 * dt));\nelse omega *= exp(-1.9 * dt);\nangle += omega * dt;",
+      "principles": "真实黑胶的灵魂在于「盘转光不转」的各向异性反射、带转动惯量的加减速曲线，以及音频默认静音、仅由用户显式点击唤醒的克制礼仪。",
+      "scenarios": [
+        "音乐/播客专题页与作品集里的互动主角播放器",
+        "品牌声音体验页、工作区专注白噪音与氛围电台卡片"
+      ],
+      "verbs": [
+        "按压",
+        "拖动",
+        "选择"
+      ],
+      "height": 620,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-vinyl-turntable",
+        "file": "component/dp-vinyl-turntable.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-vinyl-turntable.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-vinyl-turntable.js\"></script>",
+        "usage": "<dp-vinyl-turntable{{attrs}} record=\"amber\" rpm=\"33\" playing></dp-vinyl-turntable>",
+        "attrMap": {
+          "record": "record",
+          "rpm": "rpm",
+          "sound": "sound",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "record",
+          "label": "唱片封套",
+          "type": "select",
+          "value": "amber",
+          "options": [
+            {
+              "value": "amber",
+              "label": "暖琥珀 · 午夜灯塔"
+            },
+            {
+              "value": "cobalt",
+              "label": "钴蓝夜 · 静海频谱"
+            },
+            {
+              "value": "moss",
+              "label": "苔青雾 · 雨后磁带"
+            }
+          ]
+        },
+        {
+          "name": "rpm",
+          "label": "转速档位",
+          "type": "select",
+          "value": "33",
+          "options": [
+            {
+              "value": "33",
+              "label": "33⅓ RPM"
+            },
+            {
+              "value": "45",
+              "label": "45 RPM"
+            }
+          ]
+        },
+        {
+          "name": "sound",
+          "label": "合成暖音",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

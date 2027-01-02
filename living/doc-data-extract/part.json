@@ -1,0 +1,129 @@
+{
+  "extract": {
+    "how": "把 PDF 单据与报告转结构化数据的过程做成「免复制直取」工作台：左栏展示拟真单据纸面及 AI 识别出的编号、日期、明细项、税率与总额高亮块，右栏对应结构化字段表。点击任意高亮数据块、按住拖入右侧表格，或在文档空白处拉出框选矩形，数据芯片都会沿平滑二次贝塞尔弧线飞入对应单元格并自动规范格式，同时点亮左右两端与 SVG 溯源曲线；支持一键扫描全提、双向悬停/聚焦高亮溯源以及单格或整表清空重演。",
+    "params": {
+      "双栏分屏": "桌面端 1.12fr : 0.88fr（最大宽 760px），≤619px 自动上下叠排零溢出",
+      "飞入弧线": "二次贝塞尔曲线上拱 max(32, min(92, dist×0.24))px，410ms cubic-bezier(0.22, 1, 0.36, 1) 减速落位，切线微倾 ±9°",
+      "一键扫描全提": "680ms 纵向光学扫过纸面，未提字段错峰 78ms 依次发射数据芯片",
+      "框选批量取数": "文档空白处鼠标拖动绘制选框，实时高亮命中块，松手错峰 65ms 连续飞入",
+      "双向溯源连线": "SVG 三次贝塞尔虚线配双端锚点与柔光底线，随容器尺寸自适应横排或竖排走线"
+    },
+    "fit": "发票、结算单、报销凭证、合同条款与能耗/检测报告的免复制结构化取数和来源核对",
+    "avoid": "上百页无固定版式的纯长文摘录，或需要人工自由新建任意新列的通用电子表格",
+    "status": "可参考",
+    "aliases": [
+      "单据免复制取数",
+      "PDF 转数据",
+      "文档取数",
+      "单据结构化提取",
+      "doc data extract",
+      "pdf to data"
+    ],
+    "states": [
+      "待取数初始态",
+      "点击飞入弧线态",
+      "芯片拖拽吸附态",
+      "框选批量高亮态",
+      "一键扫描全提态",
+      "双向悬停溯源态",
+      "全部提取完成态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "左栏每个高亮数据块和右栏每个字段行均为原生 button（清空按钮为独立兄弟按钮，无嵌套），支持 Tab 聚焦双向高亮溯源、Enter/Space 提取、↑↓ 在右栏字段间切换及 Esc 取消拖拽",
+      "读屏": "左右分栏具备 region 语义标签，高亮块暴露 aria-pressed 抽取状态，抽取与清空动作通过 aria-live=\"polite\" 实时播报字段值与进度",
+      "减弱动效": "遵循 prefers-reduced-motion 与 reduced-motion 属性，关闭扫描光束、弧线飞行与虚线流动动画，直接落位并保持清晰双向高亮"
+    },
+    "credit": "交互灵感源自 X 收藏公开演示（https://x.com/i/status/2131294185693335693，PDF 转数据免复制取数）。零依赖独立原创编写为原生 Web Component，未复制外部源码或素材。",
+    "code": "component/dp-doc-data-extract.js、stage/extract.html",
+    "stage": {
+      "page": "stage/extract.html",
+      "name": "单据免复制取数",
+      "problem": "AI 交互",
+      "blurb": "点选、拖入或框选左栏 PDF 高亮数据块，芯片沿弧线飞入右栏结构化单元格并点亮双向溯源连线。",
+      "pitch": "传统 PDF 录单要反复框选、复制、切窗口粘贴再改格式。这个组件把识别、取数、格式化与溯源压缩在同一视口：点一下或拉个框，原文数据带着可见轨迹落进对应格，鼠标划过哪一格就能立刻回看原单据出处。",
+      "contrast": {
+        "naive": "一边开 PDF 阅读器一边手动复制粘贴到表单，或者一次性静默吐出整张表却看不出每个数从哪一行来。",
+        "better": "点击、拖拽、框选与一键扫描全提全部可见化：数据芯片沿弧线落位并自动规范日期和金额，左右双向悬停即时亮起溯源曲线。"
+      },
+      "tryIt": "点左栏任意高亮数据块看芯片沿弧线飞入；按住数据块直接拖到右侧表格；在纸面空白处拉框一次收多项；或点右上角「一键智能全提」，悬停任意单元格查看溯源连线。",
+      "sounds": [
+        "tick",
+        "toggle-on",
+        "toggle-off"
+      ],
+      "formula": "// 二次贝塞尔弧线飞入（start -> control -> end，随距离自适应拱高）\nconst cy = Math.min(sy, ey) - Math.max(32, Math.min(92, dist * 0.24));\nconst x = (1 - t) ** 2 * sx + 2 * (1 - t) * t * cx + t ** 2 * ex;\nconst y = (1 - t) ** 2 * sy + 2 * (1 - t) * t * cy + t ** 2 * ey;",
+      "principles": "结构化抽取最缺的不是解析速度，而是「这个值确实来自原单据那一处」的确定感。让数据移动轨迹和溯源连线可见，就能同时消除手工复制与黑盒信任成本。",
+      "scenarios": [
+        "财务发票、采购结算单与报销凭证的 AI 辅助入账",
+        "能耗报告、质检单与合同关键条款的半自动结构化采集"
+      ],
+      "verbs": [
+        "选择",
+        "拖动",
+        "悬停",
+        "按压"
+      ],
+      "height": 580,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-doc-data-extract",
+        "file": "component/dp-doc-data-extract.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-doc-data-extract.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-doc-data-extract.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-doc-data-extract.js';",
+        "usage": "<dp-doc-data-extract{{attrs}} preset=\"invoice\"></dp-doc-data-extract>",
+        "attrMap": {
+          "preset": "preset",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "preset",
+          "label": "单据样本",
+          "type": "select",
+          "value": "invoice",
+          "options": [
+            {
+              "value": "invoice",
+              "label": "采购结算单"
+            },
+            {
+              "value": "report",
+              "label": "季度能耗单"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>移动端 Agent 手势分屏 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 20px 16px;
+  }
+  main {
+    width: 100%;
+    max-width: 560px;
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+  }
+  .hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .hint b {
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .stage-shell {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+  .readout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .readout div {
+    min-width: 86px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: var(--wash);
+    text-align: center;
+  }
+  .readout dd {
+    margin: 1px 0 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-mobile-agent-split.js"></script>
+</head>
+<body>
+  <main>
+    <p class="hint mono"><b>试手感</b>　拖中间药丸切三档 · 轻甩过冲吸附 · 点建议实时改上方预览</p>
+    <div class="stage-shell">
+      <dp-mobile-agent-split id="split" orientation="vertical" detent="1" scenario="release"></dp-mobile-agent-split>
+    </div>
+    <dl class="readout">
+      <div><dt>当前档位</dt><dd id="r-detent">并排协同</dd></div>
+      <div><dt>工作区占比</dt><dd class="num" id="r-ratio">50%</dd></div>
+      <div><dt>手速 px/s</dt><dd class="num" id="r-vel">0</dd></div>
+    </dl>
+  </main>
+<script type="module">
+  await customElements.whenDefined("dp-mobile-agent-split");
+  const el = document.getElementById("split");
+  const $ = (id) => document.getElementById(id);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const names = ["任务聚焦", "并排协同", "对话展开"];
+
+  el.addEventListener("dp-split-drag", (e) => {
+    const d = e.detail;
+    $("r-ratio").textContent = `${Math.round(d.ratio * 100)}%`;
+    if (d.phase === "dragging") {
+      $("r-detent").textContent = "跟手中";
+      $("r-vel").textContent = String(Math.round(d.velocity));
+    } else if (d.phase === "rest") {
+      $("r-detent").textContent = names[d.detent] || "并排协同";
+    }
+  });
+
+  el.addEventListener("dp-detent-change", (e) => {
+    $("r-detent").textContent = e.detail.name;
+    $("r-vel").textContent = String(Math.round(e.detail.velocity));
+  });
+
+  stage.on("orientation", (v) => el.setAttribute("orientation", v === "horizontal" ? "horizontal" : "vertical"));
+  stage.on("detent", (v) => el.setAttribute("detent", String(v)));
+  stage.on("scenario", (v) => el.setAttribute("scenario", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+
+  let runId = 0;
+  stage.onReplay(async () => {
+    const id = ++runId;
+    el.resetDemo();
+    await wait(500);
+    if (id !== runId) return;
+    el.fling(1100);
+    await wait(750);
+    if (id !== runId) return;
+    el.applySuggestion("tighten");
+    await wait(850);
+    if (id !== runId) return;
+    el.fling(-1400);
+    await wait(800);
+    if (id !== runId) return;
+    el.applySuggestion("compare");
+    await wait(850);
+    if (id !== runId) return;
+    el.snapTo(1);
+  });
+</script>
+</body>
+</html>

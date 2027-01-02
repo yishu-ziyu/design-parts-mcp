@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>温暖趣味等待动画 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding: 18px 12px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-playful-wait-loader.js"></script>
+</head>
+<body>
+<dp-playful-wait-loader id="pw"></dp-playful-wait-loader>
+<script type="module">
+  await customElements.whenDefined("dp-playful-wait-loader");
+  const el = document.getElementById("pw");
+  stage.on("variant", (v) => el.setAttribute("variant", v));
+  stage.on("layout", (v) => el.setAttribute("layout", v));
+  stage.on("size", (v) => el.setAttribute("size", v));
+  stage.on("phase", (v) => el.setAttribute("phase", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

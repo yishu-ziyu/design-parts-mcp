@@ -1,0 +1,166 @@
+{
+  "reader": {
+    "how": "将同一段密集长文章实时拆解为代码编辑器风格的逻辑缩进韵律版式：按中英文主干论点、条件前提、因果推演、转折对比与举例细则自动分为 0/1/2 三级缩进，配等宽行号、1px 纵向层级导轨、可折叠段落与轻量语义色标（连接词、量化数值与技术词）。顶部一键切换「普通段落 / 韵律分层 / 专注单句」三种视图，支持鼠标点击或 ↑↓ / J K 方向键逐句聚焦推进、←→ 折叠展开段落，并可调节缩进密度与对照中英文两篇真实技术说明样文。",
+    "params": {
+      "缩进层级": "3 级逻辑树（Depth 0 主干 / Depth 1 条件与因果 / Depth 2 细则与后果），单步不跨级",
+      "缩进密度": "紧凑 14px（窄屏 10px）/ 标准 22px（窄屏 14px）/ 舒展 30px（窄屏 18px）",
+      "阅读模式": "prose（普通段落对照）/ cadence（韵律分层）/ focus（专注单句高亮，非焦点句降至 0.27 透明度）",
+      "左侧导轨": "等宽行号 + 段落折叠箭头 + 1px 纵向层级线（当前活跃段微亮、当前最深导轨点亮强调色）",
+      "语义色标": "连接词强调色加粗、数值与指标等宽柔底胶囊、技术词细底纹、行内代码框",
+      "交互节奏": "状态与缩进过渡 170–200ms cubic-bezier(0.23, 1, 0.32, 1)，减弱动效下直接落位"
+    },
+    "fit": "长篇技术说明、架构文档、研究摘要、长回答审校与面向注意力易分散读者的结构化深读工具",
+    "avoid": "诗歌散文等依赖原文换行韵律的文学体裁，或单屏仅有一两句的短文案卡片",
+    "status": "可参考",
+    "aliases": [
+      "代码化韵律阅读器",
+      "逻辑缩进阅读",
+      "注意力友好排版",
+      "code cadence reader",
+      "codeshape reading",
+      "专注单句阅读"
+    ],
+    "states": [
+      "普通段落对照态（prose）",
+      "韵律分层阅读态（cadence）",
+      "专注单句高亮态（focus）",
+      "段落折叠摘要态",
+      "紧凑 / 标准 / 舒展三档缩进密度",
+      "深色主题与减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "阅读区获焦后支持 ↑/↓ 或 J/K 逐句推进、Home/End 跳首尾、←/→ 折叠或展开当前段、数字键 1/2/3 切换三种阅读模式",
+      "读屏": "切模式、逐句移动与折叠段落均通过 aria-live=\"polite\" 播报当前句号、逻辑角色与缩进层级；焦点行标注 aria-current=\"step\"",
+      "减弱动效": "支持 prefers-reduced-motion 与 reduced-motion 属性，关闭全部过渡动画并将滚动切换为即时落位"
+    },
+    "credit": "版式理念参考 X 收藏 https://x.com/i/status/2128407735809290440（codeshape 面向注意力友好的代码化韵律阅读）；组件源码、中英文从句分级解析器、语义着色与样文均为本库原创编写，未复制外部代码或文本。",
+    "code": "component/dp-code-cadence-reader.js、stage/reader.html",
+    "stage": {
+      "page": "stage/reader.html",
+      "name": "代码化韵律阅读器",
+      "problem": "视觉与工具",
+      "blurb": "把密集长文实时转成代码式缩进韵律版式，带左侧导轨、段落折叠与逐句专注高亮。",
+      "pitch": "读长篇技术文最耗神的不是词汇，而是把条件、因果、转折全挤在同一堵文字墙里。这个阅读器用代码缩进的视觉语法拆开逻辑层次，还能一键切回普通段落对照，或切到专注单句模式用方向键逐句推进。",
+      "contrast": {
+        "naive": "把整段长说明平铺成密不透风的文本块，读者反复回找「如果……那么……但是……」的主干与从句边界。",
+        "better": "按逻辑从句自动分级缩进并配左侧导轨、轻量语义色标与段落折叠，焦点句清晰立住，扫一眼就看清论证骨架。"
+      },
+      "tryIt": "先切「普通段落」感受原文密度，再切回「韵律分层」与「专注单句」；点击正文后按 ↑ / ↓ 逐句推进，点行号左侧小箭头折叠整段，或切换英文样文与三档缩进密度。",
+      "sounds": [],
+      "formula": "/* 从句逻辑层级不跳级，保证左侧导轨连续 */\ndepth = isParaFirst ? 0 : clamp(classify(clause, lang), 0, min(2, prevDepth + 1));\nindentPx = depth * densityStep; // 14 / 22 / 30px (窄屏 10 / 14 / 18px)\nopacity = mode === 'focus' ? (isActive ? 1 : isNeighbor ? 0.48 : 0.27) : 1;",
+      "principles": "排版结构应该替眼睛先做一次句法解析：主干靠左锚定、条件与转折退进一层、细则与后果再退一层；颜色只标逻辑路标与关键数值，克制不抢正文对比度。",
+      "scenarios": [
+        "技术文档、RFC 与架构说明的辅助精读视图",
+        "AI 长篇分析与研究报告的结构化展开阅读",
+        "面向注意力易分散读者的单句聚焦阅读模式"
+      ],
+      "verbs": [
+        "选择",
+        "转场"
+      ],
+      "height": 680,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-code-cadence-reader",
+        "file": "component/dp-code-cadence-reader.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-code-cadence-reader.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-code-cadence-reader.js\"></script>",
+        "usage": "<dp-code-cadence-reader{{attrs}}></dp-code-cadence-reader>\n<script type=\"module\">\n  const reader = document.querySelector('dp-code-cadence-reader');\n  reader.titleText = '自定义技术说明';\n  reader.text = '这里传入任意中英文长段文字，组件会实时按从句分级缩进。';\n</script>",
+        "attrMap": {
+          "mode": "mode",
+          "sample": "sample",
+          "density": "density",
+          "highlights": "highlights",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "阅读模式",
+          "type": "select",
+          "value": "cadence",
+          "options": [
+            {
+              "value": "cadence",
+              "label": "韵律分层"
+            },
+            {
+              "value": "prose",
+              "label": "普通段落"
+            },
+            {
+              "value": "focus",
+              "label": "专注单句"
+            }
+          ]
+        },
+        {
+          "name": "sample",
+          "label": "技术样文",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            {
+              "value": "zh",
+              "label": "中文 · 帧预算机制"
+            },
+            {
+              "value": "en",
+              "label": "EN · Local-First Sync"
+            }
+          ]
+        },
+        {
+          "name": "density",
+          "label": "缩进密度",
+          "type": "select",
+          "value": "balanced",
+          "options": [
+            {
+              "value": "compact",
+              "label": "紧凑"
+            },
+            {
+              "value": "balanced",
+              "label": "标准"
+            },
+            {
+              "value": "airy",
+              "label": "舒展"
+            }
+          ]
+        },
+        {
+          "name": "highlights",
+          "label": "语义色标",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

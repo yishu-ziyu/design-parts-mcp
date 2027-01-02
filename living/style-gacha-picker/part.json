@@ -1,0 +1,120 @@
+{
+  "picker": {
+    "how": "将 8 套视觉风格做成自带三色色板与微缩构图预览的卡片网格，支持直接点选、按「纸墨 / 栅格 / 光影」筛选，以及点击右上角「惊喜一下」触发非线性减速停格轮跳抽卡：游标从 46ms 快速跃动一路缓出减速至 311ms 精准落定，弹出底部选中回执并附带可一键复制的 HEX 色票。",
+    "params": {
+      "卡片网格": "桌面 4 列（gap 10px）、紧凑模式与移动端自动切 2 列，预览画幅 16:10",
+      "轮跳步数": "14～17 步随机路径，相邻步绝不重复且优先避开当前已选风格",
+      "减速曲线": "delay(i) = 46 + (i / (N - 1))^2.35 × 265 ms（约 46ms 起跳、311ms 停格）",
+      "落定弹跳": "360ms cubic-bezier(0.34, 1.36, 0.64, 1)，从 scale(0.95) 轻弹回位",
+      "按压反馈": "卡片与按钮按下缩放 0.97，120～140ms 缓出",
+      "可打断": "轮跳中再次点击「惊喜一下」或点选任意卡片即刻定格，零残影"
+    },
+    "fit": "AI 生成器风格选型、主题与配色探索、模板画廊的「帮我选一个」灵感入口、创作者工具起步向导",
+    "avoid": "强确定性的生产配置项（如权限等级、计费套餐）不宜引入随机抽卡；超过 16 套风格时建议增加搜索或分页",
+    "status": "可参考",
+    "aliases": [
+      "风格抽卡选择器",
+      "惊喜一下选卡",
+      "视觉风格卡片",
+      "style gacha picker",
+      "surprise me picker",
+      "主题抽卡"
+    ],
+    "states": [
+      "默认已选态",
+      "分类筛选态",
+      "轮跳抽卡中",
+      "抽中回执弹入态",
+      "色值复制反馈态",
+      "减弱动效直达态"
+    ],
+    "a11y": {
+      "键盘": "卡片网格采用单一 Tab 停靠（roving tabindex），支持四方向键与 Home/End 按行列移动，Enter/Space 确认，按 R 键随时触发「惊喜一下」",
+      "读屏": "网格标记 role=radiogroup、卡片标记 role=radio 与 aria-checked，筛选、选中、抽中与复制色值均通过 aria-live=polite 播报",
+      "减弱动效": "开启 reduced-motion 或系统减弱动效时跳过高频闪烁轮跳，点击「惊喜一下」一步直达随机风格并更新回执"
+    },
+    "credit": "交互形态灵感参考 X 收藏 https://x.com/i/status/2087722162065158590（风格卡片抽卡与「惊喜一下」入口）。全部 8 套微缩视觉构图、色板配方、减速抽卡算法与 Web Component 代码均为零依赖原创编写。",
+    "code": "component/dp-style-gacha-picker.js、stage/picker.html",
+    "stage": {
+      "page": "stage/picker.html",
+      "name": "风格卡片抽卡选择器",
+      "problem": "基础控件",
+      "blurb": "8 张自带色板与微缩构图的风格卡，既能直接挑，也能点「惊喜一下」减速轮跳抽一张。",
+      "pitch": "面对一堆视觉风格，用户往往既想看清每一套的气质，又在犹豫时希望界面推自己一把。把微缩构图、色板和「惊喜一下」减速抽卡放进同一块控件里，既能理性筛选点选，也能轻点一下收获新鲜灵感。",
+      "contrast": {
+        "naive": "给一串纯文字下拉菜单配一个「随机」按钮，点完瞬间换字，既看不出风格差异也没有探索乐趣。",
+        "better": "每张卡先画清色板与微缩版式，点「惊喜一下」游标先快后慢扫过卡片再稳稳停格，底部回执立刻递出三枚可复制色票。"
+      },
+      "tryIt": "直接点击任意风格卡片，或点右上角「惊喜一下」（也可以按键盘 R 键）体验快速轮跳与减速停格；再试着切换「纸墨 / 栅格 / 光影」筛选，点击底部 HEX 色票复制色值。",
+      "sounds": [],
+      "formula": "steps = 14..17（相邻不重，终格避开当前项）\ndelay(i) = 46 + (i / (steps - 1))^2.35 × 265 ms\nreduced-motion: 直接选中目标，跳过轮跳闪格",
+      "principles": "先让人一眼看见差异，再把「不确定」做成有节奏的愉悦探索；随机过程必须随时可打断，且在减弱动效下退化为直达切换。",
+      "scenarios": [
+        "AI 写作、海报或网页生成前的视觉风格起手选择",
+        "设计工具、博客或文档站的一键换肤与灵感抽卡入口",
+        "创意模板库的「随机试试」探索控件"
+      ],
+      "verbs": [
+        "选择",
+        "按压",
+        "悬停"
+      ],
+      "height": 620,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-style-gacha-picker",
+        "file": "component/dp-style-gacha-picker.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-style-gacha-picker.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-style-gacha-picker.js\"></script>",
+        "usage": "<dp-style-gacha-picker{{attrs}} value=\"editorial-warm\" filter=\"all\"></dp-style-gacha-picker>",
+        "attrMap": {
+          "filter": "filter",
+          "columns": "columns",
+          "lang": "lang",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "filter",
+          "label": "气质筛选",
+          "type": "select",
+          "value": "all",
+          "options": [
+            { "value": "all", "label": "全部 (8)" },
+            { "value": "paper", "label": "纸墨 (3)" },
+            { "value": "grid", "label": "栅格 (3)" },
+            { "value": "light", "label": "光影 (3)" }
+          ]
+        },
+        {
+          "name": "columns",
+          "label": "列布局",
+          "type": "select",
+          "value": "auto",
+          "options": [
+            { "value": "auto", "label": "标准 4 列" },
+            { "value": "compact", "label": "紧凑 2 列" }
+          ]
+        },
+        {
+          "name": "lang",
+          "label": "文案语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            { "value": "zh", "label": "中文" },
+            { "value": "en", "label": "English" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

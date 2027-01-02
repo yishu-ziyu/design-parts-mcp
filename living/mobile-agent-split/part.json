@@ -1,0 +1,131 @@
+{
+  "split": {
+    "how": "把紧凑移动画框拆成「可操作工作区预览 + AI 助手流与建议条」两半，用中间药丸把手实时调节比例：支持上下/左右双向分屏与三档弹性吸附（任务聚焦 76/24、并排协同 50/50、对话展开 24/76），越界带橡皮筋阻尼，松手按最近 90ms 手速预测落点并以欠阻尼弹簧过冲落位，回弹途中随时按住接手；点击下方建议条立刻原地更新上方预览模块并弹出可撤销轻回执。",
+    "params": {
+      "三档停靠比例": "0.76（任务聚焦）/ 0.50（并排协同）/ 0.24（对话展开）",
+      "把手命中区": "28px 宽/高，药丸 40×4px，拖拽时沿轴拉伸至 1.26 倍",
+      "橡皮筋阻尼": "系数 0.52，参照跨度为可用轴长的 0.22",
+      "手速预测": "90ms 采样窗口，停顿 >75ms 归零，轻甩阈值 340px/s",
+      "过冲弹簧": "周期 0.34s；轻甩或跨度大时阻尼比 0.74，轻放 0.88；误差 <0.35px 且速度 <6px/s 收敛",
+      "紧凑折叠阈值": "任一分屏低于 34% 自动切换紧凑摘要态，防止正文被裁断"
+    },
+    "fit": "移动端 AI 协作编辑器、随身简报/排期润色、手机端边看真实结果边调优指令的 Agent 界面",
+    "avoid": "需要多列复杂宽表或同时打开三个以上独立面板的桌面重度工作台；纯单向只读问答无需分屏",
+    "status": "可参考",
+    "aliases": [
+      "移动端分屏",
+      "Agent 手势分屏",
+      "上下分屏协作",
+      "药丸把手分屏",
+      "mobile agent split",
+      "gesture split view"
+    ],
+    "states": [
+      "任务聚焦（76/24）",
+      "并排协同（50/50）",
+      "对话展开（24/76）",
+      "拖拽跟手与越界阻尼态",
+      "弹簧过冲回位（可打断）",
+      "建议已应用与可撤销回执态",
+      "横屏左右分屏态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "分隔把手为原生 role=separator：方向键逐档调节，1/2/3 直达三档，Home/End 到极值，回车或空格循环，双击复原 50/50",
+      "读屏": "实时同步 aria-orientation、aria-valuenow 与 aria-valuetext；切换档位、分屏方向与应用建议均经 aria-live=polite 播报",
+      "减弱动效": "遵循 prefers-reduced-motion 与 reduced-motion 属性，拖拽直夹边界、松手与快捷键瞬时到位无弹簧过冲"
+    },
+    "credit": "原创原生实现（MIT）。交互方向参考 X 收藏中的移动端 Agent 手势分屏探索（https://x.com/i/status/2125972235009855651），未复制任何第三方代码、视觉素材或文案。",
+    "code": "component/dp-mobile-agent-split.js、stage/split.html",
+    "stage": {
+      "page": "stage/split.html",
+      "name": "移动端 Agent 手势分屏",
+      "problem": "AI 交互",
+      "blurb": "拖动中间药丸把手在任务聚焦、50-50 并排协同与对话展开间弹性切换，点建议条实时改写上方预览。",
+      "pitch": "在手机小屏里跟 AI 协作，最怕在「看对话」和「看结果」之间来回跳页。手势分屏把两者留在同一画框里：一拽切换重心，手速决定落档，点一条建议立刻看到上方预览变化并随时撤销。",
+      "contrast": {
+        "naive": "对话页和预览页拆成两个路由，每次让 AI 改完都要点返回看效果，发现不对再切回对话重说。",
+        "better": "单屏药丸把手三档弹性分屏，上下/左右自由切，建议条一键作用到实时预览并给可撤销回执。"
+      },
+      "tryIt": "按住中间药丸上下拖动或轻甩看三档吸附，半路可随时接住；点下方「精简首屏文案」「补充速度对比」观察上方实时联动与撤销条，也可点右上角切换左右分屏。",
+      "sounds": [],
+      "formula": "/* 越界橡皮筋 */\nshown = (excess * d * 0.52) / (d + 0.52 * excess)\n\n/* 速度落点预测 + 欠阻尼弹簧 */\nprojected = pos + (v / 1000) * (decay / (1 - decay)) * 0.28\na = -w^2 * (pos - target) - 2 * zeta * w * v",
+      "principles": "结果与指令同屏共在，用空间比例而非页面跳转切换注意力；把手跟手 1:1、边界有弹性阻力、松手顺手速走且随时可打断；每一次 AI 改动都亮出变化位置并留好撤销出口。",
+      "scenarios": [
+        "移动端随身改稿与发布页实时调优",
+        "手机端 Agent 排期协同与单手建议采纳"
+      ],
+      "verbs": [
+        "拖动",
+        "滑动",
+        "选择",
+        "按压"
+      ],
+      "height": 680,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-mobile-agent-split",
+        "file": "component/dp-mobile-agent-split.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-mobile-agent-split.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-mobile-agent-split.js\"></script>",
+        "usage": "<dp-mobile-agent-split{{attrs}} orientation=\"vertical\" detent=\"1\" scenario=\"release\"></dp-mobile-agent-split>",
+        "attrMap": {
+          "orientation": "orientation",
+          "detent": "detent",
+          "scenario": "scenario",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "orientation",
+          "label": "分屏方向",
+          "type": "select",
+          "value": "vertical",
+          "options": [
+            { "value": "vertical", "label": "上下分屏" },
+            { "value": "horizontal", "label": "左右分屏" }
+          ]
+        },
+        {
+          "name": "detent",
+          "label": "停靠档位",
+          "type": "select",
+          "value": "1",
+          "options": [
+            { "value": "0", "label": "任务聚焦 (76/24)" },
+            { "value": "1", "label": "并排协同 (50/50)" },
+            { "value": "2", "label": "对话展开 (24/76)" }
+          ]
+        },
+        {
+          "name": "scenario",
+          "label": "工作区示例",
+          "type": "select",
+          "value": "release",
+          "options": [
+            { "value": "release", "label": "新品发布页" },
+            { "value": "schedule", "label": "迭代排期卡" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

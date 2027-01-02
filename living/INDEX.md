@@ -1,6 +1,6 @@
 # Design parts · Studio 组件库索引
 
-本目录是 Studio 全部可复用上墙组件（159 件 / 146 个目录）的唯一真源。
+本目录是 Studio 全部可复用上墙组件（181 件 / 168 个目录）的唯一真源。
 命令 `design-parts search / get / source / build / open` 与 MCP 工具默认直接读取这里，无需同步副本。
 
 货架页：[index.html](index.html)（由 `design-parts build` 生成，不手改）
@@ -155,6 +155,28 @@
 | [ring-depth-cards/index.html](ring-depth-cards/index.html) | 3D 景深环形卡片：单一曲率连续切换内环折射玻璃与外环景深虚化及波状翻面，流体渐变背景随焦点卡片混色流动，支持拖拽、滚轮、方向键与点击居前，366px 窄屏零溢出 | 色板画廊、主题集合、专辑或作品集封面的沉浸式 3D 环形陈列区 | 可参考 |
 | [elastic-entrances/index.html](elastic-entrances/index.html) | 弹性入场动效对照台：卡片、按钮菜单、徽章提醒与列表错峰左右同播对比生硬默认，支持 1×/0.5×/0.25× 慢放、实时过冲曲线游标与三项参数微调 | 制定产品弹层、菜单、通知与列表的入场动效规范，或在评审时用慢放直观看清压扁、过冲与错峰差异 | 可参考 |
 | [number-transitions/index.html](number-transitions/index.html) | 数字变化六种动效对照台：滚轮、插值递增、拆位滑入、弹跳缩放、模糊切换与翻牌六种模式接入同一数值源并排对比，全程 tabular-nums 防抖且可中途打断 | 为余额、报表、步进器、点赞计数、跨格式缩写与倒计时挑选手感匹配的数字变化动效 | 可参考 |
+| [nested-folder-archive/index.html](nested-folder-archive/index.html) | 四层嵌套文件夹归档：拖起条目悬停停驻自动逐层钻入顶层→分类→子目录→归档槽，顶部同步面包屑与四段深度条，宽屏级联保留父栏并带安全三角防误切，松手缩小吸入并弹出可撤销回执，支持拖出取消与键盘回车逐层归档 | 创意素材分拣、工作台多级目录整理与弹簧加载文件夹拖放归档场景 | 可参考 |
+| [plus-lighter-text/index.html](plus-lighter-text/index.html) | 彩底加色通透文字对照台：并排实时对比普通 rgba 半透明文字与 mix-blend-mode: plus-lighter 在高饱和渐变、照片色块与玻璃标签上的通透度差异，含色相/饱和度/透明度滑块、实时光学色度读数、isolation: isolate 穿透截断开关与可复制 CSS | 高饱和渐变卡片、封面叠字与彩色玻璃标签需要半透明白字不发灰时 | 可参考 |
+| [vinyl-turntable/index.html](vinyl-turntable/index.html) | 物理黑胶唱片机：108 道离屏同心微沟槽与双排频闪测速点配静止蝴蝶高光、440×286 等比对位金属唱臂，支持真实角速度惯性启停、按住唱片制动与切向搓盘、33⅓/45 RPM 切换、三张原创几何封套及默认静音的可选 Web Audio 温暖底噪与合成和弦 | 音乐/播客专题页主角播放器、工作室主页声音彩蛋与需要实体物理触感的创意交互卡 | 可参考 |
+| [moodboard-zoom-canvas/index.html](moodboard-zoom-canvas/index.html) | 逐项放大情绪板画布：可拖拽平移的温暖散落台面，内置色板、海报、亚麻材质、字样、构图与符号六张纯 SVG/Canvas 参考卡，点击或方向键平滑飞镜放大摆正，支持缩略导航、巡览播放与 Esc 回全景 | 品牌风格提案、设计评审灵感墙与多维参考素材的桌面式逐项检视 | 可参考 |
+| [redline-walkthrough/index.html](redline-walkthrough/index.html) | 设计红线标注走查层：在真实界面样卡上方叠加实时测量的 SVG 工程走查层，分间距尺寸线、同心圆角弧标、字号行高引线、对齐基线与实时 WCAG 对比度五层逐笔绘出，支持单开/全开、自动巡演、红线与蓝图模式切换及底部设计决策说明卡 | 设计系统规范文档、组件设计评审、前端 PR 界面验收与解释排版取舍原因时 | 可参考 |
+| [doc-data-extract/index.html](doc-data-extract/index.html) | 单据免复制取数：左栏拟真电子单据标注编号、日期、明细项、税率与总额高亮块，右栏对应结构化字段表；点击、拖入或框选数据块即沿贝塞尔弧线飞入单元格并自动规范格式，支持一键光学扫描全提、双向悬停 SVG 溯源连线与清空重演，366px 窄屏自动上下叠排零溢出 | 财务发票、采购结算单、报销凭证与能耗/检测报告的 AI 免复制结构化取数与溯源核对 | 可参考 |
+| [iso-wireframe-anatomy/index.html](iso-wireframe-anatomy/index.html) | 等距线框解剖图：纯 CSS 3D + 精细 SVG 线框展示底板、状态引擎、表面材质与交互反馈四层结构，支持拖动旋转俯仰、Z 轴滑块拆层、点选或键盘聚焦单层说明及爆炸图/收合/极简线框/工程蓝图/半透实面切换 | 技术架构拆解、设计系统分层说明、工程文档与产品原理的可交互多层图解 | 可参考 |
+| [step-cursor-demo/index.html](step-cursor-demo/index.html) | 演示光标节奏对照台：在同频迷你导出应用画布上并排对比普通匀速直线与电影感节奏光标，支持切换阶梯跳格（6 帧离散定格）、平滑缓动（二次贝塞尔微弧）与快速狙击（3.5% 微过冲），带落点停顿、双层压感波纹、实时位移曲线标尺、播放暂停、单步跳至下一动作点及停顿/速度滑块 | 产品演示视频、官网 Hero 自动操作回放与动效规范评审中选定指针移动与点击节奏时 | 可参考 |
+| [swing-photo-pin/index.html](swing-photo-pin/index.html) | 地图图钉摇摆照片：浅纹矢量地图与暖感软木双底板上钉着 4 枚原创 SVG 风景/建筑挂牌，划过按速度与力臂轻晃、按住拉扯系绳拉伸且针脚不动、松手按二阶阻尼摆锤自然回弹，支持「柔和阻尼 / 轻快弹性」手感切换、键盘轻拨与点击展开大图详情 | 旅行足迹地图、创意作品集软木墙、地点打卡图集与需要实体物理触感的轻交互画布 | 可参考 |
+| [type-polish-switches/index.html](type-polish-switches/index.html) | 排版润色 CSS 开关台：将标题均衡断行、段落防孤字、滚动数字等宽、中西文微距、行首标点挤压与防长串撑破 6 条渐进增强属性做成带参照标尺的实时对照实验室，支持一键全开/全关与实时生成 CSS 复制 | 前端排版基线配置、设计评审对照 6 项排版开关前后差异及快速导出标准 CSS 片段时 | 可参考 |
+| [mobile-agent-split/index.html](mobile-agent-split/index.html) | 移动端 Agent 手势分屏：紧凑画框内上下/左右双向手势分屏，拖动药丸把手三档弹性吸附（任务聚焦/50-50 并排协同/对话展开），按手速过冲吸附且中途可打断，点击建议条实时更新工作区并附可撤销回执 | 移动端 AI 协作编辑器、随身改稿或排期调优，需要单屏兼顾实时预览与助手对话时 | 可参考 |
+| [serendipity-shuffle/index.html](serendipity-shuffle/index.html) | 灵感偶遇翻卡堆：安静克制的 6 张原创摘录/色板/设计观察卡堆，支持左右轻滑保留与略过、底层卡片随拖距比例渐显上浮与微倾散落、「随机偶遇」扇展洗牌、「回忆上一张」原路撤回及方向键/空格控制 | 灵感收藏库每日随机重温、书签与摘录温和筛选、设计参考轻决策卡片堆 | 可参考 |
+| [time-loupe-memory/index.html](time-loupe-memory/index.html) | 时间刻度回忆镜：上方 1.12× 光学圆镜视窗叠加 12 幅原创纯 SVG 风物插画与经纬年份水印，下方 49 根精密竖向刻度按高斯曲线随拖动、滚轮与方向键平滑拉长加亮并惯性吸附，支持时间轴与地点簇（海湾/古城/山谷/原野）双维过滤 | 相册与游记按年份地点翻阅、个人足迹档案、作品里程碑或暗房检片式精细时间轴浏览 | 可参考 |
+| [sticky-todo-widget/index.html](sticky-todo-widget/index.html) | 桌面便签待办卡：支持暖黄/雾蓝/淡绿/暖纸 4 种纸色与小/中双尺寸切换，右上角带可点击微翘纯 SVG 白边贴纸，支持原地勾选左起划线、回车新增待办、单条删除与深浅双主题 | 桌面小组件、个人仪表盘轻量便签与工作台随手待办卡 | 可参考 |
+| [sidebar-page-tabs/index.html](sidebar-page-tabs/index.html) | 侧边栏多页标签：现代工作区侧栏顶部三页独立切换器（项目/收藏/记录），每页独立记住折叠分组与选中态，底部胶囊滑块支持点击回弹与横向按住跟手拖动、下方列表按方向淡滑交接，并支持原地重命名、固定默认页与完整方向键导航 | 工作区侧栏需并存 2～4 套独立视角又不想无限拉长单页导航时 | 可参考 |
+| [call-timeline-viz/index.html](call-timeline-viz/index.html) | 通话脉冲时间线：将一天或一周的语音/视频通话编码为精密脉冲节奏条（时长同步驱动柱高与柱宽，呼入强调色实心、呼出墨色顶帽、未接虚线镂空加警示点、视频顶标菱形），悬停或方向键遍历在定高顶栏平稳读出对象代号、时长与时段，支持按类型筛选（未命中退为幽灵刻度）与「日视图 / 周热力」点击钻取 | 通讯记录复盘、客服/支持通话负载巡检与团队协作语音/视频时长分布总览 | 可参考 |
+| [swarm-mosaic-gather/index.html](swarm-mosaic-gather/index.html) | 星云徽章汇聚：纯 Canvas 驱动 120 枚柔和多彩几何徽章按入库时序沿微弧从散落星云汇聚成飞鸟、菱星或脉冲环，悬停触发局部轻微磁力避让并在底栏读出节点编号与入库时间，支持时间进度拖轨、一键散聚、跨剪影重组与减弱动效直达落定态 | 开源社区贡献者墙、里程碑年度回顾、版本历程回放与创意集合收敛可视化 | 可参考 |
+| [polaroid-sticker-stack/index.html](polaroid-sticker-stack/index.html) | 拍立得贴纸堆：按快门或空格触发闪光微反馈，白边相纸从槽口匀速吐出并由暗灰模糊渐显为六幅原创彩色矢量画面，一键裁成白边贴纸抛物线飞进可拖动、可微旋、可点置顶的收集堆并支持清空重拍 | 作品集互动纪念墙、活动打卡收集板与需要「拍摄—显影—收集」实体手感的创意界面 | 可参考 |
+| [variable-font-lab/index.html](variable-font-lab/index.html) | 零外链可变字体交互实验室：内置参数化矢量字形与真实段落双层同步，实时拖字重、圆度、字距与行高，支持编辑衬线/温暖圆体/精密等宽预设插值、试打字及一键复制 CSS | 字体发布页字样展示、设计系统排版规格调试，及离线直观演示字重与圆度几何变化 | 可参考 |
+| [playful-wait-loader/index.html](playful-wait-loader/index.html) | 温暖趣味等待动画：书页轻翻、沙漏微粒、折纸呼吸、星轨跃点四种纯矢量微叙事等待，支持单态居中与四态并排选型、标准/紧凑胶囊双尺寸切换、等待→即将完成→落定打钩完整节奏与定高文案渐换，减弱动效下停帧轻脉冲 | 内容整理、导入同步与表单提交等 1–8 秒等待场景，用克制微叙事替代单调转圈并给出明确落定回执时 | 可参考 |
+| [style-gacha-picker/index.html](style-gacha-picker/index.html) | 风格卡片抽卡选择器：8 套自带色板与微缩构图预览的视觉风格卡，支持按纸墨/栅格/光影筛选、点选或点「惊喜一下」非线性减速停格抽卡并弹出可复制色票回执 | AI 生成风格起手选型、主题配色探索与模板画廊的「帮我选一个」灵感入口 | 可参考 |
+| [code-cadence-reader/index.html](code-cadence-reader/index.html) | 代码化韵律阅读器：把密集长文按逻辑从句实时拆成 0/1/2 级代码式缩进版式，配等宽行号、1px 纵向导轨、段落折叠与轻量语义色标，支持一键切换普通段落/韵律分层/专注单句、鼠标或方向键逐句推进、三档缩进密度与中英文技术样文对照 | 技术文档精读、长篇 AI 分析结构化阅读与面向注意力友好的单句聚焦阅读 | 可参考 |
 
 
 ## 零件：反馈 / 按压 / 控件
@@ -693,3 +715,25 @@
 | 3D 环形卡片 / 景深轮播 / 流体渐变轮播 / ring cards / depth carousel | [ring-depth-cards#ring](ring-depth-cards/index.html#ring) | 拖拽、滚轮、方向键或点击侧卡将卡片拉到正中，切顶部「内环折射 / 外环景深」看曲率变形与波状翻面 |
 | 弹性入场 / 微过冲 / 错峰柔焦 / 入场动效对照 / elastic entrances | [elastic-entrances#enter](elastic-entrances/index.html#enter) | 切 0.25× 慢放点重播，切换卡片/按钮/徽章/列表并拖动滑块看曲线过冲与层间错峰 |
 | 数字变化动效 / 滚轮 / 翻牌 / 模糊切换 / 弹跳计数 / number transitions | [number-transitions#modes](number-transitions/index.html#modes) | 点 ±1/±100/跨格式/随机数值同屏对比六种数字手感，点单卡可局部再播 |
+| 四层文件夹归档 / 嵌套文件夹拖放 / 悬停钻入归档 / nested folder archive / spring-loaded folders | [nested-folder-archive#archive](nested-folder-archive/index.html#archive) | 拖动待归档卡片停驻文件夹自动逐层钻入四级目录并看顶部面包屑，在归档槽松手看缩小吸入与回执撤销，支持拖出取消与键盘回车逐层归档 |
+| 彩底加色混合文字 / 加色通透文字 / plus-lighter text / mix-blend-mode plus-lighter | [plus-lighter-text#blend](plus-lighter-text/index.html#blend) | 拖透明度到 45%–65% 对比左右不发灰差异，切「玻璃标签」开关 isolation: isolate 看右侧胶囊内文字穿透与截断成灰 |
+| 物理黑胶唱片机 / 黑胶唱盘 / 黑胶播放器 / 搓盘唱机 / vinyl turntable / record player | [vinyl-turntable#player](vinyl-turntable/index.html#player) | 按住旋转唱片感受刹停与搓盘、松手看马达拉回转速，点唱臂或按钮体验先抬针再惯性滑行停转，切换 33⅓/45 RPM、三张封套与默认静音的合成黑胶暖音 |
+| 情绪板画布 / 逐项放大画布 / 灵感板缩放 / moodboard zoom canvas | [moodboard-zoom-canvas#canvas](moodboard-zoom-canvas/index.html#canvas) | 拖拽平移台面，点击卡片、缩略条或按方向键由弹簧相机平滑推进并反向旋角摆正，支持巡览播放、三套排布与 Esc 回全景 |
+| 设计红线走查 / 红线标注动画 / 蓝图模式走查 / 同心圆角标注 / redline walkthrough / ui spec overlay | [redline-walkthrough#inspect](redline-walkthrough/index.html#inspect) | 点顶部五枚图层胶囊单看间距、同心圆角、字阶、基线与实时对比度，点「自动巡演」逐笔播放，切「蓝图」剥离表皮看几何骨架并在底部读懂每条设计原因 |
+| 单据免复制取数 / PDF 转数据 / 文档取数 / 单据结构化提取 / doc data extract / pdf to data | [doc-data-extract#extract](doc-data-extract/index.html#extract) | 点击左栏高亮数据块看芯片沿贝塞尔弧线飞入右表并自动规范格式，按住拖入右侧或在空白处拉框批量取数，点「一键智能全提」看光学扫描与错峰飞入，悬停任意字段实时亮起双向 SVG 溯源曲线 |
+| 等距线框解剖图 / 3D 拆层图解 / 爆炸图组件 / isometric wireframe / exploded layers | [iso-wireframe-anatomy#layers](iso-wireframe-anatomy/index.html#layers) | 拖动 3D 画布旋转俯仰角、拉「拆层间距」滑块在 Z 轴展开四层并观察四角导轨，点选线框板或按 1–4 键聚焦查看解剖规格，切换爆炸图/收合与三套线框风格 |
+| 跳格光标 / 演示光标对照 / 电影感光标 / 路径节奏光标 / step cursor demo / cinematic cursor | [step-cursor-demo#cursor](step-cursor-demo/index.html#cursor) | 左右同屏对比匀速直线与阶梯跳格/平滑缓动/快速狙击微弧光标，含点击停顿、压感波纹、实时位移小曲线与单步下一步拆解 |
+| 地图图钉摇摆照片 / 图钉照片墙 / 摇摆挂牌卡片 / swing photo pin / map photo pin | [swing-photo-pin#pins](swing-photo-pin/index.html#pins) | 鼠标拂过卡片看按速度与力臂轻晃，按住往下或侧拉看系绳拉伸且针脚不动，松手切换「柔和阻尼 / 轻快弹性」体验摆锤回弹，点击展开大图或用方向键轻拨 |
+| 排版润色开关 / CSS 排版开关 / 中英文排版润色 / type polish switches / tabular-nums / text-autospace | [type-polish-switches#switches](type-polish-switches/index.html#switches) | 一键全开/全关或逐项拨动 6 枚开关，沿行宽、左轴与边界参照线看清差异并复制实时生成的 CSS |
+| 移动端 Agent 分屏 / 手势分屏 / 药丸把手分屏 / mobile agent split | [mobile-agent-split#split](mobile-agent-split/index.html#split) | 拖动中间药丸切三档（76/24、50/50、24/76）与越界橡皮筋阻尼，支持上下/左右切换、键盘快捷键、点建议条实时改预览并可撤销 |
+| 灵感偶遇翻卡堆 / 随机偶遇牌堆 / 滑动翻卡 / serendipity shuffle / swipe card stack | [serendipity-shuffle#deck](serendipity-shuffle/index.html#deck) | 按住顶卡左右轻滑看底层卡片按拖距比例渐显上浮与意向显影，点「随机偶遇」或按空格扇展洗牌，点「回忆上一张」原路召回，可切换三档牌堆散落度 |
+| 时间刻度回忆镜 / Time Loupe / 光学放大镜时间轴 / 高斯刻度滑尺 / memory loupe timeline | [time-loupe-memory#loupe](time-loupe-memory/index.html#loupe) | 拖动、滚轮或方向键拨动底部高斯刻度放大镜看近处刻度平滑拉长并联动切换圆镜风物，点击「地点簇」按海湾/古城/山谷/原野双维过滤 |
+| 桌面便签待办卡 / 便签小组件 / 贴纸便签 / sticky note widget / sticky todo card | [sticky-todo-widget#widget](sticky-todo-widget/index.html#widget) | 勾选待办看绘勾与左起划线、底部回车新增、点单条 × 删除，点右上微翘纯 SVG 贴纸换款并用底栏切 4 种纸色与小/中尺寸 |
+| 侧边栏多页标签 / 侧栏分页导航 / 多页独立侧边栏 / sidebar page tabs / multi-page sidebar | [sidebar-page-tabs#tabs](sidebar-page-tabs/index.html#tabs) | 点击或在顶部胶囊上横向按住拖动切换「项目/收藏/记录」看方向淡滑与独立记忆，双击标签或点右上角定制图标重命名并固定默认页 |
+| 通话脉冲时间线 / 通话记录可视化 / 通话热力图 / 语音通话时间轴 / call timeline / call log viz | [call-timeline-viz#timeline](call-timeline-viz/index.html#timeline) | 滑过脉冲条或按方向键在定高顶栏平稳看对象代号、时长与时段，点击锁定节点，点「未接」看其余通话退为 6px 幽灵刻度，切「周热力」点击热力格钻回当日 |
+| 星云徽章汇聚 / 粒子剪影聚合 / 贡献者马赛克 / 历程汇聚画布 / swarm mosaic gather | [swarm-mosaic-gather#gather](swarm-mosaic-gather/index.html#gather) | 划过画布感受局部轻微磁力避让并在底栏查看节点编号与入库时间，点击「散开星云 / 一键聚拢」或拖动历程进度轨，切换「飞鸟 / 菱星 / 脉冲环」看跨剪影平滑重组 |
+| 拍立得贴纸堆 / 拍立得相机 / 相纸显影贴纸 / polaroid sticker stack / instant camera stickers | [polaroid-sticker-stack#camera](polaroid-sticker-stack/index.html#camera) | 按快门或空格看闪光与相纸匀速出片显影，点「裁成白边贴纸」看抛物线入堆，在画板内拖动、微旋、置顶或清空重拍 |
+| 可变字体实验室 / 字重圆度滑块 / 字体参数调试台 / variable font lab / wght rond axes | [variable-font-lab#lab](variable-font-lab/index.html#lab) | 拖圆度从 86% 到 0% 看端帽与字肚从圆润变为建筑直角，切编辑衬线/精密等宽并试打字，一键复制 CSS 字体声明 |
+| 温暖趣味等待动画 / 趣味加载动画 / 微叙事加载器 / 书页沙漏折纸星轨加载 / playful wait loader | [playful-wait-loader#wait](playful-wait-loader/index.html#wait) | 点「演练完整节奏」体验等待→即将完成→落定打钩与文案渐换，切换「紧凑」看行内胶囊形态，或切「四态选型」同屏比较四种微叙事 |
+| 风格抽卡选择器 / 惊喜一下选卡 / 视觉风格卡片 / style gacha picker / surprise me picker | [style-gacha-picker#picker](style-gacha-picker/index.html#picker) | 直接点选 8 套微缩构图风格卡、切纸墨/栅格/光影筛选，或点「惊喜一下」/按 R 体验快速轮跳减速停格并复制底栏 HEX 色票 |
+| 代码化韵律阅读器 / 逻辑缩进阅读 / 注意力友好排版 / code cadence reader / codeshape reading | [code-cadence-reader#reader](code-cadence-reader/index.html#reader) | 一键对照普通段落、韵律分层与专注单句高亮，按 ↑↓ 逐句推进、点行号左侧箭头折叠整段并可切中英文技术样文与三档缩进密度 |

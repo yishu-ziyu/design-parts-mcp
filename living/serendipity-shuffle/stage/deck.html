@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>灵感偶遇翻卡堆 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 24px 16px;
+  }
+  .dock {
+    width: 100%;
+    max-width: 420px;
+    display: grid;
+    justify-items: center;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-serendipity-shuffle.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-serendipity-shuffle id="deck" spread="organic"></dp-serendipity-shuffle>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-serendipity-shuffle");
+  const el = document.getElementById("deck");
+  stage.on("spread", (v) => {
+    if (v === "calm" || v === "neat" || v === "organic") {
+      el.setAttribute("spread", v);
+    }
+  });
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

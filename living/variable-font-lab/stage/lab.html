@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>可变字体交互实验室 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 16px 12px; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-variable-font-lab.js"></script>
+</head>
+<body>
+<dp-variable-font-lab id="lab"></dp-variable-font-lab>
+<script type="module">
+  await customElements.whenDefined("dp-variable-font-lab");
+  const el = document.getElementById("lab");
+  stage.on("preset", (v) => el.setAttribute("preset", v));
+  stage.on("guides", (v) => el.setAttribute("guides", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>物理黑胶唱片机 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 20px 14px;
+  }
+  .dock {
+    width: 100%;
+    max-width: 520px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-vinyl-turntable.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-vinyl-turntable id="vt" record="amber" rpm="33" playing></dp-vinyl-turntable>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-vinyl-turntable");
+  const el = document.getElementById("vt");
+  stage.on("record", (v) => el.setAttribute("record", v));
+  stage.on("rpm", (v) => el.setAttribute("rpm", v));
+  stage.on("sound", (v) => el.setAttribute("sound", v === "true" ? "on" : "off"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>
