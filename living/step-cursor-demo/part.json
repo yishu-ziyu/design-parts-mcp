@@ -1,0 +1,164 @@
+{
+  "cursor": {
+    "how": "在两块同步联动的迷你应用画布上并排对照「普通匀速直线光标」与「电影感节奏光标」的交互观感：左侧始终以恒定速率走直线且落点即切状态；右侧按二次贝塞尔微弧行进，提供阶梯跳格（离散关键帧定格与落点收密）、平滑缓动（先快后柔缓停）与快速狙击（极速切入伴 3.5% 微过冲回正）三种路径节奏，在每个动作点前加入可读停顿、指针下压缩放与双层压感波纹，并支持播放暂停、单步跳至下一动作点及现场调节停顿时长与移动速度。",
+    "params": {
+      "阶梯跳格": "6 帧离散量化（t_k = floor(p * 6) / 6 叠入三次缓出曲线），前跳果断、落点收密，并留存渐隐步进轨迹点",
+      "平滑缓动": "二次贝塞尔微弧（法向弧高 clamp(dist * 0.18, 12, 28)px），缓动曲线 1 - (1 - t)^3.2，随水平速率轻微倾角 ±6°",
+      "快速狙击": "前 62% 窗口四次幂极速切入，目标点 +3.5% 切向微过冲后干脆回正，伴短促速度尾迹",
+      "点击压感": "落点先悬停亮边，下压阶段指针沿针尖锚点缩至 0.84、控件缩至 0.96，同时触发双层扩散压感波纹",
+      "停顿与速度": "点击停顿 80–600ms（默认 280ms），移动速度 0.5×–2.0×（默认 1.0×），左右双画布始终同频对齐"
+    },
+    "fit": "产品宣传片与 UI 演示动画的指针节奏选型、引导演示画布的自动操作回放、动效规范评审中直观对比匀速直线与节奏化光标的差异",
+    "avoid": "真实用户正在主动操控指针的常规业务界面不要劫持或替换系统光标；高密度数据表格演示避免过大幅度微弧遮挡邻近文字",
+    "status": "可参考",
+    "aliases": [
+      "跳格光标",
+      "演示光标对照",
+      "电影感光标",
+      "路径节奏光标",
+      "step cursor demo",
+      "cinematic cursor"
+    ],
+    "states": [
+      "阶梯跳格播放态",
+      "平滑缓动播放态",
+      "快速狙击播放态",
+      "暂停检视态",
+      "单步跳至下一动作点",
+      "参数微调态（停顿/速度）",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "路径节奏分段控件支持左右方向键与 Home/End 切换；播放暂停、下一步、重播、动作点胶囊与参数滑块均可 Tab 聚焦并操作",
+      "读屏": "状态播报区使用 aria-live=\"polite\" 播报节奏模式、当前动作点与播放状态；纯视觉演示光标与轨迹层标记 aria-hidden=\"true\"",
+      "减弱动效": "开启 reduced-motion 或系统 prefers-reduced-motion: reduce 时关闭连续轨迹扫动、微弧倾角与扩散波纹，改为温和的离散落点切换与焦点描边"
+    },
+    "credit": "跳格光标节奏灵感参考 X 平台公开 UI 演示视频（https://x.com/i/status/2128782424326738428）。组件源码、微弧跳格插值算法、迷你画布交互与对照界面全部原创自写，无外部依赖。",
+    "code": "component/dp-step-cursor-demo.js、stage/cursor.html",
+    "stage": {
+      "page": "stage/cursor.html",
+      "name": "演示光标节奏对照台",
+      "problem": "反馈与手势",
+      "blurb": "迷你画布同屏对比匀速直线与电影感跳格/微弧/狙击光标，带停顿、压感波纹、单步跳转与速度停顿微调。",
+      "pitch": "产品演示视频里，匀速直线移动的指针既机械又让人跟丢落点。加上微弧轨迹、阶梯跳格或快入缓停，并在点击前留一拍停顿、按下时给压感波纹，观众一眼就能跟住每一次操作意图。",
+      "contrast": {
+        "naive": "指针以恒定速度沿直线滑过画布，到点立刻切状态又立刻离开，没有呼吸感也看不清究竟点了哪里。",
+        "better": "按微弧路径配阶梯跳格、平滑缓动或快速狙击节奏行进，落点悬停一拍再压感波纹点击，动作意图和界面反馈层次分明。"
+      },
+      "tryIt": "切换「阶梯跳格 / 平滑缓动 / 快速狙击」对比左右节奏，拖动点击停顿与移动速度滑块，或点「下一步」逐个拆解动作点。",
+      "sounds": [],
+      "formula": "// 二次贝塞尔微弧 + 阶梯关键帧量化\nP(u) = (1-u)^2·P0 + 2(1-u)u·Pc + u^2·P1\nstepped: t_k = floor(p * 6) / 6,  u = 1 - (1 - t_k)^3\nsmooth:  u = 1 - (1 - p)^3.2\nsnappy:  u = easeOutQuart(p / 0.62) + overshoot(3.5%)\nbeat:    travel -> hover dwell -> press(0.84) + ripple -> settle",
+      "principles": "演示光标不是在赶路，而是在替观众指路：路径带轻微弧度才像人手，跳格或缓停压缩无效过程，点击前的一拍停顿与压感波纹把注意力牢牢锁在目标控件上。",
+      "scenarios": [
+        "制作产品官网 Hero 区、发布页与功能介绍的自动演示动画时选定光标节奏",
+        "设计系统评审时对比普通匀速指针与跳格/微弧节奏指针的可读性差异",
+        "按演示时长现场微调点击停顿毫秒数与移动倍速，复用对应曲线参数"
+      ],
+      "verbs": [
+        "悬停",
+        "按压",
+        "转场"
+      ],
+      "height": 580,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-step-cursor-demo",
+        "file": "component/dp-step-cursor-demo.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-step-cursor-demo.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-step-cursor-demo.js\"></script>",
+        "usage": "<dp-step-cursor-demo{{attrs}}></dp-step-cursor-demo>",
+        "attrMap": {
+          "rhythm": "rhythm",
+          "speed": "speed",
+          "dwell": "dwell",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "rhythm",
+          "label": "路径节奏",
+          "type": "select",
+          "value": "stepped",
+          "options": [
+            {
+              "value": "stepped",
+              "label": "阶梯跳格"
+            },
+            {
+              "value": "smooth",
+              "label": "平滑缓动"
+            },
+            {
+              "value": "snappy",
+              "label": "快速狙击"
+            }
+          ]
+        },
+        {
+          "name": "speed",
+          "label": "移动速度",
+          "type": "select",
+          "value": "1",
+          "options": [
+            {
+              "value": "0.5",
+              "label": "0.5× 慢放"
+            },
+            {
+              "value": "1",
+              "label": "1× 标准"
+            },
+            {
+              "value": "1.5",
+              "label": "1.5× 加快"
+            }
+          ]
+        },
+        {
+          "name": "dwell",
+          "label": "点击停顿",
+          "type": "select",
+          "value": "280",
+          "options": [
+            {
+              "value": "140",
+              "label": "140ms 紧凑"
+            },
+            {
+              "value": "280",
+              "label": "280ms 电影停顿"
+            },
+            {
+              "value": "440",
+              "label": "440ms 教学慢停"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

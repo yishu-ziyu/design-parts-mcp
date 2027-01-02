@@ -1,0 +1,144 @@
+{
+  "tabs": {
+    "how": "将工作区侧边栏拆为三张彼此独立的导航页（如「项目」「收藏」「记录」），每页各自记住折叠分组状态与当前选中项；顶部胶囊滑块底部带细强调指示条，点击时 260ms 轻回弹滑移、横向按住拖动时实时跟手并在边缘轻微阻尼，下方导航面板按索引方向做 14px 淡滑交接；右上角定制按钮或双击/F2 可原地重命名当前页与固定默认首页。",
+    "params": {
+      "侧栏容器": "宽自适应（建议 280–332px），圆角跟随 --dp-radius（默认 16px），1px 细描边配三层轻投影",
+      "胶囊滑块": "260ms cubic-bezier(0.3, 1.12, 0.36, 1) 平移与变宽，底缘内嵌 2.5px 强调色短条；拖拽越界阻尼上限 2.5px",
+      "方向切页": "旧页 140ms ease-out 反向偏移 12px 淡出，新页 240ms cubic-bezier(0.22, 1, 0.36, 1) 正向 14px 淡入",
+      "分组折叠": "CSS grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1) 连续收展，收起态设 inert 隔离焦点",
+      "独立状态": "每页独立维护 selectedByPage 与 collapsedByPage，切走再切回原位无损恢复",
+      "密度档位": "comfortable（行内边距 7px / 标签高 32px）与 compact（行内边距 5px / 标签高 29px）"
+    },
+    "fit": "现代工作区、项目看板、知识库或桌面感 Web 应用的左侧导航栏，需要在不拉长单页目录的前提下并存 2～4 套高频视角",
+    "avoid": "顶部页面超过 4 个时（标签过窄难读，应改用下拉工作区切换器）；单层极简菜单无需分组记忆时",
+    "status": "可参考",
+    "aliases": [
+      "侧边栏多页标签",
+      "侧栏分页导航",
+      "多页独立侧边栏",
+      "sidebar page tabs",
+      "multi-page sidebar",
+      "customizable sidebar tabs"
+    ],
+    "states": [
+      "默认三页态（项目 / 收藏 / 记录）",
+      "跟手拖动滑块预览态",
+      "按方向淡滑切换态",
+      "分组折叠与展开独立记忆态",
+      "原地重命名与固定默认页定制态",
+      "紧凑密度态（compact）",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "标签栏遵循 WAI-ARIA Tabs（roving tabindex），支持 ←/→ 切页、Home/End 跳首尾、F2 原地重命名、Alt+P 固定当前页；导航列表内支持 ↑/↓/Home/End 在可见分组头与条目间移动，收起分组设 inert 防误入焦点",
+      "读屏": "tab / tablist / tabpanel 关联完整，选中项设 aria-current=\"page\"，切页、选条目、折叠、重命名与固定结果均通过 aria-live=\"polite\" 实时播报",
+      "减弱动效": "同时响应 prefers-reduced-motion 与 reduced-motion 属性，关闭滑块回弹、分组渐变与方向位移动画，保持即时切换"
+    },
+    "credit": "交互形态参考 X 收藏 https://x.com/i/status/2129325441605394801（BoardUI 三页独立可定制侧边栏标签页）。源码、SVG 图标、状态机与示例文案全部原创独立编写。",
+    "code": "component/dp-sidebar-page-tabs.js、stage/tabs.html",
+    "stage": {
+      "page": "stage/tabs.html",
+      "name": "侧边栏多页标签",
+      "problem": "基础控件",
+      "blurb": "侧边栏顶部三页独立切换，每页各自记住分组折叠与选中项，胶囊滑块可点可拖并支持原地重命名与固定。",
+      "pitch": "传统侧边栏把项目、收藏和最近记录塞进一条超长竖排列表，上下翻找极易迷路。把顶部做成三页独立容器，每页保留各自的折叠与选中态，切换时滑块跟手滑移、列表按方向轻滑交接，兼顾信息容量与空间感。",
+      "contrast": {
+        "naive": "把所有导航分组堆在同一条长侧栏里，或切标签时粗暴重渲染整个列表、丢失上次展开的分组和选中位置。",
+        "better": "每页维护独立的状态树与折叠记忆；胶囊滑块支持点击回弹与横向按住跟手拖动；支持双击或点定制图标原地改名与固定首页。"
+      },
+      "tryIt": "点击或在顶部「项目 / 收藏 / 记录」胶囊上横向按住拖动切页；在各页分别选中不同条目并折叠分组后切回验证独立记忆；点右上角定制图标或双击标签名改名并固定默认首页。",
+      "sounds": [],
+      "formula": "dir = nextIndex >= prevIndex ? +1 : -1\n旧页：translate3d(-12px × dir, 0, 0), opacity 1→0 (140ms ease-out)\n新页：translate3d(+14px × dir, 0, 0) → 0, opacity 0→1 (240ms cubic-bezier(.22,1,.36,1))\n拖拽越界阻尼：Δx_edge = min(2.5px, |raw - bound| × 0.16)",
+      "principles": "用「分页隔离状态」替代「无限拉长侧栏」；位移方向编码空间顺序，滑块反馈让触控与指针都能提前感知落点。",
+      "scenarios": [
+        "多视图工作区（项目 / 收藏 / 近期记录）的左侧主导航",
+        "支持用户自定义标签名与默认落点的个人效率工具侧栏",
+        "窄屏抽屉菜单内的分组导航切换器"
+      ],
+      "verbs": [
+        "选择",
+        "滑动",
+        "转场",
+        "输入"
+      ],
+      "height": 600,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-sidebar-page-tabs",
+        "file": "component/dp-sidebar-page-tabs.js",
+        "deps": "无依赖（单个原生 Web Component ES Module）",
+        "install": "将 component/dp-sidebar-page-tabs.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-sidebar-page-tabs.js\"></script>",
+        "usage": "<dp-sidebar-page-tabs{{attrs}} active=\"projects\" pinned=\"projects\"></dp-sidebar-page-tabs>",
+        "attrMap": {
+          "lang": "lang",
+          "density": "density",
+          "customizing": "customizing",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "lang",
+          "label": "文案语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            {
+              "value": "zh",
+              "label": "中文"
+            },
+            {
+              "value": "en",
+              "label": "English"
+            }
+          ]
+        },
+        {
+          "name": "density",
+          "label": "排布密度",
+          "type": "select",
+          "value": "comfortable",
+          "options": [
+            {
+              "value": "comfortable",
+              "label": "标准"
+            },
+            {
+              "value": "compact",
+              "label": "紧凑"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "customizing",
+          "label": "展开标签定制栏",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

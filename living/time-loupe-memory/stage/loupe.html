@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>时间刻度回忆镜 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 20px 14px;
+  }
+  .dock {
+    width: 100%;
+    max-width: 560px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-time-loupe-memory.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-time-loupe-memory id="tl" mode="time" cluster="all" value="4" spread="4.2"></dp-time-loupe-memory>
+</div>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-time-loupe-memory");
+
+  const kit = createSoundKit({ volume: 0.35 });
+  kit.setMuted(true);
+  let armed = false;
+  for (const t of ["pointerdown", "keydown", "wheel"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+
+  const el = document.getElementById("tl");
+  el.addEventListener("dp-scrub", () => sfx("tick"));
+  el.addEventListener("dp-change", () => sfx("tick"));
+  el.addEventListener("dp-filter", () => sfx("tick"));
+
+  stage.on("mode", (v) => el.setAttribute("mode", v === "place" ? "place" : "time"));
+  stage.on("cluster", (v) => {
+    if (v && v !== "all") {
+      el.setAttribute("mode", "place");
+      el.setAttribute("cluster", v);
+    } else {
+      el.setAttribute("cluster", "all");
+    }
+  });
+  stage.on("spread", (v) => el.setAttribute("spread", String(v)));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

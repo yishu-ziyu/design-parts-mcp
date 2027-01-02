@@ -1,0 +1,140 @@
+{
+  "lab": {
+    "how": "零外链字体依赖的双层可变字样实验室：上方内置参数化 SVG 矢量字形引擎（支持 A–Z、a–z、0–9 及常用标点，非表字符平滑回退为系统可变字重字形），将字重（wght 100–900）映射为笔画粗细与笔画对比度，将圆度（ROND 0–100）连续插值到每一笔的端帽圆角与字肚转角半径；下方同步驱动真实可编辑多行段落的 font-weight、font-variation-settings、letter-spacing 与 line-height。支持编辑衬线、温暖圆体、精密等宽三套预设平滑插值切换，以及一键复制当前 CSS 字体声明。",
+    "params": {
+      "字重 wght": "100–900 连续可调，映射矢量笔画 3.4–16.4 单位并同步到 font-weight 与 font-variation-settings",
+      "圆度 ROND": "0–100% 连续可调，端帽从平切矩形平滑过渡到半圆胶囊，字肚圆角从建筑方角过渡到纯几何圆弧",
+      "字距 Tracking": "-0.06em 至 +0.20em，步进 0.005em，实时调整矢量字框步进与段落 letter-spacing",
+      "行高 Leading": "0.95 至 1.85，步进 0.01，支持双行展示字样与多行段落实时同步",
+      "预设切换": "温暖圆体（620 / 86%）、编辑衬线（500 / 18%，带衬线脚与 0.56 横竖对比）、精密等宽（460 / 12%，固定步进），340ms ease-out 插值"
+    },
+    "fit": "字体发布页交互字样台、设计系统排版规格调试器、品牌字体轴向演示，以及离线环境下直观教学字重、圆度、字距与行高关系",
+    "avoid": "需要精确校对某一商业字库真实 OpenType 曲线微调或 Kerning 字偶表的专业造字软件场景；长篇文档阅读器正文",
+    "status": "可参考",
+    "aliases": [
+      "可变字体实验室",
+      "字重圆度滑块",
+      "字体参数调试台",
+      "variable font lab",
+      "type specimen playground",
+      "wght rond axes"
+    ],
+    "states": [
+      "温暖圆体默认态",
+      "编辑衬线高反差态",
+      "精密等宽刻度态",
+      "预设平滑插值过渡态",
+      "实时试打与双行行高态",
+      "标尺参考线显隐态",
+      "复制 CSS 成功回执态",
+      "减弱动效即时切换态"
+    ],
+    "a11y": {
+      "键盘": "预设按钮、标尺开关、重置键、样词胶囊与复制按钮均可 Tab 聚焦；四根原生 range 滑块支持方向键与 Home/End 调节，双击恢复预设默认值",
+      "读屏": "矢量舞台提供 role=\"img\" 与语义标签，排版参考线与端帽剖面标尺标记 aria-hidden；预设切换与 CSS 复制通过 aria-live=\"polite\" 播报",
+      "减弱动效": "开启 reduced-motion 或系统 prefers-reduced-motion: reduce 时跳过 340ms 轴向插值与过渡动画，切预设即时落位"
+    },
+    "credit": "交互构思参考 X 收藏中的 Allo 可变字重与圆度字体展示（https://x.com/i/status/2122329345670988258）。参数化矢量字形引擎、双层同步舞台、三套预设与文案全部原创自写，零外部字体文件依赖。",
+    "code": "component/dp-variable-font-lab.js、stage/lab.html",
+    "stage": {
+      "page": "stage/lab.html",
+      "name": "可变字体交互实验室",
+      "problem": "视觉与工具",
+      "blurb": "零外链字体依赖的可变字样实验室：实时拖字重、圆度、字距与行高，切换衬线/圆体/等宽预设，试打字并复制 CSS。",
+      "pitch": "在离线或无特殊可变字库的环境里，依然能让读者亲眼看清字重与圆度如何改变笔画温度。上方参数化矢量字形连续变形，下方真实段落同步应用 CSS 属性，调好直接复制声明落地。",
+      "contrast": {
+        "naive": "把可变字体展示做成几张静态字重截图，或者强依赖外链大体积 woff2 文件，断网后退回系统字体导致圆度滑块毫无反应。",
+        "better": "用参数化矢量字形把 wght 与 ROND 的几何变化做成离线可见的连续形变，同时联动真实可编辑段落与端帽剖面标尺，手拖即所见。"
+      },
+      "tryIt": "把「圆度」从 86% 拉到 0%，看 Allo 的端帽与 o 字肚从柔和圆润变为利落建筑直角；再点「编辑衬线」或「精密等宽」，切到「双行」拖「行高」，最后一键复制 CSS。",
+      "sounds": [],
+      "formula": "/* 笔画粗细与端帽圆角连续映射 */\nsw = lerp(3.4, 16.4, (wght - 100) / 800);\ncapRadius = (sw / 2) * (ROND / 100);\nbowlRadius = lerp(minR, maxR, ROND / 100);\n/* 预设切换 340ms ease-out 三次缓动 */\ne = 1 - (1 - t)^3;",
+      "principles": "每一根滑块都必须带来立竿见影的视觉反馈；预设切换用短促平滑插值帮人看清多轴联动方向，但一旦用户直接拖滑块，立即打断动画把控制权还给手指。",
+      "scenarios": [
+        "设计系统文档里可互动的排版 Token 与可变字体规范演示",
+        "品牌字体或图标字体发布页的零依赖交互字样展示区",
+        "研发与设计对齐 font-weight、letter-spacing 与 line-height 参数并导出 CSS"
+      ],
+      "verbs": [
+        "拖动",
+        "输入",
+        "选择"
+      ],
+      "height": 880,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-variable-font-lab",
+        "file": "component/dp-variable-font-lab.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件，零外链字体）",
+        "install": "将 component/dp-variable-font-lab.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-variable-font-lab.js\"></script>",
+        "usage": "<dp-variable-font-lab{{attrs}}></dp-variable-font-lab>",
+        "attrMap": {
+          "preset": "preset",
+          "guides": "guides",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "preset",
+          "label": "风格预设",
+          "type": "select",
+          "value": "rounded",
+          "options": [
+            {
+              "value": "rounded",
+              "label": "温暖圆体"
+            },
+            {
+              "value": "editorial",
+              "label": "编辑衬线"
+            },
+            {
+              "value": "mono",
+              "label": "精密等宽"
+            }
+          ]
+        },
+        {
+          "name": "guides",
+          "label": "排版标尺",
+          "type": "select",
+          "value": "on",
+          "options": [
+            {
+              "value": "on",
+              "label": "显示标尺"
+            },
+            {
+              "value": "off",
+              "label": "隐藏标尺"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

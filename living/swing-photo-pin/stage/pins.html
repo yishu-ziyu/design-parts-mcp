@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>地图图钉摇摆照片 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 20px 16px;
+  }
+  .dock {
+    width: 100%;
+    max-width: 640px;
+    display: grid;
+    justify-items: center;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-swing-photo-pin.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-swing-photo-pin id="pinboard" feel="soft" board="map"></dp-swing-photo-pin>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-swing-photo-pin");
+  const el = document.getElementById("pinboard");
+  stage.on("feel", (v) => {
+    el.setAttribute("feel", v === "bouncy" ? "bouncy" : "soft");
+  });
+  stage.on("board", (v) => {
+    el.setAttribute("board", v === "cork" ? "cork" : "map");
+  });
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

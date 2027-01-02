@@ -1,0 +1,124 @@
+{
+  "deck": {
+    "how": "以安静克制的灵感收藏牌堆呈现 6 张原创摘录、色板与设计观察卡：顶卡支持指针左右轻滑保留或略过，拖动过程中根据归一化进度 p = clamp(hypot(dx, dy * 0.35) / 96, 0, 1) 同步把底层卡片的纵移、缩放、微倾散落角与不透明度连续插值到上一层，松手未达阈值全堆轻过冲回弹，超过距离或速度阈值沿惯性滑离并由次卡无缝接位；点击「随机偶遇」先微扇展再洗牌翻出新卡，点击「回忆上一张」把刚处理过的卡片从离场一侧原路拉回顶层并同步回退计数。",
+    "params": {
+      "牌堆层数": "同时渲染最多 4 层（depth 0–3），每张卡绑定独立微倾角种子",
+      "提交阈值": "水平拖距 >= 96px，或横向甩出速度 >= 0.48 px/ms 且拖距 >= 28px",
+      "底层比例上浮": "p = clamp(hypot(dx, dy * 0.35) / 96, 0, 1)，底层卡片按 (depth - p) 连续插值位移、缩放、倾角与不透明度",
+      "散落档位": "organic（自然散落 1.0× 倾角）/ calm（克制微倾 0.45×）/ neat（齐整叠放 0°）",
+      "动效时序": "回弹 340ms cubic-bezier(0.24, 1.2, 0.38, 1)；离场 320ms / 补位 360ms cubic-bezier(0.22, 1, 0.36, 1)；洗牌扇展 190ms",
+      "键盘快捷键": "→ 保留，← 略过，Space 随机偶遇，Backspace / Z 回忆上一张"
+    },
+    "fit": "灵感收藏回顾、书签与摘录重温、设计参考随机翻阅、每日温和筛选与轻决策卡片堆",
+    "avoid": "需要同时横向对比多项数据、高频精确检索或超过百条的批量审批队列（请改用列表或表格）",
+    "status": "可参考",
+    "aliases": [
+      "灵感偶遇翻卡堆",
+      "随机偶遇牌堆",
+      "滑动翻卡",
+      "serendipity shuffle",
+      "inspiration card deck",
+      "swipe card stack"
+    ],
+    "states": [
+      "静置散落牌堆态",
+      "左右轻滑跟随与意向显影态",
+      "未达阈值回弹态",
+      "保留/略过离场与底层上浮补位态",
+      "随机偶遇扇展洗牌态",
+      "回忆上一张撤回态",
+      "全览完毕汇总态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "牌堆容器可 Tab 聚焦，支持 → 保留、← 略过、Space 随机偶遇、Backspace/Z 回忆上一张；全部操作按钮均支持原生键盘聚焦与触发",
+      "读屏": "每次保留、略过、随机偶遇、回忆上一张与全览完毕均通过 aria-live=\"polite\" 轻量播报当前卡片标题与剩余数量；装饰图示设 aria-hidden",
+      "减弱动效": "在 prefers-reduced-motion 或 reduced-motion 属性下取消旋转、扇展与弹性过冲，改为短促平稳的透明度切换"
+    },
+    "credit": "灵感来源参考 X 收藏 https://x.com/i/status/2119820988569256396（mymind Serendipity 随机翻卡体验）。组件源码、物理插值引擎、矢量图示与 6 张原创灵感卡片文案全部独立编写，未复用任何外部代码或素材。",
+    "code": "component/dp-serendipity-shuffle.js、stage/deck.html",
+    "stage": {
+      "page": "stage/deck.html",
+      "name": "灵感偶遇翻卡堆",
+      "problem": "反馈与手势",
+      "blurb": "安静克制的灵感收藏牌堆：左右轻滑保留或略过，底层卡片随拖距比例渐显上浮，支持随机偶遇洗牌与回忆上一张。",
+      "pitch": "收藏夹按时间倒序看久了只会堆灰。这个牌堆把重温旧收藏做成有呼吸感的翻卡手势：拖动时底卡按物理比例浮出、微角度散落，随时洗牌偶遇新旧灵感，误划也能原路召回。",
+      "contrast": {
+        "naive": "硬切上一张/下一张静态卡片，或套用刺眼红绿印章与僵硬固定时长动画，松手不能中途接住，也无法撤回。",
+        "better": "底卡位置、缩放、散落角与不透明度全部绑定顶卡拖距比例，意向提示柔和浮现，支持速度甩出、扇展洗牌、原路撤回与完整键盘控制。"
+      },
+      "tryIt": "按住顶层卡片向右轻滑保留、向左轻滑略过，体会底层卡片随拖距上浮；再点「随机偶遇」或按空格洗牌，点「回忆上一张」把刚划走的卡原路召回。",
+      "sounds": [],
+      "formula": "p = clamp(hypot(dx, dy * 0.35) / 96, 0, 1)\ntopRot = clamp(dx / 18, -14, 14) deg\nlayer(d) = lerp(slot(d), slot(d - 1), p)\ncommit = |dx| >= 96 || (|vx| >= 0.48 && |dx| >= 28)",
+      "principles": "手势要给足物理连续性，同时保持收藏阅读的静气：动作幅度由指尖距离实时驱动，反馈轻而不吵，任何一步都可逆。",
+      "scenarios": [
+        "灵感库、书签与读书摘录的「每日随机重温」入口",
+        "设计资产、配色板与参考截图的轻量筛选和归档",
+        "个人知识工具里的温和复习与偶遇回顾卡片堆"
+      ],
+      "verbs": [
+        "滑动",
+        "拖动",
+        "按压"
+      ],
+      "height": 580,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-serendipity-shuffle",
+        "file": "component/dp-serendipity-shuffle.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-serendipity-shuffle.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-serendipity-shuffle.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-serendipity-shuffle.js';",
+        "usage": "<dp-serendipity-shuffle{{attrs}}></dp-serendipity-shuffle>\n<script type=\"module\">\n  const el = document.querySelector('dp-serendipity-shuffle');\n  el.addEventListener('dp-decide', (e) => console.log(e.detail));\n</script>",
+        "attrMap": {
+          "spread": "spread",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "spread",
+          "label": "散落度",
+          "type": "select",
+          "value": "organic",
+          "options": [
+            {
+              "value": "organic",
+              "label": "自然散落"
+            },
+            {
+              "value": "calm",
+              "label": "克制微倾"
+            },
+            {
+              "value": "neat",
+              "label": "齐整叠放"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

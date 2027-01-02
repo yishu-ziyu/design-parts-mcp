@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>桌面便签待办卡 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 24px 16px;
+  }
+  html:not([data-in-gallery]) body { background: #ecebe7; }
+  html[data-theme="dark"]:not([data-in-gallery]) body { background: #111216; }
+  .stage-wrap {
+    width: 100%;
+    max-width: 396px;
+    display: flex;
+    justify-content: center;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-sticky-todo-widget.js"></script>
+</head>
+<body>
+<div class="stage-wrap">
+  <dp-sticky-todo-widget
+    id="sticky"
+    paper="yellow"
+    size="medium"
+    sticker="sun"
+    title="今日便签"
+    subtitle="桌面待办 · 点右上贴纸换一枚"
+  ></dp-sticky-todo-widget>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-sticky-todo-widget");
+  const el = document.getElementById("sticky");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  stage.on("paper", (v) => {
+    if (v) el.setAttribute("paper", v);
+  });
+  stage.on("size", (v) => {
+    if (v) el.setAttribute("size", v);
+  });
+  stage.on("sticker", (v) => {
+    if (v) el.setAttribute("sticker", v);
+  });
+  stage.on("reduced", (v) => {
+    el.toggleAttribute("reduced-motion", v === "true");
+  });
+  stage.onTheme((t) => {
+    el.setAttribute("theme", t);
+  });
+
+  let run = 0;
+  stage.onReplay(async () => {
+    const id = ++run;
+    el.resetDemo();
+    el.setPaper("yellow");
+    el.setSize("medium");
+    el.setAttribute("sticker", "sun");
+
+    const steps = [
+      () => el.toggleItem("t2"),
+      () => el.cycleSticker(),
+      () => el.setPaper("blue"),
+      () => el.addItem("确认便签移动端边距"),
+      () => el.setSize("small"),
+      () => el.setPaper("green"),
+      () => el.setSize("medium"),
+      () => el.setPaper("yellow"),
+    ];
+    for (const step of steps) {
+      if (id !== run) return;
+      await wait(700);
+      if (id !== run) return;
+      step();
+    }
+  });
+</script>
+</body>
+</html>

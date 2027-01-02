@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>排版润色 CSS 开关台 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: start;
+    padding: 16px 12px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-type-polish-switches.js"></script>
+</head>
+<body>
+<dp-type-polish-switches id="demo" preset="all" lang="zh"></dp-type-polish-switches>
+<script type="module">
+  await customElements.whenDefined("dp-type-polish-switches");
+  const el = document.getElementById("demo");
+  stage.on("preset", (v) => el.setAttribute("preset", v));
+  stage.on("lang", (v) => el.setAttribute("lang", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

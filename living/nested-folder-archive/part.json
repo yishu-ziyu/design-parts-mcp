@@ -1,0 +1,130 @@
+{
+  "archive": {
+    "how": "把待归档条目卡片拖进右侧四层嵌套文件夹（顶层→分类→子目录→归档槽），悬停停驻满设定时长即自动钻入下一层，同时在顶部更新可点击的面包屑路径与四段深度指示；宽屏级联模式下保留父级参考栏并以安全三角防斜向移入误切。松手后卡片缩小吸入目标文件夹，计数递增并弹出带完整路径与撤销的回执条；拖出归档区或按 Esc 立即弹回取消。也支持选中卡片后纯键盘方向键 + 回车逐层钻入与归档。",
+    "params": {
+      "目录深度": "最多 4 层（L1 顶层 → L2 分类 → L3 子目录 → L4 归档槽）",
+      "停驻钻入": "默认 340ms（范围 160–800ms），底部细条同步走满，面包屑悬停 0.9× 时长可退回上级",
+      "安全三角": "父级栏斜向移入子级栏时开启 380ms 几何三角保护，避免划过兄弟目录误切",
+      "吸入动效": "松手后 300ms cubic-bezier(0.22, 1, 0.36, 1) 从跟手位置缩至 0.18 吸入目标并触发 380ms 落槽反馈",
+      "窄屏适配": "视口 ≤ 620px 或切换单层下钻模式时自动收起父级栏，全宽呈现当前层与顶部面包屑，366px 零溢出"
+    },
+    "fit": "桌面与工作台里的素材分拣、项目资料多级分类归档、邮件或工单标签树拖放整理",
+    "avoid": "超过 5 层或单层条目超过 30 个的大型目录树（应改用带搜索的弹窗选择器或命令面板）",
+    "status": "可参考",
+    "aliases": [
+      "四层文件夹归档",
+      "嵌套文件夹拖放",
+      "悬停钻入归档",
+      "nested folder archive",
+      "spring-loaded folders",
+      "多级目录归档"
+    ],
+    "states": [
+      "待归档静止态",
+      "拖拽跟手态",
+      "停驻自动钻入态",
+      "级联展开与面包屑态",
+      "缩小吸入与回执撤销态",
+      "拖出取消回弹态",
+      "键盘逐层归档态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "Tab 进入待归档卡片后按 Enter/Space 选中，方向键切换文件夹，Enter 逐层钻入并在归档槽确认吸入，Shift+Enter 直存当前层，Backspace 返回上级，Esc 取消，⌘Z/Ctrl+Z 撤销",
+      "读屏": "面包屑带导航语义，钻入、归档成功、取消与撤销均通过 aria-live 播报完整路径与结果",
+      "减弱动效": "关闭飞入缩放、倾斜跟手与层间滑移，保留清晰的目录高亮、面包屑更新与即时归档回执"
+    },
+    "credit": "四层文件夹拖拽钻入的交互形态参考 David Oti（@iamdavidoti）的公开演示（https://x.com/i/status/2132438490533233081；无源码链接）。全部组件代码、分层文件夹图形、安全三角逻辑与示例文案均为原创独立编写。",
+    "code": "component/dp-nested-folder-archive.js、stage/archive.html",
+    "stage": {
+      "page": "stage/archive.html",
+      "name": "四层嵌套文件夹归档",
+      "problem": "反馈与手势",
+      "blurb": "拖起条目悬停自动层层钻入四级文件夹，顶部面包屑同步更新，松手缩小吸入并支持一键撤销。",
+      "pitch": "多层目录归档最烦先点四次展开再回来拖拽。这个零件把弹簧加载文件夹搬进轻量原生组件：拖起即悬停钻入，斜移不误切，松手有明确吸入回执与撤销，键盘也能一路回车归档到底。",
+      "contrast": {
+        "naive": "把四层目录全铺成拥挤的缩进树，拖到深层容易手滑落错，松手后条目凭空消失且无法撤回。",
+        "better": "按需停驻逐层钻入、顶部面包屑与四段深度点交代位置，松手缩小吸入目标槽并弹出可撤销回执，拖出框外自动弹回。"
+      },
+      "tryIt": "按住左侧任意条目拖进右侧文件夹，停驻约 0.3 秒观察逐层钻入与顶部面包屑变化，在第四层归档槽松手看吸入回执并点撤销；也可点选条目后按回车一路键盘归档，或拖到框外取消。",
+      "sounds": [],
+      "formula": "dwell >= T_dwell(340ms) => push(folderId)\npointInTriangle(ptr, anchor, childTop, childBottom) => holdBranch(380ms)\ndrop => transform: translate3d(dx, dy, 0) scale(0.18) + opacity: 0",
+      "principles": "深度信息外化到顶部面包屑与四点深度条；拖拽停驻给足视觉倒计时；每次不可逆移动必配显式回执与撤销；触屏与键盘共享同一套层级状态机。",
+      "scenarios": [
+        "创意工作室或设计稿管理台的素材分拣归档",
+        "知识库与资料收件箱的多级目录整理",
+        "桌面感 Web 应用的弹簧加载文件夹拖放入口"
+      ],
+      "verbs": [
+        "拖动",
+        "悬停",
+        "选择",
+        "按压"
+      ],
+      "height": 580,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-nested-folder-archive",
+        "file": "component/dp-nested-folder-archive.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-nested-folder-archive.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-nested-folder-archive.js\"></script>",
+        "usage": "<dp-nested-folder-archive{{attrs}}></dp-nested-folder-archive>",
+        "attrMap": {
+          "mode": "mode",
+          "dwell": "dwell",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "层级视图",
+          "type": "select",
+          "value": "cascade",
+          "options": [
+            {
+              "value": "cascade",
+              "label": "级联透视"
+            },
+            {
+              "value": "deck",
+              "label": "单层下钻"
+            }
+          ]
+        },
+        {
+          "name": "dwell",
+          "label": "停驻钻入 (ms)",
+          "type": "range",
+          "value": 340,
+          "min": 180,
+          "max": 700,
+          "step": 40
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

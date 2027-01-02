@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设计红线标注走查层 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 20px 14px;
+  }
+  @media (max-width: 480px) {
+    body { padding: 12px 10px; }
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-redline-walkthrough.js"></script>
+</head>
+<body>
+<dp-redline-walkthrough id="rw" mode="redline" layer="spacing"></dp-redline-walkthrough>
+<script type="module">
+  await customElements.whenDefined("dp-redline-walkthrough");
+  const el = document.getElementById("rw");
+  stage.on("mode", (v) => el.setAttribute("mode", v));
+  stage.on("layer", (v) => el.setAttribute("layer", v));
+  stage.on("autoplay", (v) => el.toggleAttribute("autoplay", v === "true"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+{
+  "timeline": {
+    "how": "将一天或一周的语音与视频通话记录可视化为精密脉冲节奏条：在日视图中按 08:00–22:00 连续时间轴排布脉冲柱，柱高按通话时长平方根缩放、柱宽按时长比例延展并内嵌细腻竖纹；呼入采用主题强调色实心脉冲，呼出采用克制墨色阶配实心顶帽，未接采用虚线镂空柱加顶部警示圆点，视频通话在柱顶额外标注微型菱形徽记。悬停或方向键遍历任意节点时，顶栏读数条在固定高度内平稳切换为对象代号、时长与时段读数，并可通过筛选条在「全部 / 呼入 / 呼出 / 未接」间切换（未命中节点退为 6px 幽灵刻度以保留时间上下文），或切至「周热力」矩阵巡检七日每小时密度并点击钻取当日。",
+    "params": {
+      "时间跨度": "日视图 08:00–22:00（840 分钟），周热力 7 天 × 14 小时（08:00–21:00）",
+      "时长双编码": "柱高 18% + √(duration/max) × 76%，柱宽 6px–26px；未接通话按响铃秒数显示 20%–34% 虚线镂空脉冲",
+      "形态色阶": "呼入 var(--dp-accent) 实心脉冲；呼出墨色阶 + 2.5px 顶帽；未接虚线框 + 5px 顶部圆点；视频 4px 菱形顶标",
+      "交互节奏": "准星引导线 180ms cubic-bezier(0.22, 1, 0.36, 1) 跟随；邻近柱柔隐至 0.34；未命中筛选退为 6px 幽灵刻度（0.16 透明度）",
+      "读数条": "桌面固定最小高 50px、全等宽数字（tabular-nums），悬停切换零跳动"
+    },
+    "fit": "通讯记录复盘、客服/支持通话负载看板、团队协作时长分布、语音助手或会议工具的日程通话节奏总览",
+    "avoid": "单日通话超过 80 条的超高频呼叫中心实时大屏（改用聚合柱图或周热力）；需要逐秒展示通话录音波形的播放器场景",
+    "status": "可参考",
+    "aliases": [
+      "通话脉冲时间线",
+      "通话记录可视化",
+      "通话热力图",
+      "语音通话时间轴",
+      "call timeline",
+      "call log viz"
+    ],
+    "states": [
+      "日视图默认汇总态",
+      "单条通话悬停/键盘聚焦读数态",
+      "节点锁定对比态（点击/回车锁定）",
+      "按类型筛选态（未命中退为幽灵刻度）",
+      "周热力 7×14 矩阵态",
+      "窄屏自适应布局态（366px 零溢出）",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "日视图脉冲节点支持 roving tabindex、←/→/Home/End 遍历、Enter 锁定与 Escape 取消；周热力支持方向键跨行跨列巡检并回车钻取；筛选组支持方向键切换",
+      "读屏": "每个可见脉冲与热力格均含完整中文 aria-label（对象代号、类型、媒体、时段与时长）；视图切换、筛选与锁定经 aria-live=\"polite\" 播报",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，将所有滑块、脉冲与准星过渡收敛至 1ms"
+    },
+    "credit": "视觉构思参考 X 公开分享的通话记录时间线概念（https://x.com/i/status/2131204986101276855，无公开源码与许可声明）。组件架构、脉冲节奏编码、周热力钻取与示例数据全部原创自写，零外部依赖。",
+    "code": "component/dp-call-timeline-viz.js、stage/timeline.html",
+    "stage": {
+      "page": "stage/timeline.html",
+      "name": "通话脉冲时间线",
+      "problem": "视觉与工具",
+      "blurb": "用精密脉冲节奏条可视化一天或一周的语音/视频通话，时长编码柱高与柱宽，悬停或键盘遍历在顶栏平稳读数。",
+      "pitch": "传统通话记录是一页页只能逐行扫读的流水列表，看不出一天里通话何时扎堆、哪通耗时最长、未接落在什么时段。这个组件把通话压缩成一条精密脉冲节奏带，并在日视图脉冲与周热力矩阵间无缝切换钻取。",
+      "contrast": {
+        "naive": "按时间倒序堆叠几十行文字通话记录，既看不清一天里的沟通密集区，筛选后也会丢失整天的时间上下文。",
+        "better": "用柱高与柱宽同步编码时长，以实心、顶帽与虚线镂空区分呼入/呼出/未接，筛选时保留 6px 幽灵刻度，顶栏定高平稳读数零跳动。"
+      },
+      "tryIt": "在日视图中滑过脉冲条或按左右方向键遍历，观察顶栏对象代号与时段平稳切换；点击节点可锁定，点「未接」看其余通话退为幽灵刻度，再切「周热力」点击任意色块钻回当日。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 时长双编码：平方根映射高度兼顾短通话可读性，比例映射柱宽 */\nheightPct = 18 + Math.sqrt(duration / maxDuration) * 76;\nwidthPx   = 6 + Math.min(20, (duration / 45) * 18);\nleftPct   = ((startMin + duration * 0.5 - 480) / 840) * 100;",
+      "principles": "先让眼睛在一秒内读出节奏与密集度，再把细节交给定高顶栏；用形态与色阶双重区分类型，筛选时降噪而不抹去时间基准。",
+      "scenarios": [
+        "团队协作工具与语音/视频会议客户端的通话记录复盘面板",
+        "客户支持或运维值班团队的每日沟通高峰与未接分布巡检",
+        "移动端或桌面通讯录中替代纯文本流水账的可视化时间线卡片"
+      ],
+      "verbs": [
+        "悬停",
+        "选择",
+        "转场"
+      ],
+      "height": 540,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-call-timeline-viz",
+        "file": "component/dp-call-timeline-viz.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-call-timeline-viz.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-call-timeline-viz.js\"></script>",
+        "usage": "<dp-call-timeline-viz{{attrs}} view=\"day\" filter=\"all\" day=\"3\"></dp-call-timeline-viz>",
+        "attrMap": {
+          "view": "view",
+          "filter": "filter",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "view",
+          "label": "视图",
+          "type": "select",
+          "value": "day",
+          "options": [
+            {
+              "value": "day",
+              "label": "日视图"
+            },
+            {
+              "value": "week",
+              "label": "周热力"
+            }
+          ]
+        },
+        {
+          "name": "filter",
+          "label": "筛选",
+          "type": "select",
+          "value": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": "全部"
+            },
+            {
+              "value": "incoming",
+              "label": "呼入"
+            },
+            {
+              "value": "outgoing",
+              "label": "呼出"
+            },
+            {
+              "value": "missed",
+              "label": "未接"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

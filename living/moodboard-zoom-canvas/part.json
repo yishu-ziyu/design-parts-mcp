@@ -1,0 +1,141 @@
+{
+  "canvas": {
+    "how": "以统一世界坐标系驱动一块可平移缩放的温暖散落式情绪板画布：6 张纯 SVG/Canvas 原创视觉参考卡（色板、海报、亚麻材质、衬线字样、黄金构图、几何徽记）按轻微倾角错落排布在点阵工作台面上。点击任意卡片、缩略导航项或按左右方向键时，弹簧相机同步平移、放大并施加与该卡片倾角相反的反向旋角，将该项拉至画布正中摆正放大检视，其余卡片柔和退隐留出邻卡语境；支持全景拖拽平移与惯性边界钳制、自动逐项巡览播放、点击空白或按 Escape 回到全景，并在 366px 窄屏按容器宽度自动重算镜头比例保证零溢出。",
+    "params": {
+      "世界坐标": "逻辑台面约 880×556px，6 张卡自带中心坐标与 ±0.4°~±7.2° 有机倾角，支持散落桌台 / 错落画墙 / 弧形陈列三种排布",
+      "相机变换": "translate3d(vw/2, vh/2, 0) scale(s) rotate(-item.rot) translate3d(-camX, -camY, 0)，聚焦时自动抵消卡片倾角使其水平摆正",
+      "弹簧阻尼": "stiffness = 135, damping = 22.5 的可打断 rAF 弹簧积分器，切换目标中途平滑转向，静止误差 < 0.06 自动停帧零耗电",
+      "缩放倍率": "全景由 ResizeObserver 按视口自动适配；特写支持适中（1.0×）、微距（1.18×）、保留邻卡（0.84×）三档",
+      "巡览节拍": "每张卡片停留 2100ms（减弱动效下 1400ms），6 项巡览完毕自动收回全景，任意手动点击、拖拽或按键即刻暂停接管"
+    },
+    "fit": "品牌情绪板与视觉方向提案、设计评审画布、作品集灵感墙、多维参考素材（色板/字样/材质/构图）的桌面式逐项放大检视",
+    "avoid": "包含上百条高频增删数据行的信息管理列表，或需要逐字长篇阅读的表单与文档正文（改用列表详情或阅读器）",
+    "status": "可参考",
+    "aliases": [
+      "情绪板画布",
+      "逐项放大画布",
+      "moodboard zoom canvas",
+      "灵感板缩放",
+      "相机聚焦画布",
+      "zoomable moodboard"
+    ],
+    "states": [
+      "全景散落态",
+      "全景拖拽平移态",
+      "弹簧飞镜过渡态",
+      "单项摆正放大检视态",
+      "巡览自动播放态",
+      "减弱动效直达态"
+    ],
+    "a11y": {
+      "键盘": "画布与全部卡片、缩略按钮均可 Tab 聚焦；ArrowLeft / ArrowRight 逐项切换，1–6 数字键直达对应参考卡，Home / End 跳转首尾，Escape 返回全景",
+      "读屏": "外框标明 role=region 与 aria-roledescription=moodboard canvas，每张卡与缩略按钮带编号、分类与标题及 aria-pressed 状态，切换焦点通过 aria-live 播报",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，跳过弹簧旋转与缩放补间，直接切换至目标视口与状态"
+    },
+    "credit": "逐项放大情绪板交互形态参考 X 收藏演示（https://x.com/i/status/2129690934862610540，仅作交互机制启发）。全部 Web Component 源码、弹簧相机算法、6 张纯 SVG/Canvas 视觉样本卡与文案均为本库独立原创编写（MIT 许可），零外部依赖。",
+    "code": "component/dp-moodboard-zoom-canvas.js、stage/canvas.html",
+    "stage": {
+      "page": "stage/canvas.html",
+      "name": "逐项放大情绪板画布",
+      "problem": "反馈与手势",
+      "blurb": "一块可拖拽平移的温暖散落情绪板，点选任意视觉样本或按方向键，整块画布平滑平移、放大并摆正聚焦，支持巡览播放与 Esc 回全景。",
+      "pitch": "普通灯箱点击图片会黑屏弹出独立弹窗，用户立刻丢掉元素之间的空间关系。逐项放大画布始终留在同一张工作台面上：镜头带着整块情绪板平滑推进并把斜贴的卡片摆正到眼前，四周还能隐约看见邻卡方位，退回全景时空间方位丝毫不乱。",
+      "contrast": {
+        "naive": "点击缩略图后弹出全屏遮罩灯箱硬切单图，割裂各参考卡的空间位置关系，切图只能机械翻页。",
+        "better": "由同一弹簧相机驱动平移、缩放与倾角回正，保留真实桌台语境；支持自由拖拽平移、缩略条直达、方向键巡检与一键巡览播放。"
+      },
+      "tryIt": "在画布上按住拖动感受平移手感，点击任意一张参考卡（或底部缩略条 / 左右方向键）看镜头如何平移放大并摆正卡片；点「巡览播放」自动逐项导览，按 Escape 或点空白处回到全景。",
+      "sounds": [],
+      "formula": "/* 世界坐标 → 视口中心，聚焦时反向抵消卡片倾角 */\ntransform = translate3d(vw/2, vh/2, 0)\n          * scale(s)\n          * rotate(-item.rot)\n          * translate3d(-camX, -camY, 0);",
+      "principles": "用连续空间移动代替模态弹窗打断：镜头推进时保持周边低透明度邻卡可见，把空间方位感留给眼睛；弹簧相机全程可打断，连点不同卡片时自然拐弯而不生硬重置。",
+      "scenarios": [
+        "品牌风格提案页、设计评审会的灵感情绪板展示",
+        "创意工作室与作品集首页的多维参考卡（色板/字样/材质/构图）巡检"
+      ],
+      "verbs": [
+        "拖动",
+        "选择",
+        "转场"
+      ],
+      "height": 600,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-moodboard-zoom-canvas",
+        "file": "component/dp-moodboard-zoom-canvas.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-moodboard-zoom-canvas.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-moodboard-zoom-canvas.js\"></script>",
+        "usage": "<dp-moodboard-zoom-canvas{{attrs}} layout=\"scattered\" zoom=\"balanced\"></dp-moodboard-zoom-canvas>",
+        "attrMap": {
+          "layout": "layout",
+          "zoom": "zoom",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "layout",
+          "label": "排布方式",
+          "type": "select",
+          "value": "scattered",
+          "options": [
+            {
+              "value": "scattered",
+              "label": "散落桌台"
+            },
+            {
+              "value": "editorial",
+              "label": "错落画墙"
+            },
+            {
+              "value": "arc",
+              "label": "弧形陈列"
+            }
+          ]
+        },
+        {
+          "name": "zoom",
+          "label": "放大倍率",
+          "type": "select",
+          "value": "balanced",
+          "options": [
+            {
+              "value": "balanced",
+              "label": "适中放大"
+            },
+            {
+              "value": "close",
+              "label": "特写微距"
+            },
+            {
+              "value": "wide",
+              "label": "保留邻卡"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

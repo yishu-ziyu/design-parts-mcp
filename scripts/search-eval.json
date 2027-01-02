@@ -32,7 +32,7 @@
     { "q": "dashboard telemetry", "any": ["telemetry-dash"] }
   ],
   "holdout": [
-    { "q": "折叠侧边栏", "any": ["spine", "triage"] },
+    { "q": "折叠侧边栏", "any": ["spine", "triage", "sidebar-page-tabs"] },
     { "q": "上传进度条", "any": ["flood", "minifolio"] },
     { "q": "图片灯箱放大 lightbox", "any": ["exposure"] },
     { "q": "选中文字提问", "any": ["highlight-ask-landing", "margin-answer-reader"] },
@@ -44,9 +44,9 @@
     { "q": "file upload", "any": ["flood", "minifolio"] },
     { "q": "tooltip", "any": ["cite", "tooltip"] },
     { "q": "toast notification", "any": ["flip-browser", "notification-stack", "essentials"] },
-    { "q": "sidebar navigation", "any": ["spine"] },
+    { "q": "sidebar navigation", "any": ["spine", "sidebar-page-tabs"] },
     { "q": "photo gallery carousel", "any": ["open-carousel", "album-spine-coverflow"] },
-    { "q": "typing effect", "any": ["nightflight", "svg-launch-film", "thought-preview"] }
+    { "q": "typing effect", "any": ["nightflight", "svg-launch-film", "thought-preview", "stream-text-styles"] }
   ],
   "real": [
     { "q": "底部抽屉", "any": ["skill-samples", "drag-panel", "food-diary-timeline", "thought-preview"] },
@@ -60,7 +60,7 @@
     { "q": "圈选 拖框 截图 虚线 选区", "any": ["lasso", "notch-feedback"] },
     { "q": "框选 selection", "any": ["lasso", "notch-feedback"] },
     { "q": "scroll anchoring", "any": ["transcript-reader"] },
-    { "q": "cursor retarget", "any": ["cursor-mascot"] },
+    { "q": "cursor retarget", "any": ["cursor-mascot", "step-cursor-demo"] },
     { "q": "拍立得 票根 邮票 质感 纸 印章 阴影", "any": ["shenzhen-journal-prints", "die-cut-sticker", "stamp-loupe-collection", "archive-spec-poster"] },
     { "q": "任务 列表 下拉刷新 空状态 暂停", "any": ["flood", "someday", "flip-browser", "running-now", "agent-inbox"] },
     { "q": "图片 视频 预览 媒体", "any": ["exposure", "laper", "chapter-one"] },
@@ -76,7 +76,7 @@
     { "q": "bottom sheet 拖动", "any": ["skill-samples", "drag-panel"] },
     { "q": "tooltip 提示框", "any": ["curriculum-graph", "triage", "tooltip"] },
     { "q": "spring 弹簧 可打断", "any": ["skill-samples", "drag-panel"] },
-    { "q": "文件夹", "any": ["mosby", "minifolio", "folder-open"] },
+    { "q": "文件夹", "any": ["mosby", "minifolio", "folder-open", "nested-folder-archive"] },
     { "q": "设置 列表 二次确认 审批", "any": ["tool-approval", "agent-inbox"] },
     { "q": "陪读蛙", "gap": true },
     { "q": "版本冲突 提示", "any": ["conflict-radar"] },

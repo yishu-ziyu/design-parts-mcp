@@ -1,0 +1,144 @@
+{
+  "gather": {
+    "how": "纯 Canvas 驱动 120 枚程序化几何徽章节点按入库时序从散落星云沿微弧轨迹汇聚成飞鸟、菱星或脉冲环三种原创目标剪影。每个节点按入库序号错峰 48% 分配独立到达窗口并叠加三次缓出与垂直弧偏；悬停画布时最近节点轻微放大并点亮焦点光环，周围半径内邻居按平方衰减与弹簧阻尼做局部轻微磁力避让，底栏同步展示该节点编号、入库时间与徽章图腾；支持时间进度拖轨逐帧检视、一键散开/聚拢、跨剪影平滑重组及 reduced-motion 直达落定态。",
+    "params": {
+      "节点总数": "120 枚柔和多彩圆角几何徽章（10 色编辑色板 × 8 种自绘几何图腾）",
+      "目标剪影": "飞鸟（六角密排多边形采样）/ 菱星（四尖星超椭圆密排）/ 脉冲环（六层同心极坐标环）",
+      "时序错峰": "单节点起飞偏移 u_i × 0.48，单程窗口 0.52，三次缓出 + 垂直二次弧偏",
+      "磁力避让": "作用半径 min(W, H) × 0.22，邻居推力 (1 - d/R)^2 × 15px，弹簧阻尼系数 0.22",
+      "剪影重组": "切换剪影时保留进度并在 620ms 内以三次缓出跨形态平滑过渡",
+      "重播时长": "聚拢 2400ms / 散开 1300ms，支持随时拖轨打断并停在任意中间进度"
+    },
+    "fit": "开源社区贡献者墙、里程碑年度回顾、版本历程回放、产品集合收敛可视化与创意首屏主视觉",
+    "avoid": "需要逐条精确检索文字明细或承载超过千级高密数据点的分析报表（节点过多时徽章细节会糊成噪点）",
+    "status": "可参考",
+    "aliases": [
+      "星云徽章汇聚",
+      "粒子剪影聚合",
+      "贡献者马赛克",
+      "swarm mosaic gather",
+      "avatar mosaic replay",
+      "历程汇聚画布"
+    ],
+    "states": [
+      "剪影落定态",
+      "散落星云态",
+      "时序汇聚中态",
+      "跨剪影重组态",
+      "悬停磁力避让与检视态",
+      "点击钉选检视态",
+      "减弱动效直达态"
+    ],
+    "a11y": {
+      "键盘": "剪影切换栏支持左右方向键与 Home/End；画布可 Tab 聚焦，方向键或 [ / ] 键逐枚步进检视节点编号与入库时间，Esc 取消钉选；时间轴为原生 range 滑块支持微调",
+      "读屏": "画布提供语义说明，切换剪影、散开/聚拢、重播与键盘检视节点时通过 aria-live 区域播报状态",
+      "减弱动效": "在 prefers-reduced-motion 或 reduced-motion 属性下跳过飞行弧线、散聚补间与磁力位移，直接停在对应进度的落定态，仍保留悬停与点击读数"
+    },
+    "credit": "交互形态参考 X 收藏中 Magpie 贡献者头像聚合成图形的历程回放演示（https://x.com/i/status/2128778697885045035；无公开源码与许可声明）。本零件的 Canvas 渲染引擎、120 枚几何徽章、飞鸟/菱星/脉冲环三种剪影算法与控制栏均为本库独立原创编写，零外部图片与第三方依赖。",
+    "code": "component/dp-swarm-mosaic-gather.js、stage/gather.html",
+    "stage": {
+      "page": "stage/gather.html",
+      "name": "星云徽章汇聚",
+      "problem": "视觉与工具",
+      "blurb": "纯 Canvas 驱动 120 枚柔和多彩几何徽章沿时间轴从散落星云平滑汇聚成飞鸟、菱星或脉冲环，悬停触发轻微磁力避让并在底栏读出编号与入库时间。",
+      "pitch": "把里程碑或社区成长历程做成一块可拖轨回放的活马赛克：不再是一张静态拼图，而是 120 枚带入库时间戳的几何徽章按时序汇拢成剪影，既能一键散聚、跨图形重组，也能划过任意徽章看清它是哪一天加入的。",
+      "contrast": {
+        "naive": "放一张静态头像拼图或硬切淡入的 PNG 剪影，看不到汇聚历程，也无法悬停查单枚节点来源。",
+        "better": "120 枚徽章按入库顺序错峰沿微弧飞入目标剪影，时间轴随时拖停，悬停时目标稳住放大、周围邻居柔和磁力让位并在底栏报出编号与时间。"
+      },
+      "tryIt": "在画布上缓缓划过徽章感受局部磁力避让并看底栏编号与入库时间；点击「散开星云 / 一键聚拢」或拖动时间进度轨观察中间态，切换顶部「飞鸟 / 菱星 / 脉冲环」看跨剪影平滑重组。",
+      "sounds": [],
+      "formula": "/* 单节点按入库时序错峰汇聚 + 二次微弧 */\nlocalT = clamp((P - (i / 119) * 0.48) / 0.52, 0, 1);\ne = 1 - Math.pow(1 - localT, 3);\npos = lerp(nebula_i, target_i, e) + perp * arcHeight * Math.sin(PI * e);\n/* 邻近徽章局部轻微磁力避让 */\npush = Math.pow(1 - dist / R, 2) * 15;",
+      "principles": "让指针正下方的目标徽章稳住并轻微抬升，只推开它身旁的邻居，用户既能感到群体的生命力，又不会在追逐逃跑的粒子时点不到想看的节点。",
+      "scenarios": [
+        "开源项目贡献者或早期用户墙的历程回放",
+        "产品周年里程碑与增长数据可视化首屏",
+        "设计资产库、徽章集合的创意汇聚展示"
+      ],
+      "verbs": [
+        "悬停",
+        "拖动",
+        "选择",
+        "转场"
+      ],
+      "height": 620,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-swarm-mosaic-gather",
+        "file": "component/dp-swarm-mosaic-gather.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-swarm-mosaic-gather.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-swarm-mosaic-gather.js\"></script>",
+        "usage": "<dp-swarm-mosaic-gather{{attrs}} shape=\"bird\"></dp-swarm-mosaic-gather>",
+        "attrMap": {
+          "shape": "shape",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "shape",
+          "label": "目标剪影",
+          "type": "select",
+          "value": "bird",
+          "options": [
+            {
+              "value": "bird",
+              "label": "飞鸟"
+            },
+            {
+              "value": "star",
+              "label": "菱星"
+            },
+            {
+              "value": "ring",
+              "label": "脉冲环"
+            }
+          ]
+        },
+        {
+          "name": "phase",
+          "label": "历程状态",
+          "type": "select",
+          "value": "gathered",
+          "options": [
+            {
+              "value": "gathered",
+              "label": "已聚拢"
+            },
+            {
+              "value": "mid",
+              "label": "汇聚中途"
+            },
+            {
+              "value": "scattered",
+              "label": "散落星云"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

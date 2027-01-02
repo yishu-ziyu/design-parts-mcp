@@ -1,0 +1,182 @@
+{
+  "wait": {
+    "how": "用纯原生 SVG 矢量与单一共享 rAF 驱动 4 种克制而有温度的微叙事等待动画（书页轻翻、沙漏微粒、折纸呼吸、星轨跃点），告别冷冰冰的通用转圈：支持单态居中展示与四态并排选型、标准与紧凑胶囊双尺寸切换，以及「等待中 → 即将完成 → 落定打钩」完整节奏演练与定高防跳动文案渐换；全部矢量直接消费 --dp-* 主题令牌，并在减弱动效下停驻于平衡静帧加柔和呼吸脉冲。",
+    "params": {
+      "画框坐标系": "80×80 逻辑矢量视口，标准 84×84px（对比 60×60px），紧凑行内 34×34px",
+      "书页轻翻": "双活页半周期错峰，贝塞尔拱起 12.5u，过 90° 切换背面微灰与滑动落影，底端书签轻摆",
+      "沙漏微粒": "4.0s 完整周期（前 76% 细沙流转与 5 粒抛物落沙，后 24% 五次缓动 180° 翻转与 2.6u 轻浮）",
+      "折纸呼吸": "四瓣双面菱叶 0.65rad 相位差起伏，伴 ±11° 缓慢轻晃，即将完成时齐整收口",
+      "星轨跃点": "±28° 双倾角椭圆轨道，3 枚星点按 θ + 0.26·sin(θ) 变速巡航并带 3 级尾迹与景深缩放",
+      "完整节奏与打钩": "文案每 2.4s 柔和上移渐换（150ms 交叉淡化）；完成态图形 240ms 收至 scale(0.92) 淡出，对勾 360ms 逐笔绘出配 620ms 轻光环",
+      "减弱动效": "停帧零 rAF，呈现每种图形的平衡静帧并附 2.6s 透明度 1↔0.66 柔和脉冲"
+    },
+    "fit": "内容整理、文件导入、同步保存、表单提交、引导加载等 1–8 秒的轻中度等待场景，用克制的小叙事安抚焦虑并交代收尾落定",
+    "avoid": "需要精确百分比与剩余字节的大文件传输（改用真实进度条）；低于 250ms 瞬间返回的本地交互（无需弹出等待动画）",
+    "status": "可参考",
+    "aliases": [
+      "温暖趣味等待动画",
+      "趣味加载动画",
+      "微叙事加载器",
+      "书页沙漏折纸星轨加载",
+      "playful wait loader",
+      "warm loading animation"
+    ],
+    "states": [
+      "单态居中等待中（文案定时渐换）",
+      "即将完成收口态（动画收敛加速）",
+      "落定打钩完成态（逐笔绘勾与耗时读数）",
+      "四态并排选型视图",
+      "紧凑胶囊与标准卡片双尺寸",
+      "减弱动效静帧轻脉冲"
+    ],
+    "a11y": {
+      "键盘": "底部四种风格为完整 tablist，支持左右/上下方向键与 Home/End 切换并移动焦点；版式、尺寸、阶段与演练按钮均为原生 button 且具清晰焦点环",
+      "读屏": "加载容器带 role=status 与 aria-live=polite 礼貌播报阶段与文案变化，全部装饰 SVG 设置 aria-hidden=true",
+      "减弱动效": "系统 prefers-reduced-motion 或 reduced-motion 属性下停止 rAF 动画循环，固定为平衡构图静帧并配低幅透明度轻脉冲，完成态瞬时呈现对勾"
+    },
+    "credit": "交互方向与情绪基调参考 X 收藏「把无聊界面做有趣 05：温暖趣味等待动画」（https://x.com/i/status/2119920469394506155，无公开源码与许可声明）；全部 SVG 图形、运动方程、状态节奏、组件源码与中文文案均为本库独立原创，零外部素材。",
+    "code": "component/dp-playful-wait-loader.js、stage/wait.html",
+    "stage": {
+      "page": "stage/wait.html",
+      "name": "温暖趣味等待动画",
+      "problem": "反馈与手势",
+      "blurb": "书页轻翻、沙漏微粒、折纸呼吸、星轨跃点四种温暖克制微叙事等待，支持单态/四态选型、紧凑/标准尺寸与完整落定打钩节奏。",
+      "pitch": "等待是产品里最容易显得冷漠的几秒钟。把千篇一律的转圈换成贴合语义的温暖小动画，再配上柔和轮换的微叙事文案与利落的落定打钩，用户不仅不焦虑，还能清晰感知「正在做 → 快好了 → 已妥当」。",
+      "contrast": {
+        "naive": "全站只放一个生硬旋转的灰圈和静态「加载中…」，等久了看不出卡死还是在进行，结束后瞬间消失毫无收束感。",
+        "better": "四种有温度的纯矢量微叙事按场景选用，等待期文案柔和渐换，临近结束自动收口，完成瞬间自然过渡为手绘对勾回执。"
+      },
+      "tryIt": "点右上「演练完整节奏」完整看一遍「等待 → 即将完成 → 落定打钩」；切换「紧凑」看它缩进一行提示胶囊里的体积，再切「四态选型」同屏比较四种性格。",
+      "sounds": [],
+      "formula": "/* 1. 书页 3D 投影弧 */\ntipX = 40 + cos(s * PI) * 22; lift = sin(s * PI) * 12.5;\n/* 2. 沙漏 4s 周期（76% 流沙 + 24% 五次缓动 180° 翻转）*/\ndeg = cyc < 0.76 ? 0 : 180 * quintic((cyc - 0.76) / 0.24);\n/* 3. 折纸四瓣相位呼吸 */\nbreath = 0.5 + 0.5 * sin(phase - k * 0.65);\n/* 4. 星轨开普勒变速与收口 */\ntheta = base + 0.26 * sin(base); radius *= (1 - easeOut(finish) * 0.78);",
+      "principles": "等待动画应该像桌面上的小物一样克制耐看，不喧宾夺主；用柔和的微叙事配合定高文案渐换化解等待焦虑，并在结束瞬间给出明确的落定打钩回执。",
+      "scenarios": [
+        "内容整理、文档解析与知识库检索的居中等待区",
+        "按钮、通知胶囊与卡片底栏的紧凑行内加载反馈",
+        "团队在设计评审中并排挑选契合产品气质的等待动效"
+      ],
+      "verbs": [
+        "加载",
+        "选择",
+        "转场"
+      ],
+      "height": 640,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-playful-wait-loader",
+        "file": "component/dp-playful-wait-loader.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-playful-wait-loader.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-playful-wait-loader.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-playful-wait-loader.js';",
+        "usage": "<dp-playful-wait-loader{{attrs}}></dp-playful-wait-loader>\n<!-- 作为纯净嵌入式加载器（隐藏选型栏） -->\n<dp-playful-wait-loader variant=\"pages\" size=\"compact\" controls=\"none\"></dp-playful-wait-loader>",
+        "attrMap": {
+          "variant": "variant",
+          "layout": "layout",
+          "size": "size",
+          "phase": "phase",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "微叙事风格",
+          "type": "select",
+          "value": "pages",
+          "options": [
+            {
+              "value": "pages",
+              "label": "书页轻翻"
+            },
+            {
+              "value": "hourglass",
+              "label": "沙漏微粒"
+            },
+            {
+              "value": "origami",
+              "label": "折纸呼吸"
+            },
+            {
+              "value": "orbit",
+              "label": "星轨跃点"
+            }
+          ]
+        },
+        {
+          "name": "layout",
+          "label": "展示版式",
+          "type": "select",
+          "value": "single",
+          "options": [
+            {
+              "value": "single",
+              "label": "单态展示"
+            },
+            {
+              "value": "compare",
+              "label": "四态选型"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "label": "尺寸规格",
+          "type": "select",
+          "value": "standard",
+          "options": [
+            {
+              "value": "standard",
+              "label": "标准"
+            },
+            {
+              "value": "compact",
+              "label": "紧凑"
+            }
+          ]
+        },
+        {
+          "name": "phase",
+          "label": "当前阶段",
+          "type": "select",
+          "value": "waiting",
+          "options": [
+            {
+              "value": "waiting",
+              "label": "等待中"
+            },
+            {
+              "value": "finishing",
+              "label": "即将完成"
+            },
+            {
+              "value": "done",
+              "label": "落定打钩"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

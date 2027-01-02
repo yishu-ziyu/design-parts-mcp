@@ -1,0 +1,163 @@
+{
+  "loupe": {
+    "how": "以「光学检片镜 + 高斯刻度标尺」双层联动构建跨年度回忆浏览器：上方卡片视窗将柔焦宽幅 SVG 风物底图与居中 1.12× 锐利圆镜取景框叠加，指针悬停或刻度拨动时产生细腻视差，四角压印等宽年份与经纬度水印；下方 49 根精密竖向刻度条依据焦点距离按高斯曲线 exp(-d² / 2σ²) 实时拉长并加亮，拖动支持惯性预测与临界阻尼弹簧吸附到回忆锚点，并可在「时间轴」与「地点簇（海湾 / 古城 / 山谷 / 原野）」双维过滤间顺滑重排。",
+    "params": {
+      "高斯放大曲线": "49 根等距细刻度，权重 w = exp(-d² / 2σ²)，默认 σ = 4.2（支持 2.0–7.5 连续调节），峰值高度放大 3.2×",
+      "吸附弹簧": "刚度 260 / 阻尼 28 临界微润回落，松手按速度预测 0.14s 惯性并自动吸附最近回忆节点，静止即停 rAF",
+      "圆镜聚焦视窗": "168px 光学圆镜（窄屏自动收至 138px），1.12× 锐利倍率配 12 向十字刻度线，指针微视差 ±12px",
+      "双维过滤": "「时间轴」跨 2016–2026 连续编排 12 条风物记录；「地点簇」展开可收起胶囊栏（收起态设 inert + aria-hidden）按地理风貌重算锚点"
+    },
+    "fit": "相册与游记按年份/地点快速回看、个人足迹档案、作品里程碑浏览或摄影暗房式精细时间轴检索",
+    "avoid": "需要多条内容并排对比的表格清单，或单屏超过百条且无聚合层级的超长列表（需先按年份或簇做层级聚合）",
+    "status": "可参考",
+    "aliases": [
+      "时间刻度回忆镜",
+      "Time Loupe",
+      "光学放大镜时间轴",
+      "时间地点回忆浏览",
+      "高斯刻度滑尺",
+      "memory loupe timeline"
+    ],
+    "states": [
+      "时间轴全量浏览态",
+      "地点簇筛选展开态",
+      "悬停刻度高斯微隆起态",
+      "拖拽跟手与惯性吸附态",
+      "圆镜聚焦视差与切换脉冲态",
+      "减弱动效直达态"
+    ],
+    "a11y": {
+      "键盘": "顶部时间轴/地点簇采用 tablist 语义；刻度尺具备 role=slider 与 tabindex=0，支持左右/上下方向键逐条切换、PageUp/PageDown 跨 3 条跳转及 Home/End 首尾直达",
+      "读屏": "刻度尺通过 aria-valuetext 完整播报当前年份、城市与标题；地点簇筛选抽屉收起时同步设置 inert 与 aria-hidden；切换定格时通过 aria-live 播报",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，关闭弹簧滑行、悬停波峰、圆镜视差与切换缩放，焦点刻度直接落位"
+    },
+    "credit": "交互构思参考 X 收藏 Time Loupe 按时间和地点翻回忆演示（https://x.com/i/status/2123125682477871407；无公开源码与许可声明）。组件源码、高斯刻度弹簧算法、12 幅 SVG 原创风物插画与示例纪事均为本库独立原创编写，零外部依赖。",
+    "code": "component/dp-time-loupe-memory.js、stage/loupe.html",
+    "stage": {
+      "page": "stage/loupe.html",
+      "name": "时间刻度回忆镜",
+      "problem": "视觉与工具",
+      "blurb": "上方圆镜视窗叠加纯 SVG 风物插画与经纬年份水印，下方高斯曲线时间刻度放大镜跟手拨动并支持时间轴与地点簇双维过滤。",
+      "pitch": "翻看跨越数年的地点回忆，普通滚动列表既看不清时间密度又缺少翻阅胶片的仪式感。这个组件把精密高斯刻度放大镜与圆形光学取景视窗合二为一：指尖划过刻度时近处细条柔顺隆起加亮，上方圆镜实时对焦对应年份与城市的风物画面，并可一键切入地点簇按海湾、古城、山谷、原野聚合回味。",
+      "contrast": {
+        "naive": "普通横向轮播配一排等高小圆点，拖滑时缺少视觉放大反馈，年份跨度与地点归属只能靠小字标签硬读。",
+        "better": "49 根精密刻度随游标按高斯曲线连续拉长加亮，锚点圆点直观呈现时间密度，上方圆镜对焦视窗叠加经纬与年份水印，时间轴与地点簇一键重排。"
+      },
+      "tryIt": "在下方刻度条上按住左右拖动或滚动滚轮，观察近处刻度如何按高斯曲线隆起并联动切换上方圆镜风物；将鼠标轻移过画面感受圆镜视差，再点击右上「地点簇」按海湾、古城、山谷或原野过滤。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 高斯刻度放大镜权重与临界阻尼吸附 */\nw(i) = exp(-((i - focusTick)²) / (2 * σ²));\nscaleY(i) = 1 + anchorBoost + w(i) * 2.18;\n/* 松手惯性预测并吸附最近回忆锚点 */\nprojected = clamp(pos + vel * 0.14, 0, 1);",
+      "principles": "用高度和亮度的连续高斯渐变取代僵硬的选中框，让指尖在时间密度里获得类似旋转相机对焦环的物理反馈；所有滤镜与插画全靠矢量代码完成，兼顾双主题换肤与窄屏零溢出。",
+      "scenarios": [
+        "相册、旅行日志与年度回顾的时间/地点双维探索器",
+        "设计作品集、品牌大事记与地理风物档案的精密刻度浏览"
+      ],
+      "verbs": [
+        "拖动",
+        "滑动",
+        "选择",
+        "悬停"
+      ],
+      "height": 600,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-time-loupe-memory",
+        "file": "component/dp-time-loupe-memory.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-time-loupe-memory.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-time-loupe-memory.js\"></script>",
+        "usage": "<dp-time-loupe-memory{{attrs}} mode=\"time\" cluster=\"all\" value=\"4\" spread=\"4.2\"></dp-time-loupe-memory>",
+        "attrMap": {
+          "mode": "mode",
+          "cluster": "cluster",
+          "spread": "spread",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "浏览维度",
+          "type": "select",
+          "value": "time",
+          "options": [
+            {
+              "value": "time",
+              "label": "时间轴"
+            },
+            {
+              "value": "place",
+              "label": "地点簇"
+            }
+          ]
+        },
+        {
+          "name": "cluster",
+          "label": "风物地点簇",
+          "type": "select",
+          "value": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": "全部足迹"
+            },
+            {
+              "value": "bay",
+              "label": "海湾"
+            },
+            {
+              "value": "town",
+              "label": "古城"
+            },
+            {
+              "value": "valley",
+              "label": "山谷"
+            },
+            {
+              "value": "plain",
+              "label": "原野"
+            }
+          ]
+        },
+        {
+          "name": "spread",
+          "label": "放大镜宽度 σ",
+          "type": "range",
+          "min": 2,
+          "max": 7.5,
+          "step": 0.5,
+          "value": 4.2
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

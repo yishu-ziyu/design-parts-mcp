@@ -1,0 +1,161 @@
+{
+  "inspect": {
+    "how": "在一张真实 HTML/CSS 界面样卡上方叠加实时测量的 SVG 工程红线走查层。组件通过 getBoundingClientRect() 与 ResizeObserver 追踪样卡内标题、正文、内嵌指标托盘与按钮的真实像素坐标，分五层（间距尺寸线、内外同心圆角弧标、字号行高引线、光学对齐基线、实时 WCAG 对比度读数）以 SVG stroke-dashoffset 逐笔绘出标注，支持单开任意图层或全部叠加、手动逐步点选与自动巡演、一键切换「红线模式 / 蓝图模式」，并在底部同步说明每条标注背后的设计决策原因。",
+    "params": {
+      "标注图层": "5 层独立走查（spacing / radius / typography / baseline / contrast）+ 全层叠加（all）",
+      "视效模式": "红线模式（真实样卡 + 工程朱红标尺）与蓝图模式（青色网格线框 + 白色结构标尺）",
+      "绘线时序": "主标线 420ms cubic-bezier(0.22, 1, 0.36, 1)，同层错峰 48ms，标注胶囊 240ms 从 scale(0.94) 落定",
+      "同心圆角": "外卡 R外 20px = 按钮/托盘 R内 8px + 边距 12px，共享同一几何圆心",
+      "自动巡演": "每步停留 3200ms，底部进度细线实时推进，用户交互或开启减弱动效时立即停驻",
+      "对比度测算": "读取 getComputedStyle() 并按 WCAG 2.1 sRGB 相对亮度实时计算 AAA / AA 读数"
+    },
+    "fit": "设计系统文档、组件走查评审、设计交付规范说明、PR 界面改动可视化验收与教学演示",
+    "avoid": "面向终端用户的常规业务卡片本身（不要把红线层常驻在生产页面里）；需要逐像素对比两张静态位图截图差异的场景（改用左右对比滑块）",
+    "status": "可参考",
+    "aliases": [
+      "设计红线走查",
+      "红线标注动画",
+      "蓝图模式走查",
+      "设计规范标注层",
+      "redline walkthrough",
+      "ui spec overlay"
+    ],
+    "states": [
+      "间距尺寸线走查态",
+      "内外同心圆角弧标态",
+      "字号行高引线态",
+      "光学对齐基线态",
+      "实时对比度读数态",
+      "全部标注叠加态",
+      "蓝图模式线框态",
+      "自动巡演播放态",
+      "减弱动效静态态"
+    ],
+    "a11y": {
+      "键盘": "图层标签栏、模式切换、上/下一步与自动巡演按钮均可 Tab 聚焦；聚焦画布或按钮后支持 ←/→ 切步、1–5 单开图层、0 全开、Space 启停巡演、B 切蓝图模式",
+      "读屏": "底部设计决策说明卡使用 aria-live=\"polite\" 播报当前走查层名称、关键读数与设计原因；装饰性 SVG 标线与网格标记 aria-hidden=\"true\"",
+      "减弱动效": "响应系统 prefers-reduced-motion: reduce 与 reduced-motion 属性，关闭绘线动画与自动巡演推进，切换图层直接落定"
+    },
+    "credit": "走查理念与红线标注动画方向参考开源项目 rjmahesh/ui-redline-walkthrough（https://github.com/rjmahesh/ui-redline-walkthrough）与 X 分享帖（https://x.com/i/status/2119815777390092352）。本零件为面向设计系统的零依赖原创 Web Component，实时 DOM 测量叠加引擎、同心圆角/实时 WCAG 测算、红线与蓝图双模式及样卡内容全部原创自写。",
+    "code": "component/dp-redline-walkthrough.js、stage/inspect.html",
+    "stage": {
+      "page": "stage/inspect.html",
+      "name": "设计红线标注走查层",
+      "problem": "视觉与工具",
+      "blurb": "在真实界面样卡上叠加实时测量的工程红线与蓝图走查层，逐步讲清间距、圆角、字阶、基线与对比度。",
+      "pitch": "静态设计标注图一改尺寸就过时，只报像素值又看不出为什么这么定。这个走查层直接贴在真实界面样卡上方，逐笔画出间距、同心圆角、字号行高、对齐基线与实时对比度，并配一条说明讲清背后的取舍。",
+      "contrast": {
+        "naive": "往文档里贴一张密密麻麻堆满几十条红线的静态截图，读者找不到视线起点，也不知道圆角为什么取 8px 而不是 12px。",
+        "better": "把标注拆成五条独立走查层按步骤逐笔绘出，支持单开或全览、切蓝图模式剥离表皮看骨架，并在底部解释每条规范的原因。"
+      },
+      "tryIt": "点顶部五枚图层胶囊单看某一类标注，或点「自动巡演」逐条播放；切「蓝图模式」剥离样卡表皮纯看结构几何，按键盘 ← / → 也可快速切步。",
+      "sounds": [],
+      "formula": "/* 同心圆角公式 */\nR_outer = R_inner + inset; // 20px = 8px + 12px\n/* WCAG 2.1 实时对比度 */\nL = 0.2126 * R_lin + 0.7152 * G_lin + 0.0722 * B_lin;\ncontrast = (max(L1, L2) + 0.05) / (min(L1, L2) + 0.05);",
+      "principles": "好标注一次只回答一个问题：按维度分层揭开，数值来自真实渲染几何而非手填假数字，每一条尺寸线都配有对应的设计原因。",
+      "scenarios": [
+        "设计系统规范页中交互式拆解组件间距、同心圆角与字阶",
+        "设计评审与研发交接时逐条走查界面细节并核对 WCAG 对比度",
+        "前端 PR 验收或设计工程教程中演示「为什么这样排版」"
+      ],
+      "verbs": [
+        "选择",
+        "按压",
+        "转场"
+      ],
+      "height": 680,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-redline-walkthrough",
+        "file": "component/dp-redline-walkthrough.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-redline-walkthrough.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-redline-walkthrough.js\"></script>",
+        "usage": "<dp-redline-walkthrough{{attrs}} mode=\"redline\" layer=\"spacing\"></dp-redline-walkthrough>",
+        "attrMap": {
+          "mode": "mode",
+          "layer": "layer",
+          "autoplay": "autoplay",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "视图模式",
+          "type": "select",
+          "value": "redline",
+          "options": [
+            {
+              "value": "redline",
+              "label": "红线模式"
+            },
+            {
+              "value": "blueprint",
+              "label": "蓝图模式"
+            }
+          ]
+        },
+        {
+          "name": "layer",
+          "label": "标注图层",
+          "type": "select",
+          "value": "spacing",
+          "options": [
+            {
+              "value": "spacing",
+              "label": "间距尺寸线"
+            },
+            {
+              "value": "radius",
+              "label": "内外圆角弧标"
+            },
+            {
+              "value": "typography",
+              "label": "字号行高引线"
+            },
+            {
+              "value": "baseline",
+              "label": "对齐基线"
+            },
+            {
+              "value": "contrast",
+              "label": "对比度读数"
+            },
+            {
+              "value": "all",
+              "label": "全部叠加"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "autoplay",
+          "label": "自动巡演",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

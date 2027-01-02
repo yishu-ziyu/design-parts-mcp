@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逐项放大情绪板画布 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 20px 14px;
+  }
+  .dock {
+    width: 100%;
+    max-width: 760px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-moodboard-zoom-canvas.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-moodboard-zoom-canvas
+    id="mb"
+    layout="scattered"
+    zoom="balanced"
+  ></dp-moodboard-zoom-canvas>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-moodboard-zoom-canvas");
+  const el = document.getElementById("mb");
+  stage.on("layout", (v) => el.setAttribute("layout", v));
+  stage.on("zoom", (v) => el.setAttribute("zoom", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>
