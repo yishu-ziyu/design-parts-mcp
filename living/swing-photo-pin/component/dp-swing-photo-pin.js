@@ -1495,6 +1495,10 @@ class DpSwingPhotoPin extends HTMLElement {
       }
     }, { signal });
 
+    if (this._resizeObserver) {
+      this._resizeObserver.disconnect();
+      this._resizeObserver = null;
+    }
     if (typeof ResizeObserver !== "undefined") {
       this._resizeObserver = new ResizeObserver(() => {
         this._updatePositions();

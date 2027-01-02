@@ -1099,7 +1099,8 @@ class DpStyleGachaPicker extends HTMLElement {
     this._landTimer = 0;
     this._copyTimer = 0;
     this._copiedHex = null;
-    this._rafId = 0;
+    this._focusRafId = 0;
+    this._announceRafId = 0;
   }
 
   get value() {
@@ -1189,9 +1190,13 @@ class DpStyleGachaPicker extends HTMLElement {
       clearTimeout(this._copyTimer);
       this._copyTimer = 0;
     }
-    if (this._rafId) {
-      cancelAnimationFrame(this._rafId);
-      this._rafId = 0;
+    if (this._focusRafId) {
+      cancelAnimationFrame(this._focusRafId);
+      this._focusRafId = 0;
+    }
+    if (this._announceRafId) {
+      cancelAnimationFrame(this._announceRafId);
+      this._announceRafId = 0;
     }
   }
 
@@ -1377,8 +1382,13 @@ class DpStyleGachaPicker extends HTMLElement {
       const id = targetCard.getAttribute("data-style-id");
       if (Object.hasOwn(STYLE_MAP, id)) {
         this.select(id, "keyboard");
-        this._rafId = requestAnimationFrame(() => {
-          this._rafId = 0;
+        if (this._focusRafId) {
+          cancelAnimationFrame(this._focusRafId);
+          this._focusRafId = 0;
+        }
+        this._focusRafId = requestAnimationFrame(() => {
+          this._focusRafId = 0;
+          if (!this.isConnected) return;
           const el = this.$grid.querySelector(`button[data-style-id="${id}"]`);
           if (el) el.focus();
         });
@@ -1573,10 +1583,15 @@ class DpStyleGachaPicker extends HTMLElement {
 
   _announce(text) {
     if (!this.$live) return;
+    if (this._announceRafId) {
+      cancelAnimationFrame(this._announceRafId);
+      this._announceRafId = 0;
+    }
     this.$live.textContent = "";
-    this._rafId = requestAnimationFrame(() => {
-      this._rafId = 0;
-      if (this.$live) this.$live.textContent = text;
+    this._announceRafId = requestAnimationFrame(() => {
+      this._announceRafId = 0;
+      if (!this.isConnected || !this.$live) return;
+      this.$live.textContent = text;
     });
   }
 

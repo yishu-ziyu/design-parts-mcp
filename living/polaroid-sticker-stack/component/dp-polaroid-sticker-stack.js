@@ -1263,6 +1263,7 @@ class DpPolaroidStickerStack extends HTMLElement {
     this._timers = new Set();
     this._flyRafId = 0;
     this._initRafId = 0;
+    this._popRafs = new Set();
     this._replayToken = 0;
 
     this._sceneCursor = 2; // 初始栈放 2 张贴纸，下一拍从第 3 张开始
@@ -1302,15 +1303,20 @@ class DpPolaroidStickerStack extends HTMLElement {
 
     this._syncFilmAndSpeed();
 
+    if (this._initRafId) {
+      cancelAnimationFrame(this._initRafId);
+      this._initRafId = 0;
+    }
     if (!this._seeded) {
-      this._seeded = true;
       this._initRafId = requestAnimationFrame(() => {
         this._initRafId = 0;
+        if (!this.isConnected) return;
         this._seedInitialStickers();
       });
     } else {
       this._initRafId = requestAnimationFrame(() => {
         this._initRafId = 0;
+        if (!this.isConnected) return;
         this._clampAllStickers();
       });
     }
@@ -1326,7 +1332,10 @@ class DpPolaroidStickerStack extends HTMLElement {
     if (this._initRafId) {
       cancelAnimationFrame(this._initRafId);
       this._initRafId = 0;
+      if (this._stickers.length === 0) this._seeded = false;
     }
+    for (const id of this._popRafs) cancelAnimationFrame(id);
+    this._popRafs.clear();
     if (this._connAbort) {
       this._connAbort.abort();
       this._connAbort = null;
@@ -1574,6 +1583,7 @@ class DpPolaroidStickerStack extends HTMLElement {
   }
 
   _seedInitialStickers() {
+    this._seeded = true;
     if (this._stickers.length > 0) return;
     const { w, h, size } = this._matMetrics();
     const filmKey = this._getFilmKey();
@@ -1706,6 +1716,8 @@ class DpPolaroidStickerStack extends HTMLElement {
       cancelAnimationFrame(this._flyRafId);
       this._flyRafId = 0;
     }
+    for (const id of this._popRafs) cancelAnimationFrame(id);
+    this._popRafs.clear();
     this._els.flyLayer.replaceChildren();
   }
 
@@ -1888,10 +1900,15 @@ class DpPolaroidStickerStack extends HTMLElement {
     this._applyStickerTransform(rec, animatePop ? 1.07 : 1);
     if (animatePop) {
       node.classList.add("is-settling");
-      requestAnimationFrame(() => {
+      const popId = requestAnimationFrame(() => {
+        this._popRafs.delete(popId);
+        if (!this.isConnected || !node.isConnected) return;
         this._applyStickerTransform(rec, 1);
-        this._schedule(() => node.classList.remove("is-settling"), 240);
+        this._schedule(() => {
+          if (node.isConnected) node.classList.remove("is-settling");
+        }, 240);
       });
+      this._popRafs.add(popId);
     }
 
     node.addEventListener("pointerdown", (e) => this._onStickerPointerDown(e, rec));

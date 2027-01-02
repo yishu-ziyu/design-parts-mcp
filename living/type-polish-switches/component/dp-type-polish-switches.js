@@ -1066,9 +1066,12 @@ class DpTypePolishSwitches extends HTMLElement {
 
     if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
       this._mql = window.matchMedia("(prefers-reduced-motion: reduce)");
-      this._onMqlChange = () => this._syncTicker();
+      this._onMqlChange = () => {
+        this._syncTicker();
+        this._renderTickControls();
+      };
       if (typeof this._mql.addEventListener === "function") {
-        this._mql.addEventListener("change", this._onMqlChange);
+        this._mql.addEventListener("change", this._onMqlChange, { signal });
       }
     }
 
@@ -1093,9 +1096,6 @@ class DpTypePolishSwitches extends HTMLElement {
     if (this._replayTimer !== null) {
       clearTimeout(this._replayTimer);
       this._replayTimer = null;
-    }
-    if (this._mql && this._onMqlChange && typeof this._mql.removeEventListener === "function") {
-      this._mql.removeEventListener("change", this._onMqlChange);
     }
     this._mql = null;
     this._onMqlChange = null;

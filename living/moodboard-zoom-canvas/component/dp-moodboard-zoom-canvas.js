@@ -1044,6 +1044,20 @@ export class DpMoodboardZoomCanvas extends HTMLElement {
       this._activeIndex = Number.isInteger(idx) && idx >= 0 && idx < ITEMS.length ? idx : -1;
     }
 
+    // 防止重复 connectedCallback 导致旧监听、Observer 或首帧 rAF 泄漏
+    if (this._ac) {
+      this._ac.abort();
+      this._ac = null;
+    }
+    if (this._ro) {
+      this._ro.disconnect();
+      this._ro = null;
+    }
+    if (this._initRafId) {
+      cancelAnimationFrame(this._initRafId);
+      this._initRafId = 0;
+    }
+
     this._ac = new AbortController();
     const { signal } = this._ac;
 

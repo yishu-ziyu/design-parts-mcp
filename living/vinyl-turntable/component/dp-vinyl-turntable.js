@@ -1206,8 +1206,14 @@ export class DpVinylTurntable extends HTMLElement {
     this._armDragMoved = false;
     this._lastTime = 0;
 
-    // 彻底释放音频上下文与合成节点
+    // 彻底释放音频上下文与合成节点，并复位音频开关态防止重挂后按钮亮着却无声
     this._audio.stop();
+    this._soundOn = false;
+    const soundAttr = this.getAttribute("sound");
+    if (soundAttr === "on" || soundAttr === "true") {
+      this.setAttribute("sound", "off");
+    }
+    this._syncUi();
     this._mqReduced = null;
   }
 
@@ -1221,6 +1227,7 @@ export class DpVinylTurntable extends HTMLElement {
       const next = newVal !== null && newVal !== "false";
       this._applyPlaying(next, false);
     } else if (name === "sound") {
+      if (!this.isConnected) return;
       const next = newVal === "on" || newVal === "true";
       this._applySound(next, false);
     } else if (name === "reduced-motion") {
@@ -1505,6 +1512,15 @@ export class DpVinylTurntable extends HTMLElement {
   _bindEvents(signal) {
     const { playBtn, soundBtn, rpmBtns, sleeveBtns, platter, armGroup } = this._els;
 
+    // 若音频上下文因自动播放策略被挂起，任一用户手势立即恢复
+    const resumeIfSuspended = () => {
+      if (this._soundOn && this._audio.ctx && this._audio.ctx.state === "suspended") {
+        this._audio.ctx.resume().catch(() => {});
+      }
+    };
+    this.shadowRoot.addEventListener("pointerdown", resumeIfSuspended, { signal, capture: true });
+    this.shadowRoot.addEventListener("keydown", resumeIfSuspended, { signal, capture: true });
+
     playBtn.addEventListener("click", () => {
       this._applyPlaying(!this._playing, true);
     }, { signal });
@@ -1713,7 +1729,13 @@ export class DpVinylTurntable extends HTMLElement {
     }
 
     const soundAttr = this.getAttribute("sound");
-    this._soundOn = soundAttr === "on" || soundAttr === "true";
+    if ((soundAttr === "on" || soundAttr === "true") && !this._audio.active) {
+      // 首次挂载或断链重挂时不自动发声，复位为静音避免按钮高亮却无声
+      this._soundOn = false;
+      this.setAttribute("sound", "off");
+    } else {
+      this._soundOn = (soundAttr === "on" || soundAttr === "true") && this._audio.active;
+    }
   }
 
   _syncReducedState() {
@@ -1820,19 +1842,23 @@ export class DpVinylTurntable extends HTMLElement {
   }
 
   _applySound(on, emit) {
-    const next = Boolean(on);
+    let next = Boolean(on);
+    if (next) {
+      this._audio.start(this._recordId);
+      if (this._audio.active) {
+        const cfg = RPM_MAP[this._rpmId];
+        this._audio.update(this._omega, this._armLift, cfg.omega, this._scratching);
+      } else {
+        next = false;
+      }
+    } else {
+      this._audio.stop();
+    }
+
     this._soundOn = next;
     const expectedAttr = next ? "on" : "off";
     if (this.getAttribute("sound") !== expectedAttr) {
       this.setAttribute("sound", expectedAttr);
-    }
-
-    if (next) {
-      this._audio.start(this._recordId);
-      const cfg = RPM_MAP[this._rpmId];
-      this._audio.update(this._omega, this._armLift, cfg.omega, this._scratching);
-    } else {
-      this._audio.stop();
     }
 
     this._syncUi();

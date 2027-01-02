@@ -202,21 +202,38 @@ const DEFAULT_MEMORIES = [
   },
 ];
 
-// 纯原创 SVG 风物插画库（每幅严格独立绘制，支持动态色板注入）
+const DEFAULT_PALETTE = ["#1e4369", "#5c92b8", "#e8c492", "#162d47"];
+const SAFE_HEX_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+
+function sanitizeHex(val, fallback) {
+  return typeof val === "string" && SAFE_HEX_RE.test(val.trim()) ? val.trim() : fallback;
+}
+
+function sanitizePalette(palette) {
+  if (!Array.isArray(palette) || palette.length < 4) return DEFAULT_PALETTE.slice();
+  return [
+    sanitizeHex(palette[0], DEFAULT_PALETTE[0]),
+    sanitizeHex(palette[1], DEFAULT_PALETTE[1]),
+    sanitizeHex(palette[2], DEFAULT_PALETTE[2]),
+    sanitizeHex(palette[3], DEFAULT_PALETTE[3]),
+  ];
+}
+
+// 纯原创 SVG 风物插画库（每幅严格独立绘制，支持动态色板与独立渐变 ID 前缀注入）
 const SCENES = {
-  lighthouse(p) {
+  lighthouse(p, px) {
     return `
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="${px}sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${p[0]}"/><stop offset="62%" stop-color="${p[1]}"/><stop offset="100%" stop-color="${p[2]}"/>
         </linearGradient>
-        <linearGradient id="beam" x1="0" y1="0.5" x2="1" y2="0.4">
+        <linearGradient id="${px}beam" x1="0" y1="0.5" x2="1" y2="0.4">
           <stop offset="0%" stop-color="#fff4d2" stop-opacity="0.72"/><stop offset="100%" stop-color="#fff4d2" stop-opacity="0"/>
         </linearGradient>
       </defs>
-      <rect width="480" height="280" fill="url(#sky)"/>
+      <rect width="480" height="280" fill="url(#${px}sky)"/>
       <circle cx="348" cy="84" r="24" fill="${p[2]}" opacity="0.82"/>
-      <polygon points="244,96 472,48 472,126" fill="url(#beam)"/>
+      <polygon points="244,96 472,48 472,126" fill="url(#${px}beam)"/>
       <path d="M0 176 Q120 166 240 176 T480 174 L480 280 L0 280 Z" fill="${p[3]}" opacity="0.88"/>
       <path d="M0 198 Q90 190 190 199 T390 197 T480 202" fill="none" stroke="${p[2]}" stroke-width="1.4" opacity="0.45"/>
       <path d="M40 226 Q150 218 265 227 T460 224" fill="none" stroke="${p[2]}" stroke-width="1.1" opacity="0.32"/>
@@ -230,14 +247,14 @@ const SCENES = {
       <path d="M352 175 L364 160 L369 175 Z" fill="#f7f4ec" opacity="0.56"/>
     `;
   },
-  bridge(p) {
+  bridge(p, px) {
     return `
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="${px}sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${p[0]}"/><stop offset="100%" stop-color="${p[2]}"/>
         </linearGradient>
       </defs>
-      <rect width="480" height="280" fill="url(#sky)"/>
+      <rect width="480" height="280" fill="url(#${px}sky)"/>
       <path d="M0 156 L58 122 L116 146 L116 200 L0 200 Z" fill="#ede9df" opacity="0.9"/>
       <path d="M-8 156 L58 118 L122 146 L116 151 L58 126 L0 160 Z" fill="${p[3]}"/>
       <path d="M364 148 L422 114 L480 144 L480 200 L364 200 Z" fill="#e8e3d8" opacity="0.88"/>
@@ -255,14 +272,14 @@ const SCENES = {
       </g>
     `;
   },
-  bamboo(p) {
+  bamboo(p, px) {
     return `
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="${px}sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${p[0]}"/><stop offset="55%" stop-color="${p[1]}"/><stop offset="100%" stop-color="${p[2]}"/>
         </linearGradient>
       </defs>
-      <rect width="480" height="280" fill="url(#sky)"/>
+      <rect width="480" height="280" fill="url(#${px}sky)"/>
       <path d="M0 170 Q110 112 220 156 T480 132 L480 280 L0 280 Z" fill="${p[1]}" opacity="0.55"/>
       <path d="M0 206 Q145 148 280 192 T480 174 L480 280 L0 280 Z" fill="${p[0]}" opacity="0.72"/>
       <ellipse cx="240" cy="186" rx="230" ry="26" fill="${p[2]}" opacity="0.48"/>
@@ -282,14 +299,14 @@ const SCENES = {
       </g>
     `;
   },
-  dunes(p) {
+  dunes(p, px) {
     return `
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="${px}sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${p[0]}"/><stop offset="56%" stop-color="${p[1]}"/><stop offset="100%" stop-color="${p[2]}"/>
         </linearGradient>
       </defs>
-      <rect width="480" height="280" fill="url(#sky)"/>
+      <rect width="480" height="280" fill="url(#${px}sky)"/>
       <circle cx="242" cy="114" r="34" fill="${p[2]}" opacity="0.85"/>
       <path d="M0 176 Q116 122 232 164 T480 144 L480 280 L0 280 Z" fill="#c77944"/>
       <path d="M0 202 Q158 148 286 196 T480 182 L480 280 L0 280 Z" fill="${p[0]}" opacity="0.88"/>
@@ -299,14 +316,14 @@ const SCENES = {
       <circle cx="152" cy="64" r="2.2" fill="#fff5df" opacity="0.8"/>
     `;
   },
-  harbor(p) {
+  harbor(p, px) {
     return `
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="${px}sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${p[0]}"/><stop offset="60%" stop-color="${p[1]}"/><stop offset="100%" stop-color="${p[2]}"/>
         </linearGradient>
       </defs>
-      <rect width="480" height="280" fill="url(#sky)"/>
+      <rect width="480" height="280" fill="url(#${px}sky)"/>
       <circle cx="242" cy="136" r="28" fill="${p[2]}" opacity="0.88"/>
       <rect x="0" y="168" width="480" height="112" fill="${p[3]}" opacity="0.9"/>
       <rect x="196" y="178" width="92" height="3" rx="1.5" fill="${p[2]}" opacity="0.58"/>
@@ -321,14 +338,14 @@ const SCENES = {
       <rect x="318" y="178" width="22" height="18" rx="2" fill="#e6b078" opacity="0.85"/>
     `;
   },
-  courtyard(p) {
+  courtyard(p, px) {
     return `
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="${px}sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${p[0]}"/><stop offset="65%" stop-color="${p[1]}"/><stop offset="100%" stop-color="#e9edf0"/>
         </linearGradient>
       </defs>
-      <rect width="480" height="280" fill="url(#sky)"/>
+      <rect width="480" height="280" fill="url(#${px}sky)"/>
       <path d="M0 148 L96 92 L182 126 L264 78 L368 122 L480 86 L480 200 L0 200 Z" fill="${p[3]}" opacity="0.74"/>
       <ellipse cx="256" cy="96" rx="92" ry="13" fill="#ffffff" opacity="0.68"/>
       <rect x="0" y="182" width="480" height="98" fill="${p[2]}"/>
@@ -341,14 +358,14 @@ const SCENES = {
       <rect x="274" y="148" width="16" height="24" rx="2" fill="${p[3]}" opacity="0.55"/>
     `;
   },
-  riverbend(p) {
+  riverbend(p, px) {
     return `
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="${px}sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${p[0]}"/><stop offset="100%" stop-color="${p[1]}"/>
         </linearGradient>
       </defs>
-      <rect width="480" height="280" fill="url(#sky)"/>
+      <rect width="480" height="280" fill="url(#${px}sky)"/>
       <g fill="#ffffff" opacity="0.82">
         <ellipse cx="148" cy="76" rx="48" ry="16"/><ellipse cx="176" cy="68" rx="28" ry="14"/>
         <ellipse cx="336" cy="64" rx="56" ry="18"/><ellipse cx="364" cy="56" rx="30" ry="14"/>
@@ -359,14 +376,14 @@ const SCENES = {
       <path d="M214 140 C276 156, 152 174, 248 196 C334 216, 148 242, 232 280" fill="none" stroke="#7fb9d6" stroke-width="11" stroke-linecap="round" opacity="0.75"/>
     `;
   },
-  snowpine(p) {
+  snowpine(p, px) {
     return `
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="${px}sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${p[0]}"/><stop offset="68%" stop-color="${p[1]}"/><stop offset="100%" stop-color="${p[2]}"/>
         </linearGradient>
       </defs>
-      <rect width="480" height="280" fill="url(#sky)"/>
+      <rect width="480" height="280" fill="url(#${px}sky)"/>
       <circle cx="240" cy="94" r="24" fill="#ffffff" opacity="0.75"/>
       <path d="M0 178 Q128 142 246 168 T480 156 L480 280 L0 280 Z" fill="${p[2]}"/>
       <path d="M0 218 Q170 192 316 218 T480 208 L480 280 L0 280 Z" fill="#cddbe8"/>
@@ -386,14 +403,14 @@ const SCENES = {
       </g>
     `;
   },
-  cliffsea(p) {
+  cliffsea(p, px) {
     return `
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="${px}sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${p[1]}"/><stop offset="100%" stop-color="${p[2]}"/>
         </linearGradient>
       </defs>
-      <rect width="480" height="280" fill="url(#sky)"/>
+      <rect width="480" height="280" fill="url(#${px}sky)"/>
       <rect x="0" y="138" width="480" height="142" fill="${p[0]}"/>
       <path d="M180 166 L360 166 M198 184 L388 184 M222 204 L416 204" stroke="${p[2]}" stroke-width="1.3" stroke-dasharray="6 8" opacity="0.52"/>
       <path d="M0 112 L138 144 L218 228 L178 280 L0 280 Z" fill="#2c5c4b"/>
@@ -402,14 +419,14 @@ const SCENES = {
       <path d="M358 106 Q364 101 370 106 Q376 101 382 106" fill="none" stroke="${p[3]}" stroke-width="1.5" stroke-linecap="round"/>
     `;
   },
-  pagoda(p) {
+  pagoda(p, px) {
     return `
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="${px}sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${p[0]}"/><stop offset="58%" stop-color="${p[1]}"/><stop offset="100%" stop-color="${p[2]}"/>
         </linearGradient>
       </defs>
-      <rect width="480" height="280" fill="url(#sky)"/>
+      <rect width="480" height="280" fill="url(#${px}sky)"/>
       <circle cx="240" cy="116" r="34" fill="${p[2]}" opacity="0.88"/>
       <g fill="${p[3]}">
         <path d="M214 196 L224 102 L256 102 L266 196 Z"/>
@@ -427,14 +444,14 @@ const SCENES = {
       </g>
     `;
   },
-  canyon(p) {
+  canyon(p, px) {
     return `
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="${px}sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${p[0]}"/><stop offset="72%" stop-color="${p[1]}"/><stop offset="100%" stop-color="#e8f2f2"/>
         </linearGradient>
       </defs>
-      <rect width="480" height="280" fill="url(#sky)"/>
+      <rect width="480" height="280" fill="url(#${px}sky)"/>
       <polygon points="108,184 240,56 372,184" fill="#edf4f7"/>
       <polygon points="240,56 290,148 240,126 196,154" fill="#d0e2eb"/>
       <path d="M0 156 L176 194 L144 280 L0 280 Z" fill="${p[3]}"/>
@@ -446,14 +463,14 @@ const SCENES = {
       </g>
     `;
   },
-  cabin(p) {
+  cabin(p, px) {
     return `
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="${px}sky" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="${p[0]}"/><stop offset="68%" stop-color="${p[1]}"/><stop offset="100%" stop-color="#d8e3f0"/>
         </linearGradient>
       </defs>
-      <rect width="480" height="280" fill="url(#sky)"/>
+      <rect width="480" height="280" fill="url(#${px}sky)"/>
       <path d="M0 194 Q120 170 240 190 T480 178 L480 280 L0 280 Z" fill="#e6edf5"/>
       <path d="M254 114 Q264 90 256 66 Q248 48 260 32" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.58"/>
       <rect x="190" y="152" width="100" height="58" fill="#543c2c"/>
@@ -471,12 +488,11 @@ const SCENES = {
   },
 };
 
-function renderSceneSvg(sceneKey, palette) {
+function renderSceneSvg(sceneKey, palette, idPrefix = "sc-") {
   const fn = Object.hasOwn(SCENES, sceneKey) ? SCENES[sceneKey] : SCENES.lighthouse;
-  const safePalette = Array.isArray(palette) && palette.length >= 4
-    ? palette
-    : ["#234466", "#5c92b8", "#e8c492", "#162d47"];
-  return `<svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${fn(safePalette)}</svg>`;
+  const safePalette = sanitizePalette(palette);
+  const safePrefix = typeof idPrefix === "string" && /^[a-zA-Z0-9_-]+$/.test(idPrefix) ? idPrefix : "sc-";
+  return `<svg viewBox="0 0 480 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${fn(safePalette, safePrefix)}</svg>`;
 }
 
 const STYLE = `
@@ -1304,9 +1320,10 @@ export class DpTimeLoupeMemory extends HTMLElement {
       title: String(it.title ?? ""),
       note: String(it.note ?? ""),
       scene: Object.hasOwn(SCENES, it.scene) ? it.scene : "lighthouse",
-      tone: typeof it.tone === "string" ? it.tone : "#2558e8",
-      palette: Array.isArray(it.palette) && it.palette.length >= 4 ? it.palette : ["#1e4369", "#5c92b8", "#e8c492", "#162d47"],
+      tone: sanitizeHex(it.tone, "#2558e8"),
+      palette: sanitizePalette(it.palette),
     }));
+    this._lastRenderedId = "";
     this._buildClusterChips();
     this._applyFilter(false);
   }
@@ -1743,12 +1760,11 @@ export class DpTimeLoupeMemory extends HTMLElement {
       this._counterEl.textContent = `${pad(this._index + 1)} / ${pad(total)}`;
     }
 
-    // 仅在切换不同回忆时重绘 SVG 并触发轻快对焦脉冲
+    // 仅在切换不同回忆时重绘 SVG 并触发轻快对焦脉冲（双图层使用独立渐变 ID 前缀避免碰撞）
     if (this._lastRenderedId !== item.id) {
       this._lastRenderedId = item.id;
-      const svgMarkup = renderSceneSvg(item.scene, item.palette);
-      this._sceneAmbient.innerHTML = svgMarkup;
-      this._loupeScene.innerHTML = svgMarkup;
+      this._sceneAmbient.innerHTML = renderSceneSvg(item.scene, item.palette, "amb-");
+      this._loupeScene.innerHTML = renderSceneSvg(item.scene, item.palette, "loupe-");
 
       if (!this._isReduced) {
         this._viewport.dataset.switching = "true";
