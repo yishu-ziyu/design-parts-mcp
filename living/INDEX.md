@@ -1,6 +1,6 @@
 # Design parts · Studio 组件库索引
 
-本目录是 Studio 全部可复用上墙组件（141 件 / 128 个目录）的唯一真源。
+本目录是 Studio 全部可复用上墙组件（159 件 / 146 个目录）的唯一真源。
 命令 `design-parts search / get / source / build / open` 与 MCP 工具默认直接读取这里，无需同步副本。
 
 货架页：[index.html](index.html)（由 `design-parts build` 生成，不手改）
@@ -137,6 +137,24 @@
 | [lenticular-card/index.html](lenticular-card/index.html) | 光栅卡：卡片跟着指针倾斜，两幅画沿细竖条一点点换过去 | 一张卡想藏两面画面（前后对比、白天黑夜、收藏卡彩蛋）又不想整张翻面时 | 可参考 |
 | [cube-motion-timing/index.html](cube-motion-timing/index.html) | 动效时序对照：常见默认写法和固定时序左右同播，下面时间条看得出进场、退场、换态、入视各差在哪 | 给界面定统一进出场时序，或解释为什么进场比退场慢 | 可参考 |
 | [pause-plan-card/index.html](pause-plan-card/index.html) | 暂停订阅卡：选暂停几个月，月份价格依次划掉、恢复扣款日期和按钮文字连续变化，确认后在原地收成已暂停状态 | 订阅管理、会员暂停或降级挽留，需要在确认前看清扣费与日期变化时 | 可参考 |
+| [glasswork-lens/index.html](glasswork-lens/index.html) | 厚边缘液态玻璃透镜（移植 kubai087/glasswork）：两块可拖动玻璃块在 4 种纯 Canvas 原创底图上实时做厚边缘折射与三通道色散，按背后 5×3 亮度采样自动切换浅玻深墨与深玻浅墨并守住 4.5:1 对比度，可调厚度/折射/模糊/色散并一键复制 CSS | 悬浮工具条、播放控件、设计系统玻璃材质调参台及明暗复杂背景上的自适应可读浮层 | 可参考 |
+| [pro-threads/index.html](pro-threads/index.html) | 光丝字形着色器（移植 kubai087/pro-threads）：单文件 WebGL2 实时绘制 A–Z 数千根流动光丝字母，支持自定义短词与全字母表、9 套色板、7 套氛围、播放暂停与速度调节，无 WebGL 时退回矢量丝片 | 品牌发布页首屏、硬件/工具主视觉、版本代号横幅与深色/纸感海报抬头 | 可参考 |
+| [agent-loaders/index.html](agent-loaders/index.html) | AI Agent 单曲线多态加载器：240 点等弧长闭合曲线在思考、检索、工具调用、写入、等待间 520ms 连续变形，终态逐笔绘勾或轻抖叉号，内置 10 套曲线族、单态/全态对比与语义时长读数 | AI 对话底栏、多步 Agent 进度条与为产品选定专属加载动效性格时 | 可参考 |
+| [image-gen-loading/index.html](image-gen-loading/index.html) | AI 生图点阵等待与显影：9 种点阵呼吸等待与 9 种光学显影任意搭配，内置三幅程序化 Canvas 插画，落地 10% 缩放回落、mipmap 去噪对焦、玻璃边缘折射、位移色散与四色冲击波，支持暂停拖轨观察任意中间态与 ≤300ms 快通道 | AI 文生图、图生图与多图生成画廊的占位等待、去噪细化与成图落定过渡 | 可参考 |
+| [cascade-menu/index.html](cascade-menu/index.html) | 级联菜单（安全三角区）：用上一帧指针到子菜单近边构建安全三角区与三段延时（220ms 开启、80ms/1200ms 安全窗、360ms 离场、420ms 拖拽），配 Top Layer 贴边左翻、文件夹翻盖与可视化安全区调试层 | 桌面感应用的多级导航菜单、嵌套动作菜单与需要拖拽投放进子目录的快捷菜单 | 可参考 |
+| [card-delete-fx/index.html](card-delete-fx/index.html) | 卡片删除的四种消失效果：同步拍下 2x 快照交由顶层 WebGL2 画布演绎灼烧、羽焰、碎块与揭贴四种退场，配邻卡火光/冲击/拖拽反应、纯位移弹簧补位、键盘删除与撤销队列 | 卡片列表、阅读队列、待办归档与便签式条目需要按语义赋予明确删除触感时 | 可参考 |
+| [scroll-cards/index.html](scroll-cards/index.html) | 滚动驱动的五种卡片交互：同一连续滚动进度驱动叠卡、飞牌堆、定格横廊、封面流与画幅展开，停在中途即定格、回拉原路可逆，自带可滚舞台、进度条、自动滚播与减弱动效退化 | 品牌长页、产品叙事章节、作品集横廊、封面浏览与全屏画幅转场的交互选型与手感验证 | 可参考 |
+| [layered-wave-light/index.html](layered-wave-light/index.html) | 分层波形光 Bento 卡片组：四边平滑距离场消除对角折痕，叠加底晕、双撞色波段、双彗星、8×8 Bayer 有序像素与外溢微点场，配实时色板与五项调参栏 | Bento 能力矩阵、定价亮点卡与需要深浅双色材质感的仪表盘卡片组 | 可参考 |
+| [skeuo-buttons/index.html](skeuo-buttons/index.html) | 拟物按压按钮体系：五层顶光渐变与双层外影构成的主/次/幽灵/危险与图标键帽，按住下沉 1px 并反转高光，附普通扁平对照开关与 md/lg 等比缩放 | 控制台、工具栏与确认栏需要扎实实体按压手感与主次重量级差时 | 可参考 |
+| [message-bubbles/index.html](message-bubbles/index.html) | 消息气泡材质：支持浅色实面、深色高度映射渐变与玻璃霜雾三种风格，含同组 4px 间距与圆角合并、160ms 尾巴交接、5×5 物理点阵回复及中间删除错峰弹簧补位 | AI 对话流与即时消息列表需要分组圆角合并、尾巴过渡与弹簧落位动效时 | 可参考 |
+| [ascii-dither/index.html](ascii-dither/index.html) | ASCII 与像素抖色滤镜：纯 Canvas 实时切换 ASCII 字符画、Bayer 4×4 有序抖色与 Floyd-Steinberg 蛇形误差扩散，内置球体光影/山峦波纹/几何海报三张程序化样本，支持六套色板、垂直面纱遮罩、独立参数保留与一键对照原图 | 创意视觉工具、媒体封面处理、海报质感预览与实时字符/抖色滤镜调参 | 可参考 |
+| [shockwave-glow/index.html](shockwave-glow/index.html) | 冲击波光环与边界折射余辉：点击落点或按空格在内容区推出单通道 WebGL2 四环透镜光波，带可调波速/波宽/色散、1px 描边亮缘与 60px 玻璃倒角余辉，静止零消耗且支持减弱动效柔和闪光降级 | 命令唤起、AI 输入框展开与快捷动作触发时的全画布空间光学回响 | 可参考 |
+| [drag-ripple-sort/index.html](drag-ripple-sort/index.html) | 波纹避让拖拽排序：拖拽项侧移微缩不挡落点、缝隙长出细线并让两侧邻居按 A × 0.7^n 错峰波纹避让，支持纵向列表/横向卡片栏、Escape/越界取消与完整键盘重排 | 图层顺序、处理链路、快捷卡片栏与多步清单的直接拖拽重排 | 可参考 |
+| [book-flip-cards/index.html](book-flip-cards/index.html) | 3D 翻页书本卡片：静止与普通卡片一致，悬停或聚焦沿书脊 3D 翻开封面、内页错峰扇展并实时计算页间遮影，配静态防抖动命中盒、不动画 blur 的双投影延展与纸面/布面/文档三种封面 | 文档合集、章节手册、作品集入口与需要克制 3D 惊喜感的卡片网格 | 可参考 |
+| [holo-flip-card/index.html](holo-flip-card/index.html) | 镭射翻转收藏卡：双弹簧 3D 倾斜与光源追踪、5 层星盘视差、点击或回车 180° 抬升翻面露实体厚边与背面防伪圆章，内置棱镜蓝、虹彩、珠光白、星尘、银镜与蚀刻六种光学质感 | 会员通行证、等级徽章、数字藏品等单屏需要正反双面与金属全息质感的主角卡 | 可参考 |
+| [ring-depth-cards/index.html](ring-depth-cards/index.html) | 3D 景深环形卡片：单一曲率连续切换内环折射玻璃与外环景深虚化及波状翻面，流体渐变背景随焦点卡片混色流动，支持拖拽、滚轮、方向键与点击居前，366px 窄屏零溢出 | 色板画廊、主题集合、专辑或作品集封面的沉浸式 3D 环形陈列区 | 可参考 |
+| [elastic-entrances/index.html](elastic-entrances/index.html) | 弹性入场动效对照台：卡片、按钮菜单、徽章提醒与列表错峰左右同播对比生硬默认，支持 1×/0.5×/0.25× 慢放、实时过冲曲线游标与三项参数微调 | 制定产品弹层、菜单、通知与列表的入场动效规范，或在评审时用慢放直观看清压扁、过冲与错峰差异 | 可参考 |
+| [number-transitions/index.html](number-transitions/index.html) | 数字变化六种动效对照台：滚轮、插值递增、拆位滑入、弹跳缩放、模糊切换与翻牌六种模式接入同一数值源并排对比，全程 tabular-nums 防抖且可中途打断 | 为余额、报表、步进器、点赞计数、跨格式缩写与倒计时挑选手感匹配的数字变化动效 | 可参考 |
 
 
 ## 零件：反馈 / 按压 / 控件
@@ -186,6 +204,7 @@
 | 要做 | 打开 | 看哪一块 |
 |------|------|----------|
 | 液态玻璃 / 折射透镜 / feDisplacementMap | [liquid-glass#stage](liquid-glass/index.html#stage) | 拖动圆角玻璃，文字弯曲；球体穿过时仍弯曲。底部 × 收到底边后变成按钮 |
+| 厚边缘液态玻璃 / glasswork / 折射液态玻璃 / 自适应墨色玻璃 / liquid glass refraction | [glasswork-lens#lens](glasswork-lens/index.html#lens) | 拖动双玻璃块跨过「暖纸网格」「深海流光」「几何海报」「高对比排版」观察棱边弯折色散与自动换墨，调参后一键复制 CSS |
 
 ### X 收藏复刻
 
@@ -657,3 +676,20 @@
 | 句中开窗开场 / 弧形片墙 / portal intro / reel wall | [snapcn-motion#motion](snapcn-motion/index.html#motion) | 句中小图撑满全屏并打出标题；大半径 3D 圆环上的竖版片墙缓缓转动 |
 | 暖色着色器背景 / 玻璃拱 / 点阵波 / shader background | [shader-surfaces#surfaces](shader-surfaces/index.html#surfaces) | 四种 WebGL2 材质可调配色、速度、强度、颗粒，不支持时退回静态渐变 |
 | 逐行遮罩揭示 / line mask reveal / split text | [line-mask-reveal#reveal](line-mask-reveal/index.html#reveal) | 按行、词、字从遮罩里升起，换行位置与静止时一致 |
+| 光丝字形 / PRO Threads / 光丝着色器 / thread typography | [pro-threads#threads](pro-threads/index.html#threads) | 单次 WebGL2 片元着色器实时织出 A–Z 光丝字母，内置 9 套色板、自定义短词与速度控制，无 WebGL 退回矢量静帧 |
+| AI 状态加载器 / Agent 加载动画 / 单曲线变形指示器 / agent loaders | [agent-loaders#loaders](agent-loaders/index.html#loaders) | 切思考/检索/工具调用/写入/等待/完成/异常观察 520ms 连续变形与终态落笔，支持全态并排与 10 套曲线族切换 |
+| AI 生图等待 / 点阵生图显影 / 扩散去噪过渡 / image loading / image gen loading | [image-gen-loading#reveal](image-gen-loading/index.html#reveal) | 切 9×9 点阵与显影组合、画幅和等待时长（0.2s 跳过点阵），点暂停后拖滑轨逐帧细看半调生长、边缘折射与冲击波 |
+| 级联菜单 / 多级菜单 / 安全三角区 / cascade menu / safe triangle | [cascade-menu#menu](cascade-menu/index.html#menu) | 打开安全三角区调试层，展开子菜单后斜向移入看蓝色虚线区如何冻结兄弟行误切，切换右侧贴边看自动向左翻转 |
+| 卡片删除动效 / 四种删除效果 / 灼烧羽焰碎块揭贴 / card delete fx / burn plume blocks peel | [card-delete-fx#delete](card-delete-fx/index.html#delete) | 切灼烧/羽焰/碎块/揭贴后删卡观察邻卡反应与弹簧补位，连删多张后点撤销或按 ⌘Z 即时打断恢复 |
+| 滚动卡片 / 滚动驱动动效 / 叠卡飞牌封面流 / scroll cards / cover flow | [scroll-cards#scroll](scroll-cards/index.html#scroll) | 舞台内上下滚动或拖进度条，一键切叠卡、飞牌堆、定格横廊、封面流与画幅展开，随时停住并反向可逆 |
+| 分层波形光 / Bento 发光卡片 / 撞色内发光 / 边缘流光点阵 / layered wave light | [layered-wave-light#wave](layered-wave-light/index.html#wave) | 悬停或聚焦从内缘分层点亮双撞色波段、绕边彗星、8×8 抖动像素与四种外场微点阵，深色加光浅色染色 |
+| 拟物按钮 / 立体按键 / 按压按钮体系 / skeuomorphic buttons / tactile buttons | [skeuo-buttons#buttons](skeuo-buttons/index.html#buttons) | 主/次/幽灵/危险与图标键帽共用五层顶光材质并按字号等比缩放，长按看顶光反转与 1px 下沉，可切换扁平对照 |
+| 消息气泡 / 聊天气泡材质 / 分组圆角合并 / message bubbles / chat bubble motion | [message-bubbles#bubbles](message-bubbles/index.html#bubbles) | 点「+ 连发一条」看圆角合并与尾巴 160ms 交接，点「+ AI 回复」看 5×5 点阵展开，点 × 删中间消息看弹簧补位，可切浅/深/玻璃风格 |
+| ASCII 字符画 / 有序抖色 / Bayer / Floyd-Steinberg / 像素滤镜 / ascii dither | [ascii-dither#filter](ascii-dither/index.html#filter) | 切三张程序化底图与三种滤镜，拖面纱遮罩、采样强度与字号并一键对照原图 |
+| 冲击波光环 / 边界折射余辉 / 棱镜色散 / shockwave glow / refraction halo | [shockwave-glow#glow](shockwave-glow/index.html#glow) | 点击画布落点或按空格释放折射光波，切换四套配色并调波速、波宽与色散 |
+| 波纹避让拖拽排序 / 拖拽排序 / 邻居波纹 / drag ripple sort / drag to reorder | [drag-ripple-sort#sort](drag-ripple-sort/index.html#sort) | 拖起条目微缩抬开不挡落点线，两侧邻居按 A × 0.7^n 错峰 24ms 弹簧让位，支持 Esc/越界撤回与 Space+方向键重排 |
+| 3D 翻页书本卡片 / 书本卡片 / 悬停翻页 / book flip cards / book cards | [book-flip-cards#books](book-flip-cards/index.html#books) | 静止外盒防边缘抖动、封面与内页按 A × 0.7^n 错峰弹簧扇展、双组预模糊投影交叉淡化，内置纸面/布面/文档三风格 |
+| 镭射收藏卡 / 全息翻转卡 / 3D 翻转卡片 / holo card / holographic flip card | [holo-flip-card#card](holo-flip-card/index.html#card) | 划过卡面看双弹簧倾斜与星盘视差，点击或回车 180° 翻转看实厚边与防伪圆章，切换六种光学质感 |
+| 3D 环形卡片 / 景深轮播 / 流体渐变轮播 / ring cards / depth carousel | [ring-depth-cards#ring](ring-depth-cards/index.html#ring) | 拖拽、滚轮、方向键或点击侧卡将卡片拉到正中，切顶部「内环折射 / 外环景深」看曲率变形与波状翻面 |
+| 弹性入场 / 微过冲 / 错峰柔焦 / 入场动效对照 / elastic entrances | [elastic-entrances#enter](elastic-entrances/index.html#enter) | 切 0.25× 慢放点重播，切换卡片/按钮/徽章/列表并拖动滑块看曲线过冲与层间错峰 |
+| 数字变化动效 / 滚轮 / 翻牌 / 模糊切换 / 弹跳计数 / number transitions | [number-transitions#modes](number-transitions/index.html#modes) | 点 ±1/±100/跨格式/随机数值同屏对比六种数字手感，点单卡可局部再播 |

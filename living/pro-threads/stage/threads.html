@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>光丝字形着色器 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 620px);
+    justify-content: center;
+    align-content: center;
+    padding: 20px 12px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-pro-threads.js"></script>
+</head>
+<body>
+<dp-pro-threads id="pt" text="PRO" palette="xdr-blue" speed="1.6"></dp-pro-threads>
+<script type="module">
+  await customElements.whenDefined("dp-pro-threads");
+  const el = document.getElementById("pt");
+  stage.on("text", (v) => el.setAttribute("text", v));
+  stage.on("view", (v) => el.setAttribute("view", v));
+  stage.on("palette", (v) => el.setAttribute("palette", v));
+  stage.on("effect", (v) => el.setAttribute("effect", v));
+  stage.on("speed", (v) => el.setAttribute("speed", v));
+  stage.on("paused", (v) => el.toggleAttribute("paused", v === "true"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.on("fallback", (v) => el.toggleAttribute("fallback", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

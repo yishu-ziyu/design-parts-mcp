@@ -1,0 +1,151 @@
+{
+  "buttons": {
+    "how": "用同一套五层物理材质公式统一定义主按钮、次按钮、幽灵、危险与图标键帽：180° 顶光渐变面 + 1px 略深实线边 + 顶部 1px 内高光 + 底部 1px 内暗边 + 双层外投影（紧贴接触影 + 柔和抬升影）。所有内阴影都写在按钮自身的 box-shadow 里且位于外投影之前，静息与按压态保持完全相同的阴影层数，从而在按下时平滑过渡为下沉 1u、渐变上下反转、顶光转为内压影与外影塌缩；同时内置普通扁平按钮开关，方便原地对照材质差异。",
+    "params": {
+      "比例单位 u": "u = 字号 / 14（md 为 14px / u=1px；lg 为 16px / u=1.143px），高度 40u、内边距 18u、圆角 10u、按压下沉 1u 与全部阴影偏移同步缩放",
+      "五层材质": "渐变顶光（上浅 6–8%）+ 1px 略深边 + inset 0 1u 0 顶高光 + inset 0 -1u 0 底暗边 + 双层外影（0 1u 2u 与 0 4u 10u -3u）",
+      "悬停抬升": "仅在 @media (hover: hover) and (pointer: fine) 生效，面色提亮一档，抬升影扩至 0 8u 16u -5u",
+      "按压反光": "translateY(1u)、翻转上下渐变、外影塌缩为 0 1u 1u，顶高光切换为 inset 0 1u 2u 内压影，浅色键帽底留 1u 白线",
+      "分层时序": "transform 120ms、box-shadow 140ms、背景与边框色 160ms，全部用 ease-out / cubic-bezier(0.23, 1, 0.32, 1)"
+    },
+    "fit": "需要克制而扎实的实体键帽手感的中后台工具栏、控制台主操作、确认/危险操作及图标按钮组",
+    "avoid": "高饱和糖果风、大面积霓虹发光或需要完全零阴影的极简印刷排版链接",
+    "status": "可参考",
+    "aliases": [
+      "拟物按钮",
+      "立体按键",
+      "按压按钮体系",
+      "skeuomorphic buttons",
+      "tactile buttons",
+      "分层光影按钮"
+    ],
+    "states": [
+      "拟物静息态",
+      "悬停抬升态",
+      "按压下沉反光态",
+      "普通扁平对照态",
+      "md / lg 等比缩放态",
+      "禁用锁定态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "所有按钮均为原生 button，可 Tab 聚焦并以强调色 2px focus-visible 描边；按下 Space / Enter 同步触发 .is-pressed 物理按压状态",
+      "读屏": "图标键帽提供 aria-label 与 title，底部材质读数区使用 role=\"status\" 与 aria-live=\"polite\" 实时播报按压与触发结果",
+      "减弱动效": "支持 prefers-reduced-motion 与 reduced-motion 属性，关闭位移下沉与过渡动画但保留清晰的颜色/按压反馈"
+    },
+    "credit": "五层拟物光影结构、按压反转与字号比例缩放公式参考 @Kubai087 的 Vibe Design Tips #001（https://vibedesign.tips/001-skeuomorphic-buttons/）。组件代码、图标、示例文案与扁平对照面板均为原创实现。",
+    "code": "component/dp-skeuo-buttons.js、stage/buttons.html",
+    "stage": {
+      "page": "stage/buttons.html",
+      "name": "拟物按压按钮",
+      "problem": "基础控件",
+      "blurb": "五层顶光与双层外影构成的主/次/幽灵/危险/图标键帽体系，按住下沉 1px 并反转高光，附普通扁平对照。",
+      "pitch": "好用的实体质感按钮不靠花哨反光，而靠顶光渐变、内高光、内暗边和双层投影的精确配比。按下时外影塌缩、高光翻成内压影，手指能明确感到“按进去了”；切到扁平对照立见高下。",
+      "contrast": {
+        "naive": "纯平底色按钮按下只是整体变暗或硬缩 0.96，没有光线方向变化，也看不出主次按钮的重量级差。",
+        "better": "所有填充变体共用同一套五层材质令牌并按字号等比缩放，静息与按压保持等量阴影层数，平滑过渡下沉与内压光影。"
+      },
+      "tryIt": "长按任意按钮观察顶光反转、外影塌缩与底部材质状态条变化；点右上角切换「拟物 5 层 / 扁平对照」和「md / lg」尺寸感受差别。",
+      "sounds": [],
+      "formula": "u = fontSize / 14\nrest    = inset 0 1u 0 hi, inset 0 -1u 0 shade, 0 1u 2u drop1, 0 4u 10u -3u drop2\npressed = translateY(1u) + flip(gradient) + inset 0 1u 2u dark, inset 0 0 0 transparent, 0 1u 1u drop1, 0 0 0 0 transparent",
+      "principles": "全套按钮共享一套光源（正上方）和五层材质槽位，只换各变体数值不换结构；所有内阴影直接挂在按钮自身以精准贴合内圆角，阴影层数前后一致以防动画跳变。",
+      "scenarios": [
+        "桌面感工作台与开发者控制台的主次操作按钮组",
+        "需要清晰区分主操作、次操作与高危删除动作的确认栏",
+        "编辑器与工具条中的图标键帽按钮"
+      ],
+      "verbs": [
+        "按压",
+        "选择"
+      ],
+      "height": 520,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-skeuo-buttons",
+        "file": "component/dp-skeuo-buttons.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-skeuo-buttons.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-skeuo-buttons.js\"></script>",
+        "usage": "<dp-skeuo-buttons{{attrs}} mode=\"skeuo\" size=\"md\"></dp-skeuo-buttons>",
+        "attrMap": {
+          "mode": "mode",
+          "size": "size",
+          "lang": "lang",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "材质对照",
+          "type": "select",
+          "value": "skeuo",
+          "options": [
+            {
+              "value": "skeuo",
+              "label": "拟物 5 层"
+            },
+            {
+              "value": "flat",
+              "label": "扁平对照"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "label": "尺寸比例",
+          "type": "select",
+          "value": "md",
+          "options": [
+            {
+              "value": "md",
+              "label": "md（14px）"
+            },
+            {
+              "value": "lg",
+              "label": "lg（16px）"
+            }
+          ]
+        },
+        {
+          "name": "lang",
+          "label": "文案语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            {
+              "value": "zh",
+              "label": "中文"
+            },
+            {
+              "value": "en",
+              "label": "English"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

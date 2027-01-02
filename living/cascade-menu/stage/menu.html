@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>级联菜单 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 24px 16px;
+  }
+
+  .demo-shell {
+    width: min(560px, 100%);
+    max-width: 100%;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .demo-shell[data-align="right"] {
+    width: 100%;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--hair);
+    background: var(--wash);
+  }
+
+  .demo-shell[data-align="right"] .bar {
+    justify-content: flex-end;
+  }
+
+  .bar-meta {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.01em;
+  }
+
+  .demo-shell[data-align="right"] .bar-meta {
+    margin-right: auto;
+  }
+
+  .tools-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pill-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1px solid var(--hair);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 140ms var(--ease-out),
+      border-color 140ms var(--ease-out),
+      color 140ms var(--ease-out),
+      transform 120ms var(--ease-out);
+  }
+
+  .pill-btn:active {
+    transform: scale(0.97);
+  }
+
+  .pill-btn[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--muted);
+  }
+
+  .pill-btn[aria-pressed="true"] .pill-dot {
+    background: var(--accent);
+  }
+
+  .drag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 9px;
+    border: 1px dashed var(--hair);
+    background: var(--wash);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .drag-chip:active {
+    cursor: grabbing;
+  }
+
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+  }
+
+  .guide-cell {
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--hair);
+    background: var(--wash);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .guide-val {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .guide-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .footer-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    padding-top: 2px;
+  }
+
+  .event-log {
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .pill-btn:hover {
+      background: var(--wash);
+    }
+    .pill-btn[aria-pressed="true"]:hover {
+      background: var(--accent-soft);
+    }
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-cascade-menu.js"></script>
+</head>
+<body>
+<div class="stage-card demo-shell" id="shell" data-align="left">
+  <div class="bar">
+    <span class="bar-meta" id="alignHint">常规位置 · 子菜单向右展开</span>
+    <dp-cascade-menu id="cm" label="工作区导航" root-title="工作区导航"></dp-cascade-menu>
+  </div>
+
+  <div class="tools-row">
+    <button type="button" class="pill-btn" id="debugBtn" aria-pressed="false">
+      <span class="pill-dot" aria-hidden="true"></span>
+      <span>显示安全三角区调试层</span>
+    </button>
+    <button type="button" class="pill-btn" id="alignBtn" aria-pressed="false">
+      <span>切换右侧贴边翻转</span>
+    </button>
+    <div class="drag-chip" id="dragChip" draggable="true" title="拖到菜单里的文件夹行上停留 420ms 自动展开">
+      <span aria-hidden="true">⋮⋮</span>
+      <span>拖拽测试卡（悬停 420ms 展开）</span>
+    </div>
+  </div>
+
+  <div class="guide-grid">
+    <div class="guide-cell">
+      <span class="guide-val">220ms 开启延时</span>
+      <span class="guide-desc">路过不误开，停稳再展开；触屏即点即开</span>
+    </div>
+    <div class="guide-cell">
+      <span class="guide-val">80ms / 1200ms 安全区</span>
+      <span class="guide-desc">斜向奔向子菜单时冻结切换，原地停住 1.2s 仍放行</span>
+    </div>
+    <div class="guide-cell">
+      <span class="guide-val">360ms 离场宽限</span>
+      <span class="guide-desc">短暂滑出再回来不收起；点外部立刻关闭</span>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    <span>键盘：↑↓ 移动 · → / Enter 展开 · ← 返回 · Esc 关闭</span>
+    <span class="event-log" id="eventLog">等待操作</span>
+  </div>
+</div>
+
+<script type="module">
+  await customElements.whenDefined("dp-cascade-menu");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  const shell = document.getElementById("shell");
+  const cm = document.getElementById("cm");
+  const debugBtn = document.getElementById("debugBtn");
+  const alignBtn = document.getElementById("alignBtn");
+  const alignHint = document.getElementById("alignHint");
+  const dragChip = document.getElementById("dragChip");
+  const eventLog = document.getElementById("eventLog");
+
+  const setDebug = (on) => {
+    cm.debug = on;
+    debugBtn.setAttribute("aria-pressed", String(on));
+  };
+
+  const setAlign = (mode) => {
+    const isRight = mode === "right";
+    shell.dataset.align = isRight ? "right" : "left";
+    alignBtn.setAttribute("aria-pressed", String(isRight));
+    alignHint.textContent = isRight ? "靠右贴边 · 子菜单自动向左翻转" : "常规位置 · 子菜单向右展开";
+    if (cm.isOpen) {
+      cm.close(false);
+      requestAnimationFrame(() => cm.open());
+    }
+  };
+
+  debugBtn.addEventListener("click", () => setDebug(!cm.debug));
+  alignBtn.addEventListener("click", () => setAlign(shell.dataset.align === "right" ? "left" : "right"));
+
+  dragChip.addEventListener("dragstart", (e) => {
+    e.dataTransfer?.setData("text/plain", "设计切片组件");
+    if (!cm.isOpen) cm.open();
+  });
+
+  cm.addEventListener("dp-select", (e) => {
+    const { path } = e.detail;
+    eventLog.textContent = `已选择：${path.join(" / ")}`;
+  });
+
+  cm.addEventListener("dp-drop", (e) => {
+    const { path, data } = e.detail;
+    eventLog.textContent = `已投放「${data || "素材"}」→ ${path.join(" / ")}`;
+  });
+
+  stage.on("debug", (v) => setDebug(v === "true"));
+  stage.on("align", (v) => setAlign(v === "right" ? "right" : "left"));
+  stage.on("reduced", (v) => cm.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => cm.setAttribute("theme", t));
+
+  let runId = 0;
+  stage.onReplay(async () => {
+    const id = ++runId;
+    cm.close(false);
+    setDebug(true);
+    await wait(160);
+    if (id !== runId) return;
+    cm.open();
+    await wait(420);
+    if (id !== runId) return;
+    cm.openPath([1]);
+    await wait(620);
+    if (id !== runId) return;
+    cm.openPath([1, 0]);
+    await wait(900);
+    if (id !== runId) return;
+    cm.openPath([3, 0]);
+  });
+</script>
+</body>
+</html>

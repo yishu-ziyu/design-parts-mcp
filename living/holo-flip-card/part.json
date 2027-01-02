@@ -1,0 +1,179 @@
+{
+  "card": {
+    "how": "以单帧 requestAnimationFrame 驱动的双弹簧物理 3D 收藏卡：倾斜角走轻过冲弹簧（刚度 140 / 阻尼 15），反光光源走临界阻尼弹簧（160 / 25.3）无过冲，未悬停时叠加双正弦微摆与内部 5 层星盘视差；点击或回车触发 180° 弹簧翻转（70 / 11），翻转途中卡片向观察者抬升 40px、露出 8 层实体厚度切片，背面保留镜像光源与随转角旋转的 44px 全息防伪圆章，并内置棱镜蓝、虹彩、珠光白、星尘、银镜与蚀刻六种光学质感。",
+    "params": {
+      "倾斜与透视": "perspective 1600px；Standard 档 ±12°（Quiet ±6° / Lively ±16°），倾斜弹簧 140 / 15",
+      "光源跟踪": "临界阻尼弹簧 160 / 25.3，静置灯位 (34%, 22%)，悬停光强按 1 - exp(-7·dt) 过渡",
+      "180° 翻转": "弹簧 70 / 11（约 0.8s 落稳），抬升 translateZ(|sin| × 40px)，翻转中绘制 8 层实厚边",
+      "视差层深": "背景 +60px、刻度盘 +38px（9°/s）、轨道 +24px、虚线环 +14px（-18°/s）、指针 -10px（朝指针弹簧追踪）",
+      "光学质感": "6 种（prism / rainbow / pearl / sparkle / chrome / etched），星尘采用 240px 确定性 Canvas 噪点遮罩"
+    },
+    "fit": "单屏核心权益卡、会员通行证、成就徽章、数字藏品或定价主卡等代表身份与所有权的单张主角展示",
+    "avoid": "卡片瀑布流或表单编辑区（多张同时晃动与反光会破坏层次感并干扰点击）",
+    "status": "可参考",
+    "aliases": [
+      "镭射收藏卡",
+      "全息翻转卡",
+      "holo card",
+      "3D 翻转卡片",
+      "金属镭射卡",
+      "holographic flip card"
+    ],
+    "states": [
+      "空闲轻摆态",
+      "指针 3D 倾斜与高光跟随态",
+      "180° 翻转露厚边过渡态",
+      "背面规格与全息圆章态",
+      "六种质感切换态",
+      "减弱动效交叉淡切态"
+    ],
+    "a11y": {
+      "键盘": "卡体可 Tab 聚焦，Enter / Space 翻转正背面，方向键微调倾斜角度；底部质感切换条采用 tablist 语义",
+      "读屏": "翻转按钮与卡体同步 aria-pressed，隐藏背面用 aria-hidden 隔离，状态切换通过 aria-live 播报",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，停用倾斜、微摆与 3D 翻转，改为平静淡切正背面"
+    },
+    "credit": "光学图层结构、弹簧参数与六种质感设计思路参考 @Kubai087 的 Vibe Design Tips #018（https://vibedesign.tips/018-holo-card/）。组件代码、5 层星盘视差图形与示例文案均为本库独立原创编写，零外部依赖。",
+    "code": "component/dp-holo-flip-card.js、stage/card.html",
+    "stage": {
+      "page": "stage/card.html",
+      "name": "镭射翻转收藏卡",
+      "problem": "视觉与工具",
+      "blurb": "随指针双弹簧 3D 倾斜与六种全息镭射折射，支持点击或回车 180° 翻转露出实体厚边与背面防伪圆章。",
+      "pitch": "区别于仅能单面倾斜反光的普通卡片，这张收藏卡把物理倾斜、多层星盘视差、180° 露厚边翻转与六种金属/全息质感收进一个零依赖原生组件，既能当会员通行证也能承接背面规格与防伪信息。",
+      "contrast": {
+        "naive": "用生硬的 CSS hover 旋转加单张彩虹渐变背景，翻面时两面穿插闪烁、没有卡片厚度，触屏上还会卡住页面滚动。",
+        "better": "倾斜与光源分走过冲/临界阻尼双弹簧，翻转时抬升 40px 并仅在转动瞬间绘制厚度切片，触屏保留纵向滚动且支持减弱动效优雅降级。"
+      },
+      "tryIt": "在卡面缓缓移动指针看光影与星盘指针跟随，点击卡片或按回车翻到背面看防伪圆章，再切换底部六种全息质感。",
+      "sounds": [],
+      "formula": "/* 倾斜弹簧（轻过冲）与光源弹簧（临界阻尼）同帧解算 */\nv += (stiff * (target - angle) - damp * v) * dt;\n/* 翻转抬升与厚度显隐 */\nliftZ = |sin(turn)| * 40px;  edgeVisible = |sin(turn)| > 0.04;",
+      "principles": "全息反光只在「一屏一主角」时显珍贵；边缘流光应随转角若隐若现而非死框，印刷文字在任何角度都必须保持清晰可读。",
+      "scenarios": [
+        "会员通行证、年度纪念卡与数字藏品的正反双面展示",
+        "需要高质感仪式感的等级徽章、邀请函或门票核验卡"
+      ],
+      "verbs": [
+        "悬停"
+      ],
+      "height": 600,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-holo-flip-card",
+        "file": "component/dp-holo-flip-card.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-holo-flip-card.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-holo-flip-card.js\"></script>",
+        "usage": "<dp-holo-flip-card{{attrs}} finish=\"prism\" title=\"天轨典藏卡\" serial=\"NO. 0428 / 1000\"></dp-holo-flip-card>",
+        "attrMap": {
+          "finish": "finish",
+          "feel": "feel",
+          "depth": "depth",
+          "sway": "sway",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "finish",
+          "label": "光学质感",
+          "type": "select",
+          "value": "prism",
+          "options": [
+            {
+              "value": "prism",
+              "label": "棱镜蓝"
+            },
+            {
+              "value": "rainbow",
+              "label": "虹彩"
+            },
+            {
+              "value": "pearl",
+              "label": "珠光白"
+            },
+            {
+              "value": "sparkle",
+              "label": "星尘"
+            },
+            {
+              "value": "chrome",
+              "label": "银镜"
+            },
+            {
+              "value": "etched",
+              "label": "蚀刻"
+            }
+          ]
+        },
+        {
+          "name": "feel",
+          "label": "手感强度",
+          "type": "select",
+          "value": "standard",
+          "options": [
+            {
+              "value": "quiet",
+              "label": "克制"
+            },
+            {
+              "value": "standard",
+              "label": "标准"
+            },
+            {
+              "value": "lively",
+              "label": "灵动"
+            }
+          ]
+        },
+        {
+          "name": "depth",
+          "label": "视差深度",
+          "type": "select",
+          "value": "standard",
+          "options": [
+            {
+              "value": "none",
+              "label": "关闭"
+            },
+            {
+              "value": "subtle",
+              "label": "轻量"
+            },
+            {
+              "value": "standard",
+              "label": "标准"
+            }
+          ]
+        },
+        {
+          "name": "sway",
+          "label": "静置轻摆",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

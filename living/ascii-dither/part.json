@@ -1,0 +1,176 @@
+{
+  "filter": {
+    "how": "纯 Canvas 实时执行三类像素与字符滤镜：ASCII 模式先将程序化底图缩放到长边约 480px 采样画布，按 8%–92% 亮度分位归一化并过 smoothstep 曲线，再在垂直面纱层上逐格绘制 17 级等宽字符并做 HSV 提亮；Bayer 模式用 4×4 有序阈值矩阵做通道量化与近邻放大；Floyd-Steinberg 模式采用蛇形扫描按 7/16、3/16、5/16、1/16 扩散量化误差。每种滤镜独立保留参数，切模式或色板时 150ms 交叉淡化。",
+    "params": {
+      "字符阶梯": "17 档等宽字符（含双空格起步至 @），字号 7–24px（窄屏上限 22px）",
+      "亮度归一化": "每帧约 12,000 均匀采样，取 8% / 92% 分位，混合系数 0.72 + 0.14s",
+      "Bayer 矩阵": "4×4 有序阈值，像素块 2–9px，矩阵缩放 1–4 倍，量化 8→2 阶/通道",
+      "Floyd 扩散": "奇偶行蛇形误差扩散（7/3/5/1 十六分权），扩散增益 25%–100%",
+      "面纱遮罩": "顶/42%/底三段纵渐变（浅底白 54/20/38%，深底黑 44/20/50%），1.08 次幂曲线",
+      "色板映射": "原色 + 5 套四停点 256 级查找表（草甸/钴蓝/琥珀/薰衣/素墨）"
+    },
+    "fit": "创意视觉工具、媒体封面处理、海报/作品集质感预览、实时像素化与字符画调参工作台",
+    "avoid": "承载需要阅读小字正文的文档截图；超多画布同时全帧率运行而不做节流的列表页",
+    "status": "可参考",
+    "aliases": [
+      "ASCII 字符画滤镜",
+      "像素抖色滤镜",
+      "有序抖色",
+      "Bayer dither",
+      "Floyd-Steinberg",
+      "ascii dither filter"
+    ],
+    "states": [
+      "ASCII 字符画态",
+      "Bayer 有序抖色态",
+      "Floyd-Steinberg 误差扩散态",
+      "原图对照态",
+      "深色面纱态",
+      "减弱动效无淡化态"
+    ],
+    "a11y": {
+      "键盘": "样本与滤镜标签栏支持左右方向键与 Home/End 切换；色板与对照按钮支持回车空格；滑块为原生 range 支持方向键微调",
+      "读屏": "画布提供语义说明，切换模式、样本、色板与复位后通过 aria-live 区域播报当前状态",
+      "减弱动效": "在 prefers-reduced-motion 或 reduced-motion 属性下关闭 150ms 交叉淡化与控件过渡，直接切换画面"
+    },
+    "credit": "算法结构与参数曲线参考 @Kubai087 的 Vibe Design Tips #003（https://vibedesign.tips/003-ascii-dither/）。全部源码、Floyd-Steinberg 蛇形扩散、3 张程序化自绘样本图形与控制面板均为本库原创编写，零外部图片与第三方依赖。",
+    "code": "component/dp-ascii-dither.js、stage/filter.html",
+    "stage": {
+      "page": "stage/filter.html",
+      "name": "ASCII 与像素抖色滤镜",
+      "problem": "视觉与工具",
+      "blurb": "纯 Canvas 实时在 ASCII 字符画、Bayer 4×4 有序抖色与 Floyd-Steinberg 误差扩散间切换，内置三张程序化图形样本与六套色板。",
+      "pitch": "把字符画和复古像素抖色做成一个零外部图片依赖的实时滤镜台：先用垂直面纱把底图压成纹理而不是噪点，再按亮度分位排字或量化抖色，切滤镜自动保留各自调好的参数。",
+      "contrast": {
+        "naive": "直接对全图做生硬二值化或固定阈值替换字符，亮部糊成一片、暗部细节全丢，换滤镜参数还互相覆盖。",
+        "better": "用 8%–92% 分位自适应拉伸对比度，叠加垂直渐变面纱稳住层次，三种滤镜各自保留参数并支持一键对照原图。"
+      },
+      "tryIt": "切换顶部「球体光影 / 山峦波纹 / 几何海报」，在 ASCII、Bayer、Floyd 之间来回切换并拖动面纱遮罩和采样强度，再点「查看原图」对比前后质感。",
+      "sounds": [],
+      "formula": "/* ASCII 亮度分位归一化 + smoothstep 曲线 */\nt = raw * (1 - mix) + clamp((L - p08) / (p92 - p08), 0, 1) * mix;\ntone = lev * (1 - s) + smoothstep(lev) * s;\n/* Bayer 4×4 有序量化 */\nq = floor(c / 255 * (levels - 1)) + (frac > (M[y&3][x&3] + 0.5) / 16 ? 1 : 0);",
+      "principles": "先垫一层按主题自适应的垂直面纱，再铺字符或像素块，画面才读成有呼吸感的材质而非高频噪点；按滤镜分桶保存参数，切换比较时不会丢配置。",
+      "scenarios": [
+        "视觉与创意页的实时质感滤镜",
+        "媒体卡片与封面图的风格化预览面板",
+        "前端图像处理与抖色算法的交互式教学演示"
+      ],
+      "verbs": [
+        "悬停",
+        "选择"
+      ],
+      "height": 580,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-ascii-dither",
+        "file": "component/dp-ascii-dither.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-ascii-dither.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-ascii-dither.js\"></script>",
+        "usage": "<dp-ascii-dither{{attrs}}></dp-ascii-dither>",
+        "attrMap": {
+          "filter": "filter",
+          "sample": "sample",
+          "palette": "palette",
+          "mask": "mask",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "filter",
+          "label": "滤镜模式",
+          "type": "select",
+          "value": "ascii",
+          "options": [
+            {
+              "value": "ascii",
+              "label": "ASCII 字符画"
+            },
+            {
+              "value": "bayer",
+              "label": "Bayer 4×4 抖色"
+            },
+            {
+              "value": "floyd",
+              "label": "Floyd-Steinberg 扩散"
+            }
+          ]
+        },
+        {
+          "name": "sample",
+          "label": "内置样本",
+          "type": "select",
+          "value": "sphere",
+          "options": [
+            {
+              "value": "sphere",
+              "label": "球体光影"
+            },
+            {
+              "value": "ridge",
+              "label": "山峦波纹"
+            },
+            {
+              "value": "poster",
+              "label": "几何海报"
+            }
+          ]
+        },
+        {
+          "name": "palette",
+          "label": "色板",
+          "type": "select",
+          "value": "original",
+          "options": [
+            {
+              "value": "original",
+              "label": "原色"
+            },
+            {
+              "value": "meadow",
+              "label": "草甸"
+            },
+            {
+              "value": "blue",
+              "label": "钴蓝"
+            },
+            {
+              "value": "amber",
+              "label": "琥珀"
+            },
+            {
+              "value": "lavender",
+              "label": "薰衣"
+            },
+            {
+              "value": "mono",
+              "label": "素墨"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

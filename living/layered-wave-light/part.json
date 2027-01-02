@@ -1,0 +1,195 @@
+{
+  "wave": {
+    "how": "用单张全区域 WebGL2 片元着色器托起 Bento 卡片组，悬停、指针移动或聚焦时从卡片内缘向中心分层点亮：先以四边指数平滑深度消除对角 X 折痕，再按整数谐波闭环时钟依次叠加深色底晕、窄边界双撞色波段、快节奏亮斑、两枚半圈错峰绕边彗星、指针朝向白边高光以及 8×8 Bayer 有序抖动像素网格；卡片外部同步浮现 12 px 微点场，按色板切换环波、晶格、漫波与旋臂四种公式；内容区包在同心圆角亚克力片中并由文字保护场柔边压暗。深色采用指数柔化加光，浅色切换为归一化染色以防发白。",
+    "params": {
+      "悬停时间常数": "渐亮 160 ms / 退场 320 ms 指数平滑",
+      "闭环时钟周期": "33.6 s（由流速滑块缩放步进速率，调速不跳帧）",
+      "平滑边缘深度": "K = 18 px，四边指数求和取对数，消除对角折痕",
+      "强度 Intensity": "0–100%，默认 75%",
+      "色带宽度 Hue width": "20–120 px，默认 60 px",
+      "点阵扩散 Dot reach": "40–260 px，默认 150 px（步距 12 px，距边 5 px 起）",
+      "流速 Flow": "0–200%，默认 100%",
+      "文字保护 Text guard": "0–100%，默认 55%（内 8 px 到外 64 px 柔边衰减）",
+      "抖动像素网格": "8×8 Bayer 有序抖动，深色 5 px / 浅色 3.5 px，占格 70%",
+      "色板预设": "礁湖 Lagoon / 极光 Aurora / 日晕 Halo / 星火 Spark / 霜薄 Frost / 青柠 Citrus"
+    },
+    "fit": "Bento 功能特性网格、产品定价与能力亮点卡、仪表盘主视觉卡片、AI 工作台卡片的高质感交互点亮",
+    "avoid": "密集纯数据表格或长文本阅读区；同页放置大量独立 WebGL 实例（建议用单画布覆盖整组卡片）",
+    "status": "可参考",
+    "aliases": [
+      "分层波形光",
+      "Bento 发光卡片",
+      "撞色内发光",
+      "边缘流光点阵",
+      "layered wave light",
+      "bento card glow"
+    ],
+    "states": [
+      "默认主卡微亮预览态",
+      "指针悬停跟随与白边朝向态",
+      "点击或按键锁定常亮态",
+      "色板与参数平滑过渡态",
+      "深色加光与浅色染色双主题态",
+      "减弱动效静止帧态",
+      "无 WebGL 静态渐变降级态"
+    ],
+    "a11y": {
+      "键盘": "三张 Bento 卡片均可 Tab 聚焦并用方向键切换，Enter / Space 锁定或解除常亮；色板按钮与五枚滑块均具清晰焦点环",
+      "读屏": "WebGL 画布标记 aria-hidden，仅播报卡片内容与参数变化；切换色板、常亮或重置时通过 aria-live 播报",
+      "减弱动效": "监听 prefers-reduced-motion 与 reduced-motion 属性，锁定波形时钟于静止黄金帧，仍保留悬停与调参时的静态点亮"
+    },
+    "credit": "分层光效机制与默认参数参考 @Kubai087 的 Vibe Design Tips 034（https://vibedesign.tips/034-bento-cards/）。全部 WebGL2 片元着色器、Web Component、示例文案与调参栏均为原创自写。",
+    "code": "component/dp-layered-wave-light.js、stage/wave.html",
+    "stage": {
+      "page": "stage/wave.html",
+      "name": "分层波形光 Bento 卡",
+      "problem": "视觉与工具",
+      "blurb": "从 Bento 卡片内缘分层亮起的撞色波段、绕边双彗星、8×8 抖动像素与外溢微点场，深浅双色实时可调。",
+      "pitch": "普通悬停只做抬升或单层描边渐变，显得平且同质。分层波形光把底晕、双撞色、亮斑、彗星、白边高光、有序像素与外场点阵拆成各自节拍的层次，同时用亚克力片与文字保护场保住内容清晰度。",
+      "contrast": {
+        "naive": "给卡片加一层模糊渐变边框或统一抬升阴影，角部容易出现对角折痕，浅色底上加光发白看不清。",
+        "better": "四边平滑距离场无折痕、深色柔化加光而浅色改用归一化染色，外溢点阵随色板切公式，调参栏实时预览且离屏自动停绘。"
+      },
+      "tryIt": "把鼠标划过三张卡片看内缘流光与外场点阵如何跟随，点击下方色板切换撞色与点阵公式，拖动五个滑块微调光效。",
+      "sounds": [],
+      "formula": "/* 四边平滑深度消除 X 折痕 */\ndepth = max(-18.0 * log(exp(-eL/18) + exp(-eR/18) + exp(-eT/18) + exp(-eB/18)), 0.0);\n/* 8×8 Bayer 有序抖动像素 */\nlit = step(bayer8(cell) + 0.02, clamp(0.55*hue + 0.9*bright + 0.8*comets - 0.12, 0.0, 1.0));\n/* 深色指数柔化 / 浅色归一化染色 */\ndark += 1.0 - exp(-light * 1.15);  lightTint = mix(paper, light / peak, (1.0 - exp(-peak * 1.8)) * 0.86);",
+      "principles": "让每层光各司其职且节拍错开；内容永远待在稳固的亚克力层上并受保护场护航，光只烘托边缘不抢信息。",
+      "scenarios": [
+        "官网首页 Bento 能力矩阵与亮点卡",
+        "创意工具、AI 引擎或定价页主视觉卡片",
+        "需要深浅双主题均具细腻材质感的仪表盘卡片组"
+      ],
+      "verbs": [
+        "悬停",
+        "按压"
+      ],
+      "height": 620,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-layered-wave-light",
+        "file": "component/dp-layered-wave-light.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-layered-wave-light.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-layered-wave-light.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-layered-wave-light.js';",
+        "usage": "<dp-layered-wave-light{{attrs}}></dp-layered-wave-light>",
+        "attrMap": {
+          "palette": "palette",
+          "intensity": "intensity",
+          "hue-width": "hue-width",
+          "dot-reach": "dot-reach",
+          "flow": "flow",
+          "text-guard": "text-guard",
+          "theme": "theme",
+          "reduced": "reduced-motion",
+          "fallback": "fallback"
+        }
+      },
+      "controls": [
+        {
+          "name": "palette",
+          "label": "撞色色板",
+          "type": "select",
+          "value": "lagoon",
+          "options": [
+            {
+              "value": "lagoon",
+              "label": "礁湖（晶格）"
+            },
+            {
+              "value": "aurora",
+              "label": "极光（环波）"
+            },
+            {
+              "value": "halo",
+              "label": "日晕（旋臂）"
+            },
+            {
+              "value": "spark",
+              "label": "星火（晶格）"
+            },
+            {
+              "value": "frost",
+              "label": "霜薄（漫波）"
+            },
+            {
+              "value": "citrus",
+              "label": "青柠（旋臂）"
+            }
+          ]
+        },
+        {
+          "name": "intensity",
+          "label": "光效强度",
+          "type": "range",
+          "value": 75,
+          "min": 0,
+          "max": 100,
+          "step": 5
+        },
+        {
+          "name": "hue-width",
+          "label": "色带宽度",
+          "type": "range",
+          "value": 60,
+          "min": 20,
+          "max": 120,
+          "step": 5
+        },
+        {
+          "name": "dot-reach",
+          "label": "点阵扩散",
+          "type": "range",
+          "value": 150,
+          "min": 40,
+          "max": 260,
+          "step": 10
+        },
+        {
+          "name": "flow",
+          "label": "波动流速",
+          "type": "range",
+          "value": 100,
+          "min": 0,
+          "max": 200,
+          "step": 10
+        },
+        {
+          "name": "text-guard",
+          "label": "文字保护",
+          "type": "range",
+          "value": 55,
+          "min": 0,
+          "max": 100,
+          "step": 5
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "fallback",
+          "label": "模拟无 WebGL",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

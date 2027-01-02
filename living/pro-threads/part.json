@@ -1,0 +1,223 @@
+{
+  "threads": {
+    "how": "单个全屏 WebGL2 片元着色器实时绘制由数千根竖向光丝编织而成的字母。每个字母按统一网格拆成 1–4 块带中缝的丝片，上下端按缓入弯曲函数（bendAt）收束为拱顶、穹弧、斜掠、楔切或外撇脚，所有丝片与彩色光纤参数打包进一张 RGBA32F 浮点纹理供着色器按像素反推所在光丝编号 psi，再叠加密集丝纹、明暗呼吸、左右光浪、边缘高光与局部升温彩纤；内置 A–Z 全套字形与 9 套色板，无 WebGL2 或减弱动效时优雅退回矢量静态字形或单帧静止画面。",
+    "params": {
+      "短词": "A–Z、0 与空格，最多 10 个字符，默认 PRO",
+      "视图": "word（短词）/ alphabet（A–Z 三行全字母表）",
+      "色板": "xdr-blue / graphite / ember / chroma / violet / ocean / aurora / rose-gold / paper（9 套）",
+      "氛围预设": "original / calm / lively / silk / fine-wire / glow / low-light（7 套）",
+      "速度": "0–4，默认 1.6（0 为静止）",
+      "像素比上限": "1.75，上限 60fps，离屏与隐藏标签自动停绘"
+    },
+    "fit": "品牌发布页首屏、硬件/设计工具主视觉、版本代号横幅、A–Z 创意字体展示与深色/纸感主题海报抬头",
+    "avoid": "长段正文排版、中文字符直接输入（仅支持 A–Z 与 0）、或同一页面同时实例化大量 WebGL 画布",
+    "status": "可参考",
+    "aliases": [
+      "光丝字形",
+      "PRO Threads",
+      "光丝着色器",
+      "丝线字母",
+      "thread typography",
+      "WebGL 光丝文字"
+    ],
+    "states": [
+      "实时光丝流动态",
+      "A–Z 全字母表视图",
+      "已暂停 / 速度为 0",
+      "减弱动效单帧静止态",
+      "无 WebGL2 矢量静态回退态",
+      "浅色与深色外框"
+    ],
+    "a11y": {
+      "键盘": "短词输入框、A–Z 切换键、播放/暂停键、速度滑块与 9 枚色板按钮均支持 Tab 聚焦与键盘操作",
+      "读屏": "WebGL 画布与矢量降级层标 aria-hidden，由视觉隐藏摘要播报当前文字与色板，状态变化静默同步",
+      "减弱动效": "系统 prefers-reduced-motion 或 reduced-motion 属性下停掉逐帧循环，仅定格绘制一帧均衡静止光丝"
+    },
+    "credit": "移植自 MIT 开源项目 kubai087/pro-threads（https://github.com/kubai087/pro-threads，Copyright (c) 2026 Kubai087），保留完整 LICENSE、A–Z 丝片几何、9 套色板与 WebGL2 片元着色器，并封装为零依赖原生 Web Component 与矢量静态降级层。",
+    "code": "component/dp-pro-threads.js、stage/threads.html",
+    "stage": {
+      "page": "stage/threads.html",
+      "name": "光丝字形着色器",
+      "problem": "视觉与工具",
+      "blurb": "单文件零依赖 WebGL2 光丝字母，内置 A–Z 字形、9 套色板、自定义短词与速度控制，无 WebGL 时退回矢量静帧。",
+      "pitch": "把动辄几十兆的循环视频换成一枚实时着色器零件：输入任意 A–Z 短词立刻织成流动光丝，切色板与速度零跳变，并自带可换肤控制底栏与静态降级。",
+      "contrast": {
+        "naive": "用预渲染视频或静态位图做发光大字，换一个词就得重新出片，体积大且切配色或缩放会糊。",
+        "better": "用几百行浮点几何加单次片元着色器实时反推每根光丝，任意 A–Z 词与 9 套色板即时响应，离屏自动停绘，无 WebGL2 也有矢量丝片兜底。"
+      },
+      "tryIt": "在底栏输入 STUDIO 或任意 A–Z 短词，点 A–Z 切全字母表，切换 9 套色板并拖速度滑块；打开「模拟不支持」查看矢量降级画面。",
+      "sounds": [],
+      "formula": "/* 丝片端点缓入弯曲，再反推像素所在的单根光丝坐标 psi */\nfloat bendAt(float t) {\n  float s = 1.0 - clamp(t, 0.0, 1.0);\n  return 1.0 - sqrt(max(0.0, 1.0 - pow(s, 2.6)));\n}\nfloat off = b.x * bt + b.z * bb;\nfloat scale = 1.0 + ((b.y - b.x) * bt + (b.w - b.z) * bb) / (a.y - a.x);\nfloat psi = a.x + (x - a.x - off) / scale;",
+      "principles": "每根丝的横向位移沿宽度线性插值，才能在片元着色器里解析反求所在光丝、做到任意缩放不发虚；动效与画布同受离屏暂停与减弱动效约束，控制外框彻底服从宿主主题令牌。",
+      "scenarios": [
+        "发布页主视觉与版本代号大字",
+        "创意工作室或品牌页面的交互抬头",
+        "设计工具里的实时材质与光效预览面板"
+      ],
+      "verbs": [
+        "悬停",
+        "选择"
+      ],
+      "height": 560,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-pro-threads",
+        "file": "component/dp-pro-threads.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-pro-threads.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-pro-threads.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-pro-threads.js';",
+        "usage": "<dp-pro-threads{{attrs}}></dp-pro-threads>",
+        "attrMap": {
+          "view": "view",
+          "palette": "palette",
+          "effect": "effect",
+          "speed": "speed",
+          "paused": "paused",
+          "theme": "theme",
+          "reduced": "reduced-motion",
+          "fallback": "fallback"
+        }
+      },
+      "controls": [
+        {
+          "name": "view",
+          "label": "视图",
+          "type": "select",
+          "value": "word",
+          "options": [
+            {
+              "value": "word",
+              "label": "自定义短词"
+            },
+            {
+              "value": "alphabet",
+              "label": "A–Z 字母表"
+            }
+          ]
+        },
+        {
+          "name": "palette",
+          "label": "色板",
+          "type": "select",
+          "value": "xdr-blue",
+          "options": [
+            {
+              "value": "xdr-blue",
+              "label": "XDR Blue"
+            },
+            {
+              "value": "graphite",
+              "label": "Graphite"
+            },
+            {
+              "value": "ember",
+              "label": "Ember"
+            },
+            {
+              "value": "chroma",
+              "label": "Chroma"
+            },
+            {
+              "value": "violet",
+              "label": "Violet"
+            },
+            {
+              "value": "ocean",
+              "label": "Ocean"
+            },
+            {
+              "value": "aurora",
+              "label": "Aurora"
+            },
+            {
+              "value": "rose-gold",
+              "label": "Rose Gold"
+            },
+            {
+              "value": "paper",
+              "label": "Paper"
+            }
+          ]
+        },
+        {
+          "name": "effect",
+          "label": "氛围",
+          "type": "select",
+          "value": "original",
+          "options": [
+            {
+              "value": "original",
+              "label": "原版"
+            },
+            {
+              "value": "calm",
+              "label": "舒缓"
+            },
+            {
+              "value": "lively",
+              "label": "跃动"
+            },
+            {
+              "value": "silk",
+              "label": "丝绸"
+            },
+            {
+              "value": "fine-wire",
+              "label": "细丝"
+            },
+            {
+              "value": "glow",
+              "label": "辉光"
+            },
+            {
+              "value": "low-light",
+              "label": "微光"
+            }
+          ]
+        },
+        {
+          "name": "speed",
+          "label": "速度",
+          "type": "range",
+          "value": 1.6,
+          "min": 0,
+          "max": 4,
+          "step": 0.1
+        },
+        {
+          "name": "paused",
+          "label": "暂停",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "fallback",
+          "label": "模拟不支持",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

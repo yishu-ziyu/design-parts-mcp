@@ -1,0 +1,151 @@
+{
+  "delete": {
+    "how": "点击卡片删除按钮或按 Delete 键后，立刻同步抓取卡片 2x 快照并交给顶层透明 WebGL2 画布接管退场，同时按四种物理与着色器机制之一消散：灼烧（从删除键起火、五阶噪声前沿推进、碳化焦边与灰烬线配卷边网格和火星）、羽焰（底部收窄向上展开的 Voronoi 羽状火焰吞噬卡片并从根部燃尽）、碎块（70ms 受击闪白膨胀后裂成 36/18/9px 实体碎块抛飞弹地）、揭贴（5px 网格沿圆柱面卷起，露出带 6px 白色模切边的亮色背胶与投影，松脱后带惯性飘落）。邻卡同步做出火光照射、热浪或冲击波回弹反应，空位只用 transform 弹簧在动效中途无缝补位。",
+    "params": {
+      "灼烧 Burn": "总时长 2.0s（前沿 1.15s），6px 卷边网格，64 粒火星与灰片，900ms 启动补位",
+      "羽焰 Plume": "总时长 1.4s，底宽 36–62px 向上 0.75 倍展开，Voronoi 脉络 + 6 枚火瓣 + 44 粒余烬，720ms 补位",
+      "碎块 Blocks": "总时长 1.5s，70ms 4% 膨胀闪白，36/18/9px 碎块按重力 2300px/s² 抛飞并单次 42% 弹地，240ms 补位",
+      "揭贴 Peel": "总时长 1.2s（撕揭 0.62s），圆柱半径 20px、折角 1.3→1.8rad、透视焦距 1400，640ms 补位",
+      "空位补位": "仅做 transform 位移，弹簧公式 1 - exp(-7t) * cos(6t) 历时 520ms",
+      "并发与降级": "最多同时运行 3 组特效，超额或减弱动效/无 WebGL2 时退回 220ms 淡出与 96% 微缩"
+    },
+    "fit": "卡片列表、待办归档、阅读队列、通知清理、贴纸式条目删除等希望为不同删档语义（永久销毁、轻柔归档、趣味清除、撕掉便签）赋予明确触感的交互场景",
+    "avoid": "高频批量勾选一次性删掉数十条的表格（此时应退回统一轻量淡出）；低于 200×60px 的极小芯片条目（仅适合碎块或淡出）",
+    "status": "可参考",
+    "aliases": [
+      "卡片删除动效",
+      "四种删除效果",
+      "灼烧删除",
+      "揭贴纸删除",
+      "card delete fx",
+      "burn plume blocks peel"
+    ],
+    "states": [
+      "静止列表态（零后台循环）",
+      "灼烧消散与邻卡受光态",
+      "羽焰升腾与燃尽态",
+      "碎块爆裂与弹地态",
+      "揭贴卷曲与飘落态",
+      "可撤销队列与清空恢复态",
+      "减弱动效直达态"
+    ],
+    "a11y": {
+      "键盘": "效果切换栏支持左右方向键与 Home/End；卡片可聚焦并按 Delete/Backspace 直接删除，删后焦点自动移至下一张卡片；支持 Ctrl/Cmd+Z 撤销",
+      "读屏": "删除、撤销与全部恢复通过 aria-live=polite 播报状态与剩余张数；特效画布标记 aria-hidden=true",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，跳过画布特效与邻卡反应，改用 220ms 淡出加 96% 微缩后平滑补位"
+    },
+    "credit": "机制拆解与参数体系源自 @Kubai087 的 Vibe Design Tips 第 014 期（https://vibedesign.tips/014-card-delete/）。代码、WebGL2 着色器、快照绘制、示例文案与交互界面全部独立原创编写，未复制任何原作源码或素材。",
+    "code": "component/dp-card-delete-fx.js、stage/delete.html",
+    "stage": {
+      "page": "stage/delete.html",
+      "name": "卡片删除的四种消失效果",
+      "problem": "反馈与手势",
+      "blurb": "灼烧、羽焰、碎块、揭贴四种原生删除消散动效，配邻卡物理反应、弹簧补位与撤销队列。",
+      "pitch": "删除不该只是生硬的「高度归零」。把卡片交由顶层画布按不同情绪消散——灼烧偏决绝、羽焰偏轻柔归档、碎块偏脆爽、揭贴像撕掉便签，同时邻卡受光回弹、空位在中途用纯位移弹簧合拢，且随时可打断撤销。",
+      "contrast": {
+        "naive": "点击删除后整行直接消失或硬做 height 过渡，列表瞬间跳动，邻卡毫无感知，连点还容易闪屏。",
+        "better": "同步拍下卡片 2x 快照交由顶层 WebGL2 画布消散，数据立即提交不阻塞操作，邻卡按距离衰减反应，空位仅用 transform 弹簧中途合拢并支持随时撤销。"
+      },
+      "tryIt": "依次切换「灼烧 / 羽焰 / 碎块 / 揭贴」后点卡片右上角删除，观察邻卡反光或回弹与空位补位；连删多张后点底部「撤销」或按 ⌘Z 立即打断并恢复。",
+      "sounds": [],
+      "formula": "/* 补位弹簧（纯 transform，不动 height）*/\nprogress = 1 - Math.exp(-7 * t) * Math.cos(6 * t); // 520ms\n\n/* 灼烧前沿场 */\nf(p) = length((p - click) * (1, 1.15)) / maxD\n     + (fbm5(p * 0.018) - 0.5) * 0.42 - pocket;\n\n/* 揭贴圆柱折弯 */\nalong = line - r * Math.sin(e / r);\nz = r * (1 - Math.cos(e / r));",
+      "principles": "数据立刻提交、特效只演退场画面且绝不挡输入；动效与邻卡反应在静止时零开销；一个产品通常只挑一种最贴合情绪的消散方式，超并发或减弱动效统一平滑降级。",
+      "scenarios": [
+        "阅读清单、稍后看或笔记卡片的归档与删除",
+        "待办事项完成清除与轻量通知中心逐条销毁",
+        "贴纸式卡片、灵感墙或收藏夹的具象撕除交互"
+      ],
+      "verbs": [
+        "按压",
+        "转场",
+        "选择"
+      ],
+      "height": 640,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-card-delete-fx",
+        "file": "component/dp-card-delete-fx.js",
+        "deps": "无依赖（单个原生 Web Component + 内置 WebGL2 / Canvas 2D 降级）",
+        "install": "将 component/dp-card-delete-fx.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-card-delete-fx.js\"></script>",
+        "usage": "<dp-card-delete-fx{{attrs}} effect=\"burn\"></dp-card-delete-fx>",
+        "attrMap": {
+          "effect": "effect",
+          "neighbors": "neighbors",
+          "lang": "lang",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "effect",
+          "label": "消失方式",
+          "type": "select",
+          "value": "burn",
+          "options": [
+            {
+              "value": "burn",
+              "label": "灼烧 Burn"
+            },
+            {
+              "value": "plume",
+              "label": "羽焰 Plume"
+            },
+            {
+              "value": "blocks",
+              "label": "碎块 Blocks"
+            },
+            {
+              "value": "peel",
+              "label": "揭贴 Peel"
+            }
+          ]
+        },
+        {
+          "name": "neighbors",
+          "label": "邻卡反应",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "lang",
+          "label": "文案语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            {
+              "value": "zh",
+              "label": "中文"
+            },
+            {
+              "value": "en",
+              "label": "English"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

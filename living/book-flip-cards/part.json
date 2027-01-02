@@ -1,0 +1,188 @@
+{
+  "books": {
+    "how": "静止时卡片与普通平面卡片毫无二致；悬停、键盘聚焦或点击后，封面沿书脊铰链向观察者 3D 翻开，藏在后面的 N 张内页按 A × 0.7^n 角度和 28ms × n 错峰延迟依次扇展，合上时则由最里页倒序收回。指针与焦点只绑定在静止外盒上、全部旋转层禁收指针，彻底杜绝边缘闪跳；落影拆为两组静态预模糊实体投影，用单根弹簧只动画 opacity 与 transform 完成延展过渡，绝不动画 blur 或 box-shadow。",
+    "params": {
+      "透视与原点": "外盒 perspective 1100px；左书脊 30% 50%、右书脊 70% 50%、顶装订 50% 30%",
+      "扇展角度": "angle(n) = A × 0.7^n（轻柔 24° / 标准 42° / 戏剧 60°），开合错峰 28ms",
+      "内页弹簧": "刚度 k=240、阻尼比 0.86（约 0.3s 轻过冲稳定），中途离场沿当前角速度无缝回弹",
+      "双投影交叉淡化": "静止态 blur(4px/13px) 与翻开态 blur(11px/26px) 预烘焙，弹簧 k=200/ζ=0.9 交叉淡换并下移 12px、拓宽 4%",
+      "页间夹角遮影": "opacity = clamp(gap / 6, 0, 1) × max(0, 1 - gap / 30)"
+    },
+    "fit": "文档合集、章节入口、作品手册、专题知识卡与需要克制 3D 惊喜感的内容卡片网格",
+    "avoid": "高密度信息表单、强操作型控制台列表，或单屏超过 12 张且空间极度紧凑的卡片墙",
+    "status": "可参考",
+    "aliases": [
+      "3D 翻页书本卡片",
+      "书本卡片",
+      "翻开封面卡片",
+      "book flip cards",
+      "book cards",
+      "悬停翻页卡片"
+    ],
+    "states": [
+      "静止平放态",
+      "悬停翻开扇展态",
+      "键盘聚焦翻开态",
+      "点击钉住翻开态",
+      "中途离开无缝回弹态",
+      "纸面/布面/文档三封面态",
+      "减弱动效轻抬态"
+    ],
+    "a11y": {
+      "键盘": "每张书本卡片为单个原生 button，Tab 聚焦与悬停一样自动翻开，焦点环稳贴在静止外盒上；Enter/Space 可钉住或收起",
+      "读屏": "内页与封底全部标记 aria-hidden 且不可 Tab，不污染无障碍树；按钮通过 aria-expanded 播报翻开状态",
+      "减弱动效": "取消 3D 旋转与内页扇展，改为封面轻抬 2px 并平滑切换预模糊投影"
+    },
+    "credit": "机制与物理参数参考 @Kubai087 的 Vibe Design Tips 第 006 期（https://vibedesign.tips/006-book-cards/）。全部组件源码、三套封面视觉、矢量图示与示例文案均为原创自写。",
+    "code": "component/dp-book-flip-cards.js、stage/books.html",
+    "stage": {
+      "page": "stage/books.html",
+      "name": "3D 翻页书本卡片",
+      "problem": "视觉与工具",
+      "blurb": "静止时像普通卡片，悬停或聚焦后封面沿书脊翻开，内页逐张扇展并投下柔和延展落影。",
+      "pitch": "多数 3D 卡片一悬停就在边缘疯狂抖动，或者动画 box-shadow 导致掉帧露白边。这个零件用静止命中盒锁死交互区，用双组预模糊阴影交叉淡化替代实时模糊，并同屏展示纸面、布面精装与文档卷册三种封面质感。",
+      "contrast": {
+        "naive": "直接给旋转后的卡片加 :hover 与 box-shadow 过渡，指针靠近书口边缘反复进出抖动，封面翻开后四周还露出一圈空心阴影框。",
+        "better": "静止外盒承接命中与焦点、内部旋转层禁收指针零抖动；实心预模糊双投影平滑延展，内页随夹角实时计算书脊遮影。"
+      },
+      "tryIt": "将指针移到三张不同风格卡片上，或按 Tab 逐个聚焦观察封面与内页扇展；点击可钉住翻开，右侧可切换左/右/顶装订与翻开角度。",
+      "sounds": [],
+      "formula": "angle(n) = A * 0.7^n\ndelay_open(n) = 28ms * n   |   delay_close(n) = 28ms * (N - n)\nshade(gap) = clamp(gap / 6, 0, 1) * max(0, 1 - gap / 30)",
+      "principles": "静止时不破坏版面与常规卡片一致；只动画 transform 与 opacity；单个 rAF 循环统一驱动且静止即停机。",
+      "scenarios": [
+        "技术文档库与章节手册入口网格",
+        "设计规范、专题合集与出版物作品展陈",
+        "需要克制惊喜感的功能特性卡片"
+      ],
+      "verbs": [
+        "悬停",
+        "转场"
+      ],
+      "height": 620,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-book-flip-cards",
+        "file": "component/dp-book-flip-cards.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-book-flip-cards.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-book-flip-cards.js\"></script>",
+        "usage": "<dp-book-flip-cards{{attrs}}></dp-book-flip-cards>",
+        "attrMap": {
+          "variant": "variant",
+          "hinge": "hinge",
+          "intensity": "intensity",
+          "pages": "pages",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "variant",
+          "label": "封面风格",
+          "type": "select",
+          "value": "showcase",
+          "options": [
+            {
+              "value": "showcase",
+              "label": "三风格同屏"
+            },
+            {
+              "value": "paper",
+              "label": "纸面默认卡"
+            },
+            {
+              "value": "cloth",
+              "label": "布面精装书"
+            },
+            {
+              "value": "doc",
+              "label": "文档卷册"
+            }
+          ]
+        },
+        {
+          "name": "hinge",
+          "label": "书脊方向",
+          "type": "select",
+          "value": "left",
+          "options": [
+            {
+              "value": "left",
+              "label": "左侧书脊"
+            },
+            {
+              "value": "right",
+              "label": "右侧书脊"
+            },
+            {
+              "value": "top",
+              "label": "顶部装订"
+            }
+          ]
+        },
+        {
+          "name": "intensity",
+          "label": "翻开幅度",
+          "type": "select",
+          "value": "book",
+          "options": [
+            {
+              "value": "subtle",
+              "label": "轻柔 (24°)"
+            },
+            {
+              "value": "book",
+              "label": "标准 (42°)"
+            },
+            {
+              "value": "dramatic",
+              "label": "戏剧 (60°)"
+            }
+          ]
+        },
+        {
+          "name": "pages",
+          "label": "内页张数",
+          "type": "select",
+          "value": "4",
+          "options": [
+            {
+              "value": "2",
+              "label": "2 页"
+            },
+            {
+              "value": "4",
+              "label": "4 页"
+            },
+            {
+              "value": "6",
+              "label": "6 页"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

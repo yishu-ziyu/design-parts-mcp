@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分层波形光 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 720px);
+    justify-content: center;
+    align-content: safe center;
+    padding: 20px 14px;
+  }
+  html:not([data-in-gallery]) body {
+    background: #ececf0;
+  }
+  html[data-theme="dark"]:not([data-in-gallery]) body {
+    background: #08080d;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-layered-wave-light.js"></script>
+</head>
+<body>
+<dp-layered-wave-light id="lwl" palette="lagoon" intensity="75" hue-width="60" dot-reach="150" flow="100" text-guard="55"></dp-layered-wave-light>
+<script type="module">
+  await customElements.whenDefined("dp-layered-wave-light");
+  const el = document.getElementById("lwl");
+
+  stage.on("palette", (v) => el.setAttribute("palette", v));
+  stage.on("intensity", (v) => el.setAttribute("intensity", v));
+  stage.on("hue-width", (v) => el.setAttribute("hue-width", v));
+  stage.on("dot-reach", (v) => el.setAttribute("dot-reach", v));
+  stage.on("flow", (v) => el.setAttribute("flow", v));
+  stage.on("text-guard", (v) => el.setAttribute("text-guard", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.on("fallback", (v) => el.toggleAttribute("fallback", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

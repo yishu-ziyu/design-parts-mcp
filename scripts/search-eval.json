@@ -13,7 +13,7 @@
     { "q": "按钮按下手感", "any": ["product-timeline", "icon-toggles", "triage", "press-feedback"] },
     { "q": "列表拖拽排序", "gap": true },
     { "q": "页面转场", "any": ["paper-echo", "chapter-one", "album-spine-coverflow", "manga-flip", "flip-browser"] },
-    { "q": "滚动触发动画", "any": ["exposure", "orbit", "creed", "scroll-3d-landing"] },
+    { "q": "滚动触发动画", "any": ["exposure", "orbit", "creed", "scroll-3d-landing", "scroll-cards"] },
     { "q": "卡片翻转 折叠", "any": ["card-fold", "mosby"] },
     { "q": "渐进模糊 progressive blur", "any": ["progressive-blur"] },
     { "q": "可变字体 字重动画", "any": ["grade", "triage"] },
