@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>联网搜索胶囊 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; padding: 32px 16px 40px; }
+  html:not([data-in-gallery]) body { background: #ecebe7; }
+  html[data-theme="dark"]:not([data-in-gallery]) body { background: #111112; }
+  .dock { width: 100%; max-width: 440px; min-width: 0; }
+  .who { display: flex; align-items: center; gap: 8px; margin: 0 0 12px 2px; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+  .who i { display: block; width: 18px; height: 18px; border-radius: 6px; background: conic-gradient(from 200deg, var(--accent), var(--ink-2), var(--accent)); opacity: 0.85; }
+  .answer { margin: 16px 2px 0; overflow-wrap: anywhere; max-width: 100%; color: var(--ink-2); font-size: 15px; line-height: 1.7; min-height: 150px; }
+  .answer p { margin: 0 0 12px; }
+  .answer .ln { display: inline; }
+  .skel { display: grid; gap: 10px; padding-top: 4px; }
+  .skel b { display: block; height: 11px; border-radius: 6px; background: var(--wash); animation: breathe 1.6s ease-in-out infinite; }
+  .skel b:nth-child(1) { width: 92%; } .skel b:nth-child(2) { width: 100%; animation-delay: 0.15s; } .skel b:nth-child(3) { width: 64%; animation-delay: 0.3s; }
+  .skel b:nth-child(4) { width: 80%; margin-top: 8px; animation-delay: 0.45s; } .skel b:nth-child(5) { width: 48%; animation-delay: 0.6s; }
+  @keyframes breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+  .answer[data-state="wait"] .text, .answer[data-state="done"] .skel, .answer[data-state="none"] .skel { display: none; }
+  .answer[data-state="wait"] .skel { display: grid; }
+  .text p { opacity: 0; transform: translateY(6px); filter: blur(3px); animation: rise 520ms cubic-bezier(0.23, 1, 0.32, 1) forwards; }
+  .text p:nth-child(2) { animation-delay: 140ms; } .text p:nth-child(3) { animation-delay: 260ms; }
+  @keyframes rise { to { opacity: 1; transform: none; filter: none; } }
+  .note { display: inline-block; margin-bottom: 10px; padding: 2px 9px; border-radius: 999px; background: var(--wash); color: var(--muted); font-size: 12px; font-weight: 600; }
+  .cite { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin: 0 1px; padding: 0 5px; border: 0; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-family: inherit; font-size: 11px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; vertical-align: 2px; cursor: pointer; transition: background-color 160ms ease-out, transform 140ms var(--ease-out); }
+  .cite:active { transform: scale(0.94); }
+  .cite:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .cite:hover { background: color-mix(in srgb, var(--accent) 24%, transparent); } }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 22px; }
+  html[data-in-gallery] .bar { display: none; }
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--wash); }
+  .seg button, .redo { height: 30px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-2); font-family: inherit; font-size: 13px; font-weight: 500; line-height: 1; cursor: pointer; transition: background-color 160ms ease-out, color 160ms ease-out, transform 140ms var(--ease-out); }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 0.5px var(--hair), 0 1px 3px rgba(0, 0, 0, 0.12); }
+  .redo { box-shadow: inset 0 0 0 1px var(--hair); }
+  .seg button:active, .redo:active { transform: scale(0.97); }
+  .seg button:focus-visible, .redo:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  @media (hover: hover) and (pointer: fine) { .redo:hover, .seg button:not([aria-pressed="true"]):hover { background: var(--wash); } }
+  @media (prefers-reduced-motion: reduce) { .skel b { animation: none; } .text p { animation-duration: 0.01ms; } }
+  html[data-reduced] .skel b { animation: none; }
+  html[data-reduced] .text p { animation-duration: 0.01ms; animation-delay: 0s; transform: none; filter: none; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-web-search-pill.js"></script>
+</head>
+<body>
+<div class="dock">
+  <div class="who"><i aria-hidden="true"></i><span id="who">助手</span></div>
+  <dp-web-search-pill id="sp" mode="quick" lang="zh"></dp-web-search-pill>
+  <div class="answer" id="answer" data-state="wait" aria-live="off">
+    <div class="skel" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
+    <div class="text" id="text"></div>
+  </div>
+  <div class="bar" role="group" aria-label="演示控制">
+    <div class="seg" role="group" aria-label="检索类型" id="seg">
+      <button type="button" data-mode="quick" aria-pressed="true">单轮快搜</button>
+      <button type="button" data-mode="deep" aria-pressed="false">多轮深搜</button>
+      <button type="button" data-mode="none" aria-pressed="false">检索无结果</button>
+    </div>
+    <button type="button" class="redo" id="redo">重播</button>
+  </div>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-web-search-pill");
+  const el = document.getElementById("sp");
+  const answer = document.getElementById("answer");
+  const text = document.getElementById("text");
+  const SEG = { zh: { quick: "单轮快搜", deep: "多轮深搜", none: "检索无结果", redo: "重播", who: "助手" }, en: { quick: "Quick", deep: "Deep", none: "No results", redo: "Replay", who: "Assistant" } };
+  const COPY = {
+    zh: {
+      note: "以下回答只依据已有知识",
+      body: [
+        (c) => `手冲一般从中细到中等研磨起步，颗粒接近粗砂糖${c(0)}。同一个刻度在不同磨豆机上并不通用，更可靠的做法是盯总萃取时间，目标落在 2:30 到 3:30${c(1)}。`,
+        (c) => `水流过快、口感发酸，就先调细一档；出水变慢、发苦，再回调半档${c(2)}。调参时一次只改一个变量，三杯之内通常能找到方向${c(3)}。`,
+      ],
+      fallback: ["手冲通常从中细到中等研磨起步：水流过快就调细一点，过慢就调粗一点。", "每次只改一个变量，并以实际口感为准。"],
+    },
+    en: {
+      note: "This answer uses existing knowledge only",
+      body: [
+        (c) => `Pour-over usually starts between medium-fine and medium, close to coarse sugar${c(0)}. The same dial setting differs between grinders, so anchor on total brew time instead, aiming for 2:30 to 3:30${c(1)}.`,
+        (c) => `If water runs fast and tastes sour, go one step finer; if it drains slowly and turns bitter, back off half a step${c(2)}. Change one variable at a time and three cups are usually enough to see the direction${c(3)}.`,
+      ],
+      fallback: ["Pour-over usually starts between medium-fine and medium: finer if the water runs fast, coarser if it drags.", "Change one variable at a time and trust the taste in the cup."],
+    },
+  };
+  let mode = "quick";
+  let lang = "zh";
+
+  function renderAnswer() {
+    const copy = COPY[lang];
+    text.textContent = "";
+    if (mode === "none") {
+      const n = document.createElement("span");
+      n.className = "note";
+      n.textContent = copy.note;
+      const p = document.createElement("p");
+      p.textContent = copy.fallback[0];
+      const p2 = document.createElement("p");
+      p2.textContent = copy.fallback[1];
+      text.append(n, p, p2);
+      return;
+    }
+    for (const fn of copy.body) {
+      const p = document.createElement("p");
+      const marker = (i) => `\u0000${i}\u0000`;
+      const raw = fn(marker);
+      raw.split("\u0000").forEach((seg, idx) => {
+        if (idx % 2 === 0) {
+          p.append(seg);
+        } else {
+          const i = Number(seg);
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "cite";
+          b.textContent = String(i + 1);
+          b.setAttribute("aria-label", (lang === "en" ? "Source " : "来源 ") + (i + 1));
+          b.addEventListener("click", () => el.reveal(i));
+          p.append(b);
+        }
+      });
+      text.append(p);
+    }
+  }
+
+  const sync = () => {
+    for (const b of document.querySelectorAll("#seg button")) {
+      b.textContent = SEG[lang][b.dataset.mode];
+      b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    }
+    document.getElementById("redo").textContent = SEG[lang].redo;
+    document.getElementById("who").textContent = SEG[lang].who;
+  };
+
+  el.addEventListener("dp-phase", (e) => {
+    if (e.detail.phase === "decompose") {
+      answer.dataset.state = "wait";
+      text.textContent = "";
+    }
+  });
+  el.addEventListener("dp-done", (e) => {
+    mode = e.detail.mode === "none" ? "none" : e.detail.mode;
+    renderAnswer();
+    answer.dataset.state = e.detail.empty ? "none" : "done";
+  });
+
+  const setMode = (v) => {
+    mode = v === "deep" || v === "none" ? v : "quick";
+    sync();
+    if (el.getAttribute("mode") !== mode) el.setAttribute("mode", mode);
+  };
+  document.getElementById("seg").addEventListener("click", (e) => {
+    const b = e.target instanceof Element && e.target.closest("button[data-mode]");
+    if (b) setMode(b.dataset.mode);
+  });
+  document.getElementById("redo").addEventListener("click", () => el.replay());
+
+  stage.on("mode", setMode);
+  stage.on("lang", (v) => {
+    lang = v === "en" ? "en" : "zh";
+    document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+    sync();
+    if (el.getAttribute("lang") !== lang) el.setAttribute("lang", lang);
+  });
+  stage.on("speed", (v) => el.setAttribute("speed", v));
+  stage.on("reduced", (v) => {
+    el.toggleAttribute("reduced-motion", v === "true");
+    document.documentElement.toggleAttribute("data-reduced", v === "true");
+  });
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+  sync();
+</script>
+</body>
+</html>

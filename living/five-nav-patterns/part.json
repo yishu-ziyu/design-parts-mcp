@@ -1,0 +1,164 @@
+{
+  "navs": {
+    "how": "同一组导航数据（共享当前页）被渲染成五种风格，点任意一种，其余四种同步换页，方便同屏对比。① 磁吸胶囊：指针靠近时，胶囊吸向最近的一项，并朝指针一侧被拉长，最多 16px，移出后弹回当前页。② 聚光导轨：一团柔和的强调色光晕跟着指针在底部导轨上滑动，离光晕近的标签变深，当前页压一条 2px 亮线。③ 折角阶梯：标签互相叠 6px，离当前页每远一格矮 6px，当前页最高、折角翻成强调色，悬停时折角再翻起一点。④ 浮动岛：深色胶囊里只有当前项展开标签，再点一次当前项，二级快捷操作从岛下展开，换页后按钮按当前项重新淡入。⑤ 数字目录：斜线分隔，序号叠在名称上方，未读数是右上角小角标，点进该页角标消失。五种都用链接加 aria-current=\"page\"，左右方向键、Home、End 切换。",
+    "params": {
+      "磁吸胶囊": "拉伸系数 0.38，单侧最多 16px；换项 360ms 回弹 cubic-bezier(0.34, 1.36, 0.64, 1)，同项内跟手 140ms；按下内层缩放 0.94",
+      "聚光导轨": "光晕 180×72px 径向渐变，强调色 62%；跟手 260ms cubic-bezier(0.23, 1, 0.32, 1)；亮线 2px 320ms；文字深浅按距离 1−d/(1.4×项宽) 线性混色",
+      "折角阶梯": "标签叠 −6px，高度 46px 起每远一格 −6px，最多 −18px；折角 14px，当前页 ×1.12，悬停 ×1.3；高度 320ms 回弹",
+      "浮动岛": "岛 40px 高圆形按钮；标签最大宽 9em，300ms；快捷区 grid 0fr→1fr 320ms，按钮逐个错开 40ms 淡入上移 6px",
+      "数字目录": "序号 10px 等宽，名称 17px，角标 16px 圆角；下划线 300ms 从左画出；斜线间距 clamp(6px, 2.4cqw, 14px)",
+      "方向键": "自动模式左右键直接切页，manual 属性下只移焦点、按 Enter 确认；Home、End 到首尾，循环切换"
+    },
+    "fit": "官网顶栏、应用底栏、设置页分段入口、工作台一级导航；需要在几种导航气质之间选型、向团队演示对比时。",
+    "avoid": "超过 6 个一级入口（改用侧栏或折叠菜单）；标签名超过 4 个汉字或 8 个字母（磁吸胶囊和折角标签会挤）；需要多级嵌套树的后台导航。",
+    "status": "可参考",
+    "aliases": [
+      "导航栏",
+      "导航菜单",
+      "磁吸导航",
+      "胶囊导航",
+      "navbar",
+      "navigation patterns",
+      "dynamic island nav",
+      "tab bar"
+    ],
+    "states": [
+      "默认（当前页高亮）",
+      "指针靠近（胶囊拉伸 / 光晕跟随）",
+      "键盘聚焦",
+      "按下",
+      "浮岛快捷区展开",
+      "浮岛快捷区收起",
+      "未读角标",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "五种导航各是一个 nav，内部是链接列表，只有一个链接在 Tab 顺序里，左右方向键、Home、End 切换并循环；浮岛里 ArrowDown 进入快捷区，ArrowUp 或 Escape 收起；上方风格切换是单选组，同样支持方向键",
+      "读屏": "每个 nav 有各自的 aria-label，当前页带 aria-current=\"page\"；切页后 aria-live 播报「当前：某页」；浮岛当前项带 aria-expanded 和 aria-controls，收起的快捷区设 inert；装饰序号、图标、折角对读屏隐藏",
+      "减弱动效": "磁吸胶囊不再朝指针拉伸，所有位移、回弹和逐个淡入改为瞬时切换，只保留颜色变化"
+    },
+    "credit": "形态灵感来自 X 用户 @yasirahmadnoori 分享的五种导航菜单设计集（https://x.com/i/status/2133448458199876012，收藏条目 209）。未见公开代码与许可声明，本零件只取五种风格的交互思路，结构、参数、图标与文案全部原创自写。",
+    "code": "component/dp-five-nav-patterns.js、stage/navs.html",
+    "replace": "导航项用 items 传入（2 到 6 项，逗号分隔），未读数用 badges 传入，语言用 lang（zh / en）；图标按顺序取内置 5 枚，快捷操作文案在 ACTIONS 里改",
+    "stage": {
+      "page": "stage/navs.html",
+      "name": "五种导航栏",
+      "problem": "基础控件",
+      "blurb": "同一份导航数据，五种气质：磁吸胶囊、聚光导轨、折角标签、浮动岛、数字目录，可单看也可同屏对比。",
+      "pitch": "导航栏看起来都差不多，手感却差很远。这里把五种常见的现代做法放在同一个舞台里，点任何一个，其余同步换页，指针、键盘、窄屏下的表现一眼对得上。",
+      "contrast": {
+        "naive": "当前页只换个文字颜色，指针划过去没有任何回应，换页时指示条瞬间跳过去，键盘用户只能一个个 Tab。",
+        "better": "指示物有质量：胶囊会被指针拉伸、光晕会跟手、折角会翻起、快捷区会展开；换页时指示物滑过去而不是跳过去，方向键直接左右切换。"
+      },
+      "tryIt": "先在「全部」里把指针在第一块胶囊上来回划，看它被拉长；再划过第二块的导轨看光晕；点第四块浮岛里亮着的那一项，看快捷区展开收起；最后用 Tab 进任意一个导航，左右方向键切页。上方可切到单个风格放大看。",
+      "sounds": [],
+      "formula": "磁吸：拉伸 = clamp((指针x − 项中心) × 0.38, −16, 16)，朝指针一侧加长\n聚光：标签深浅 = clamp(1 − |光晕x − 项中心| / (1.4 × 项宽), 0, 1)\n折角：高度 = 46 − 6 × min(3, |i − 当前页|)\n浮岛：快捷区 grid-template-rows 0fr → 1fr",
+      "principles": "指示物是导航的主角，要有质量和跟随感；五种风格共用同一份状态，换风格不换数据；键盘、读屏、窄屏与鼠标同等重要。",
+      "scenarios": [
+        "产品官网顶栏选型对比",
+        "移动端底部一级导航",
+        "工作台一级入口加快捷操作"
+      ],
+      "verbs": [
+        "悬停",
+        "选择",
+        "按压",
+        "转场"
+      ],
+      "height": 760,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-five-nav-patterns",
+        "file": "component/dp-five-nav-patterns.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-five-nav-patterns.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-five-nav-patterns.js\"></script>",
+        "usage": "<dp-five-nav-patterns{{attrs}} value=\"2\" items=\"概览,项目,动态,团队,设置\"></dp-five-nav-patterns>",
+        "attrMap": {
+          "pattern": "pattern",
+          "lang": "lang",
+          "theme": "theme",
+          "reduced": "reduced-motion",
+          "manual": "manual"
+        }
+      },
+      "controls": [
+        {
+          "name": "pattern",
+          "label": "导航风格",
+          "type": "select",
+          "value": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": "同屏对比"
+            },
+            {
+              "value": "magnet",
+              "label": "磁吸胶囊"
+            },
+            {
+              "value": "spotlight",
+              "label": "聚光导轨"
+            },
+            {
+              "value": "fold",
+              "label": "折角标签"
+            },
+            {
+              "value": "island",
+              "label": "浮动岛"
+            },
+            {
+              "value": "index",
+              "label": "数字目录"
+            }
+          ]
+        },
+        {
+          "name": "lang",
+          "label": "文案语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            {
+              "value": "zh",
+              "label": "中文"
+            },
+            {
+              "value": "en",
+              "label": "English"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "manual",
+          "label": "方向键只移焦点",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

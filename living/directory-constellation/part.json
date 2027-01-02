@@ -1,0 +1,139 @@
+{
+  "constellation": {
+    "how": "用纯 Canvas 2D 力导向稳态排布把代码与资料目录绘成可探索的星丛画布：每个目录是一圈带刻度与柔晕的引力中心环，环内模块按体积开方映射圆面积、按逻辑/算法/样式/配置/文档五类着色。点击或搜索任意模块节点时，阻尼镜头平滑推进居中，同时点亮该节点的一跳「引用(出)」与「被引用(入)」双向贝塞尔弧线与流光脉冲，其余无关节点与目录柔和退暗为 18% 星尘；支持画布自由拖拽平移、围绕指针滚轮缩放、按类型筛选以及「星丛视图 / 树图对照」双模式无缝联动。",
+    "params": {
+      "面积映射": "r = clamp(5.2 + sqrt(kb) * 2.75, 7.5, 22.5)，视觉圆面积与模块体积成正比",
+      "力导向稳态": "160 步确定性 Verlet 阻尼迭代（目录引力 k=0.055 + 节点防碰撞斥力 + 跨目录引用弹簧 k=0.0085）叠加 48 步目录环分离，首帧即稳态零抖动",
+      "星尘退暗": "聚焦或搜索筛选时，无关节点与目录环 alpha 平滑插值至 0.18（18% 星尘），保留全局空间方位而不抢视觉焦点",
+      "相机推进": "指数阻尼相机（lerp = 1 - exp(-dt * 11.5)）聚焦居中并缩放至 fitScale * 1.48，支持拖拽 1:1 平移与围绕光标滚轮缩放（0.55×–3.1×）",
+      "一跳编码": "出向引用弧线用强调蓝色（var(--dp-accent)），入向被引用弧线用琥珀色，箭头精准停靠目标圆外缘并附 0.48Hz 方向微光粒子"
+    },
+    "fit": "代码仓库结构总览、技术架构演进图谱、文档/知识目录的引用关系探索、发布说明中的模块变更地图",
+    "avoid": "包含上千个散乱节点的超大规模依赖图（需要聚合聚类或 WebGL 实例化），或仅需线性增删改查的常规文件管理器",
+    "status": "可参考",
+    "aliases": [
+      "目录星丛画布",
+      "目录关系星丛",
+      "代码目录可视化",
+      "directory constellation",
+      "dependency constellation",
+      "力导向目录图谱"
+    ],
+    "states": [
+      "星丛全景稳态",
+      "单节点聚焦与一跳高亮态（无关节点 18% 星尘）",
+      "目录环聚焦态",
+      "关键词搜索筛选态",
+      "树图双栏对照联动态",
+      "拖拽平移与缩放态",
+      "减弱动效直达态"
+    ],
+    "a11y": {
+      "键盘": "画布可 Tab 聚焦，方向键逐节点切换聚焦，+ / - 缩放，0 或 Escape 返回全景，/ 键直达搜索框；搜索下拉支持上下方向键与回车直选",
+      "读屏": "外框标明 role=region，视图切换采用 tablist/tab 语义，类型筛选使用 aria-pressed，聚焦节点或目录时通过 aria-live 播报路径、体积与出入向引用数",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，跳过相机补间、星丛展开过渡与连线流光脉冲，即时切换至目标视图"
+    },
+    "credit": "交互形态灵感参考 volund.design/releases 目录可视化星丛画布（X 公开帖：https://x.com/i/status/2128191067959042546）。全部 Web Component 源码、力导向稳态排布引擎、Canvas 渲染器、三套示例仓库数据与文案均为本库独立原创编写（MIT 许可），零外部依赖。",
+    "code": "component/dp-directory-constellation.js、stage/constellation.html",
+    "stage": {
+      "page": "stage/constellation.html",
+      "name": "目录关系星丛画布",
+      "problem": "视觉与工具",
+      "blurb": "以目录为引力环、圆面积映射模块体积的力导向星丛画布；点击或搜索节点即平滑居中点亮一跳引用链，无关节点退暗为 18% 星尘，支持目录树双栏对照。",
+      "pitch": "传统折叠目录树只展示层级归属，看不出谁在核心、谁被到处引用；普通力导向图又常散成一团乱麻。把目录做成温和的引力环，再把聚焦时的无关模块压成 18% 星尘，就能在同一张画布上同时读懂目录归属、体量轻重与一跳依赖脉络。",
+      "contrast": {
+        "naive": "纯文本折叠树看不见模块体积和跨目录引用关系；或无聚类力导向图每次打开都剧烈弹跳、节点和文字互相遮挡。",
+        "better": "确定性力导向迭代收敛至稳态目录星丛，按体积开方编码圆面积、按类型着色；点击任意节点平滑居中并分离点亮引用与被引用弧线，还可随时切换目录树双栏对照。"
+      },
+      "tryIt": "点击任意彩色圆点（或底部「核心枢纽」芯片、顶部搜索框）看镜头平滑推进并点亮一跳引用与被引用连线；拖动画布平移、滚轮或右下角按钮缩放，点右上「树图对照」联动折叠目录树。",
+      "sounds": [],
+      "formula": "/* 圆面积映射体积 & 稳态力导向三力叠加 */\nr = clamp(5.2 + sqrt(kb) * 2.75, 7.5, 22.5)\nF_total = F_dirGravity(dirCenter - pos)\n        + F_repel(minDist = r_a + r_b + pad)\n        + F_edgeSpring(imports)\n/* 聚焦态非一跳节点平滑退暗为 18% 星尘 */\nalpha_target = isSelectedOr1Hop ? 1.0 : 0.18",
+      "principles": "先收敛再呈现，让图谱保持天文星图般的克制秩序；聚焦时用 18% 星尘退暗替代删隐元素，既突出一跳因果，又完整保留全局空间坐标感。",
+      "scenarios": [
+        "开源项目发布页、架构文档首页的仓库模块全景地图",
+        "开发者工作台与知识库中的跨目录引用关系探索与影响面排查"
+      ],
+      "verbs": [
+        "选择",
+        "拖动",
+        "悬停",
+        "输入"
+      ],
+      "height": 640,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-directory-constellation",
+        "file": "component/dp-directory-constellation.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-directory-constellation.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-directory-constellation.js\"></script>",
+        "usage": "<dp-directory-constellation{{attrs}} dataset=\"web-engine\" mode=\"constellation\"></dp-directory-constellation>",
+        "attrMap": {
+          "dataset": "dataset",
+          "mode": "mode",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "dataset",
+          "label": "示例仓库",
+          "type": "select",
+          "value": "web-engine",
+          "options": [
+            {
+              "value": "web-engine",
+              "label": "渲染内核仓库"
+            },
+            {
+              "value": "design-tokens",
+              "label": "设计令牌库"
+            },
+            {
+              "value": "audio-synth",
+              "label": "音频合成引擎"
+            }
+          ]
+        },
+        {
+          "name": "mode",
+          "label": "视图模式",
+          "type": "select",
+          "value": "constellation",
+          "options": [
+            {
+              "value": "constellation",
+              "label": "星丛视图"
+            },
+            {
+              "value": "split",
+              "label": "树图对照"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

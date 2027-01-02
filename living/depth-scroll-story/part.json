@@ -1,0 +1,149 @@
+{
+  "dive": {
+    "how": "在自带滚动视窗内构建连续下潜式视觉叙事体验：向下滚动时按非线性的海洋深度曲线（0m → 200m → 1000m → 4000m）实时插值背景光谱（表层天青 → 暮光钴青 → 午夜靛蓝 → 深渊幽墨），顶部水波焦散光束随深度渐隐；纯 Canvas 2D 微光浮游粒子层依据瞬时滚速逆向加速飘升以营造真实下沉体感；右侧常驻精密水深/年代双读标尺支持点击直达、拖动快扫与键盘微调；经过 4 个深度里程碑时层叠揭开原创几何 SVG 文物图鉴卡并可切换声呐批注；抵达 4000m 最深处时可点亮一枚深渊发光生物彩蛋并触发粒子脉冲。",
+    "params": {
+      "深度与光谱曲线": "四段非线性深度映射（0m / 200m / 1000m / 4000m），按平滑插值实时驱动三段水域渐变、1.0–401.0 atm 水压读数与表层焦散衰减（300m 归零）",
+      "逆向浮游粒子": "纯 Canvas 2D 多层视差粒子（常规 48 枚 / 丰富 84 枚 / 关闭），竖向速度 = 基础慢浮 + 滚速 × 视差倍率，向下滚即向上疾掠，停滚后按阻尼 0.88 平滑回落",
+      "右侧精密标尺": "41 根细分刻度 + 4 个深度/年代主锚点，桌面宽 82px、窄屏收至 56px，支持按住拖动扫过全水层与 role=slider 键盘调节",
+      "层叠图鉴与深渊彩蛋": "4 张原创几何 SVG 文物卡（潮汐星盘 / 双耳陶纹壶 / 黑曜方碑 / 螺旋鹦鹉核）随进入焦点区产生底板错位与柔和微升；4000m 底栖发光水母支持点击/键盘唤醒双环微光与 Canvas 光粒绽放"
+    },
+    "fit": "品牌编年史、沉浸式产品发布页、海洋/地质/考古科普长文、年度回顾与需要强空间纵深感的章节叙事视窗",
+    "avoid": "高密度数据表格、工具型表单或需要频繁跳转检索的参考手册（沉浸式纵深节奏会增加快速定位成本）",
+    "status": "可参考",
+    "aliases": [
+      "深潜滚动叙事窗",
+      "下潜式视觉叙事",
+      "水深标尺滚动",
+      "depth scroll story",
+      "abyssal scroll narrative",
+      "海洋深度时间轴"
+    ],
+    "states": [
+      "表层透光带（0m）初入态",
+      "暮光/午夜中层连续下潜与粒子逆升态",
+      "文物图鉴卡层叠揭开与声呐批注展开态",
+      "右侧标尺拖动快扫与自动下潜巡游态",
+      "4000m 深渊发光生物彩蛋点亮态",
+      "减弱动效静态过渡态"
+    ],
+    "a11y": {
+      "键盘": "右侧标尺具备 role=slider 与 tabindex=0，支持上下方向键步进下潜、PageUp/PageDown 跨段跳转及 Home/End 返回表层或直达深渊；顶部巡游按钮、底部里程碑胶囊、文物批注与深渊彩蛋均支持 Tab 聚焦与回车/空格触发",
+      "读屏": "标尺通过 aria-valuetext 播报当前水深、海层与对应年代；到达新深度里程碑与点亮/熄灭深渊发光彩蛋时通过 aria-live 温和播报状态",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，关闭粒子漂移、卡片位移错层、焦散晃动与平滑动画滚动，保留清晰光谱渐变与即时跳转"
+    },
+    "credit": "交互构思参考 X 公开帖 中 dive.artefakkita.com 下潜式视觉叙事视窗（https://x.com/i/status/2120473134294081877；无公开源码与许可声明）。组件源码、非线性水深光谱插值、逆向浮游粒子引擎、4 幅原创几何文物 SVG 与深渊发光彩蛋均为本库独立原创编写，零外部依赖。",
+    "code": "component/dp-depth-scroll-story.js、stage/dive.html",
+    "stage": {
+      "page": "stage/dive.html",
+      "name": "深潜滚动叙事窗",
+      "problem": "视觉与工具",
+      "blurb": "自带可滚动深潜视窗与右侧精密水深/年代标尺，随向下滚动连续穿越天青至深渊光谱、浮游粒子逆速飘升，层叠揭开 4 件几何文物图鉴并藏有 4000m 发光彩蛋。",
+      "pitch": "普通垂直长页滚动往往只移动文字，缺乏空间位移的真实体感。这个组件把非线性水深光谱、滚速驱动的逆向浮游粒子和精密可拖标尺合进一个独立视窗：每往下滑一截，光线逐层熄灭、水压爬升，4 件原创几何文物图鉴依次层叠揭晓，一直沉入 4000m 幽墨深渊唤醒一枚可点亮的发光生物彩蛋。",
+      "contrast": {
+        "naive": "把几张图和段落纵向排开配一条系统原生滚动条，缺少深度坐标感，背景生硬分段换色，滑到底部也没有情绪高潮。",
+        "better": "背景按 0m → 200m → 1000m → 4000m 连续过渡光谱，粒子随滚速逆速飘升传递真实下沉体感，右侧标尺可读可拖可点，底端 4000m 隐藏一枚可互动点亮的微光生物作为探索奖赏。"
+      },
+      "tryIt": "在深潜视窗内向下滚动滚轮（或点右上「自动下潜」），观察背景从表层天青连续沉入幽墨、微光粒子随滚速逆速飘升以及 4 张几何文物卡逐层揭开；也可直接按住右侧水深标尺上下拖扫，滑到 4000m 底部点击沉睡的发光水母将其点亮。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "/* 非线性水深插值 + 粒子逆滚速飘升 */\ndepth(p) = piecewiseLerp([0, 200, 1000, 4000], p);\nspectrum(p) = rgbLerp(STRATA_PALETTE, p);\nparticle.y -= (baseDrift + scrollVelocity * parallax) * dt;",
+      "principles": "用光谱衰减、逆向粒子流与精密刻度同时编码「正在下潜」的空间状态，让滚动本身成为叙事镜头；外框严格消费 --dp-* 设计令牌融入宿主界面，内部水窗保持高对比可读与窄屏零溢出。",
+      "scenarios": [
+        "品牌编年史、博物馆数字藏品与科普专题的沉浸式纵向视觉叙事",
+        "产品发布会长页或年度回顾中带有深度标尺与彩蛋收尾的互动展窗"
+      ],
+      "verbs": [
+        "滑动",
+        "拖动",
+        "选择",
+        "按压"
+      ],
+      "height": 620,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-depth-scroll-story",
+        "file": "component/dp-depth-scroll-story.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-depth-scroll-story.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-depth-scroll-story.js\"></script>",
+        "usage": "<dp-depth-scroll-story{{attrs}} ruler=\"dual\" particles=\"normal\"></dp-depth-scroll-story>",
+        "attrMap": {
+          "ruler": "ruler",
+          "particles": "particles",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "ruler",
+          "label": "右侧标尺读数",
+          "type": "select",
+          "value": "dual",
+          "options": [
+            {
+              "value": "dual",
+              "label": "水深 · 年代双读"
+            },
+            {
+              "value": "depth",
+              "label": "仅水深 (m)"
+            },
+            {
+              "value": "era",
+              "label": "仅年代"
+            }
+          ]
+        },
+        {
+          "name": "particles",
+          "label": "浮游微光粒子",
+          "type": "select",
+          "value": "normal",
+          "options": [
+            {
+              "value": "normal",
+              "label": "常规微光"
+            },
+            {
+              "value": "dense",
+              "label": "丰富浮游"
+            },
+            {
+              "value": "off",
+              "label": "关闭粒子"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

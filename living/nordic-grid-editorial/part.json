@@ -1,0 +1,142 @@
+{
+  "editorial": {
+    "how": "以北欧建筑编辑风构建产品规格陈列板：取消一切卡片投影与圆角嵌套，仅凭 1px 极细发丝贯穿线、等宽两位序号（01–04）、亚麻暖白与桦木灰阶以及 12 列网格比例建立视觉秩序。点击条目或按方向键/数字键 1–4 切换时，整行通过 CSS Grid 0fr → 1fr 平稳推开正交技术剖面线图、材质色票与对齐参数表；顶栏一键切换「北欧发丝网格 vs 阴影堆叠卡」，在同一组 4 条规格上直观对比去除阴影与嵌套框后的信息密度与扫描效率。",
+    "params": {
+      "外框与分隔": "0px 卡片投影，全部结构依赖 1px 贯穿发丝线（--dp-line）分割",
+      "序号与数值": "等宽两位序号 01–04（tabular-nums），展开态左伸 14px 强调短横线",
+      "主列比例": "56px : 1.35fr : 0.95fr : 1fr : 36px（<=640px 自动折为 44px : 1fr : 28px 零溢出）",
+      "展开动画": "grid-template-rows 0fr → 1fr，340ms cubic-bezier(0.22, 1, 0.36, 1)",
+      "剖面图区": "4 枚纯 SVG 正交建筑线图（壁灯/吸音格栅/折叠长凳/铸铝时钟），全部绑定语义色变量",
+      "网格标尺": "可随时叠加 12 列虚线参考轨（01–12）检验版式对齐"
+    },
+    "fit": "工业设计产品规格目录、建筑材料样本清单、技术文档参数表、定价与方案细则对比，以及任何需要克制高级编辑秩序而非厚重阴影卡片的陈列界面",
+    "avoid": "需要强烈视觉促销氛围或靠大图吸睛的电商首屏；单行需要塞入超过 6 列自由编辑字段的重型电子表格",
+    "status": "可参考",
+    "aliases": [
+      "北欧发丝网格",
+      "北欧极简规格板",
+      "无影发丝版式",
+      "建筑编辑风清单",
+      "nordic grid editorial",
+      "hairline spec ledger"
+    ],
+    "states": [
+      "北欧无影发丝网格态（默认）",
+      "常见圆角阴影堆叠卡对照态",
+      "条目展开态（01–04 剖面图与参数表）",
+      "12 列建筑网格参考标尺开启态",
+      "浅色亚麻纸面与深色炭木双主题态",
+      "减弱动效态（即时切换无位移）"
+    ],
+    "a11y": {
+      "键盘": "条目按钮支持 Tab 聚焦、Enter/Space 展开，以及 ↑/↓、j/k、Home/End 与数字键 1–4 快捷切换并自动同步焦点",
+      "读屏": "每行使用原生 button 配 aria-expanded 与 aria-controls 指向对应 region；模式切换与标尺开关使用 aria-pressed，状态变更通过 aria-live=\"polite\" 播报",
+      "减弱动效": "响应系统 prefers-reduced-motion: reduce 与组件 reduced-motion 属性，关闭全部过渡动画并缩短重播步进节奏"
+    },
+    "credit": "版式美学与无影发丝网格规范参考 X 公开帖（https://x.com/i/status/2090831063845380516）北欧极简设计规范与版式展示。本零件的 4 组建筑工业设计规格样本、纯 SVG 正交技术剖面图、一键前后改造对比与原生 Web Component 源码全部原创自写。",
+    "code": "component/dp-nordic-grid-editorial.js、stage/editorial.html",
+    "stage": {
+      "page": "stage/editorial.html",
+      "name": "北欧发丝网格规格陈列板",
+      "problem": "视觉与工具",
+      "blurb": "零阴影、1px 贯穿发丝线与等宽两位序号构建的北欧建筑规格陈列板，支持一键对比阴影堆叠卡改造前后。",
+      "pitch": "界面显得拥挤杂乱，往往不是内容太多，而是层层圆角、白卡套灰卡与三层投影制造了多余边界。把全部阴影拿掉，只留 1px 极细发丝线和精密网格比例，点击整行平稳推开技术剖面与参数表，秩序感立刻立住。",
+      "contrast": {
+        "naive": "把每条规格装进 16px 圆角白卡、加三层投影和 12px 间距，展开后再嵌套灰底圆角子卡，视线被反复切碎。",
+        "better": "全盘零阴影，用 1px 贯穿发丝线与等宽两位序号对齐视觉基准，展开时沿同一网格线推开正交剖面图与参数表。"
+      },
+      "tryIt": "依次点击 01–04 或用 ↑↓ / 1–4 键切换查看 4 张技术剖面与参数表；再点右上角「阴影堆叠卡」与「北欧发丝网格」来回切换，感受去影留线前后的秩序反差，也可打开「网格标尺」检查 12 列基准。",
+      "sounds": [],
+      "formula": ".ledger { box-shadow: none; border: 1px solid var(--dp-line); }\n.entry { border-bottom: 1px solid var(--dp-line); }\n.row-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 340ms cubic-bezier(0.22, 1, 0.36, 1); }\n.entry[data-active=\"true\"] .row-panel { grid-template-rows: 1fr; }",
+      "principles": "用 1px 发丝线替代阴影表达层级，用等宽数字与统一网格线承担对齐任务，让内容本身成为画面主角。",
+      "scenarios": [
+        "工业设计、硬件参数或建材选型的结构化规格目录",
+        "设计规范评审时现场对比「阴影卡片堆叠」与「无影发丝网格」的信息密度",
+        "编辑风作品集、年鉴目录与技术方案索引页"
+      ],
+      "verbs": [
+        "选择",
+        "按压",
+        "转场"
+      ],
+      "height": 760,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-nordic-grid-editorial",
+        "file": "component/dp-nordic-grid-editorial.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-nordic-grid-editorial.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-nordic-grid-editorial.js\"></script>",
+        "usage": "<dp-nordic-grid-editorial{{attrs}} mode=\"nordic\" active=\"0\" lang=\"zh\"></dp-nordic-grid-editorial>",
+        "attrMap": {
+          "mode": "mode",
+          "grid": "grid",
+          "lang": "lang",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "版式对照",
+          "type": "select",
+          "value": "nordic",
+          "options": [
+            {
+              "value": "nordic",
+              "label": "北欧发丝网格"
+            },
+            {
+              "value": "shadowed",
+              "label": "阴影堆叠卡"
+            }
+          ]
+        },
+        {
+          "name": "lang",
+          "label": "文案语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            {
+              "value": "zh",
+              "label": "中文"
+            },
+            {
+              "value": "en",
+              "label": "English"
+            }
+          ]
+        },
+        {
+          "name": "grid",
+          "label": "12 列标尺",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

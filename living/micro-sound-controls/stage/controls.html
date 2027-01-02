@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>声画精工微控件 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 20px 14px;
+  }
+  .dock {
+    width: 100%;
+    max-width: 680px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-micro-sound-controls.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-micro-sound-controls id="msc" timbre="brass" dial-value="6" slider-value="0"></dp-micro-sound-controls>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-micro-sound-controls");
+  const el = document.getElementById("msc");
+  stage.on("timbre", (v) => el.setAttribute("timbre", v));
+  stage.on("sound", (v) => el.setAttribute("sound", v === "true" ? "on" : "off"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

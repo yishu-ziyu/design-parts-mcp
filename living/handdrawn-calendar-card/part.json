@@ -1,0 +1,189 @@
+{
+  "calendar": {
+    "how": "用单笔自绘 SVG 拙朴数字、随尺寸重算的双层微颤波浪格线与噪点暖纸底，把冰冷的系统月历做成可盖章的纸面日历本：顶部保留金属环孔与虚线撕口，可一键在「手写体 / 印刷体」之间重绘数字笔迹感受情绪落差；底部提供 4 枚朱砂与靛蓝印章，悬停预览半透明落印位置，点任意日期即带随机微倾抖动、纸面压痕高光/暗影与轻震落墨，切换月份时触发顶部锯齿撕页与新页落位动效。",
+    "params": {
+      "卡片宽与圆角": "max-width 400px，外框圆角 var(--dp-radius, 14px)，纸页圆角减 4px，顶部预留 26px 线圈孔距",
+      "自绘数字单元": "10×14 单笔路径，手写体线宽 1.7px 圆头圆角 + ±3° 随机倾角与 feTurbulence 轻微抖边；印刷体线宽 1.15px 平头直角零倾角",
+      "波浪格线": "手写态振幅 1.4px、约每 34px 采样一个二次贝塞尔控制点，叠画主/副两笔；印刷态振幅 0px 单笔直线",
+      "印章落墨": "360ms 过冲缩放 1.5→0.92→1，星芒/咖啡/叶片随机倾角 ±13°、红圈 ±7°，叠加 3 组噪点干墨滤镜与 (±0.8px) 纸面压痕层",
+      "单元格轻震": "240ms 向下微压 scale(0.955) translateY(1px) 配 480ms 扩散波纹",
+      "撕页切月": "下月 560ms 锯齿剪裁向右上掀离，上月 520ms 从左上落页回正；连点切月立即结算旧页防重影",
+      "笔迹重写": "切换手写/印刷时路径 stroke-dashoffset 520ms 逐格错开 16ms 描出"
+    },
+    "fit": "手账打卡、习惯追踪、情绪日志、个人纪念日与轻日程标记等需要温暖纸感与情感留痕的月历场景",
+    "avoid": "高精度多时段排班、跨日甘特图或需要一格展示多条文字日程的企业级日历（每格只放单枚视觉印章）",
+    "status": "可参考",
+    "aliases": [
+      "手绘月历卡",
+      "印章日历",
+      "手写笔迹月历",
+      "handdrawn calendar",
+      "stamp calendar card",
+      "撕页月历"
+    ],
+    "states": [
+      "温暖手写态（默认）",
+      "利落印刷对照态",
+      "悬停半透明印章预览态",
+      "盖章落墨压痕态",
+      "揭除印章态",
+      "切月撕页/落页转场态",
+      "深色暖炭纸态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "日期区采用 grid 漫游 tabindex：方向键跨日跨月移动，Home/End 跳行首行尾，PageUp/PageDown 翻月，Enter/Space 盖章或揭除，Delete/Backspace 清除当天印章，数字键 1–4 速切印章；底部印章盘与笔迹切换均为 radiogroup 方向键可选",
+      "读屏": "每个日期按钮播报完整月日星期及当前印章状态，今天标记 aria-current=\"date\"；盖章、揭除、切月与换笔迹通过 aria-live=\"polite\" 实时播报",
+      "减弱动效": "同时响应 prefers-reduced-motion 与 reduced-motion 属性，关闭撕页位移、笔迹描线与盖章弹跳，保留完整视觉与状态变化"
+    },
+    "credit": "视觉气质参考 X 平台公开分享的 Little Letter 手写月历与印章展示（https://x.com/i/status/2117795966032199885，无公开代码与许可声明）。全部 SVG 字形路径、印章图元、波浪格线算法、撕页动画与交互逻辑均为原创独立编写，未复制任何源码或素材。",
+    "code": "component/dp-handdrawn-calendar-card.js、stage/calendar.html",
+    "replace": "通过 month、writing、stamp、lang、week-start、today 属性及 stamps 对象读写业务状态，业务持久化监听 dp-stamp / dp-month 事件；颜色、圆角与字体全部响应 --dp-* 主题令牌",
+    "stage": {
+      "page": "stage/calendar.html",
+      "name": "手绘笔迹月历卡",
+      "problem": "基础控件",
+      "blurb": "暖纸手绘数字月历，选一枚朱砂或靛蓝小印章按在日期上，带微倾干墨与纸面压痕，翻月像撕下旧日历纸。",
+      "pitch": "普通日历控件高效但冷淡，适合排会却装不下日常的温度。把数字换成带呼吸感的单笔手绘路径，让每次打卡成为盖下一枚微微歪斜的实体印章，并支持一键切回利落印刷体直观看见情绪差别。",
+      "contrast": {
+        "naive": "标准无衬线等距表格配一个彩色圆点标记已选日期，翻月时数字瞬间闪切，毫无触感与留痕情绪。",
+        "better": "自绘手写数字与双笔波浪格线构筑暖纸质感，选印章后点击落墨压痕并带微倾随机性，翻月触发顶部撕口掀页，且保持完整键盘操作与读屏语义。"
+      },
+      "tryIt": "在底部挑一枚印章（或按键盘 1–4），点任意日期盖章、再点同一天揭掉；切一下「手写体 / 印刷体」对比数字与格线气质；点右上角箭头看撕页翻月。",
+      "sounds": [
+        "tick"
+      ],
+      "formula": "波浪格线点 = 线性插值 + 法向随机偏移(±1.4px)，连成二次贝塞尔中点平滑链\n印章姿态 = { 倾角: ±13°(红圈±7°), 偏移: ±3.5px, 干墨噪点种子: 0|1|2 }\n压痕 = 高光(+0.9px, +0.9px) + 暗影(-0.7px, -0.7px) + multiply 墨色层",
+      "principles": "手绘感来自「克制的微小不规则」而非杂乱：固定种子让同一天数字稳定、每次盖章保留微小人手抖动；所有感性装饰之下仍维持严格的 ARIA grid 与漫游焦点。",
+      "scenarios": [
+        "习惯打卡与阅读/咖啡/散步等日常情绪记录卡",
+        "个人手账、纪念日与轻日程标记面板",
+        "需要展示「手写温度 vs 印刷秩序」质感对比的设计语言样板"
+      ],
+      "verbs": [
+        "选择",
+        "按压",
+        "转场"
+      ],
+      "height": 640,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-handdrawn-calendar-card",
+        "file": "component/dp-handdrawn-calendar-card.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-handdrawn-calendar-card.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-handdrawn-calendar-card.js\"></script>",
+        "usage": "<dp-handdrawn-calendar-card{{attrs}} month=\"2027-01\" writing=\"hand\" stamp=\"star\"></dp-handdrawn-calendar-card>",
+        "attrMap": {
+          "writing": "writing",
+          "stamp": "stamp",
+          "lang": "lang",
+          "weekStart": "week-start",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "writing",
+          "label": "数字笔迹",
+          "type": "select",
+          "value": "hand",
+          "options": [
+            {
+              "value": "hand",
+              "label": "温暖手写体"
+            },
+            {
+              "value": "print",
+              "label": "利落印刷体"
+            }
+          ]
+        },
+        {
+          "name": "stamp",
+          "label": "当前印章",
+          "type": "select",
+          "value": "star",
+          "options": [
+            {
+              "value": "star",
+              "label": "星芒（朱砂）"
+            },
+            {
+              "value": "coffee",
+              "label": "咖啡（靛蓝）"
+            },
+            {
+              "value": "leaf",
+              "label": "叶片（靛蓝）"
+            },
+            {
+              "value": "ring",
+              "label": "红圈（朱砂）"
+            }
+          ]
+        },
+        {
+          "name": "lang",
+          "label": "语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            {
+              "value": "zh",
+              "label": "中文"
+            },
+            {
+              "value": "en",
+              "label": "English"
+            }
+          ]
+        },
+        {
+          "name": "weekStart",
+          "label": "每周起始",
+          "type": "select",
+          "value": "1",
+          "options": [
+            {
+              "value": "1",
+              "label": "周一起始"
+            },
+            {
+              "value": "0",
+              "label": "周日起始"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色暖纸"
+            },
+            {
+              "value": "dark",
+              "label": "深色暖炭"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

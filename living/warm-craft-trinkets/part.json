@@ -1,0 +1,157 @@
+{
+  "desk": {
+    "how": "在一张带纸纹边框和浅桌垫的温暖书桌上，摆放 5 件纯 SVG 原创手绘感桌面物件（黄铜小台灯、折角便签本、发条计时器、印泥印章、咖啡热气杯），全部可按住空白处自由拖动摆桌，并各自藏有独立物理小彩蛋：下拉或点按台灯拉绳切局部径向暖光圈（光圈中心实时跟随台灯坐标）、点按或拖动转动发条钥匙启动倒计时并每秒滴答轻晃、按下印章蘸色并在纸面随机角度盖出带颗粒质感的彩色徽记（点印泥盒可切 4 色）、轻碰咖啡杯激起水面波纹并升起五缕错峰矢量热气、翻开便签右下折角露出彩蛋寄语；右上角支持一键复位摆桌与清桌。",
+    "params": {
+      "桌面舞台": "宽屏高 500px、窄屏（<560px）高 600px，双层纸纹噪点 + 虚线桌垫，圆角继承 --dp-radius",
+      "手绘滤镜": "SVG feTurbulence (baseFrequency=0.03) + feDisplacementMap (scale=2.6) 给矢量轮廓叠加轻度手绘抖动；徽记盖章另加高频颗粒蒙版",
+      "台灯拉绳": "下拉 <=20px 1:1 跟随，超过 20px 进入 0.25 阻尼段，上限 30px，松手位移 >=12px 切换暖光并弹性回弹（380ms cubic-bezier(0.3, 1.5, 0.5, 1)）",
+      "发条计时": "单次点按 +10s，拖动转动钥匙按角度增量每 6° 增减 1s，上限 60s；每秒机身 ±1.7° 滴答轻晃，归零响铃抖动 1.3s",
+      "印泥印章": "4 色印泥（朱红/靛蓝/松绿/赭黄），5 种原创矢量徽记轮换，盖章落点避让桌边并随机 ±14° 偏转，上限 14 枚自动淡出最早印记",
+      "咖啡热气": "常驻 2 缕低透明热气，轻碰后杯身轻晃 520ms、水面波纹扩散 720ms，额外升起 3 缕矢量热气持续 5.2s",
+      "便签折角": "clip-path 与折角三角形同步展开 360ms，文字淡换 150ms，循环展示 6 条寄语"
+    },
+    "fit": "品牌首屏英雄区、创作者个人主页、工作室关于页或轻工具欢迎画布，用可把玩的桌面小物传达温度与手作质感",
+    "avoid": "信息密集的数据后台或高效率交易表单首屏（会分散主要任务焦点）；移动端极窄嵌套卡片内空间不足时应改为单件展示",
+    "status": "可参考",
+    "aliases": [
+      "温暖手绘书桌",
+      "桌面小物件",
+      "书桌彩蛋",
+      "手绘桌台",
+      "warm craft trinkets",
+      "interactive desk toys"
+    ],
+    "states": [
+      "暖灯点亮默认态",
+      "熄灯暗桌态",
+      "发条倒计时滴答与响铃态",
+      "纸面盖章多徽记态",
+      "咖啡轻碰升热气态",
+      "便签折角翻开态",
+      "拖拽抬起摆桌态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "5 件桌面物件均可 Tab 聚焦，方向键（配合 Shift 加速）微调摆位；每件的彩蛋热区为独立 button，发条钥匙额外支持方向键 ±5 秒微调",
+      "读屏": "每次拉灯、上发条、盖章、换印泥、碰咖啡杯、翻便签与复位均通过 aria-live=\"polite\" 区域播报状态变化；拉绳与折角分别维护 aria-pressed 与 aria-expanded",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，关闭拖拽回弹、响铃晃动、波纹与热气循环动画，热气保留静态柔和线条"
+    },
+    "credit": "灵感参考 X 公开帖 中对 Allo（https://allo.joshpuckett.me，经 https://x.com/i/status/2132165055827623936 提及）温暖手绘桌面小物与隐藏彩蛋氛围的评价；未复制任何源码、图形或文案，5 件 SVG 物件、滤镜与物理互动全部独立原创实现。",
+    "code": "component/dp-warm-craft-trinkets.js、stage/desk.html",
+    "replace": "通过 lamp / ink / notes 属性自定义初始灯光、印泥色与便签寄语（竖线分隔），通过 --dp-* 主题令牌同步整套桌面、桌垫、墨线与强调色",
+    "stage": {
+      "page": "stage/desk.html",
+      "name": "温暖手绘书桌",
+      "problem": "反馈与手势",
+      "blurb": "五件纯 SVG 手绘桌面小物件各藏一个物理彩蛋，可拉灯绳、拧发条、盖徽章、碰咖啡、翻便签，也能自由拖拽摆桌。",
+      "pitch": "把品牌首屏变成一张摸得到的手作书桌：不用一排静态插画，而是让每件小物件都有真实手感反馈，拉绳时暖光跟着台灯走，盖章会在纸面留下颗粒印记。",
+      "contrast": {
+        "naive": "放一张静态插画 PNG 或只给图标加 hover 放大，用户看一眼就划走，没有任何可探索的细节。",
+        "better": "五件纯矢量手绘物件各自带独立物理彩蛋，支持阻尼拉绳、旋转发条、落纸盖章与自由摆桌，并可一键整齐复位。"
+      },
+      "tryIt": "试着下拉台灯拉绳开关局部暖光，拖动或点击发条钥匙倒数，按印章在纸面盖出彩色徽记（点印泥盒换色），轻碰咖啡杯看热气升起，翻开便签右下角读寄语，再拖动物件重新摆桌。",
+      "sounds": [
+        "click",
+        "tick",
+        "tap"
+      ],
+      "formula": "拉绳位移 = dy <= 20 ? dy : 20 + (dy - 20) * 0.25（上限 30px，>=12px 切灯）\n暖光中心 = (lamp.x%, lamp.y% + 6%)\n发条角度 = seconds * 6deg（拖动增量 Δθ / 6 换算秒数）",
+      "principles": "首屏彩蛋要克制且有物理因果：每个物件只做好一个最自然的动作，拖拽归位顺滑，动效不抢内容视线，换肤时墨线、纸面与强调色同步响应。",
+      "scenarios": [
+        "个人工作室或独立产品官网首屏互动区",
+        "设计系统 / 创作工具欢迎页的手作质感彩蛋",
+        "活动落地页或关于页的轻量桌面探索区域"
+      ],
+      "verbs": [
+        "拖动",
+        "按压",
+        "悬停"
+      ],
+      "height": 640,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-warm-craft-trinkets",
+        "file": "component/dp-warm-craft-trinkets.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-warm-craft-trinkets.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-warm-craft-trinkets.js\"></script>",
+        "usage": "<dp-warm-craft-trinkets{{attrs}} lamp=\"on\" ink=\"0\"></dp-warm-craft-trinkets>",
+        "attrMap": {
+          "lamp": "lamp",
+          "ink": "ink",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "lamp",
+          "label": "初始台灯",
+          "type": "select",
+          "value": "on",
+          "options": [
+            {
+              "value": "on",
+              "label": "点亮暖光"
+            },
+            {
+              "value": "off",
+              "label": "熄灯待拉"
+            }
+          ]
+        },
+        {
+          "name": "ink",
+          "label": "印泥颜色",
+          "type": "select",
+          "value": "0",
+          "options": [
+            {
+              "value": "0",
+              "label": "朱红"
+            },
+            {
+              "value": "1",
+              "label": "靛蓝"
+            },
+            {
+              "value": "2",
+              "label": "松绿"
+            },
+            {
+              "value": "3",
+              "label": "赭黄"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

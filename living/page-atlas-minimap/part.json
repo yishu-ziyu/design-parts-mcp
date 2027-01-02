@@ -1,0 +1,139 @@
+{
+  "atlas": {
+    "how": "将多页产品流程收束进一块可拖拽缩放的鸟瞰全景地图：内置 6 张精细矢量微缩真界面（入口页、配置弹层、加载态、结果工作台、异常空状态、导出回执），由有向三次贝塞尔弧线标出触发条件与正常/异常分支。悬停任意连线或触发胶囊时，发光粒子沿贝塞尔曲线实时流向目标屏并联动高亮起止界面；点击任意微缩屏，弹簧相机平滑推进放大聚焦，并可在底栏切换检视该屏内部 3 种控件状态或顺着出边跳转下一屏；顶栏支持一键切换「全部路径 / 正常主路径 / 异常兜底路径」高亮及「流式全景 / 紧凑棋盘」排布，角落微缩雷达实时映射当前视口范围。",
+    "params": {
+      "世界坐标": "流式全景逻辑画布 1060×580px（紧凑棋盘 840×560px），每张微缩屏固定 206×152px 矢量真界面，由 ResizeObserver 自动适配双视口缩放比",
+      "弹簧相机": "stiffness = 148，damping = 24 的可打断 rAF 弹簧积分器，统一驱动平移、滚轮缩放、点击聚焦与全景复位，误差小于 0.05 自动停帧",
+      "贝塞尔连线": "9 条有向三次贝塞尔弧线（5 条正常主路径 + 4 条异常兜底分支），显式计算 B(0.5) 落点排布触发条件胶囊，箭头朝向按末端切线精确旋转",
+      "路径粒子": "每条激活路径由 3 枚相位错开的粒子沿 B(t) 匀速流动；悬停单条连线时该路径提速至 1.8× 并扩大粒子光晕，其余非关联屏轻度退隐",
+      "控件检视": "6 张屏共内置 18 组可切换内部控件状态（每屏 3 态），放大聚焦后可逐态查看微缩矢量界面的实时变化并沿出边单步走查流程"
+    },
+    "fit": "多屏产品设计评审与验收全景图、用户旅程与异常兜底分支梳理、复杂工作流交互说明书与交接总览地图",
+    "avoid": "单页纯静态展示、超过 25 个以上且无清晰主副拓扑的网状节点库（大节点图应改用分组折叠图谱或层级目录）",
+    "status": "可参考",
+    "aliases": [
+      "多屏全景地图",
+      "页面鸟瞰微缩图",
+      "page atlas minimap",
+      "流程全景图",
+      "交互全景地图",
+      "screen flow atlas"
+    ],
+    "states": [
+      "鸟瞰全景态",
+      "拖拽平移与缩放态",
+      "路径悬停粒子流动态",
+      "正常主路径高亮态",
+      "异常兜底路径高亮态",
+      "单屏聚焦与内部控件检视态",
+      "减弱动效直达态"
+    ],
+    "a11y": {
+      "键盘": "6 张微缩屏、顶栏路径切档、缩放控制与底栏导航均可 Tab 聚焦；1–6 数字键直达对应屏幕，ArrowLeft / ArrowRight 逐屏巡检，+ / - / 0 调节缩放，Escape 退回全景",
+      "读屏": "外框标注 role=region 与 aria-roledescription=page atlas minimap；微缩屏、路径切换与内部控件状态切换均带 aria-pressed 语义并通过 aria-live 播报当前聚焦屏与路径",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，关闭弹簧过渡与流动粒子动画，改以静态高亮描边与方向刻度表达路径"
+    },
+    "credit": "设计理念受 Page Atlas 多屏全景鸟瞰微缩地图方法论启发。本组件全部原生 Web Component 代码、弹簧相机、三次贝塞尔粒子引擎、6 张精细矢量微缩真界面与 18 组控件状态均为原创编写（MIT 许可），零外部依赖。",
+    "code": "component/dp-page-atlas-minimap.js、stage/atlas.html",
+    "stage": {
+      "page": "stage/atlas.html",
+      "name": "多屏全景微缩地图",
+      "problem": "视觉与工具",
+      "blurb": "可拖拽缩放的产品全流程全景地图，用 6 张矢量微缩真界面与有向贝塞尔弧线串起主路径和异常兜底分支，悬停流粒子、点击放大检视内部控件。",
+      "pitch": "单屏原型往往让人只见树木不见森林，传统流程图方框又丢掉了真实界面细节。多屏全景微缩地图把真实矢量界面直接放到同一张可缩放画布上，主路径与异常兜底一目了然，随时点进任意一屏放大查验内部控件状态。",
+      "contrast": {
+        "naive": "把 6 张页面截图排成静态长图，或在流程图里只画纯文字方框，既看不到触发条件分支，也无法就地核对界面内部状态。",
+        "better": "在同一可拖拽缩放画布上渲染 6 张响应主题的矢量微缩真界面与有向贝塞尔路径，悬停路径粒子流动、一键切正常/异常路径高亮、点击平滑飞镜放大检视控件状态。"
+      },
+      "tryIt": "拖动画布平移、用滚轮或右上按钮缩放；把鼠标移到任意连线或触发胶囊上看发光粒子沿线流动；切顶栏「正常主路径 / 异常兜底路径」观察分支高亮；点击任意微缩屏平滑放大，在底栏切换该屏 3 种内部控件状态或按 Esc 回全景。",
+      "sounds": [],
+      "formula": "/* 三次贝塞尔曲线与实时粒子坐标 */\nB(t) = (1-t)^3 P0 + 3(1-t)^2 t P1 + 3(1-t) t^2 P2 + t^3 P3\n/* 世界坐标 → 视口弹簧相机变换 */\ntransform = translate3d(vw/2, vh/2, 0) scale(s) translate3d(-camX, -camY, 0);",
+      "principles": "宏观拓扑与微观界面共存于同一连续空间：在全景看清触发条件和异常兜底闭环，放大后直接检视真实控件状态，不靠跳页打断空间记忆。",
+      "scenarios": [
+        "产品改版与多步流程评审会上的全景交互走查",
+        "设计系统文档或研发交接页中的状态流转与异常兜底全景地图"
+      ],
+      "verbs": [
+        "拖动",
+        "悬停",
+        "选择",
+        "转场"
+      ],
+      "height": 640,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-page-atlas-minimap",
+        "file": "component/dp-page-atlas-minimap.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-page-atlas-minimap.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-page-atlas-minimap.js\"></script>",
+        "usage": "<dp-page-atlas-minimap{{attrs}} path=\"all\" layout=\"flow\"></dp-page-atlas-minimap>",
+        "attrMap": {
+          "path": "path",
+          "layout": "layout",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "path",
+          "label": "路径高亮",
+          "type": "select",
+          "value": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": "全部路径"
+            },
+            {
+              "value": "happy",
+              "label": "正常主路径"
+            },
+            {
+              "value": "error",
+              "label": "异常兜底路径"
+            }
+          ]
+        },
+        {
+          "name": "layout",
+          "label": "地图排布",
+          "type": "select",
+          "value": "flow",
+          "options": [
+            {
+              "value": "flow",
+              "label": "流式全景"
+            },
+            {
+              "value": "compact",
+              "label": "紧凑棋盘"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

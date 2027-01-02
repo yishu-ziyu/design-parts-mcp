@@ -1,0 +1,170 @@
+{
+  "morph": {
+    "how": "把操作栏做成一组会呼吸的「连接按钮」：静止时外侧两端是 24px 大圆角、相邻按钮之间只留 6px 小圆角，像一块被切开的枕形整体；按下的那一颗横向鼓起（权重 ×1.4）把邻居挤窄、四角收紧成方枕；点亮后这一颗用弹簧把四个角各自推到半高，变成饱满胶囊（也可选花瓣形：对角大、另一对角小）。宽度和四个圆角都由同一个弹簧积分器逐帧推进，所以过冲、回弹、被打断后接力都是连续的，不靠 CSS 关键帧。可在媒体控制（播放键更宽、上下首点一下脉冲）、画布工具（单选）、格式切换（多选）三个场景间切换，并选三档弹性刚度。",
+    "params": {
+      "外侧圆角": "4 × --dp-radius（默认 24px）",
+      "内缝圆角": "--dp-radius（默认 6px）",
+      "激活形状": "半高胶囊；花瓣为 [半高, 0.16 高, 半高, 0.16 高]",
+      "按压": "当前按钮 flex 权重 ×1.42，四角收到 1.6 倍缝圆角；已激活的收到半高 0.55 倍",
+      "弹性刚度": "柔 k=150 c=9.5；标准 k=300 c=18；利落 k=620 c=25，内部 240Hz 子步积分",
+      "点一下脉冲": "上一首/下一首被点后胶囊化 260ms 再弹回",
+      "间隙": "按钮间距 3px，外框内边距 6px"
+    },
+    "fit": "播放器控制、画布/白板工具条、富文本格式栏、筛选开关组等 3 到 5 个相邻、互相关联的按钮",
+    "avoid": "超过 6 个按钮的工具栏（改用溢出菜单）；需要逐个分离的独立按钮；纯文字很长的标签",
+    "status": "可参考",
+    "aliases": [
+      "形变操作栏",
+      "连接按钮组",
+      "expressive button group",
+      "morph toolbar",
+      "Material 3 Expressive",
+      "弹性分段组"
+    ],
+    "states": [
+      "静止（外大内小圆角）",
+      "按压挤邻居态",
+      "弹簧过渡中（过冲回弹）",
+      "激活胶囊态",
+      "激活花瓣态",
+      "点一下脉冲态",
+      "场景切换重建态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "role=toolbar，左右方向键、Home、End 在按钮间移动（漫游 tabindex）；Enter 或空格触发并同样有按压形变",
+      "读屏": "每个按钮有 aria-label；开关类带 aria-pressed；下方状态行 aria-live=polite 播报当前工具、播放状态或已开启格式",
+      "减弱动效": "prefers-reduced-motion 或 reduced-motion 属性下，形状直接到位，不跑弹簧，颜色过渡关闭"
+    },
+    "credit": "形态思路参考 Material 3 Expressive 的连接按钮组与形状形变，以及开源项目 https://github.com/lnkiai/m3e-canvas（MIT）。只取机制思路，代码、图标、配色、文案全部原创自写，未复制源码。",
+    "code": "component/dp-expressive-morph-bar.js、stage/morph.html",
+    "replace": "scene 切换场景；stiffness 调弹性；shape 切胶囊或花瓣；事件 dp-change 的 detail 带 scene、id、on、state；lang 切中英文",
+    "stage": {
+      "page": "stage/morph.html",
+      "name": "形变操作栏",
+      "problem": "基础控件",
+      "blurb": "相邻按钮圆角内聚，按下挤邻居，点亮后用弹簧变成饱满胶囊。",
+      "pitch": "普通分段组圆角固定，状态是瞬间切换的。这里外侧大圆角、内缝小圆角让一排按钮读成一个整体，按压和点亮时形状连续变化，让人感到每个按钮都有弹性的身体。",
+      "contrast": {
+        "naive": "一排圆角固定的按钮，选中只是换个底色，按下没有任何形状反馈。",
+        "better": "外大内小圆角成组，按下那颗横向鼓起挤窄邻居，点亮后弹簧过冲成胶囊或花瓣，松手后可被再次点击打断接力。"
+      },
+      "tryIt": "按住任意一颗不松手看邻居被挤开，松手看它弹成胶囊；切换场景看按钮重建；把刚度调到「柔」再连点；打开对照看普通分段组。",
+      "sounds": [],
+      "formula": "r_外 = 4 × radius，r_缝 = radius\n静止：首尾按钮外侧角 r_外，其余角 r_缝\n按压：flex 权重 × 1.42，四角 → 1.6 × r_缝\n激活：四角 → 高度 / 2（花瓣：对角 0.16 × 高度）\n每帧：v += (-k·(x − 目标) − c·v)·dt，x += v·dt",
+      "principles": "形状本身就是状态：圆角告诉你谁和谁是一组、谁被按住、谁被选中；形变必须连续可打断，才像有质量的实物。",
+      "scenarios": [
+        "播放器底部的上一首、播放、下一首、循环控制",
+        "白板或画布左侧的工具选择条",
+        "文档编辑器顶部的加粗、斜体、下划线、删除线"
+      ],
+      "verbs": [
+        "按压",
+        "选择",
+        "转场"
+      ],
+      "height": 520,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-expressive-morph-bar",
+        "file": "component/dp-expressive-morph-bar.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-expressive-morph-bar.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-expressive-morph-bar.js\"></script>",
+        "usage": "<dp-expressive-morph-bar{{attrs}} scene=\"canvas\" stiffness=\"standard\" shape=\"pill\"></dp-expressive-morph-bar>",
+        "attrMap": {
+          "scene": "scene",
+          "stiffness": "stiffness",
+          "shape": "shape",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "scene",
+          "label": "工作场景",
+          "type": "select",
+          "value": "canvas",
+          "options": [
+            {
+              "value": "media",
+              "label": "媒体控制"
+            },
+            {
+              "value": "canvas",
+              "label": "画布工具"
+            },
+            {
+              "value": "format",
+              "label": "格式切换"
+            }
+          ]
+        },
+        {
+          "name": "stiffness",
+          "label": "弹性刚度",
+          "type": "select",
+          "value": "standard",
+          "options": [
+            {
+              "value": "soft",
+              "label": "柔（更弹）"
+            },
+            {
+              "value": "standard",
+              "label": "标准"
+            },
+            {
+              "value": "snappy",
+              "label": "利落"
+            }
+          ]
+        },
+        {
+          "name": "shape",
+          "label": "激活轮廓",
+          "type": "select",
+          "value": "pill",
+          "options": [
+            {
+              "value": "pill",
+              "label": "胶囊"
+            },
+            {
+              "value": "petal",
+              "label": "花瓣"
+            }
+          ]
+        },
+        {
+          "name": "compare",
+          "label": "对照普通分段组",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

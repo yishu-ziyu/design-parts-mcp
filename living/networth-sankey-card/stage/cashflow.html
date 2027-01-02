@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月度收支流向卡 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: safe center; padding: 24px 16px; }
+  html:not([data-in-gallery]) body { background: #ecebe7; }
+  html[data-theme="dark"]:not([data-in-gallery]) body { background: #111112; }
+  .dock { width: 100%; max-width: 620px; min-height: 420px; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-networth-sankey-card.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-networth-sankey-card id="cf" sample="regular"></dp-networth-sankey-card>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-networth-sankey-card");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const el = document.getElementById("cf");
+  stage.on("sample", (v) => el.setAttribute("sample", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  let run = 0;
+  stage.onReplay(async () => {
+    const id = ++run;
+    const steps = [
+      () => { el.focusLink(null); el.setAttribute("sample", "regular"); },
+      () => el.focusLink(5),
+      () => el.focusLink(0),
+      () => { el.focusLink(null); el.setAttribute("sample", "big"); },
+      () => el.focusLink(4),
+      () => { el.focusLink(null); el.setAttribute("sample", "saving"); },
+      () => el.focusLink(5),
+      () => { el.focusLink(null); el.setAttribute("sample", "regular"); },
+    ];
+    for (const step of steps) {
+      if (id !== run) return;
+      step();
+      await wait(1100);
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>北欧发丝网格规格陈列板 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: start;
+    padding: 18px 14px;
+  }
+  html:not([data-in-gallery]) body { background: #edeae2; }
+  html[data-theme="dark"]:not([data-in-gallery]) body { background: #121210; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-nordic-grid-editorial.js"></script>
+</head>
+<body>
+<dp-nordic-grid-editorial id="demo" mode="nordic" active="0" lang="zh"></dp-nordic-grid-editorial>
+<script type="module">
+  await customElements.whenDefined("dp-nordic-grid-editorial");
+  const el = document.getElementById("demo");
+  stage.on("mode", (v) => el.setAttribute("mode", v));
+  stage.on("grid", (v) => el.setAttribute("grid", v === "true" ? "true" : "false"));
+  stage.on("lang", (v) => el.setAttribute("lang", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

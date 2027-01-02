@@ -1,0 +1,127 @@
+{
+  "watch": {
+    "how": "用纯 Canvas 精密齿轮几何实现「三层渐进拼装」的交互式机械擒纵原理台：第 1 层只留发条盒，亲手拖动上弦松手后能量在 1 秒内失控泄空；第 2 层啮合过轮与 15 齿瑞士棍齿擒纵轮，看到齿轮只做 4.8 倍升速却无法计时；第 3 层装入红宝石瓦擒纵叉与会呼吸的游丝摆轮，发条扭矩被拆解为等时 2.5 拍/秒的「锁止 → 释锁 → 传冲 → 落锁」四段微循环，并可切 0.2× 慢动作与高亮受力传导箭头。",
+    "params": {
+      "齿轮传动比": "发条盒 24 齿 → 过轮小齿轮 10 齿 / 主轮 20 齿 → 擒纵小齿轮 10 齿，总升速比 4.8×",
+      "擒纵轮": "15 齿瑞士棍齿，每半个摆轮周期（1 拍）推进 12°（半齿）",
+      "节拍与慢动作": "正常 2.5 拍/秒（1.25 Hz 完整摆动），慢动作 0.2× 降至 0.5 拍/秒便于观察锁面与冲面",
+      "四段微循环窗口": "以摆轮过零点为中心划分：锁止 → 释锁（-0.34~-0.14 rad）→ 传冲（-0.14~0.14 rad）→ 落锁（0.14~0.30 rad）",
+      "发条储能消耗": "第 1 层失控约 0.9 秒泄完；第 3 层每拍精准定量释放 0.8% 储能",
+      "画布逻辑视口": "640 × 360，按 devicePixelRatio（上限 2×）自适应高分渲染"
+    },
+    "fit": "交互式科普长文、物理与机械原理教学页、工程可视化演示、产品核心机制的渐进式拆解说明",
+    "avoid": "纯静态装饰图标、需要真实刚体碰撞仿真精度（微米级公差）的 CAD/CAE 工程校验工具",
+    "status": "可参考",
+    "aliases": [
+      "机械擒纵原理台",
+      "机械表擒纵机构",
+      "游丝摆轮演示",
+      "渐进式原理解说",
+      "mechanical escapement",
+      "swiss lever watch"
+    ],
+    "states": [
+      "第1层：仅发条盒失控泄能态",
+      "第2层：齿轮与擒纵轮空转态",
+      "第3层：完整擒纵等时锁放态",
+      "手动拖动发条上弦态",
+      "0.2× 慢动作锁面/冲面观测态",
+      "能量耗尽停摆态",
+      "减弱动效单步推进态"
+    ],
+    "a11y": {
+      "键盘": "三层切换为 tablist，按钮与画布均可 Tab 聚焦；画布聚焦时按空格/回车/上键上弦，按 1/2/3 切换拼装层，按 S 切慢动作，按 F 切换受力箭头",
+      "读屏": "使用 aria-live=\"polite\" 播报上弦百分比、拼装层级切换、慢动作与受力箭头状态；画布提供清晰 role=\"img\" 与操作说明",
+      "减弱动效": "遵循 prefers-reduced-motion 与 reduced-motion 属性，停止连续动画循环并显露「单步推进」按钮，允许逐拍静态观察锁止与传冲"
+    },
+    "credit": "原创交互实现；教学拆解结构受 Bartosz Ciechanowski《Mechanical Watch》（https://ciechanow.ski/mechanical-watch/）启发：「先让读者亲手拨动，再逐层拼装揭示每个零件为何存在」。未复制任何外部源码、矢量路径或文案。",
+    "code": "component/dp-mechanical-escapement.js、stage/watch.html",
+    "stage": {
+      "page": "stage/watch.html",
+      "name": "机械擒纵原理台",
+      "problem": "视觉与工具",
+      "blurb": "亲手给发条上弦，从 1 层失控泄能逐步拼出完整的瑞士杠杆擒纵机构，0.2× 慢动作看清锁面与冲面交接。",
+      "pitch": "把抽象的机械原理变成「先动手拨、再逐层拼」的可视化实验台。读者无需背诵术语，切三步就能亲眼看见为什么只有发条会瞬间泄空、为什么需要擒纵叉与游丝摆轮把扭矩切成等时滴答。",
+      "contrast": {
+        "naive": "放一张标满引线的静态机械表剖面图和两千字文字解释，读者分不清哪个零件在什么时候受力。",
+        "better": "让用户先亲手拨动发条盒感受失控泄能，再逐层加上擒纵轮、擒纵叉与游丝摆轮，并配 0.2× 慢动作与实时受力箭头看清锁面与冲面。"
+      },
+      "tryIt": "先切到「① 仅发条盒」，按住左侧发条盒拖动上弦再松手看能量瞬间泄空；再依次切到「② + 擒纵轮」和「③ + 叉与摆轮」，点「慢动作 0.2×」观察红宝石瓦的锁止与传冲。",
+      "sounds": ["tick"],
+      "formula": "θ_balance(t) = A(E) · sin(2π · 1.25 · t · speed)\n半周期过零点附近划分：锁止 → 释锁 → 传冲（擒纵轮推进 12°、能量 -0.8%）→ 落锁\n传动比：ω_escape = ω_barrel × (24/10) × (20/10) = 4.8 · ω_barrel",
+      "principles": "先建立直觉（失控泄能）再引入解法（擒纵锁放）；每增加一层零件，都用转速、储能与受力箭头的真实变化证明该零件不可替代。",
+      "scenarios": [
+        "交互式技术博客与深度科普专栏里的原理实验台",
+        "产品官网解释底层调度、节流或状态机机制时的渐进演示"
+      ],
+      "verbs": ["拖动", "选择", "按压"],
+      "height": 680,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-mechanical-escapement",
+        "file": "component/dp-mechanical-escapement.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-mechanical-escapement.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-mechanical-escapement.js\"></script>",
+        "usage": "<dp-mechanical-escapement{{attrs}} stage=\"3\" speed=\"1\" forces=\"on\" energy=\"72\"></dp-mechanical-escapement>",
+        "attrMap": {
+          "stage": "stage",
+          "speed": "speed",
+          "forces": "forces",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "stage",
+          "label": "拼装层级",
+          "type": "select",
+          "value": "3",
+          "options": [
+            { "value": "1", "label": "① 仅发条盒" },
+            { "value": "2", "label": "② + 擒纵轮" },
+            { "value": "3", "label": "③ + 叉与摆轮" }
+          ]
+        },
+        {
+          "name": "speed",
+          "label": "时间倍率",
+          "type": "select",
+          "value": "1",
+          "options": [
+            { "value": "1", "label": "正常 1.0×" },
+            { "value": "0.2", "label": "慢动作 0.2×" }
+          ]
+        },
+        {
+          "name": "forces",
+          "label": "受力箭头",
+          "type": "toggle",
+          "value": true
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻滴答音",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

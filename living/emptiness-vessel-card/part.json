@@ -1,0 +1,139 @@
+{
+  "vessel": {
+    "how": "以同一张「白地平线」展览海报为载体，用 0–100 连续滑块与三段预设推演三种版面哲学：① 填满（0）堆砌促销条、多枚徽章、网格噪底与密集规格卡，留白仅 24%，视线在 7 处弱焦点间散射；② 极简（50）机械删剩死板居中的大字与素框按钮，留白 62% 却平面冷淡；③ 空之容器（100）在 66% 高度拉出一道精准地平线与单枚微锚点，让文字退至地平线下方舒展字距，以 78% 呼吸留白形成强烈的空间纵深与凝视牵引。附实时「留白占比 / 视线落点热区模拟层」开关与字距呼吸调节滑块。",
+    "params": {
+      "推演轴 value": "0（填满）→ 50（极简）→ 100（空之容器），分段 smoothstep 混合三态图层与同一文字载体的位置、字号与字重",
+      "留白占比": "由推演值与字距联合计算，0→24%、50→62%、100→78%（字距呼吸微调 ±2.4%）",
+      "地平线与微锚点": "位于画布 66% 垂直高度、64% 黄金偏心横坐标；7px 主色锚点配两圈低透明度同心呼吸环",
+      "字距呼吸 tracking": "0.00em–0.40em 连续可调，填满默认 0.02em、极简 0.05em、空之容器 0.26em",
+      "预设切换动画": "380ms cubic ease-out 连续插值，减弱动效时即时落位"
+    },
+    "fit": "设计规范与留白美学教学页、落地页首屏密度评审、品牌视觉克制度对比展示，以及向非设计角色直观演示「简」与「空」的差异",
+    "avoid": "高密度多字段表单、金融行情终端等必须同屏承载数十项实时数值的专业工具界面",
+    "status": "可参考",
+    "aliases": [
+      "空之容器留白卡",
+      "留白哲学对照",
+      "原研哉留白推演",
+      "负空间容器",
+      "emptiness vessel card",
+      "negative space spectrum"
+    ],
+    "states": [
+      "空之容器默认态（78% 留白）",
+      "极简机械居中态（62% 留白）",
+      "填满元素过载态（24% 留白）",
+      "滑块连续推演过渡态",
+      "视线热区模拟层开启态",
+      "自定义字距呼吸态",
+      "减弱动效即时切换态"
+    ],
+    "a11y": {
+      "键盘": "三段预设为 tablist 单选组，支持左右方向键切换；视线热区为原生 role=switch 开关；两根 range 滑块与刻度按钮均可 Tab 聚焦并用方向键微调",
+      "读屏": "海报画布提供动态 aria-label 播报当前版面哲学、留白占比与字距；热区 SVG 与装饰元素标 aria-hidden；切模式与热区开关通过 aria-live=\"polite\" 播报",
+      "减弱动效": "响应 prefers-reduced-motion: reduce 与 reduced-motion 属性，关闭 380ms 插值与过渡动画，切换即时落位"
+    },
+    "credit": "原创原生组件。设计哲学灵感源自原研哉（Kenya Hara）关于「空（Emptiness）」与「简（Simplicity）」的设计论述（《设计中的设计》《白》）。全部代码、视觉结构与示例文案均为独立原创实现。",
+    "code": "component/dp-emptiness-vessel-card.js、stage/vessel.html",
+    "stage": {
+      "page": "stage/vessel.html",
+      "name": "空之容器留白推演卡",
+      "problem": "视觉与工具",
+      "blurb": "同一张海报在「填满 → 极简 → 空之容器」间连续推演，附实时留白占比、视线热区模拟层与字距呼吸调节。",
+      "pitch": "很多界面把「留白」误解成「把元素删光」，结果只剩居中大字的冷淡极简。这张推演卡用同一主题海报并置三种哲学，配合视线落点热区层，一眼看懂一条地平线与单枚微锚点如何把 78% 留白变成装下想象的容器。",
+      "contrast": {
+        "naive": "口头叮嘱「多留白、简洁一点」，要么塞满标签徽章无处落脚，要么机械删剩居中大字干瘪冷淡。",
+        "better": "用一条精准地平线与单枚极小锚点建立空间纵深，让同一套标题与展讯在 78% 呼吸留白中自然聚拢视线。"
+      },
+      "tryIt": "先打开右上角「视线热区」，再把滑块从 100 拖到 50 再拖回 0，对比 7 处散乱跳视、单点居中停滞与单锚纵深牵引的差异；最后微调「字距呼吸」感受文字松紧。",
+      "sounds": [],
+      "formula": "/* 三态分段权重（v ∈ [0, 100]） */\nwFill   = 1 - smoothstep(0, 46, v);\nwMin    = v <= 50 ? smoothstep(8, 50, v) : 1 - smoothstep(50, 92, v);\nwVessel = smoothstep(52, 100, v);\n/* 留白占比估算（24% → 62% → 78%） */\nratio = clamp(baseRatio(v) + ((tracking - defaultTracking(v)) / 0.26) * 3, 20, 82);",
+      "principles": "留白不是省掉，是给人留位置；「简」只做元素减法，「空」通过地平线与单一微锚点造出能容纳想象与凝视的容器。",
+      "scenarios": [
+        "设计评审与团队培训中直观辨析「元素过载」「机械极简」与「有张力的留白」",
+        "品牌落地页首屏与展览海报的构图密度与字距呼吸前期推演",
+        "设计系统文档里关于负空间比例、视觉锚点与视线动线的交互说明"
+      ],
+      "verbs": [
+        "拖动",
+        "选择",
+        "悬停"
+      ],
+      "height": 740,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-emptiness-vessel-card",
+        "file": "component/dp-emptiness-vessel-card.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-emptiness-vessel-card.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-emptiness-vessel-card.js\"></script>",
+        "usage": "<dp-emptiness-vessel-card{{attrs}}></dp-emptiness-vessel-card>",
+        "attrMap": {
+          "mode": "mode",
+          "overlay": "overlay",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "版面哲学",
+          "type": "select",
+          "value": "vessel",
+          "options": [
+            {
+              "value": "vessel",
+              "label": "③ 空之容器（100）"
+            },
+            {
+              "value": "minimal",
+              "label": "② 极简（50）"
+            },
+            {
+              "value": "filled",
+              "label": "① 填满（0）"
+            }
+          ]
+        },
+        {
+          "name": "overlay",
+          "label": "视线热区层",
+          "type": "select",
+          "value": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "关闭热区"
+            },
+            {
+              "value": "on",
+              "label": "显示留白与视线热区"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "board": {
+    "how": "一张可直接嵌入工作台或项目详情页的三列轻量看板组件（待办 / 进行中 WIP≤2 / 已完成）：指针拖拽起卡片时浮起微倾幽灵卡并在目标列实时插入等高虚线落点占位框；当「进行中」卡片数超过 WIP 上限时，列头与窄条自动亮起温和琥珀色脉冲并展开阻塞风险提示；宽屏下支持将单列一键折叠成 46px 竖向窄条腾出阅读空间（仍可直接拖入投放）；支持完整键盘 Space 抓取与方向键跨列移动，在 366px 窄屏自动切为带滑动指示器的三列标签单栏视图并保持零横向溢出。",
+    "params": {
+      "整体尺寸": "最大宽 820px，窄于 580px 自动切单列标签视图，366px 视口零横向溢出",
+      "折叠窄条": "宽 46px，竖排直立列标题（writing-mode: vertical-rl）与底部等宽计数胶囊，至少保留一列展开",
+      "拖拽反馈": "移动满 5px 启动拖拽，悬浮卡旋转 1.4° 缩放 1.02，落点占位框匹配原卡高度，松手 210ms 轻弹落位",
+      "WIP 告警": "默认进行中上限 2 张（支持 1–9 可调），超限时列头 2.2s 温和琥珀色呼吸脉冲并展开阻塞提示条",
+      "窄屏切换": "顶部三列分段滑块 240ms cubic-bezier(0.23, 1, 0.32, 1) 平滑跟随，列内容按切换方向 14px 淡滑入场"
+    },
+    "fit": "轻量迭代排期、需求流转看板、个人或小团队工作台内嵌任务板、需要克制 WIP 并发上限提醒的卡片列视图",
+    "avoid": "包含数十个自定义字段、多级泳道矩阵、甘特图依赖线或百张以上长列表的大型项目管理工作台",
+    "status": "可参考",
+    "aliases": [
+      "轻量看板泳道卡",
+      "三列看板组件",
+      "WIP 限流看板",
+      "kanban board card",
+      "swimlane kanban",
+      "可折叠泳道看板"
+    ],
+    "states": [
+      "默认三列均衡态（待办 / 进行中 2/2 / 已完成）",
+      "拖拽中与虚线落点占位态",
+      "进行中超 WIP 上限琥珀色脉冲告警态",
+      "单列或多列折叠竖向窄条态",
+      "键盘 Space 抓取与方向键跨列移动态",
+      "366px 窄屏列标签平滑切换态",
+      "深色模式与减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "每张卡片均可 Tab 聚焦；按 Space 或 Enter 抓取后用 ↑↓ 调序、←→ 跨列移动，再按 Space 放下或 Esc 取消回原位；窄屏标签栏支持左右方向键切换",
+      "读屏": "所有拖拽移动、键盘抓取、折叠展开与 WIP 超限均通过 aria-live=\"polite\" 实时播报；折叠列内容设 inert 与 aria-hidden=\"true\"",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，停用琥珀脉冲、滑块过渡与卡片入场动画，保留静态色带与清晰边框提示"
+    },
+    "credit": "交互灵感参考 X 收藏 https://x.com/i/status/2095628583326589298（BoardUI 轻量精致看板组件概念）。全部源码、键盘拖拽机制、WIP 脉冲预警与示例文案均为原创独立编写，未复用任何外部源码或素材。",
+    "code": "component/dp-kanban-swimlane-card.js、stage/board.html",
+    "stage": {
+      "page": "stage/board.html",
+      "name": "轻量看板泳道卡",
+      "problem": "基础控件",
+      "blurb": "三列紧凑看板支持落点占位拖拽、进行中超 WIP 琥珀脉冲提醒、单列折叠窄条与窄屏平滑切列。",
+      "pitch": "常规看板塞进小工作台容易显得笨重拥挤，还常忽略在制品堆积风险。这块轻量看板在紧凑卡片内把跨列落点占位、WIP 超限温和提醒、单列折叠省空间和移动端平滑切列做成一体，用键盘也能流畅搬卡片。",
+      "contrast": {
+        "naive": "三列等宽硬挤在窄容器里出现横向滚动条，拖拽没有落点占位容易放偏，进行中塞满七八张卡也毫无风险提示。",
+        "better": "拖拽时实时空出等高虚线占位框并在将超 WIP 上限时提前转琥珀预警；单列可一键折成 46px 竖条腾出宽度，窄屏自动切为滑动分段单列视图且支持完整键盘抓取移动。"
+      },
+      "tryIt": "把「待办」里的卡片拖进「进行中」观察 3/2 琥珀色脉冲阻塞提示，点列头按钮把「已完成」折叠成竖向窄条，或聚焦任意卡片按 Space 抓取再用方向键跨列移动。",
+      "sounds": [],
+      "formula": "超限判断：doingCount > wipLimit → 列头 2.2s 温和琥珀脉冲 + 展开阻塞提示条\n折叠列宽：flex: 1 1 0 → flex: 0 0 46px（至少保留 1 列展开）\n窄屏断点：container <= 580px → 分段滑块 translateX(colIndex × 100%) 单列切换",
+      "principles": "用轻量视觉边界与明确并发约束帮人看清流动而非堆砌信息：正常状态克制平静，只在 WIP 超限时用温和琥珀脉冲提醒阻塞风险，跨设备保持拖拽与键盘同样顺手。",
+      "scenarios": [
+        "产品迭代与需求排期的嵌入式三列任务板",
+        "项目概览页或侧边工作区的轻量进度看板",
+        "需要控制并发任务上限（WIP）与支持移动端的协作面板"
+      ],
+      "verbs": [
+        "拖动",
+        "选择",
+        "按压",
+        "悬停"
+      ],
+      "height": 540,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-kanban-swimlane-card",
+        "file": "component/dp-kanban-swimlane-card.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-kanban-swimlane-card.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-kanban-swimlane-card.js\"></script>",
+        "usage": "<dp-kanban-swimlane-card{{attrs}} title=\"版本迭代看板\" wip-limit=\"2\" density=\"comfortable\"></dp-kanban-swimlane-card>",
+        "attrMap": {
+          "wip": "wip-limit",
+          "density": "density",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "wip",
+          "label": "WIP 上限",
+          "type": "select",
+          "value": "2",
+          "options": [
+            { "value": "2", "label": "进行中 ≤ 2（默认）" },
+            { "value": "1", "label": "进行中 ≤ 1（立即预警）" },
+            { "value": "3", "label": "进行中 ≤ 3（宽松）" }
+          ]
+        },
+        {
+          "name": "density",
+          "label": "卡片密度",
+          "type": "select",
+          "value": "comfortable",
+          "options": [
+            { "value": "comfortable", "label": "标准" },
+            { "value": "compact", "label": "紧凑" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

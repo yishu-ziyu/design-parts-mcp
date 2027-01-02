@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电影感线框揭示 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 20px 14px;
+  }
+  @media (max-width: 480px) {
+    body { padding: 12px 8px; }
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-wireframe-cinema-reveal.js"></script>
+</head>
+<body>
+<dp-wireframe-cinema-reveal id="wcr" camera="dolly" act="auto" autoplay></dp-wireframe-cinema-reveal>
+<script type="module">
+  await customElements.whenDefined("dp-wireframe-cinema-reveal");
+  const el = document.getElementById("wcr");
+  stage.on("camera", (v) => el.setAttribute("camera", v));
+  stage.on("act", (v) => el.setAttribute("act", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

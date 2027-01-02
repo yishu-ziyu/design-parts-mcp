@@ -1,0 +1,173 @@
+{
+  "knob": {
+    "how": "以精密圆锥金属拉丝光泽（静止定向反光层叠旋转滚花外裙与雕刻指示槽）为核心，外围沿 270° 行程排布 25 颗微发光 LED 刻度点；指针落在金属帽内采用上下加切向阻尼拖动（按住 Shift 切 0.25× 微调），落在外圈 LED 环自动切换圆周角度追踪，并同步支持滚轮与方向键步进。物理层提供「无极顺滑阻尼（指数粘滞衰减）」与「12 档清脆齿感卡位（双曲正切弹性阻力蠕变 + 0.54 迟滞过阈 + 阻尼谐振微过冲）」双模式切换，右侧配等宽液晶参数屏与带 3D 铰链金属护桥锁扣的防误触拨杆开关，护桥锁闭时拒接误拨并轻抖提醒。",
+    "params": {
+      "行程与刻度": "270° 旋转行程（-135° 至 +135°），外围 25 颗径向 LED 微光点（r=93px），卡位模式另显 12 枚内圈齿槽刻线",
+      "无极阻尼": "指数粘滞衰减率 18/s，垂直灵敏度 185px 全程（按住 Shift 扩展至 720px / 0.25× 精细微调）",
+      "12 档棘轮卡位": "12 等分齿位，拖拉未过 0.54 步距时按 tanh 弹性阻力微倾，过阈即吸附下一齿并触发 k=620 / c=36 阻尼弹簧微击",
+      "金属护桥锁扣": "顶部铰链 3D rotateX(74deg) 抬起解锁，闭合时拦截拨杆误触并触发 260ms 水平锁扣轻抖与状态提示",
+      "参数映射与音效": "内置增益（线性 -24~+12 dB）、滤波（对数 80Hz~18kHz）、阻尼驱动（0~100%）三通道，及默认静音的纯 Web Audio 合成机械音"
+    },
+    "fit": "音频合成器、专业调色/硬件控制台、AI 生成参数精调面板及需要防误触二次确认的工业感主控开关舱",
+    "avoid": "普通表单大量并排数字输入或只需粗略二选一的轻量设置页",
+    "status": "可参考",
+    "aliases": [
+      "触感旋钮",
+      "金属拉丝旋钮",
+      "卡位旋钮",
+      "防误触拨杆开关",
+      "tactile rotary knob",
+      "detent dial"
+    ],
+    "states": [
+      "12 档齿感卡位态",
+      "无极顺滑阻尼态",
+      "按住拖动与 Shift 精细微调态",
+      "护桥锁闭防误触拦截态",
+      "护桥抬起解锁与 LIVE/STBY 切换态",
+      "三通道等宽液晶参数屏态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "旋钮具备 role=\"slider\" 与完整 aria-valuemin/max/now/valuetext，支持方向键单步、PageUp/Down 跨步、Home/End 极值与 Shift 精细步进；护桥与拨杆均为原生 button（带 aria-expanded 与 role=\"switch\"）",
+      "读屏": "底部反馈条带 role=\"status\" 与 aria-live=\"polite\"，实时播报卡入档位、无极转角、护桥锁闭提醒与通断状态",
+      "减弱动效": "同时响应 prefers-reduced-motion 与 reduced-motion 属性，停用阻尼惯性、弹簧微过冲与锁扣抖动，立即落位至目标角度与读数"
+    },
+    "credit": "工业硬件触感材质、圆锥金属拉丝光泽与物理阻尼反馈思路参考 X 公开帖（kosta.fyi/skills/tactile-design，https://x.com/i/status/2120596265171873958）。组件源码、物理棘轮与粘滞阻尼算法、25 LED 环、金属护桥拨杆结构及纯 Web Audio 机械音效均为本库独立原创实现。",
+    "code": "component/dp-tactile-rotary-knob.js、stage/knob.html",
+    "stage": {
+      "page": "stage/knob.html",
+      "name": "触感旋钮与护桥拨杆",
+      "problem": "基础控件",
+      "blurb": "精密圆锥拉丝金属旋钮配 25 颗微发光 LED 刻度、无极阻尼/12 档齿感切换、等宽液晶屏与金属护桥防误触拨杆。",
+      "pitch": "数字界面里的旋钮常被做成生硬贴图，既没光影方向也没机械手感。这枚控制舱让高光锚定顶光、滚花随手转动，能在丝滑阻尼与 12 档磁吸棘轮间即时切换，并配一枚先抬金属护桥才能拨动的防误触主控开关。",
+      "contrast": {
+        "naive": "普通圆盘滑块把整张渐变一起旋转导致光源穿帮，拖动只做生硬角度映射，缺少档位阻力和防误触隔离。",
+        "better": "静止圆锥顶光层与旋转滚花分层叠加，卡位模式带弹性阻力蠕变与过阈清脆落槽，护桥闭合时物理拦截误拨并轻抖提醒。"
+      },
+      "tryIt": "按住金属旋钮上下拖动或沿外圈 LED 环圆周滑动（按住 Shift 微调、双击复位）；切顶栏「12 档卡位 / 无极阻尼」感受差别；直接点右侧拨杆看护桥拦截，再抬起金属护桥切换 LIVE / STBY。",
+      "sounds": [],
+      "formula": "smooth: displayV += (targetV - displayV) * (1 - exp(-dt * 18))\ndetent: creep = tanh(pull / (step * 0.48)) * (step * 0.16)\n        |pull| >= step * 0.54 -> snap(nextIdx) + spring(k=620, c=36)",
+      "principles": "顶光不随零件旋转而穿帮，手感藏在过阈前的微弱抵抗与落槽瞬间的微小回弹里；高危主控开关通过金属护桥形成清晰的两步物理门槛，默认静音但保留可选合成机械声。",
+      "scenarios": [
+        "音频插件、合成器与播客混音台的增益/滤波精密旋钮",
+        "AI 创意参数面板与专业调色台的高频单值微调控件",
+        "硬件控制台与关键运行开关需要防误触护桥保护的主控面板"
+      ],
+      "verbs": [
+        "拖动",
+        "按压",
+        "选择"
+      ],
+      "height": 580,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-tactile-rotary-knob",
+        "file": "component/dp-tactile-rotary-knob.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-tactile-rotary-knob.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-tactile-rotary-knob.js\"></script>",
+        "usage": "<dp-tactile-rotary-knob{{attrs}} feel=\"detent\" channel=\"gain\" value=\"73\"></dp-tactile-rotary-knob>",
+        "attrMap": {
+          "feel": "feel",
+          "channel": "channel",
+          "guard": "guard",
+          "lang": "lang",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "feel",
+          "label": "旋钮手感",
+          "type": "select",
+          "value": "detent",
+          "options": [
+            {
+              "value": "detent",
+              "label": "12 档卡位"
+            },
+            {
+              "value": "smooth",
+              "label": "无极阻尼"
+            }
+          ]
+        },
+        {
+          "name": "channel",
+          "label": "参数通道",
+          "type": "select",
+          "value": "gain",
+          "options": [
+            {
+              "value": "gain",
+              "label": "增益（dB）"
+            },
+            {
+              "value": "filter",
+              "label": "滤波（Hz）"
+            },
+            {
+              "value": "drive",
+              "label": "阻尼驱动（%）"
+            }
+          ]
+        },
+        {
+          "name": "guard",
+          "label": "金属护桥",
+          "type": "select",
+          "value": "locked",
+          "options": [
+            {
+              "value": "locked",
+              "label": "闭合锁定"
+            },
+            {
+              "value": "open",
+              "label": "抬起解锁"
+            }
+          ]
+        },
+        {
+          "name": "lang",
+          "label": "文案语言",
+          "type": "select",
+          "value": "zh",
+          "options": [
+            {
+              "value": "zh",
+              "label": "中文"
+            },
+            {
+              "value": "en",
+              "label": "English"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

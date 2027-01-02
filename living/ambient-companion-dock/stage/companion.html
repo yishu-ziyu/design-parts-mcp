@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>常驻协同伙伴坞站 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 20px 14px;
+  }
+  .stage-shell {
+    width: 100%;
+    max-width: 680px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-ambient-companion-dock.js"></script>
+</head>
+<body>
+<div class="stage-shell">
+  <dp-ambient-companion-dock
+    id="dock"
+    state="approval"
+    corner="bottom-right"
+    expanded
+  ></dp-ambient-companion-dock>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-ambient-companion-dock");
+  const el = document.getElementById("dock");
+
+  stage.on("state", (v) => {
+    if (v) el.setAttribute("state", v);
+  });
+  stage.on("view", (v) => {
+    el.expanded = v !== "collapsed";
+  });
+  stage.on("corner", (v) => {
+    if (v) el.setAttribute("corner", v);
+  });
+  stage.on("reduced", (v) => {
+    el.toggleAttribute("reduced-motion", v === "true");
+  });
+  stage.onTheme((theme) => {
+    el.setAttribute("theme", theme);
+  });
+  stage.onReplay(() => {
+    el.runRelay("approval");
+  });
+</script>
+</body>
+</html>

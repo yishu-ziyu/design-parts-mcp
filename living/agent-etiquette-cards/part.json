@@ -1,0 +1,138 @@
+{
+  "etiquette": {
+    "how": "把 AI 交互设计中最容易踩坑的四条礼仪守则做成可实时试按的「失礼 AI vs 得体 AI」微动画对照剧场：第一幕「用户正打字时」对比弹窗抢焦点覆盖草稿与页边静默攒成小圆点待命；第二幕「把握不足时」对比编造肯定语气与标明置信区间并给出双分支；第三幕「改错撤销时」对比整段清空重来与保留原稿仅做行内可退回补丁；第四幕「耗时等待时」对比死寂假死与诚实交代当前卡点并提供缓存预览或取消出口。四幕均支持点击重演、直接打字或点选分支逐项体验。",
+    "params": {
+      "剧场容器": "最大宽 780px，桌面端 1:1 双栏并排对照，≤619px 自动切换纵向叠排零溢出",
+      "四幕切换": "标签栏配平滑状态过渡 200ms cubic-bezier(0.23, 1, 0.32, 1)，键盘方向键可循环切幕",
+      "打字演练": "逐字间隔 58ms，失礼侧约 460ms 弹遮罩覆盖输入，得体侧页边小圆点 240ms 柔显待命",
+      "置信区间条": "52%–74% 区间滑带 340ms 展开，两枚可点分支卡原地反馈执行路径",
+      "行内补丁": "保留原句骨架，局部删除线与高亮替换芯片支持逐条切换或一键退回原稿",
+      "慢任务阶段": "三步实时耗时读数（tabular-nums）配平滑进度轨，支持先看昨日缓存或随时中止"
+    },
+    "fit": "AI 产品设计规范文档、Agent 交互评审工作台、提示词与界面礼仪培训页，以及需要向团队直观演示「克制式 AI 介入」与「打扰式 AI」手感差异的场景",
+    "avoid": "承载真实生产级多轮聊天窗口、复杂代码合并器或超过六条细则的长篇图文阅读页（超过四幕建议拆分为独立专题页）",
+    "status": "可参考",
+    "aliases": [
+      "AI 交互礼仪对照卡",
+      "AI 礼仪指南",
+      "失礼与得体 AI 对照",
+      "agent etiquette cards",
+      "agentiquette",
+      "AI 微交互规范"
+    ],
+    "states": [
+      "第一幕：打字时不抢焦点",
+      "第二幕：把握不足标区间",
+      "第三幕：改错撤销行内补丁",
+      "第四幕：耗时等待交代卡点",
+      "实时试按演练态",
+      "分支展开与补丁回退态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "四幕切换采用标准 tablist/tab 语义并支持左右方向键与 Home/End 跳转；剧场内输入框、页边建议胶囊、分支按钮、行内补丁开关与取消出口均为原生可聚焦控件并带 2px 清晰焦点环",
+      "读屏": "反例与示范卡片分设语义标题，关键状态变化（遮罩打断、页边待命、分支确认、补丁退回、任务取消）均通过 aria-live=\"polite\" 区域实时播报",
+      "减弱动效": "同时遵循 prefers-reduced-motion 与 reduced-motion 属性，停用脉冲呼吸、轻抖与位移缩放过渡，直接呈现清晰对比态与瞬时切换"
+    },
+    "credit": "交互理念与对照结构参考公开项目 agentiquette.dev（经 X 公开分享 https://x.com/i/status/2127449356077085062，AI 交互礼仪微动画指南）。零依赖独立原创编写为原生 Web Component，示例文案与全部交互源码均自主实现，未复制外部代码或素材。",
+    "code": "component/dp-agent-etiquette-cards.js、stage/etiquette.html",
+    "stage": {
+      "page": "stage/etiquette.html",
+      "name": "AI 交互礼仪对照卡",
+      "problem": "AI 交互",
+      "blurb": "四幕可实时试按的「失礼 AI vs 得体 AI」对照剧场：打字不抢焦点、把握不足标区间、改错保留原稿、等待诚实报卡点。",
+      "pitch": "做 AI 界面最难讲清的往往不是能力边界，而是分寸感。这组四幕对照剧场把最常见的四种失礼设计放进同一视口，旁边紧贴得体做法：伸手一按或打几个字，立刻能感受到打断心流与静默候场的差别。",
+      "contrast": {
+        "naive": "用几条抽象的设计原则文字写「不要打扰用户」「要诚实表达不确定性」，评审时没人有体感。",
+        "better": "四幕全部可实时操作：打字看谁抢焦点、提问看谁编数字、润色看谁留原稿、等待看谁报卡点，是非高下一试便知。"
+      },
+      "tryIt": "先在第一幕输入框随手打字或点「同步试按」，对比左侧弹窗打断与右侧页边小圆点；再依次切到「把握不足」「改错撤销」「耗时等待」，点选分支、逐条开关行内补丁或试试慢任务的缓存出口。",
+      "sounds": [
+        "tab-switch",
+        "tick",
+        "toggle-on",
+        "toggle-off"
+      ],
+      "formula": "// 四幕礼仪守则状态机（反例 vs 示范同步调度）\n打字时: rude -> 460ms 遮罩抢焦点覆盖 | polite -> 页边圆点静默候场\n把握不足: rude -> 100% 伪造精确值 | polite -> [52%, 74%] 区间 + 双分支\n改错撤销: rude -> 清空原稿不可逆 | polite -> 原句骨架 + 可单退行内补丁\n耗时等待: rude -> 冻结假死无反馈 | polite -> 分步耗时 + 缓存/取消出口",
+      "principles": "好的 AI 交互像一位有分寸的合作者：人在主导时退到页边，没把握时摊开区间，动原稿时留好退路，慢下来时交代去向。",
+      "scenarios": [
+        "AI 产品设计规范与团队内部交互评审",
+        "Agent 交互边界与克制式介入的对照演示"
+      ],
+      "verbs": [
+        "选择",
+        "输入",
+        "按压",
+        "转场"
+      ],
+      "height": 620,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-agent-etiquette-cards",
+        "file": "component/dp-agent-etiquette-cards.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-agent-etiquette-cards.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-agent-etiquette-cards.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-agent-etiquette-cards.js';",
+        "usage": "<dp-agent-etiquette-cards{{attrs}} scene=\"typing\"></dp-agent-etiquette-cards>",
+        "attrMap": {
+          "scene": "scene",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "scene",
+          "label": "对照剧幕",
+          "type": "select",
+          "value": "typing",
+          "options": [
+            {
+              "value": "typing",
+              "label": "01 打字时"
+            },
+            {
+              "value": "uncertainty",
+              "label": "02 把握不足"
+            },
+            {
+              "value": "undo",
+              "label": "03 改错撤销"
+            },
+            {
+              "value": "waiting",
+              "label": "04 耗时等待"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

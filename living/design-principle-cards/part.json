@@ -1,0 +1,133 @@
+{
+  "principles": {
+    "how": "把四条经典设计法则做成四个可以亲手测的小实验：费茨卡让你点起点再点目标，实时记下每种距离×尺寸组合的毫秒数，并和公式预估并排；邻近卡用一个滑块调组间距，空白一变 9 行就自己分成 3 组，并显示间距倍数与分组强度；席克卡给目标词，让你在「3 组分类」与「12 项平铺」两种菜单里各找几次，并给出项数增长时的预估曲线；隔离卡在 20 块里找「紧急」，滑块决定有几块用强调色，强调得越多越难一眼抓到。顶部标签可切单卡实验，也可回到四卡总览。",
+    "params": {
+      "费茨公式": "T = 100 + 150·log₂(D/W + 1)，毫秒；D 为距离，W 为目标宽度",
+      "费茨网格": "距离取可用宽度的 22% / 55% / 100%，尺寸 16 / 32 / 64px",
+      "邻近阈值": "组内间距固定 6px，组间距 6–56px；倍数 <1.5 读成一整列，1.5–2.5 临界，≥2.5 清晰成组",
+      "席克模型": "平铺 = 350 + 110·(n+1)/2；分组 = 350 + 150·log₂(g+1) + 110·(n/g+1)/2 + 150，g≈√n",
+      "隔离模型": "耗时 = 400 + 110·(k+1)/2，k 为强调块数（1–12），共 20 块",
+      "交互": "点击、滑块拖动、方向键切标签与单选项；标签切换 0 动画，按钮按下缩放 0.97（120ms）"
+    },
+    "fit": "设计评审前的团队对齐、新人培训、向非设计同事解释「为什么按钮要大、空白要留、菜单要分组、强调要克制」，或在产品文档里给一条规则配上可亲测的证据。",
+    "avoid": "严肃的可用性研究（这里的计时只受一次次小样本影响，不能代替正式测试）；需要覆盖更多法则的百科式手册（只做四条）。",
+    "status": "可参考",
+    "aliases": [
+      "设计法则",
+      "费茨定律",
+      "席克定律",
+      "邻近性法则",
+      "Fitts law",
+      "design principles lab"
+    ],
+    "states": [
+      "总览态",
+      "费茨·待开始",
+      "费茨·计时中",
+      "邻近·拖动间距",
+      "席克·出题计时",
+      "隔离·出题计时",
+      "空记录态（仅显示模型预估）",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "标签页与所有分段选项用方向键切换，Tab 进入后可用回车或空格操作；席克与隔离的候选项都是真实按钮，可逐个聚焦；滑块用左右键微调。",
+      "读屏": "每次测完用 aria-live 播报用时与预估；分段选项带 radiogroup 语义；面板用 tabpanel 关联当前标签；装饰小图标一律 aria-hidden。",
+      "减弱动效": "属性 reduced-motion 或系统偏好生效时，去掉方块弹出、错误抖动、色条过渡与按下缩放，计时和结果不受影响。"
+    },
+    "credit": "创意灵感来自 https://rpdc.xiaohongshu.com/52-design-principles 的交互式设计原则卡（收藏页面，无公开代码与许可声明）。只借用「用交互演示一条设计原则」的思路，四个实验、公式、文案和代码全部原创自写。",
+    "code": "component/dp-design-principle-cards.js、stage/principles.html",
+    "replace": "实验文案与法则数量写在组件内的常量里；主题只需覆写 --dp-surface / --dp-surface-subtle / --dp-ink / --dp-muted / --dp-accent / --dp-line / --dp-radius / --dp-font。",
+    "stage": {
+      "page": "stage/principles.html",
+      "name": "设计法则实验卡",
+      "problem": "视觉与工具",
+      "blurb": "费茨、邻近、席克、隔离四条设计法则，每条都是一个几十秒能测完的小实验。",
+      "pitch": "设计原则背得出来，不等于信得过。这组卡让你亲手点一点、拖一拖，把「按钮放大会更快」「空白就是分组」「选项越少越好找」「强调色别滥用」变成自己测出来的毫秒数和肉眼可见的差别。",
+      "contrast": {
+        "naive": "一页文字列出四条法则的定义和公式，读完点头，下次评审时仍然说不清为什么。",
+        "better": "每条法则配一个带计时或滑块的小任务：你的实测数和公式预估并排，结论由自己的手测出来，并能随时切回四卡总览。"
+      },
+      "tryIt": "先在总览挑一张卡。费茨：点起点再点方块，各换几种距离和尺寸；邻近：拖滑块看 9 行什么时候自己成 3 组，再勾上分割线；席克：两种布局各出几题；隔离：强调 1 块和 12 块各测一次。",
+      "sounds": [],
+      "formula": "费茨：T = a + b·log₂(D/W + 1)\n邻近：组间距 / 组内距 ≥ 2.5 → 清晰成组\n席克：T = b·log₂(n + 1)；平铺线性扫视，分组两级决策\n隔离：抢眼度 ∝ 1 / 强调数，耗时 = 400 + 110·(k+1)/2",
+      "principles": "不讲定义，先给任务。实测值和模型预估放在一起，既让人信服，也诚实交代小样本的偏差。规则讲的是代价，不是禁令：席克那一格如实承认 12 项时分组未必更快。",
+      "scenarios": [
+        "设计评审前先让团队自己测一遍",
+        "新人培训里讲四条最常用的法则",
+        "产品文档里给规则配可亲测的证据"
+      ],
+      "verbs": [
+        "选择",
+        "拖动",
+        "按压"
+      ],
+      "height": 720,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-design-principle-cards",
+        "file": "component/dp-design-principle-cards.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-design-principle-cards.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-design-principle-cards.js\"></script>",
+        "usage": "<dp-design-principle-cards{{attrs}} mode=\"overview\"></dp-design-principle-cards>",
+        "attrMap": {
+          "mode": "mode",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "实验卡",
+          "type": "select",
+          "value": "overview",
+          "options": [
+            {
+              "value": "overview",
+              "label": "四卡总览"
+            },
+            {
+              "value": "fitts",
+              "label": "费茨定律"
+            },
+            {
+              "value": "proximity",
+              "label": "邻近性法则"
+            },
+            {
+              "value": "hick",
+              "label": "席克定律"
+            },
+            {
+              "value": "isolation",
+              "label": "隔离效应"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "isotype": {
+    "how": "一枚符号代表固定数量，靠重复排列的个数读数：符号大小永远不变，不足一枚的余量把最后一枚符号裁掉一截（浅影留出被裁部分）。右侧固定图例写明「1 枚 = N 单位」。切到「气泡膨胀」画法，同一组数改成半径正比于数值的圆，面积随之平方放大，虚线圈标出面积按数值算的应有大小；「并排对比」把两种画法上下叠在同一行。悬停或方向键聚焦一行，该行整组点亮，其余淡出，并读出折算与裁切比例。",
+    "params": {
+      "符号": "边长 20、横向间距 24、纵向间距 26；每 5 枚留 6 的窄缝；任何量级下大小不变",
+      "每行列数": "容器宽 ≥ 430 时 20 列，否则 10 列（ResizeObserver 监测）",
+      "量级": "每枚代表 10 / 50 / 100，实时重排；余量 ≥ 0.05 枚才画裁切符号",
+      "气泡": "半径 = 最大半径 × 数值 ÷ 最大值；虚线圈半径 = 最大半径 × √(数值 ÷ 最大值)",
+      "进场": "符号 240ms cubic-bezier(0.23, 1, 0.32, 1) 由 0.92 缩放淡入，逐枚错开 9ms，上限 40 枚",
+      "点亮": "当前行底色与描边淡入 160ms，其余行透明度降到 0.42"
+    },
+    "fit": "向读者讲清「谁比谁多多少」的统计墙：人次、产量、库存这类可数量化的少量类别；需要让人心算倍数、或要当面澄清「图形放大会骗眼睛」时。",
+    "avoid": "类别超过 8 项、数值跨几个数量级（符号会排出几百枚）、需要精确到小数点后几位的读数；连续趋势用折线图。",
+    "status": "可参考",
+    "aliases": [
+      "Isotype 象形图",
+      "单位象形墙",
+      "pictogram chart",
+      "unit chart",
+      "象形统计图",
+      "符号计数图"
+    ],
+    "states": [
+      "诚实计数态",
+      "气泡膨胀态",
+      "并排对比态",
+      "整行点亮态",
+      "余量裁切态",
+      "量级重排态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "三组单选用方向键切换；图中每一行是可聚焦按钮，上下方向键在行间移动，Home / End 跳首尾，Esc 取消点亮",
+      "读屏": "每行有完整读法（数值、单位、折合枚数）；切换数据、量级、画法后在 role=status 区域播报概要；符号图形本身 aria-hidden",
+      "减弱动效": "去掉符号进场缩放与淡入，点亮只保留颜色切换"
+    },
+    "credit": "灵感来自 1920 年代维也纳 Otto Neurath 与 Gerd Arntz 的 Isotype 图示法则（一个符号代表固定数量，靠重复排列而非放大面积表达多少）。符号图形、代码、数据全部原创自绘，未使用任何历史图示素材；示例数据按量级取整自编，仅用于演示。",
+    "code": "component/dp-isotype-unit-wall.js、stage/isotype.html",
+    "replace": "数据集、符号与单位名在 DATASETS 常量里替换；属性 dataset / unit / mode 控制初始状态",
+    "stage": {
+      "page": "stage/isotype.html",
+      "name": "Isotype 单位象形墙",
+      "problem": "视觉与工具",
+      "blurb": "一枚符号代表固定数量，靠个数读数；一键对比气泡半径翻倍造成的面积膨胀。",
+      "pitch": "放大图形会骗眼睛：半径翻一倍，面积是四倍，读者却以为只多了一倍。Isotype 的做法是符号不变、只数个数，余量裁掉一截。这张墙把两种画法放在同一组数据上，换量级时符号实时重排。",
+      "contrast": {
+        "naive": "用大小不一的圆表示数量，半径随数值放大，读者读到的是面积，差距被平方放大。",
+        "better": "每枚符号大小固定并在图例里写明代表量，数个数就能读数；不足一枚的余量裁掉一截，悬停整行点亮并读出折算。"
+      },
+      "tryIt": "先在「每枚代表」里切 10 / 50 / 100，看符号怎样重排；把「画法」切到并排对比，比较上排符号与下排气泡；悬停或用方向键选一行，读右侧的折算。",
+      "sounds": [],
+      "formula": "枚数 q = 数值 ÷ 每枚代表量\n整枚 = floor(q)，余量 f = q − 整枚\nf ≥ 0.05 时多画一枚，只保留左侧 f 的宽度\n气泡半径 r = R × 数值 ÷ 最大值 → 面积 ∝ 数值²\n应有半径 r′ = R × √(数值 ÷ 最大值)",
+      "principles": "符号大小永远不变；图例固定写明一枚代表多少；用个数而不是面积表达数量；余量诚实裁切，不四舍五入成整枚；对照画法必须能看到它在哪里说了谎。",
+      "scenarios": [
+        "年度报告里的类别对比",
+        "数据新闻中的出行或能源结构",
+        "向非专业读者解释统计倍数",
+        "教学演示图形面积的误导效应"
+      ],
+      "verbs": [
+        "悬停",
+        "选择"
+      ],
+      "height": 700,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-isotype-unit-wall",
+        "file": "component/dp-isotype-unit-wall.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-isotype-unit-wall.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-isotype-unit-wall.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-isotype-unit-wall.js';",
+        "usage": "<dp-isotype-unit-wall{{attrs}}></dp-isotype-unit-wall>\n<script type=\"module\">\n  const el = document.querySelector('dp-isotype-unit-wall');\n  el.addEventListener('dp-change', (e) => console.log(e.detail));\n  el.addEventListener('dp-focus', (e) => console.log(e.detail.label));\n</script>",
+        "attrMap": {
+          "dataset": "dataset",
+          "unit": "unit",
+          "mode": "mode",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "dataset",
+          "label": "数据集",
+          "type": "select",
+          "value": "commute",
+          "options": [
+            {
+              "value": "commute",
+              "label": "出行方式"
+            },
+            {
+              "value": "energy",
+              "label": "发电结构"
+            },
+            {
+              "value": "grain",
+              "label": "粮食储备"
+            }
+          ]
+        },
+        {
+          "name": "unit",
+          "label": "每枚代表",
+          "type": "select",
+          "value": "50",
+          "options": [
+            {
+              "value": "10",
+              "label": "10 单位"
+            },
+            {
+              "value": "50",
+              "label": "50 单位"
+            },
+            {
+              "value": "100",
+              "label": "100 单位"
+            }
+          ]
+        },
+        {
+          "name": "mode",
+          "label": "画法",
+          "type": "select",
+          "value": "honest",
+          "options": [
+            {
+              "value": "honest",
+              "label": "诚实计数"
+            },
+            {
+              "value": "misleading",
+              "label": "气泡膨胀"
+            },
+            {
+              "value": "compare",
+              "label": "并排对比"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

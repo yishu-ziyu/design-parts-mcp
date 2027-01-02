@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>滚动叙事图表 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: safe center; padding: 24px 16px; }
+  html:not([data-in-gallery]) body { background: #ecebe7; }
+  html[data-theme="dark"]:not([data-in-gallery]) body { background: #111112; }
+  .dock { width: 100%; max-width: 960px; min-width: 0; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-scrollytelling-chart.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-scrollytelling-chart id="sc" step="0"></dp-scrollytelling-chart>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-scrollytelling-chart");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const el = document.getElementById("sc");
+  stage.on("lang", (v) => el.setAttribute("lang", v === "en" ? "en" : "zh"));
+  stage.on("step", (v) => el.goTo(Number(v)));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  let run = 0;
+  stage.onReplay(async () => {
+    const id = ++run;
+    for (const i of [0, 1, 2, 3, 2, 1, 0]) {
+      if (id !== run) return;
+      el.goTo(i);
+      await wait(1900);
+    }
+  });
+</script>
+</body>
+</html>

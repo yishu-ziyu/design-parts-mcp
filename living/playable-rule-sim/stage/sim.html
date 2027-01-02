@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>可玩群体涌现沙盘 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: safe center; padding: 24px 16px; }
+  html:not([data-in-gallery]) body { background: #ecebe7; }
+  html[data-theme="dark"]:not([data-in-gallery]) body { background: #111112; }
+  .dock { width: 100%; max-width: 920px; min-width: 0; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-playable-rule-sim.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-playable-rule-sim id="sim" threshold="33" diversity="0"></dp-playable-rule-sim>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-playable-rule-sim");
+  const el = document.getElementById("sim");
+  const PRESETS = {
+    third: [33, 0],
+    easy: [20, 0],
+    half: [50, 0],
+    mixer: [33, 30],
+  };
+  stage.on("preset", (v) => {
+    const p = Object.hasOwn(PRESETS, v) ? PRESETS[v] : PRESETS.third;
+    el.pause();
+    el.threshold = p[0];
+    el.diversity = p[1];
+    el.shuffle();
+  });
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  let run = 0;
+  stage.onReplay(async () => {
+    const id = ++run;
+    el.pause();
+    el.resetDiscoveries();
+    el.threshold = 33;
+    el.diversity = 0;
+    el.shuffle();
+    await new Promise((r) => setTimeout(r, 700));
+    if (id === run) el.play();
+  });
+</script>
+</body>
+</html>

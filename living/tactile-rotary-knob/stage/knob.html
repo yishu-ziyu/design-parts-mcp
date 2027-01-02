@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>触感旋钮与防误触拨杆 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 24px 16px;
+  }
+  .dock {
+    width: 100%;
+    max-width: 604px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-tactile-rotary-knob.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-tactile-rotary-knob id="demo" feel="detent" channel="gain" value="73" armed="true" guard="locked"></dp-tactile-rotary-knob>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-tactile-rotary-knob");
+  const el = document.getElementById("demo");
+
+  stage.on("feel", (v) => el.setAttribute("feel", v === "smooth" ? "smooth" : "detent"));
+  stage.on("channel", (v) => {
+    if (v === "gain" || v === "filter" || v === "drive") {
+      el.setAttribute("channel", v);
+    }
+  });
+  stage.on("guard", (v) => el.setAttribute("guard", v === "open" ? "open" : "locked"));
+  stage.on("lang", (v) => el.setAttribute("lang", v === "en" ? "en" : "zh"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+
+  stage.onReplay(() => {
+    el.demoSweep();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+{
+  "factcheck": {
+    "how": "把 AI 撰写的分析稿变成编辑部式的三栏多源核查工作台：中栏呈现 AI 起草段落，每条关键事实断言带有三态校对底线（双源印证为绿实线、单源待核为琥珀虚线、信源冲突为红波浪线）。点击或按方向键遍历任一断言时，左右两栏（窄屏折至下方）即时对齐展开一手官方信源与外部交叉信源的原文摘录对比卡，并以实时测量的 SVG 曲线与顶部桥接弧标出冲突数值差额；点「采用一手财报修正」可原地替换冲突表述、将红波浪线转为绿实线，并在底部追加带时间戳与撤销按钮的核查回执。",
+    "params": {
+      "三态底线": "双源印证 2px 绿实线 / 单源待核 2px 琥珀虚线 / 信源冲突 1.7px 红波浪线，underline-offset 4px",
+      "三栏布局": "桌面端 ≥740px 为 1fr : 1.36fr : 1fr（最大宽 940px，32px SVG 连线槽）；500–739px 折为上文下双卡；<500px 单栏纵排零溢出",
+      "SVG 溯源连线": "Cubic Bézier 曲线锚定中栏断言行高与侧卡关键数值芯片，冲突态顶部绘出虚线桥弧与偏差胶囊，切换时 260ms cubic-bezier(0.22, 1, 0.36, 1) 描边绘制",
+      "原地修正与回执": "采纳一手信源后断言文本原地改写并闪烁 520ms 绿底提示，顶部统计与底部核查回执同步更新并支持逐条撤销",
+      "键盘遍历": "← / → 或 [ / ] 顺序遍历全部断言，Enter 在激活态跳转修正主按钮，顶部状态胶囊可按状态循环定位"
+    },
+    "fit": "财经研报核验、新闻事实核查、AI 深度调研报告终审、法务与投研多源交叉对数场景",
+    "avoid": "无明确一手权威信源的主观观点润色，或单段超过 15 条密集断言的超长整篇文档（建议分页或按节核验）",
+    "status": "可参考",
+    "aliases": [
+      "调查记者核查台",
+      "多源交叉核查",
+      "AI 事实核验",
+      "信源冲突对照",
+      "journalist fact board",
+      "fact check workbench"
+    ],
+    "states": [
+      "信源冲突红波浪态",
+      "双源印证绿实线态",
+      "单源待核琥珀虚线态",
+      "SVG 偏差桥弧高亮态",
+      "采纳一手修正态",
+      "单条撤销回滚态",
+      "窄屏叠排态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "正文内每个断言具 role=\"button\" 与 tabindex=\"0\"，支持 ←/→/↑/↓ 与 [/] 快速遍历全部断言，Enter/Space 聚焦当前修正动作，全部胶囊与撤销按钮可 Tab 到达并具 2px 焦点描边",
+      "读屏": "三栏均带 aria-label 语义分区，断言暴露 aria-pressed 与完整状态读法，切换、修正、撤销与重置通过 aria-live=\"polite\" 即时播报新旧数值与依据",
+      "减弱动效": "同时响应 prefers-reduced-motion 与 reduced-motion 属性，关闭卡片落位、SVG 描边绘制与闪烁过渡，保留清晰三态底线与连线对照"
+    },
+    "credit": "原创交互零件，设计灵感源自编辑部「调查记者式多源交叉核查界面」构想。零依赖纯原生 Web Component 编写，未复制外部代码或素材。",
+    "code": "component/dp-journalist-fact-board.js、stage/factcheck.html",
+    "stage": {
+      "page": "stage/factcheck.html",
+      "name": "调查记者式多源核查台",
+      "problem": "AI 交互",
+      "blurb": "中栏 AI 分析段落以绿实线、琥珀虚线、红波浪标出三态断言，点选即由 SVG 连线对齐多方信源摘录，支持一键采纳一手信源原地消除红波浪并记回执。",
+      "pitch": "AI 写出的分析稿最危险的不是语句不通，而是悄悄混入过期或口径不一致的数字。这个工作台把「读稿、核对一手信源、看清偏差并原地改定」合在同一视野：红波浪直指冲突，点击就能顺着 SVG 连线比对两方原文，一键改回一手口径并留下可撤销的审计回执。",
+      "contrast": {
+        "naive": "只在句末挂一串灰色数字角标 [1][2]，用户要反复跳转多个标签页找原文，发现数字打架还得自己手动改稿。",
+        "better": "用三态校对底线一眼暴露可信度，中栏不动、两侧直接展开一手与外部原话对照并标出数值差额，点一下原地修正并自动记录回执。"
+      },
+      "tryIt": "点击中栏带红波浪线的断言（或按 ← / → 键盘遍历），观察两侧原始摘录与顶部 SVG 偏差桥弧；点「采用一手财报修正」看红波浪原地转绿实线并写入底部回执，也可随时点「撤销」回退。",
+      "sounds": [
+        "tick",
+        "toggle-on",
+        "toggle-off"
+      ],
+      "formula": "// 按布局自适应绘制中栏断言 ↔ 侧栏关键数值 SVG 贝塞尔连线\ndLeft  = M(draft.left, claim.cy) C(dx, claim.cy, dx, leftVal.cy, leftCard.right, leftVal.cy)\ndRight = M(draft.right, claim.cy) C(dx, claim.cy, dx, rightVal.cy, rightCard.left, rightVal.cy)\nconflictBridge = Q(leftCard.cx, topY - 13) -> pill(deltaLabel) -> Q(rightCard.cx, topY - 13)",
+      "principles": "可信的 AI 内容审核应当把「怀疑成本」降到最低：先在行内区分已印证、待核与冲突三态，再让证据在原位对齐，并确保每一次采纳都原地生效、有据可查、可随时撤回。",
+      "scenarios": [
+        "投研财报速评、行业研究与财经新闻稿的 AI 辅助交叉核验",
+        "深度调研报告发布前的编辑部事实终审与口径对齐工作台"
+      ],
+      "verbs": [
+        "选择",
+        "按压",
+        "悬停"
+      ],
+      "height": 640,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-journalist-fact-board",
+        "file": "component/dp-journalist-fact-board.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-journalist-fact-board.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-journalist-fact-board.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-journalist-fact-board.js';",
+        "usage": "<dp-journalist-fact-board{{attrs}} preset=\"earnings\"></dp-journalist-fact-board>",
+        "attrMap": {
+          "preset": "preset",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "preset",
+          "label": "核查稿件",
+          "type": "select",
+          "value": "earnings",
+          "options": [
+            {
+              "value": "earnings",
+              "label": "季报营收速评"
+            },
+            {
+              "value": "supply",
+              "label": "储能扩产调研"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

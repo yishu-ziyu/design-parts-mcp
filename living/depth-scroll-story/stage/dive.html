@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>深潜滚动叙事窗 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 20px 14px;
+  }
+  .dock {
+    width: 100%;
+    max-width: 680px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-depth-scroll-story.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-depth-scroll-story id="dive" ruler="dual" particles="normal"></dp-depth-scroll-story>
+</div>
+<script type="module">
+  import { createSoundKit } from "../../_stage/dp-ui-sounds.js";
+  await customElements.whenDefined("dp-depth-scroll-story");
+
+  const kit = createSoundKit({ volume: 0.35 });
+  kit.setMuted(true);
+  let armed = false;
+  for (const t of ["pointerdown", "keydown", "wheel"]) {
+    addEventListener(t, () => (armed = true), { capture: true, once: true });
+  }
+  const sfx = (id) => armed && kit.play(id);
+
+  const el = document.getElementById("dive");
+  el.addEventListener("dp-milestone", () => sfx("tick"));
+  el.addEventListener("dp-egg", () => sfx("tick"));
+
+  stage.on("ruler", (v) => el.setAttribute("ruler", v || "dual"));
+  stage.on("particles", (v) => el.setAttribute("particles", v || "normal"));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.on("sound", (v) => kit.setMuted(v !== "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

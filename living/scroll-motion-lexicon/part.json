@@ -1,0 +1,121 @@
+{
+  "lexicon": {
+    "how": "把五个容易混淆的滚动动效术语放进五格微缩视窗，共用一个滚距（0–1000）。Parallax 按「滚距×层速率」让三层异速位移；Pin/Sticky 在滚距 148–778 内把标题块钉在距顶 12px，到父容器尽头放开；Scrub 把滚距 250–800 映射成 0–1 的进度，方块的位移、旋转、缩放、透明度都是这个进度的函数；Trigger Reveal 在卡片越过视窗 75% 处的触发线时加一次 class，由 520ms 的时钟动画自己播完，回滚不收回；Scroll Snap 滚动时自由移动，停手 170ms 后滑向最近的整屏停靠点。顶部滑轨用五条泳道标出每个术语的作用区间，游标随滚距移动；拨滑轨，或在任一格里滚轮、拖动、方向键、拖格内滚动条，五格同步。",
+    "params": {
+      "滚距范围": "0–1000，每格视窗高 250，页高 1250",
+      "Parallax": "近 1× / 中 0.4× / 远 0.15×（depth 可选 soft 0.5·0.75 / normal / deep 0.04·0.22）",
+      "Pin": "区间 148–778，钉位距顶 12px，父容器 120–820",
+      "Scrub": "区间 250–800，进度 = 线性映射，位移 + 旋转 180° + 缩放 0.7–1.2",
+      "Reveal": "触发线在视窗 75%（188px）处，3 张卡，播放 520ms，只播一次",
+      "Snap": "停靠点每 250，停手 170ms 后吸附，滑动 380ms 缓出",
+      "演示": "前进 620 → 停顿 → 前进 1000 → 停顿 → 回滚 260 → 停顿"
+    },
+    "fit": "向设计师、前端或产品解释滚动动效术语；评审时确认需求说的是「视差」「吸顶」「绑定滚动」「进入时触发」还是「吸附」；写动效需求或验收说明前做一张对照表",
+    "avoid": "不是真实页面的滚动库或可直接上线的滚动编排器，不能替代 ScrollTrigger、CSS scroll-driven animations 等实际方案；不适合讲惯性滚动、弹性回弹、无限滚动等此处没有覆盖的术语",
+    "status": "可参考",
+    "aliases": [
+      "滚动动效术语",
+      "视差 吸顶 吸附",
+      "scroll animation glossary",
+      "parallax pin scrub snap",
+      "滚动术语对照",
+      "scrollytelling terms"
+    ],
+    "states": [
+      "默认停在滚距 380，五格各处不同阶段",
+      "拖动滑轨或任一格滚动：五格同步",
+      "松手停顿：Snap 格吸附到整屏，其余格不动",
+      "回滚：Parallax 反向、Pin 再次钉住、Scrub 倒放、Reveal 不收回",
+      "演示中：标注前进 / 停顿 / 回滚",
+      "减弱动效：不自动演示，Reveal 与 Snap 直接到位，视差层速差收窄"
+    ],
+    "a11y": {
+      "键盘": "每格视窗可聚焦，方向键 ±60、PageUp/PageDown ±250、Home/End 到头尾；滑轨是原生 range；术语标签和按钮都是原生 button",
+      "读屏": "滑轨的 aria-valuetext 读出滚距和五个术语当前状态；格内画面是装饰性演示，状态以文字读数和下方定义卡为准",
+      "减弱动效": "系统设置或 reduced-motion 属性下关闭自动演示和全部过渡，并把视差层速差收窄，手动拖动仍可用"
+    },
+    "credit": "选题来自 X 收藏（https://x.com/i/status/2107443057805476100）里「滚动动效常用术语可视化对照」一条的启发，仅取选题与术语清单；五格画面、交互、文案、代码均由本库自写，未使用原帖代码或素材。",
+    "code": "component/dp-scroll-motion-lexicon.js、stage/lexicon.html",
+    "stage": {
+      "page": "stage/lexicon.html",
+      "name": "滚动动效术语五格对照",
+      "problem": "反馈与手势",
+      "blurb": "视差、钉住、Scrub、越线触发、松手吸附五个词，共用一根滑轨同步演出，回滚和停顿一看就分。",
+      "pitch": "这五个词在需求里常被混着用，在页面上却是五种完全不同的机制：有的只看滚距，有的看区间，有的看事件。五格共用一个滚距，拨一下就能对着看它们在前进、停顿、回滚时各自怎么反应，再配中英定义和代码要点。",
+      "contrast": {
+        "naive": "只写一句「做个滚动动效」，设计与开发各想一个：有人要的是吸顶，有人要的是进入时淡入，落地后互相返工。",
+        "better": "先在同一根滑轨上对一遍：谁跟着滚距走、谁只在越线时播一次、谁松手才吸附，用词定下来再写需求。"
+      },
+      "tryIt": "点「演示」看前进、停顿、回滚各一遍，盯住 Reveal 的读数（越线次数会涨，播放次数不涨）和 Snap 格（停手后才吸附）；再拖滑轨到 0 对照 Scrub 倒放。",
+      "sounds": [],
+      "formula": "/* 同一个滚距 S，五种读法 */\nparallax.y = -S * rate;                       // 速率差\npin.y      = min(max(natural - S, top), end - S - h); // 区间夹取\nscrub.p    = clamp((S - a) / (b - a), 0, 1);  // 时间 = 滚距\nreveal     = (cardY - S < line) && !fired;    // 越线事件，一次\nsnap       = idle(170ms) ? round(S / 250) * 250 : S;  // 松手事件",
+      "principles": "先分清「谁驱动」：滚距驱动的（Parallax、Scrub）可逆，区间驱动的（Pin）对称，事件驱动的（Reveal、Snap）各有自己的时钟。需求里写清驱动源和回滚行为，比写效果名更不容易误解。",
+      "scenarios": [
+        "评审动效需求时确认术语是否说的是同一件事",
+        "给新人或跨职能同事讲滚动叙事页的几种机制",
+        "选 CSS sticky、scroll-snap、scroll-timeline 或脚本方案前先对齐概念"
+      ],
+      "verbs": [
+        "滑动",
+        "拖动"
+      ],
+      "height": 940,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-scroll-motion-lexicon",
+        "file": "component/dp-scroll-motion-lexicon.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-scroll-motion-lexicon.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-scroll-motion-lexicon.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-scroll-motion-lexicon.js';",
+        "usage": "<dp-scroll-motion-lexicon{{attrs}}></dp-scroll-motion-lexicon>\n<script type=\"module\">\n  const el = document.querySelector('dp-scroll-motion-lexicon');\n  el.addEventListener('dp-lexicon-term', (e) => console.log(e.detail.term));\n  el.play(); // 自动演示前进 · 停顿 · 回滚\n</script>",
+        "attrMap": {
+          "term": "term",
+          "depth": "depth",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "term",
+          "label": "高亮术语",
+          "type": "select",
+          "value": "parallax",
+          "options": [
+            { "value": "parallax", "label": "Parallax 视差" },
+            { "value": "pin", "label": "Pin / Sticky 钉住" },
+            { "value": "scrub", "label": "Scrub 绑定" },
+            { "value": "reveal", "label": "Trigger Reveal 触发" },
+            { "value": "snap", "label": "Scroll Snap 吸附" }
+          ]
+        },
+        {
+          "name": "depth",
+          "label": "视差层速差",
+          "type": "select",
+          "value": "normal",
+          "options": [
+            { "value": "soft", "label": "轻微" },
+            { "value": "normal", "label": "标准" },
+            { "value": "deep", "label": "强烈" }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            { "value": "light", "label": "浅色" },
+            { "value": "dark", "label": "深色" }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

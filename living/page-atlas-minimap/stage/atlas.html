@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多屏全景微缩地图 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: safe center;
+    padding: 20px 14px;
+  }
+  .dock {
+    width: 100%;
+    max-width: 860px;
+  }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-page-atlas-minimap.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-page-atlas-minimap
+    id="atlas"
+    path="all"
+    layout="flow"
+  ></dp-page-atlas-minimap>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-page-atlas-minimap");
+  const el = document.getElementById("atlas");
+  stage.on("path", (v) => el.setAttribute("path", v));
+  stage.on("layout", (v) => el.setAttribute("layout", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  stage.onReplay(() => el.replay());
+</script>
+</body>
+</html>

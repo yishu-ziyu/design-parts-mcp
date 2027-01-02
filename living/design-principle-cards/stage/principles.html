@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设计法则实验卡 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: safe center; padding: 24px 16px; }
+  html:not([data-in-gallery]) body { background: #ecebe7; }
+  html[data-theme="dark"]:not([data-in-gallery]) body { background: #111112; }
+  .dock { width: 100%; max-width: 640px; min-width: 0; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-design-principle-cards.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-design-principle-cards id="dpc" mode="overview"></dp-design-principle-cards>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-design-principle-cards");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const el = document.getElementById("dpc");
+  stage.on("mode", (v) => el.setAttribute("mode", v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  el.addEventListener("dp-principle-change", (e) => {
+    window.parent?.postMessage({ type: "dp:mode", mode: e.detail.mode }, "*");
+  });
+  let run = 0;
+  stage.onReplay(async () => {
+    const id = ++run;
+    for (const m of ["overview", "fitts", "proximity"]) {
+      if (id !== run) return;
+      el.setMode(m);
+      if (m === "proximity") {
+        for (const g of [6, 20, 40, 56, 30]) {
+          if (id !== run) return;
+          el.setGap(g);
+          await wait(700);
+        }
+      }
+      await wait(1100);
+    }
+    for (const m of ["hick", "isolation", "overview"]) {
+      if (id !== run) return;
+      el.setMode(m);
+      await wait(1100);
+    }
+  });
+</script>
+</body>
+</html>

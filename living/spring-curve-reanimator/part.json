@@ -1,0 +1,165 @@
+{
+  "spring": {
+    "how": "把弹簧动效调参反过来做：不必先猜 stiffness / damping / mass，直接在交互曲线画布上拖动「峰值过冲点」与「落定收敛时长手柄」，或点选五种常见目标体感（清脆无过冲、iOS 抽屉、轻弹徽章、厚重阻尼、橡胶回弹）。组件根据过冲幅值闭式反推阻尼比 ζ，结合光滑包络收敛阈值求得固有频率 ωn，进而实时解算 (stiffness, damping, mass)；同时用同一条解析解曲线驱动右侧弹窗入场、滑块切档与卡片浮起三件可交互实物预览，并用 Ramer-Douglas-Peucker 误差简化输出可直接粘贴的原厂 CSS linear(...) 采样曲线与零依赖 JS 弹簧代码。",
+    "params": {
+      "过冲幅值 Overshoot": "0%–42% 连续可调，经 ζ = -ln(O) / sqrt(π² + ln²(O)) 实时反解阻尼比（0% 对应临界阻尼 ζ = 1.00）",
+      "收敛时长 Settle": "180ms–1600ms 连续可调，按 0.8% 视觉收敛包络反解固有频率 ωn，从而计算 stiffness 与 damping",
+      "质量 Mass": "0.5–3.0 可步进微调（默认 1.0），按比例缩放刚度与阻尼并保持同一位移曲线，方便适配不同引擎惯性基准",
+      "五种目标体感": "清脆无过冲（0% / 340ms）、iOS 抽屉（4% / 480ms）、轻弹徽章（14% / 560ms）、厚重阻尼（2% / 760ms / m=1.8）、橡胶回弹（28% / 820ms）",
+      "CSS linear() 导出": "对解析曲线做 160 点密采样并经 RDP（容差 0.0028）精简为 16–32 个关键停靠点，直接输出带时长的原生 CSS transition 代码"
+    },
+    "fit": "动效规范制定、设计师与研发对齐弹簧手感、交互原型调参工作台，以及需要将物理弹簧无缝落到纯 CSS linear(...) 或 JS rAF 引擎的场景",
+    "avoid": "需要多段串联关键帧编排、复杂骨骼路径动画或 3D 物理碰撞刚体仿真的非线性时间轴编辑器",
+    "status": "可参考",
+    "aliases": [
+      "逆向弹簧手感台",
+      "弹簧曲线拟合器",
+      "动效手感反推",
+      "spring curve reanimator",
+      "css linear spring",
+      "spring physics tuner"
+    ],
+    "states": [
+      "轻弹徽章默认态",
+      "五种目标体感切换态",
+      "拖动画布过冲手柄态",
+      "拖动收敛时长手柄态",
+      "自定义手感态",
+      "慢放 0.35× 同步回放态",
+      "CSS linear / JS 代码切换与复制成功态",
+      "减弱动效即时落位态"
+    ],
+    "a11y": {
+      "键盘": "五种体感按钮、倍速与重播按钮、质量步进、代码切换与复制键均可 Tab 聚焦；画布上的「峰值过冲点」与「落定收敛时长手柄」均提供独立 role=\"slider\" 焦点与方向键微调（↑↓ 调过冲，←→ 调时长）",
+      "读屏": "两个拖动手柄具备实时 aria-valuetext 读数；切换预设、调整参数与复制代码时通过 aria-live=\"polite\" 播报最新物理参数与复制状态",
+      "减弱动效": "开启 reduced-motion 或系统 prefers-reduced-motion: reduce 时停用过冲位移与弹跳播放，预览实物改为短促淡入与即时切位，曲线与参数解算仍完整可用"
+    },
+    "credit": "交互构思参考 X 收藏中的 Reanimate 动画手感反推与弹簧拟合器演示（https://x.com/i/status/2116006291852423247，站点 reanimate.niazmorshed.dev）。逆向二阶阻尼解算、画布双控点、三件实物预览与 CSS linear() 简化导出器全部原创自写，零外部依赖。",
+    "code": "component/dp-spring-curve-reanimator.js、stage/spring.html",
+    "stage": {
+      "page": "stage/spring.html",
+      "name": "逆向弹簧手感台",
+      "problem": "视觉与工具",
+      "blurb": "直接拖动曲线上的峰值过冲点与收敛时长手柄，反解刚度/阻尼/质量，同步驱动弹窗、滑块与卡片预览并导出 CSS linear() 与 JS 代码。",
+      "pitch": "调弹簧动效最头疼的是面对 stiffness=320、damping=18 却想象不出最终手感。这个工作台把方向倒过来：先拖出想要的弹跳高度和落定快慢，工具实时反推物理参数，右侧三件真控件同步演练，调好一键复制原生 CSS linear() 或 JS 弹簧代码。",
+      "contrast": {
+        "naive": "给三个抽象输入框硬填 stiffness、damping、mass，每改一次都要在脑海里换算会不会太晃，导出时还要把整套弹簧库搬进项目。",
+        "better": "直接在曲线画布上捏峰值高度与收敛边界，系统闭式反解物理参数并驱动弹窗/滑块/卡片实景验证，还能一键降维成零依赖 CSS linear(...)。"
+      },
+      "tryIt": "拖动画布上的蓝色「峰值过冲点」上下改弹跳幅度，拖动右侧「落定手柄」改收敛快慢；切 0.35× 慢放观察左侧游标如何与右侧弹窗、滑块、卡片同频运行，最后切换并复制 CSS linear() 或 JS 弹簧代码。",
+      "sounds": [],
+      "formula": "/* 由过冲 O 与收敛时长 Ts 反解弹簧参数 */\nζ = O > 0 ? (-ln(O) / sqrt(π² + ln²(O))) : 1.0;\nωn = τ_settle(ζ, ε=0.008) / Ts;\nstiffness = m * ωn²;\ndamping   = 2 * ζ * sqrt(stiffness * m);",
+      "principles": "用人眼能直接判断的几何结果（弹多高、多久停）取代难以直觉化的物理系数；曲线、实时游标与真实界面控件共享同一求解器，调完即可粘贴落地。",
+      "scenarios": [
+        "设计系统定义弹窗、抽屉、开关与卡片的统一动效 Token 与 CSS linear() 曲线",
+        "设计师向研发交付可复现的弹簧参数与零依赖代码片段",
+        "前端调试交互手感并对比临界阻尼与欠阻尼在不同控件上的观感差异"
+      ],
+      "verbs": [
+        "拖动",
+        "选择",
+        "按压"
+      ],
+      "height": 740,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-spring-curve-reanimator",
+        "file": "component/dp-spring-curve-reanimator.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-spring-curve-reanimator.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-spring-curve-reanimator.js\"></script>",
+        "usage": "<dp-spring-curve-reanimator{{attrs}}></dp-spring-curve-reanimator>",
+        "attrMap": {
+          "preset": "preset",
+          "code": "code-format",
+          "speed": "speed",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "preset",
+          "label": "目标体感",
+          "type": "select",
+          "value": "badge",
+          "options": [
+            {
+              "value": "crisp",
+              "label": "清脆无过冲"
+            },
+            {
+              "value": "drawer",
+              "label": "iOS 抽屉"
+            },
+            {
+              "value": "badge",
+              "label": "轻弹徽章"
+            },
+            {
+              "value": "heavy",
+              "label": "厚重阻尼"
+            },
+            {
+              "value": "rubber",
+              "label": "橡胶回弹"
+            }
+          ]
+        },
+        {
+          "name": "code",
+          "label": "导出格式",
+          "type": "select",
+          "value": "css",
+          "options": [
+            {
+              "value": "css",
+              "label": "CSS linear()"
+            },
+            {
+              "value": "js",
+              "label": "JS 弹簧代码"
+            }
+          ]
+        },
+        {
+          "name": "speed",
+          "label": "回放倍速",
+          "type": "select",
+          "value": "1",
+          "options": [
+            {
+              "value": "1",
+              "label": "1× 常速"
+            },
+            {
+              "value": "0.35",
+              "label": "0.35× 慢放"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

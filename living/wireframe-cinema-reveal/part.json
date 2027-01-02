@@ -1,0 +1,149 @@
+{
+  "cinema": {
+    "how": "以产品发布首屏的电影镜头语言编排四幕连续揭示：第一幕在 3D 透视斜角下展开构造网格、四角十字标与光学扫描线；第二幕用分层 SVG 路径按 pathLength 逐笔勾勒外框、侧栏导航、指标卡与波形线框骨架，并以 Z 轴悬浮拉开空间纵深；第三幕从画布中心向外扩散径向光影波面与材质色块，让悬浮线框与实面界面形成半透明叠合的电影双曝瞬间；第四幕镜头平滑回正归零、线框渐隐，最终落定为一张真实可切换页签、点选节点、调节参数并触发预览脉冲的产品工作台卡片。底部配备连续时间轴拖轨与三档运镜风格切换。",
+    "params": {
+      "四幕节奏区间": "全片 3800ms：第一幕网格 0%–25%、第二幕线框勾勒 16%–56%、第三幕中心晕染 46%–82%、第四幕回正落定 72%–100%",
+      "透视与分层纵深": "perspective 1100px；底板网格 Z=-24px、实面工作台 Z=0px、悬浮 SVG 线框 Z=0→16~22px→0px",
+      "三档运镜风格": "dolly（推轨运镜 rx 32° / ry -22°）、orbit（环绕摇臂 ry 30° 弧扫）、blueprint（正交俯冲 rx 42° / rz -14°）",
+      "中心晕染波面": "实面层通过 clip-path: circle(0%→125% at 50% 48%) 辐射揭示，同步叠加径向光环波面与斜向镜面扫光",
+      "时间轴与可交互阈值": "0–100% 连续拖轨与四幕快捷定位；进度 ≥85% 自动解锁工作台页签、节点与开关交互，静止时自动停帧零开销"
+    },
+    "fit": "产品发布页首屏主视觉、设计工程化能力演示、组件从线框原型到成品界面演变的交互叙事模块",
+    "avoid": "纯信息密度优先的日常后台表单或需要零延迟直达操作的高频工具弹窗（频繁播放 3D 开场会拖慢效率）",
+    "status": "可参考",
+    "aliases": [
+      "电影感线框揭示",
+      "线框到实面揭示",
+      "产品首屏运镜揭示",
+      "wireframe cinema reveal",
+      "ui wireframe reveal",
+      "3D 线框转场"
+    ],
+    "states": [
+      "第一幕·构造网格与十字标",
+      "第二幕·SVG 线框逐笔勾勒",
+      "第三幕·光影体积晕染叠合",
+      "第四幕·镜头回正落定可交互",
+      "时间轴暂停定格检视态",
+      "减弱动效直达落定态"
+    ],
+    "a11y": {
+      "键盘": "底部播放/重播按钮、四幕跳转胶囊、三档运镜按钮与时间轴滑块均可 Tab 聚焦；时间轴支持方向键按步微调，空格可播放/暂停，落定后工作台内页签与控件支持键盘操作",
+      "读屏": "时间轴滑块提供 aria-valuemin/max/now 与当前幕次中文 valuetext，切换幕次、运镜或触发工作台脉冲时通过 aria-live 区域播报",
+      "减弱动效": "响应 prefers-reduced-motion 与 reduced-motion 属性，关闭 3D 透视倾斜、自动轮播与扫描动画，直接落定于可交互工作台态，拖动时间轴仍可平面查看线框与实面叠合"
+    },
+    "credit": "交互构思参考 X 公开界面线框揭示演示（https://x.com/i/status/2128564598034825353，无公开源码与许可声明）。本组件四幕运镜算法、双视口 SVG 线框骨架、径向光影晕染层、可交互工作台与时间轴控件全部独立原创编写，零外部依赖。",
+    "code": "component/dp-wireframe-cinema-reveal.js、stage/cinema.html",
+    "stage": {
+      "page": "stage/cinema.html",
+      "name": "电影感线框揭示",
+      "problem": "视觉与工具",
+      "blurb": "从三维透视构造网格、SVG 逐笔线框到中心光影晕染，镜头平滑回正落定为真实可交互的产品工作台。",
+      "pitch": "发布会首屏最打动人的瞬间，是抽象的工程线框当面长成真实的可用界面。这个零依赖组件把网格定标、逐笔线框、体积晕染与镜头回正收进同一条可拖拽时间轴，既能一键完整演播，也能停在 64% 细看线框与实面半透叠合，落定后卡片本身即可直接点按操作。",
+      "contrast": {
+        "naive": "放一段录好的 MP4 视频或整块淡入的静态产品截图：无法停在中间看清层次，播完后也不能真正点击里面的界面。",
+        "better": "纯 DOM + SVG + CSS 3D 实时驱动四幕揭示与时间轴拖轨，随时定格观察线框与实面叠合，回正后无缝变成真正可交互的产品工作台。"
+      },
+      "tryIt": "点左下角播放或「重播」看完整四幕运镜；把时间轴拖到 60%–72% 停住细看悬浮线框与实面晕染叠合；切换右上角「推轨 / 环绕 / 俯冲」比较镜头运动；落定到 100% 后直接点工作台里的页签、节点与开关。",
+      "sounds": [],
+      "formula": "/* 四幕归一化分段映射 + 镜头平滑回正插值 */\nrem = 1 - smoothstep(0.16, 0.98, p);\nwireZ = maxLift * sin(clamp(p / 0.92, 0, 1) * PI);\nclipRadius = easeOutCubic(band(p, 0.44, 0.84)) * 112%;\nrigTransform = perspective(1100px) rotateX(rx*rem) rotateY(ry*rem) rotateZ(rz*rem) scale(0.86 + 0.14*(1-rem));",
+      "principles": "用同一条连续进度驱动网格、线框、晕染与相机，确保四幕交接顺滑且完全可逆；线框悬浮与实面揭示共享同一套坐标几何，让动画落点与真实可交互界面无缝重合。",
+      "scenarios": [
+        "产品发布页或技术品牌官网首屏的交互式主视觉演示",
+        "设计系统与前端工程展示页，呈现从线框草图到高保真成品的构建过程"
+      ],
+      "verbs": [
+        "拖动",
+        "选择",
+        "转场"
+      ],
+      "height": 680,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-wireframe-cinema-reveal",
+        "file": "component/dp-wireframe-cinema-reveal.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-wireframe-cinema-reveal.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-wireframe-cinema-reveal.js\"></script>",
+        "usage": "<dp-wireframe-cinema-reveal{{attrs}} camera=\"dolly\" autoplay></dp-wireframe-cinema-reveal>",
+        "attrMap": {
+          "camera": "camera",
+          "act": "act",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "camera",
+          "label": "运镜风格",
+          "type": "select",
+          "value": "dolly",
+          "options": [
+            {
+              "value": "dolly",
+              "label": "推轨运镜"
+            },
+            {
+              "value": "orbit",
+              "label": "环绕摇臂"
+            },
+            {
+              "value": "blueprint",
+              "label": "正交俯冲"
+            }
+          ]
+        },
+        {
+          "name": "act",
+          "label": "定格幕次",
+          "type": "select",
+          "value": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "全程演播"
+            },
+            {
+              "value": "grid",
+              "label": "01 构造网格"
+            },
+            {
+              "value": "wireframe",
+              "label": "02 线框勾勒"
+            },
+            {
+              "value": "bloom",
+              "label": "03 晕染叠合"
+            },
+            {
+              "value": "settled",
+              "label": "04 落定工作台"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}

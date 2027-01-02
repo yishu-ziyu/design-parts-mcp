@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一颗黄键键垫 · 舞台</title>
+<link rel="stylesheet" href="../../_stage/stage.css">
+<style>
+  body { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: safe center; padding: 24px 16px; }
+  html:not([data-in-gallery]) body { background: #e9e6df; }
+  html[data-theme="dark"]:not([data-in-gallery]) body { background: #100f0d; }
+  .dock { width: 100%; max-width: 340px; }
+</style>
+<script src="../../_stage/stage.js"></script>
+<script type="module" src="../component/dp-rams-focal-keypad.js"></script>
+</head>
+<body>
+<div class="dock">
+  <dp-rams-focal-keypad id="kp" palette="focal" global-keys></dp-rams-focal-keypad>
+</div>
+<script type="module">
+  await customElements.whenDefined("dp-rams-focal-keypad");
+  const el = document.getElementById("kp");
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  stage.on("palette", (v) => el.setPalette(v));
+  stage.on("reduced", (v) => el.toggleAttribute("reduced-motion", v === "true"));
+  stage.onTheme((t) => el.setAttribute("theme", t));
+  // 对照开关在组件内部切换时，同步回舞台参数，不抢在演示脚本之前改写
+  el.addEventListener("dp-palette-change", (e) => { stage.params.palette = e.detail.palette; });
+
+  let run = 0;
+  stage.onReplay(async () => {
+    const id = ++run;
+    const seq = ["ac", "1", "2", ".", "5", "*", "8", "=", "+", "3", "0", "=", "ac"];
+    for (const k of seq) {
+      if (id !== run) return;
+      el.press(k);
+      await wait(k === "=" ? 900 : 380);
+    }
+  });
+</script>
+</body>
+</html>

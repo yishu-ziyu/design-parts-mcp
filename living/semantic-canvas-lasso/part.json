@@ -1,0 +1,133 @@
+{
+  "lasso": {
+    "how": "在散落着 10 张零碎用户反馈便签的白板上，把「自由圈选」直接接上「语义自动聚类」：按住鼠标在画布上手绘一圈自由套索（或点「全盘语义归拢」、或用键盘多选后归拢），系统用射线法实时高亮圈中便签；松手后被圈中的便签按弹簧物理平滑归位成整洁的语义分组簇，每簇上方长出提炼好的簇标题胶囊，并用虚线红桥在画布上显式标出两张互相矛盾的观点便签（极简收起 vs 全量铺开）。支持随时切换「按主题聚 / 按情绪聚 / 按紧急度排」动态重组，或一键拆散还原散落现场。",
+    "params": {
+      "画布容器": "最大宽 820px，内置点阵白板与自适应响应式排布（≥600px 三列横排集群，＜600px 单列竖排零溢出）",
+      "自由套索": "Pointer Events 连续采样（步长 ≥5px），SVG 闭合路径与半透明柔色填充，射线法实时点内检测",
+      "弹簧归位": "二阶阻尼弹簧（k=230，c=25，逐卡错峰 22ms），散落倾角 ±3.6° 归拢时同步摆正至 0°，静止自动停帧零开销",
+      "语义切换": "支持按主题（性能与同步 / 界面与密度 / 导出与协作）、按情绪（痛点吐槽 / 改进建议 / 正向认可）、按紧急度（P0 / P1 / P2）三维度原地弹簧重组",
+      "矛盾红桥": "SVG 三次贝塞尔虚线桥随卡片弹簧实时追踪锚点，中点悬浮可点击「观点冲突」胶囊，聚焦高亮分歧双方并给出折中提示"
+    },
+    "fit": "用户访谈便签整理、头脑风暴白板聚类、竞品/版本反馈归因、AI 辅助空间画布中的语义分组与观点冲突发现",
+    "avoid": "上百条需全文检索与分页的表格型工单系统，或要求固定树状目录层级不可自由拖拽的文档大纲",
+    "status": "可参考",
+    "aliases": [
+      "语义画布套索",
+      "白板套索聚类",
+      "AI 便签归拢",
+      "观点冲突连线",
+      "semantic canvas lasso",
+      "spatial clustering"
+    ],
+    "states": [
+      "散落初始态",
+      "手绘套索实时命中态",
+      "键盘多选待归拢态",
+      "语义簇弹簧归位态",
+      "三维度切换重组态",
+      "矛盾观点红桥聚焦态",
+      "一键拆散还原态",
+      "减弱动效态"
+    ],
+    "a11y": {
+      "键盘": "顶栏维度切换为 radiogroup（←/→ 切换），每张便签均为可聚焦按钮（Space/Enter 切换选中，G 归拢已选，A 全选，R 或 Esc 拆散复位）；簇标题胶囊与矛盾红桥徽标均可 Tab 聚焦激活",
+      "读屏": "画布具 region 标签，便签暴露 aria-pressed 选中状态与所属语义分类，归拢、切维度、聚焦冲突与拆散均通过 aria-live=\"polite\" 播报结果与冲突摘要",
+      "减弱动效": "同时遵循 prefers-reduced-motion 与 reduced-motion 属性，停用弹簧过冲、套索虚线游走与红桥脉冲动画，直接落位并保留清晰分组框与冲突红桥"
+    },
+    "credit": "交互灵感源自 X 收藏公开原型（https://x.com/i/status/2131081006815846442，画布工具的语义化交互原型）。零依赖独立原创编写为原生 Web Component，未复制外部源码或素材。",
+    "code": "component/dp-semantic-canvas-lasso.js、stage/lasso.html",
+    "stage": {
+      "page": "stage/lasso.html",
+      "name": "语义画布套索归拢",
+      "problem": "AI 交互",
+      "blurb": "在散落反馈便签的白板上画一圈套索，圈中卡片弹簧聚成带标题胶囊的语义簇，并拉出虚线红桥标出矛盾观点。",
+      "pitch": "白板头脑风暴最耗时的是手工对齐和分类，而直接让 AI 吐一段总结又丢掉了空间直觉。把自由套索接上语义弹簧，一圈手势就把散乱便签理成有标题的簇，还能立刻看见互相打架的两条观点。",
+      "contrast": {
+        "naive": "把所有便签复制进对话框让 AI 输出文字清单，或者手工逐张拖动对齐并手写分组标题，观点矛盾完全被埋在列表里。",
+        "better": "在原白板手绘一圈套索（或一键全盘归拢），便签带弹簧物理飞入语义簇并长出标题胶囊，红虚线桥当场把互相矛盾的两条观点连出来，还能一键切换按主题、情绪或紧急度重组。"
+      },
+      "tryIt": "在白板空白处按住鼠标画一圈套住几张便签后松手；或点右上角「全盘语义归拢」看 10 张便签自动分簇；点虚线红桥上的「观点冲突」看分歧双方高亮；切换「按主题聚 / 按情绪聚 / 按紧急度排」或点「拆散还原」。",
+      "sounds": [
+        "tick",
+        "toggle-on",
+        "toggle-off"
+      ],
+      "formula": "// 射线法点内检测（套索闭合多边形实时命中便签中心）\ninside = polygon.reduce((hit, p, i) => {\n  const q = polygon[(i + polygon.length - 1) % polygon.length];\n  return ((p.y > cy) !== (q.y > cy)) && (cx < (q.x - p.x) * (cy - p.y) / (q.y - p.y) + p.x) ? !hit : hit;\n}, false);\n// 弹簧归位：a = k * (target - pos) - c * vel（k=230, c=25）",
+      "principles": "空间画布里的 AI 不该把用户拉走去读长文，而应该用物理动效在原地帮人整理秩序——聚拢的过程可见，观点间的张力与冲突也一眼可辨。",
+      "scenarios": [
+        "用户访谈与可用性测试后的反馈便签语义归类与分歧排查",
+        "无限白板与协作画布中面向选中区域的 AI 语义整理工具"
+      ],
+      "verbs": [
+        "拖动",
+        "选择",
+        "悬停",
+        "按压"
+      ],
+      "height": 680,
+      "supportsDark": true,
+      "component": {
+        "tag": "dp-semantic-canvas-lasso",
+        "file": "component/dp-semantic-canvas-lasso.js",
+        "deps": "无依赖（单个原生 Web Component 模块文件）",
+        "install": "将 component/dp-semantic-canvas-lasso.js 复制到项目目录后引入：\n\n<script type=\"module\" src=\"./dp-semantic-canvas-lasso.js\"></script>\n\n// React / Vue / Vite 中直接导入即可注册标签\nimport './dp-semantic-canvas-lasso.js';",
+        "usage": "<dp-semantic-canvas-lasso{{attrs}} mode=\"theme\"></dp-semantic-canvas-lasso>",
+        "attrMap": {
+          "mode": "mode",
+          "theme": "theme",
+          "reduced": "reduced-motion"
+        }
+      },
+      "controls": [
+        {
+          "name": "mode",
+          "label": "聚类维度",
+          "type": "select",
+          "value": "theme",
+          "options": [
+            {
+              "value": "theme",
+              "label": "按主题聚"
+            },
+            {
+              "value": "sentiment",
+              "label": "按情绪聚"
+            },
+            {
+              "value": "urgency",
+              "label": "按紧急度排"
+            }
+          ]
+        },
+        {
+          "name": "theme",
+          "label": "外观",
+          "type": "select",
+          "value": "light",
+          "options": [
+            {
+              "value": "light",
+              "label": "浅色"
+            },
+            {
+              "value": "dark",
+              "label": "深色"
+            }
+          ]
+        },
+        {
+          "name": "reduced",
+          "label": "减弱动效",
+          "type": "toggle",
+          "value": false
+        },
+        {
+          "name": "sound",
+          "label": "轻音效",
+          "type": "toggle",
+          "value": false
+        }
+      ]
+    }
+  }
+}
